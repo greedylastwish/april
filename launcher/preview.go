@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -18,17 +17,6 @@ var (
 	previewTurn = make(chan struct{}, 4) // so a long scroll doesn't ask a site for hundreds at once
 )
 
-// moving is what the preview is called on its site, for the sites that need more than a number
-var moving = sync.OnceValue(func() map[string]string {
-	all := map[string]string{}
-	for _, line := range strings.Fields(string(files().file("ui/moving.txt"))) {
-		if id, at, ok := strings.Cut(line, "/"); ok {
-			all[id] = at
-		}
-	}
-	return all
-})
-
 // previewLink is where the small copy of a theme's picture is, for the ones that don't come with Fatal
 func previewLink(name string) string {
 	if !previewName.MatchString(name) {
@@ -36,43 +24,43 @@ func previewLink(name string) string {
 	}
 	id := name[2:]
 	if name[:2] == "mb" {
-		if at := moving()[id]; at != "" {
+		if at := files().moving()[id]; at != "" {
 			return "https://motionbgs.com/i/c/546x308/media/" + id + "/" + at + ".jpg"
 		}
 		return ""
 	}
 	if name[:2] == "sb" {
-		if at := moving()["s"+id]; at != "" {
+		if at := files().moving()["s"+id]; at != "" {
 			return "https://safebooru.org/samples/" + strings.Replace(at, "/", "/sample_", 1) + ".jpg"
 		}
 		return ""
 	}
 	if name[:2] == "ac" {
-		if at := strings.Split(moving()["a"+id], "/"); len(at) == 3 { // the host, the folder, the kind of picture
+		if at := strings.Split(files().moving()["a"+id], "/"); len(at) == 3 { // the host, the folder, the kind of picture
 			return "https://images" + strings.Trim(at[0], "0") + ".alphacoders.com/" + at[1] + "/thumbbig-" + id + "." + at[2]
 		}
 		return ""
 	}
 	if name[:2] == "pi" {
-		if at := moving()["i"+id]; at != "" {
+		if at := files().moving()["i"+id]; at != "" {
 			return "https://i.pinimg.com/736x/" + at + ".jpg"
 		}
 		return ""
 	}
 	if name[:2] == "gs" {
-		if at := moving()["g"+id]; at != "" {
+		if at := files().moving()["g"+id]; at != "" {
 			return "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + at + ".600x338.jpg"
 		}
 		return ""
 	}
 	if name[:2] == "yd" {
-		if at := moving()["y"+id]; at != "" {
+		if at := files().moving()["y"+id]; at != "" {
 			return "https://files.yande.re/" + at + "/Fatal.jpg"
 		}
 		return ""
 	}
 	if name[:2] == "kc" {
-		if at := moving()["k"+id]; at != "" {
+		if at := files().moving()["k"+id]; at != "" {
 			return "https://konachan.net/" + at + "/Fatal.jpg"
 		}
 		return ""
@@ -83,13 +71,13 @@ func previewLink(name string) string {
 	return "https://th.wallhaven.cc/lg/" + id[:2] + "/" + id + ".jpg"
 }
 
-// preview gets that small copy once and keeps it in the folder that the Discord side uses too
+// preview gets that small copy once. Discord's half keeps its own, smaller ones
 func (l *launcher) preview(ctx context.Context, name string) []byte {
 	link := previewLink(name)
 	if link == "" {
 		return nil
 	}
-	file := filepath.Join(l.data, "previews", name+".jpg")
+	file := filepath.Join(l.data, "previews", "window", name+".jpg")
 	if b, err := os.ReadFile(file); err == nil && len(b) > 0 {
 		return b
 	}
@@ -117,7 +105,7 @@ func (l *launcher) preview(ctx context.Context, name string) []byte {
 		return nil
 	}
 	if os.MkdirAll(filepath.Dir(file), 0o755) == nil {
-		os.WriteFile(file, b, 0o644)
+		replace(file, b)
 	}
 	return b
 }

@@ -24,7 +24,7 @@ function draw() {
 function toggle(id: string) {
     const { hidden } = settings.store, had = hidden.includes(id);
     settings.store.hidden = had ? hidden.filter(x => x !== id) : [...hidden, id];
-    showToast({ text: had ? "It's back in the list" : "Hidden for you only. Bring it back from the moon in your server list", variant: "success" });
+    showToast({ text: had ? "It's back in the list" : "Hidden for you only. Bring it back from the Fatal logo in your server list", variant: "success" });
 }
 const menu: NavContextMenuPatchCallback = (children, { channel }) => {
     if (!channel?.guild_id) return;

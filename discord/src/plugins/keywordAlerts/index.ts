@@ -14,12 +14,21 @@ const settings = definePluginSettings({
         description: "Words or phrases to watch for, separated by commas",
         default: ""
     },
+    whole: {
+        type: OptionType.BOOLEAN,
+        description: "Only whole words, so \"art\" doesn't go off for \"start\"",
+        default: true
+    },
     ignoreBots: {
         type: OptionType.BOOLEAN,
         description: "Ignore messages from bots",
         default: true
     }
 });
+
+/** Letters and numbers of any alphabet count as part of a word */
+const has = (text: string, word: string) => !settings.store.whole ? text.includes(word)
+    : new RegExp(`(?<![\\p{L}\\p{N}_])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "u").test(text);
 
 export default definePlugin({
     name: "KeywordAlerts",
@@ -37,7 +46,7 @@ export default definePlugin({
             if (document.hasFocus() && SelectedChannelStore.getChannelId() === channel_id) return;
 
             const text = content.toLowerCase();
-            const word = settings.store.keywords.split(",").map(w => w.trim().toLowerCase()).find(w => w && text.includes(w));
+            const word = settings.store.keywords.split(",").map(w => w.trim().toLowerCase()).find(w => w && has(text, w));
             if (!word) return;
 
             const channel = ChannelStore.getChannel(channel_id);

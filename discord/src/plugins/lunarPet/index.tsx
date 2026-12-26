@@ -7,10 +7,11 @@ import "./style.css";
 
 import { definePluginSettings, useSettings } from "@api/Settings";
 import { addPanel, removePanel } from "@utils/lunarDock";
+import { Motif } from "@components/lunar/motif";
 import definePlugin, { OptionType } from "@utils/types";
 import { SelectedChannelStore, useEffect, useState } from "@webpack/common";
 
-import { drawPet, HATS, PETS } from "./pets";
+import { drawPet, drawThing, HATS, PETS } from "./pets";
 
 const redraw = () => draw();
 const settings = definePluginSettings({
@@ -18,7 +19,7 @@ const settings = definePluginSettings({
     kind: {
         type: OptionType.SELECT,
         description: "What it is",
-        options: Object.entries(PETS).map(([value, { icon, name }]) => ({ label: `${icon} ${name}`, value, default: value === "bunny" })),
+        options: Object.entries(PETS).map(([value, { name }]) => ({ label: name, value, default: value === "bunny" })),
         onChange: redraw
     },
     hat: {
@@ -108,7 +109,7 @@ function puff(...glyphs: string[]) {
     glyphs.forEach((glyph, i) => {
         const bit = document.createElement("span");
         bit.className = "lunar-pet-puff";
-        bit.textContent = glyph;
+        bit.innerHTML = drawThing(glyph);
         pet?.append(bit);
         const side = (i - (glyphs.length - 1) / 2) * 22;
         const animation = bit.animate([{ transform: "scale(0.4)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${side}px, -46px) scale(1.1)`, opacity: 0 }], { duration: 1100, delay: i * 90, easing: "ease-out", fill: "both" });
@@ -136,7 +137,7 @@ function love(amount: number) {
     settings.store.love += amount;
     const after = petLevel(settings.store.love);
     if (after > before) {
-        puff("🎉", "⭐", "🎉");
+        puff("star", "spark", "star");
         say(`${settings.store.name} reached level ${after}!`);
     }
 }
@@ -145,7 +146,7 @@ function stroke() {
     wake();
     hop();
     smile();
-    puff("💗", "💗");
+    puff("heart", "heart");
     if (Math.random() < 0.6) say(pick([`${settings.store.name} loves that`, "again!", "hehe", ...PETS[settings.store.kind]?.says ?? []]));
     love(1);
 }
@@ -164,12 +165,12 @@ async function during(job: () => Promise<void>) {
 }
 
 export const ACTIONS: Record<string, [string, string, () => void]> = {
-    feed: ["🍽️", "Feed", () => during(async () => {
+    feed: ["berry", "Feed", () => during(async () => {
         const floor = ground();
         if (!floor || !pet) return;
         const treat = document.createElement("span");
         treat.className = "lunar-pet-thing";
-        treat.textContent = PETS[settings.store.kind]?.snack ?? "🍪";
+        treat.innerHTML = drawThing(PETS[settings.store.kind]?.snack ?? "candy");
         const { size } = settings.store;
         const at = Math.max(floor.left, Math.min(floor.right, x + (x > (floor.left + floor.right) / 2 ? -130 : 130)));
         document.body.append(treat);
@@ -182,11 +183,11 @@ export const ACTIONS: Record<string, [string, string, () => void]> = {
         }
         treat.remove();
         smile(2200);
-        puff("💗", "✨", "💗");
+        puff("heart", "spark", "heart");
         say("yum!");
         love(3);
     })],
-    play: ["🎾", "Play fetch", () => during(async () => {
+    play: ["paw", "Play fetch", () => during(async () => {
         const floor = ground();
         if (!floor || !pet) return;
         const { size } = settings.store;
@@ -195,7 +196,7 @@ export const ACTIONS: Record<string, [string, string, () => void]> = {
         const low = floor.y + size * 0.62;
         const ball = document.createElement("span");
         ball.className = "lunar-pet-thing";
-        ball.textContent = "🎾";
+        ball.innerHTML = drawThing("ball");
         document.body.append(ball);
         const from = (k: number, up: number) => `translate(${home + (at - home) * k}px, ${low - up}px) rotate(${k * 700}deg)`;
         ball.animate([{ transform: from(0, 0) }, { transform: from(0.35, 130) }, { transform: from(0.65, 0) }, { transform: from(0.82, 45) }, { transform: from(1, 0) }], { duration: 1100, easing: "linear", fill: "forwards" });
@@ -209,25 +210,25 @@ export const ACTIONS: Record<string, [string, string, () => void]> = {
         await walk(home, 230);
         ball.remove();
         smile(2000);
-        puff("⭐", "💗", "⭐");
+        puff("star", "heart", "star");
         love(4);
     })],
-    dance: ["💃", "Dance", () => during(async () => {
+    dance: ["note", "Dance", () => during(async () => {
         smile(3400);
-        puff("🎵", "🎶");
+        puff("note", "note");
         face()?.animate([{ transform: "rotate(-9deg)" }, { transform: "translateY(-9px) rotate(0)" }, { transform: "rotate(9deg)" }, { transform: "translateY(-9px) rotate(0)" }, { transform: "rotate(-9deg)" }], { duration: 640, iterations: 5 });
         await wait(3200);
-        puff("🎶", "✨");
+        puff("note", "spark");
         love(1);
     })],
-    spin: ["🌀", "Trick", () => during(async () => {
+    spin: ["star", "Trick", () => during(async () => {
         face()?.animate([{ transform: "none" }, { transform: "translateY(-54px) rotate(180deg)" }, { transform: "translateY(0) rotate(360deg)" }], { duration: 760, easing: "ease-in-out" });
         await wait(760);
-        puff("✨", "✨");
+        puff("spark", "spark");
         say(pick(["ta-da!", "nailed it", "did you see?"]));
         love(1);
     })],
-    nap: ["💤", "Nap", () => {
+    nap: ["moon", "Nap", () => {
         if (mood !== "idle") return;
         mood = "nap";
         active = 0;
@@ -248,10 +249,10 @@ function openMenu() {
     const title = document.createElement("strong");
     title.textContent = `${name} · level ${petLevel(hearts)}`;
     menu.append(title);
-    for (const [icon, label, run] of Object.values(ACTIONS)) {
+    for (const [, label, run] of Object.values(ACTIONS)) {
         const button = document.createElement("button");
         button.className = "lunar-row";
-        button.textContent = `${icon} ${label}`;
+        button.textContent = label;
         button.onclick = () => {
             closeMenu();
             run();
@@ -290,27 +291,34 @@ function grab(e: PointerEvent) {
         last = { x: m.clientX, y: m.clientY, t: m.timeStamp };
         move(m.clientX - offset[0], m.clientY - offset[1]);
     };
-    const onUp = () => {
+    const onUp = (u: PointerEvent) => {
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
+        document.removeEventListener("pointercancel", onUp);
         pet?.classList.remove("lunar-pet-held");
-        if (moved) fall(vx * 16, vy * 16);
-        else stroke();
+        const most = (v: number) => u.type === "pointerup" ? Math.max(-45, Math.min(45, v * 16)) : 0;
+        if (moved) fall(most(vx), most(vy));
+        else if (u.type === "pointerup") stroke();
     };
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", onUp);
+    // Windows took the pointer away, for a touch or another window. The pet is let go of
+    document.addEventListener("pointercancel", onUp);
 }
 
 function fall(vx: number, vy: number) {
     mood = "falling";
     const id = ++run;
-    let bounces = 0;
-    const step = () => {
+    let bounces = 0, last = 0;
+    const step = (now: number) => {
+        // How many sixtieths of a second went by, so it falls as fast on every screen
+        const passed = last ? Math.min(3, (now - last) * 0.06) : 1;
+        last = now;
         const floor = ground();
         if (!pet || id !== run || mood !== "falling") return;
         const low = floor?.y ?? innerHeight - settings.store.size - 40;
-        vy += 0.9;
-        let nx = x + vx, ny = y + vy;
+        vy += 0.9 * passed;
+        let nx = x + vx * passed, ny = y + vy * passed;
         if (nx < 0 || nx > innerWidth - settings.store.size) {
             vx *= -0.7;
             nx = Math.max(0, Math.min(innerWidth - settings.store.size, nx));
@@ -383,7 +391,7 @@ function PetPanel() {
             <input className="lunar-input" aria-label="Pet's name" value={store.name} maxLength={24} onChange={e => { store.name = e.currentTarget.value; }} />
             <div>Level {level}<div className="lunar-members-bar"><span style={{ width: `${100 * (store.love - start) / (next - start)}%` }} /></div></div>
             <div className="lunar-chips">
-                {Object.values(ACTIONS).map(([icon, label, act]) => <button key={label} className="lunar-chip" onClick={act}>{icon} {label}</button>)}
+                {Object.values(ACTIONS).map(([icon, label, act]) => <button key={label} className="lunar-chip" onClick={act}><Motif name={icon} size={14} /> {label}</button>)}
             </div>
             <input className="lunar-input" placeholder="Find a pet" value={query} onChange={e => setQuery(e.currentTarget.value)} />
             <div className="lunar-pet-grid">

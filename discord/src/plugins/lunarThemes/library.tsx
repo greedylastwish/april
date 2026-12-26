@@ -24,7 +24,7 @@ import { showToast, useEffect, useMemo, useRef, useState } from "@webpack/common
 import { check, codeFor, copyOf, differences, Look, lookCode, looks, lookNow, MOVES, PATTERNS, put, readLook, readTheme, remove, saveLooks, SHAPES, TRIMS, TYPEFACES, wear } from "./own";
 import { Section, SECTIONS, Stage } from "./stage";
 import { SELECTS } from "./select";
-import { passes, Picks, tagFor, tagsOf } from "./tags";
+import { passes, Picks, saysIt, tagFor, tagsOf } from "./tags";
 import { Filters, fits, TagList, TagSearch } from "./tagsearch";
 import { allThemes, anyNew, byId, isNew, kindOf, OWN, spot, Theme, THEMES } from "./themes";
 import { withUndo } from "./undo";
@@ -56,7 +56,7 @@ const stageProps = (store: any, theme: Theme) => ({
 
 /** Everything a theme changes, in words. It's read from the same values that draw it, so it can't drift from what you get */
 function changes(theme: Theme, store: any): [string, string][] {
-    const shape = (store.layout && store.layout !== "theme" ? store.layout : theme.layout) as Theme["layout"], floats = theme.drift[0].map(m => motifName(m) ?? m).filter(m => m !== "dot");
+    const shape = (Object.hasOwn(SHAPES, store.layout ?? "") ? store.layout : theme.layout) as Theme["layout"], floats = theme.drift[0].map(m => motifName(m) ?? m).filter(m => m !== "dot");
     return [
         ["Panels", `${SHAPES[shape][0]}. ${SHAPES[shape][1]}${shape === theme.layout ? "" : " (your setting)"}`],
         ["What's open", `${SELECTS[theme.select][0]}. ${SELECTS[theme.select][1]}`],
@@ -153,7 +153,7 @@ function Library({ store, edit, start }: { store: any; edit(t: Theme): void; sta
     const list = useMemo(() => {
         // "-red" being typed is on its way to becoming a tag
         const parts = q[0] === "-" ? [] : q.split(/\s+/).filter(Boolean);
-        const shown = parts.length ? tagged.filter(t => { const own = tagsOf(t, store), text = `${t.name} ${t.blurb}`.toLowerCase(); return parts.every(w => text.includes(w) || own.some(x => x.startsWith(tagFor(w)))); }) : [...tagged];
+        const shown = parts.length ? tagged.filter(t => { const own = tagsOf(t, store), text = `${t.name} ${t.blurb}`.toLowerCase(); return parts.every(w => saysIt(text, w) || own.some(x => x.startsWith(tagFor(w)))); }) : [...tagged];
         const from = (t: Theme) => split(t.name)[1] ?? "~", worn: string[] = store.recent ?? [];
         if (sort === "used") return shown.filter(t => worn.includes(t.id)).sort((a, b) => worn.indexOf(a.id) - worn.indexOf(b.id));
         return (sort === "new" ? shown.filter(isNew) : shown).sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "series" ? from(a).localeCompare(from(b)) || a.name.localeCompare(b.name) : Number(OWN.includes(b)) - Number(OWN.includes(a)) || spot(a.id) - spot(b.id));

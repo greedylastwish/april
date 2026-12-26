@@ -78,7 +78,7 @@ let clock: HTMLElement | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 let running = false;
 
-const clean = (name: string) => name.replace(/[^\p{L}\p{N} _-]/gu, "").trim();
+const clean = (name: string) => String(name ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").trim();
 const googleUrl = (names: string[]) => `https://fonts.googleapis.com/css?family=${names.map(n => `${encodeURIComponent(n).replace(/%20/g, "+")}:400,500,600,700`).join("%7C")}&display=swap`;
 
 function setLink(url?: string) {
@@ -140,13 +140,12 @@ function apply() {
 
         if (s.chatWidth) css.push(`li[id^="chat-messages-"], [class*="chatContent_"] > form { width: 100%; max-width: ${s.chatWidth}px; margin-inline: auto; box-sizing: border-box; }`);
 
-         css.push(...pictureCss(s.avatar, s.avatarFrame));
+        css.push(...pictureCss(s.avatar, s.avatarFrame));
         const pointer = s.noCursor ? undefined : pointerOf(s.cursor);
         if (pointer) {
             const [plain, link] = pointerImages(pointer[0], s.cursorFill || pointer[1], s.cursorEdge, s.cursorSize || 32);
             css.push(`body { cursor: ${plain}, auto; } :is(a, button, summary, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [role="radio"], [role="option"], [class*="interactive_"], [class*="clickable_"]) { cursor: ${link}, pointer !important; }`);
         }
-        if (pointer) css.push(`body { cursor: ${pointer[0]}, auto; } :is(a, button, summary, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [class*="interactive_"], [class*="clickable_"]) { cursor: ${pointer[1]}, pointer !important; }`);
         if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
         css.push(...partsCss(s.parts), iconsCss(s.iconPack));

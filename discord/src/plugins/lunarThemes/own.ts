@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { plugins } from "@api/PluginManager";
 import { PlainSettings, Settings } from "@api/Settings";
 import { readColor } from "@utils/lunarColor";
 import { motifName } from "@utils/lunarMotifs";
@@ -81,15 +82,53 @@ export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift"
 export type Values = Record<string, Record<string, string | number | boolean>>;
 export interface Look { id: string; name: string; star?: boolean; at: number; values: Values; }
 
+/** The least and the most each number can be, the same as its slider */
+const RANGES: Record<string, [number, number]> = {
+    "LunarThemes.dim": [0, 90], "LunarThemes.clear": [-1, 100], "LunarThemes.frameSpeed": [2, 20], "LunarThemes.frameWidth": [1, 6], "LunarThemes.lineAlpha": [10, 100], "LunarLook.edgeSpeed": [1, 8],
+    "LunarPersonal.pace": [0, 200], "LunarPersonal.fontWeight": [0, 900], "LunarPersonal.textSize": [80, 160], "LunarPersonal.lineGap": [80, 180], "LunarPersonal.round": [-1, 40], "LunarPersonal.chatWidth": [0, 1600], "LunarPersonal.letterGap": [-4, 16], "LunarPersonal.cursorSize": [20, 64],
+    "CursorTrails.amount": [1, 5], "CursorTrails.size": [0.4, 2], "CursorTrails.length": [0.3, 2.5], "CursorTrails.speed": [0, 2.5], "CursorTrails.alpha": [10, 100],
+    "TypingAnimations.duration": [150, 1200], "TypingAnimations.glide": [0, 200], "SeasonalDecor.cornerSize": [60, 260], "SeasonalDecor.cornerAlpha": [10, 100]
+};
+const COLORS = /^(theme|#[\da-f]{6}(\s*,\s*#[\da-f]{6}){0,5})?$/i, FONT = /^[\p{L}\p{N} _-]{0,60}$/u, ID = /^([a-z\d][a-z\d-]{0,30})?$/i;
+/** What a text can be. Unknown pointers, frames and the like are only names, and those already fall back to the plain one */
+const WORDS: Record<string, RegExp> = {
+    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, color: COLORS,
+    font: FONT, headFont: FONT, codeFont: FONT, fontFrom: /^(web|pc|file)$/, corners: /^(theme|sharp|soft|round)$/
+};
+/** The value if that setting can be it, with numbers brought inside their slider. Nothing if it can't */
+export function fits(plugin: string, key: string, value: any) {
+    const def = (plugins[plugin]?.settings?.def as any)?.[key], range = RANGES[`${plugin}.${key}`];
+    if (!def) return;
+    if (range) return typeof value === "number" && Number.isFinite(value) ? Math.max(range[0], Math.min(range[1], value)) : undefined;
+    // Gradients from before are still understood, though they aren't offered any more
+    if (def.options && plugin + key !== "LunarLookcolors") return def.options.some((o: any) => o.value === value) ? value : undefined;
+    if (typeof value === "string") return (WORDS[key] ?? ID).test(value) && !(value in {}) ? value : undefined;
+    if (typeof value === "boolean" && typeof def.default === "boolean") return value;
+}
+/** Puts back whatever a look from somewhere else left in the settings that can't be there */
+export function mend() {
+    for (const [plugin, keys] of Object.entries(SHARED)) {
+        const now = PlainSettings.plugins[plugin] as any, store = Settings.plugins[plugin] as any;
+        for (const key of keys) {
+            if (key === "theme" || now?.[key] === undefined) continue;
+            const right = fits(plugin, key, now[key]);
+            if (right === undefined) delete store[key];
+            else if (right !== now[key]) store[key] = right;
+        }
+    }
+}
+const themeFor = (id: any): string | undefined => typeof id === "string" ? (Object.hasOwn(MOVED, id) ? MOVED[id] : undefined) ?? standIn(id) ?? undefined : undefined;
+
 export const lookNow = (): Values => Object.fromEntries(Object.entries(SHARED).map(([plugin, keys]) => [plugin, Object.fromEntries(keys.map(k => [k, (Settings.plugins[plugin] as any)?.[k]]).filter(([, v]) => v !== undefined))]));
 export function wear(look: any) {
     for (const [plugin, keys] of Object.entries(SHARED)) {
         const s = Settings.plugins[plugin] as any;
         for (const key of keys) {
-            const value = look[plugin]?.[key];
-            // Only plain values of the kind already there
-            if (key === "theme" && typeof value === "string" && (MOVED[value] ?? standIn(value))) { s[key] = MOVED[value] ?? standIn(value); continue; }
-            if (["string", "number", "boolean"].includes(typeof value) && (s[key] === undefined || typeof s[key] === typeof value) && s[key] !== value) s[key] = value;
+            const from = look[plugin]?.[key];
+            if (from === undefined) continue;
+            // Only what that setting can really be
+            const value = key === "theme" ? themeFor(from) ?? (byId(from)?.id === from ? from : undefined) : fits(plugin, key, from);
+            if (value !== undefined && s[key] !== value) s[key] = value;
         }
     }
 }
@@ -107,7 +146,8 @@ export function readLook(code: string): Values | undefined {
             if (!OWN.some(t => t.id === theme.id)) put(theme);
             look.LunarThemes.theme = theme.id;
         }
-        return look;
+        // What isn't a setting, or can't be that setting, is left behind
+        return Object.fromEntries(Object.entries(SHARED).filter(([p]) => look[p] && typeof look[p] === "object").map(([p, keys]) => [p, Object.fromEntries(keys.map(k => [k, k === "theme" ? themeFor(look[p][k]) ?? (byId(look[p][k])?.id === look[p][k] ? look[p][k] : undefined) : fits(p, k, look[p][k])]).filter(([, v]) => v !== undefined))]));
     } catch { /* Not a look */ }
 }
 export const looks = (): Look[] => (PlainSettings.plugins.LunarThemes as any)?.looks ?? [];

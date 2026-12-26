@@ -204,17 +204,22 @@ function stepsFor(w: number) {
 }
 
 /** Plays a picture, GIF or video through the upscaler. Gives back nothing if it's already sharp or can't be done */
-export async function enhance(file: Blob, url: string, moving: boolean): Promise<Playing | undefined> {
-    let up: Upscaler | Sharpener | undefined;
+export async function enhance(file: Blob, url: string, moving: boolean, name = ""): Promise<Playing | undefined> {
+    let up: Upscaler | Sharpener | undefined, probe: HTMLVideoElement | undefined;
+    // A video that isn't needed after all would keep its frames in memory
+    const drop = () => {
+        probe?.removeAttribute("src");
+        probe?.load();
+    };
     try {
         if (file.type.startsWith("video/")) {
-            const video = document.createElement("video");
+            const video = probe = document.createElement("video");
             Object.assign(video, { src: url, muted: true, loop: true, playsInline: true, preload: "auto" });
             await new Promise((done, fail) => {
                 video.onloadeddata = done;
                 video.onerror = fail;
             });
-            if (!stepsFor(video.videoWidth).length) return;
+            if (!stepsFor(video.videoWidth).length) return void drop();
             const pen = up = new Sharpener(video.videoWidth, video.videoHeight);
             pen.draw(video);
             let on = false, id = 0, last = 0;
@@ -259,16 +264,22 @@ export async function enhance(file: Blob, url: string, moving: boolean): Promise
             let { image } = await decoder.decode({ frameIndex: 0 });
             const pen = up = new Sharpener(image.displayWidth, image.displayHeight);
             pen.draw(image);
-            let on = false, index = 0, timer: ReturnType<typeof setTimeout>;
+            let on = false, done = false, index = 0, timer: ReturnType<typeof setTimeout>;
             const next = async () => {
                 if (!on) return;
                 const wait = Math.max(20, (image.duration ?? 100_000) / 1000);
                 const start = performance.now();
                 image.close();
                 index = (index + 1) % count;
-                ({ image } = await decoder.decode({ frameIndex: index }));
-                if (!on) return;
+                try {
+                    ({ image } = await decoder.decode({ frameIndex: index }));
+                } catch {
+                    // It was closed in the middle of this
+                    return;
+                }
+                if (done) return image.close();
                 pen.draw(image);
+                if (!on) return;
                 timer = setTimeout(next, Math.max(0, wait - (performance.now() - start)));
             };
             return {
@@ -285,6 +296,8 @@ export async function enhance(file: Blob, url: string, moving: boolean): Promise
                 },
                 stop() {
                     this.pause();
+                    done = true;
+                    image.close();
                     decoder.close();
                     up!.close();
                 }
@@ -292,7 +305,7 @@ export async function enhance(file: Blob, url: string, moving: boolean): Promise
         }
 
         // The last one is kept, so starting Discord doesn't redraw it every time
-        const need = Math.round(innerWidth * devicePixelRatio), key = `${file.size}-${file.type}-${need}`;
+        const need = Math.round(innerWidth * devicePixelRatio), key = `${name}-${file.size}-${file.type}-${need}`;
         const kept = await DataStore.get<{ key: string; data: Blob; }>(KEPT).catch(() => undefined);
         if (kept?.key === key) return await finished(kept.data);
 
@@ -317,6 +330,7 @@ export async function enhance(file: Blob, url: string, moving: boolean): Promise
         DataStore.set(KEPT, { key, data }).catch(() => { });
         return await finished(data);
     } catch {
+        drop();
         up?.close();
     }
 }

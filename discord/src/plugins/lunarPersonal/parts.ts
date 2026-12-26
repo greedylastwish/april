@@ -250,4 +250,3 @@ ${LINES.map(([labels, path]) => `#app-mount ${button(labels)}::after { mask: ${d
 /* A line through it while you're muted or deafened */
 #app-mount [aria-label]:is(button, [role="switch"]):is([aria-label="Unmute"], [aria-label="Undeafen"], [aria-label="Mute"][aria-checked="true"], [aria-label="Deafen"][aria-checked="true"])::before { content: ""; position: absolute; z-index: 1; inset: 0; width: 24px; height: 2.5px; margin: auto; rotate: -45deg; border-radius: 2px; background: #f0505a; pointer-events: none; }`;
 }
-export const ICON_COUNT = LINES.length;

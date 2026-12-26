@@ -15,6 +15,8 @@ import definePlugin, { OptionType, PluginNative } from "@utils/types";
 import { ChannelStore, FluxDispatcher, GuildStore, MessageStore, UserStore } from "@webpack/common";
 
 import ArchiveTab from "./ArchiveTab";
+import * as kept from "./kept";
+import type { Saved } from "./kept";
 import type { ArchiveEntry } from "./native";
 
 const Native = VencordNative.pluginHelpers.MessageArchive as PluginNative<typeof import("./native")>;
@@ -122,14 +124,14 @@ function save(id: string, kind: ArchiveEntry["kind"], m: Recent, extra: Partial<
         text: m.text,
         ...extra
     };
-    if (kind === "deleted") index({ ...entry, images: [] });
+    if (kind === "deleted") kept.index({ ...entry, images: [] });
     Native.add(entry).catch(e => logger.error("Could not save a message", e));
 }
 
 function saveImages(id: string, m: Recent) {
     m.attachments.forEach((a, i) =>
         Native.saveImage(a.url, id, i, settings.store.maxImageMb).then(name => {
-            const saved = name && chats.get(m.channelId)?.get(id);
+            const saved = name && kept.chats.get(m.channelId)?.get(id);
             if (saved && !saved.images.includes(name)) saved.images.push(name);
         }).catch(e => logger.warn("Could not save an image", e))
     );
@@ -145,13 +147,6 @@ function onDelete(channelId: string, id: string) {
 }
 
 // ---------- Deleted messages, back where they were ----------
-type Saved = ArchiveEntry & { images: string[]; };
-const chats = new Map<string, Map<string, Saved>>();
-const index = (e: Saved) => {
-    if (!chats.has(e.channelId)) chats.set(e.channelId, new Map());
-    chats.get(e.channelId)!.set(e.id, e);
-};
-
 /** The message as Discord would have sent it, using the saved copies of its pictures */
 function rebuild({ id, channelId, author, authorId, avatar, text, raw, images }: Saved) {
     const local = (i: number) => images.find(f => f.startsWith(`${id}-${i}.`));
@@ -175,7 +170,14 @@ function rebuild({ id, channelId, author, authorId, avatar, text, raw, images }:
 /** Runs before Discord sees a page of messages, and adds the deleted ones that belong between them */
 function putBack(action: any) {
     if (action.type !== "LOAD_MESSAGES_SUCCESS" || !active || !settings.store.inChat) return false;
-    const saved = chats.get(action.channelId);
+    // Its messages are still being read, which takes a moment the first time a chat is opened. This page comes back right after
+    if (!kept.isReady(action.channelId) && !waited.has(action)) {
+        waited.add(action);
+        const again = () => { FluxDispatcher.dispatch(action); };
+        Promise.race([kept.ready(action.channelId), new Promise(r => setTimeout(r, 1500))]).then(again, again);
+        return true;
+    }
+    const saved = kept.chats.get(action.channelId);
     if (!saved?.size || !Array.isArray(action.messages)) return false;
     try {
         const { messages, hasMoreBefore, hasMoreAfter, isBefore, isAfter, before, after } = action;
@@ -195,6 +197,7 @@ function putBack(action: any) {
     }
     return false;
 }
+const waited = new WeakSet<object>();
 let active = false, listening = false;
 
 const entry = {
@@ -239,7 +242,15 @@ export default definePlugin({
         MESSAGE_DELETE({ channelId, id, mlDeleted }: any) {
             if (!mlDeleted) return onDelete(channelId, id);
             // You cleared it yourself, so it stays out of the chat
-            if (chats.get(channelId)?.delete(id)) Native.hide(id).catch(e => logger.error("Could not hide a message", e));
+            kept.chats.get(channelId)?.delete(id);
+            if (kept.has(channelId)) Native.hide(id).catch(e => logger.error("Could not hide a message", e));
+        },
+        // Reads what belongs in a chat while Discord is still asking for its messages
+        LOAD_MESSAGES({ channelId }: any) {
+            if (channelId && settings.store.inChat) kept.ready(channelId).catch(e => logger.error("Could not read the archive", e));
+        },
+        CHANNEL_SELECT({ channelId }: any) {
+            if (channelId && settings.store.inChat) kept.ready(channelId).catch(e => logger.error("Could not read the archive", e));
         },
         MESSAGE_DELETE_BULK({ channelId, ids }: any) {
             ids?.forEach((id: string) => onDelete(channelId, id));
@@ -252,7 +263,7 @@ export default definePlugin({
             listening = true;
             FluxDispatcher.addInterceptor(putBack);
         }
-        Native.deleted().then(list => list.forEach(index)).catch(e => logger.error("Could not read the archive", e));
+        kept.start().catch(e => logger.error("Could not read the archive", e));
         SettingsPlugin.customEntries.push(entry);
         addPanel({ id: "archive", icon: "archive", name: "Archive", open: () => openFatal("lunar_archive") });
         const prune = () => Native.prune(settings.store.totalImageMb).catch(e => logger.warn("Could not tidy images", e));
@@ -262,7 +273,7 @@ export default definePlugin({
 
     stop() {
         active = false;
-        chats.clear();
+        kept.stop();
         removePanel("archive");
         removeFromArray(SettingsPlugin.customEntries, e => e.key === entry.key);
         clearInterval(pruneTimer);

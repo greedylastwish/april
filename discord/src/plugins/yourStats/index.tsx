@@ -24,6 +24,29 @@ const KEEP = 90;
 const empty = (): Day => ({ messages: 0, words: 0, reactions: 0, voice: 0 });
 const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+/** Days in a row with a message. It's kept apart, because the numbers per day are only kept for so long */
+let streak = { days: 0, last: "" };
+const yesterday = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return dateKey(d);
+};
+function keepStreak() {
+    const today = dateKey(new Date());
+    if (!loaded || streak.last === today) return;
+    streak = { days: streak.last === yesterday() ? streak.days + 1 : 1, last: today };
+    Native.write("streak", streak);
+}
+/** The one the days themselves show */
+function countStreak() {
+    let n = 0, last = "";
+    for (const d = new Date(); ; d.setDate(d.getDate() - 1)) {
+        const key = dateKey(d);
+        if (days[key]?.messages) n++, last ||= key;
+        else if (n || key !== dateKey(new Date())) return { days: n, last };
+    }
+}
+
 let days: Days = {};
 let saving: ReturnType<typeof setTimeout> | undefined;
 let voiceSince = 0;
@@ -75,12 +98,6 @@ function StatsTab() {
     const most = Math.max(1, ...range.map(d => d.messages));
     const sum = (key: keyof Day) => Math.round(range.reduce((n, d) => n + d[key], 0));
 
-    let streak = 0;
-    for (const d = new Date(); ; d.setDate(d.getDate() - 1)) {
-        if (days[dateKey(d)]?.messages) streak++;
-        else if (streak || dateKey(d) !== dateKey(new Date())) break;
-    }
-
     return (
         <SettingsTab>
             <Paragraph>Counted on this PC only. Nothing you write is saved, just the numbers.</Paragraph>
@@ -89,7 +106,7 @@ function StatsTab() {
                     ["Messages today", today.messages],
                     ["Words today", today.words],
                     ["Reactions today", today.reactions],
-                    ["Day streak", streak]
+                    ["Day streak", [dateKey(new Date()), yesterday()].includes(streak.last) ? streak.days : 0]
                 ].map(([label, value]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}
             </div>
             <div className="lunar-stats-chart" role="img" aria-label={`${sum("messages")} messages in the last 14 days`}>
@@ -130,6 +147,7 @@ export default definePlugin({
                 d.messages++;
                 d.words += words;
             });
+            keepStreak();
         },
         MESSAGE_REACTION_ADD({ userId, optimistic }: any) {
             if (!optimistic && userId === AuthenticationStore.getId()) count(d => { d.reactions++; });
@@ -157,6 +175,9 @@ export default definePlugin({
         }
         loaded = true;
         save();
+        const kept = await Native.read("streak").catch(() => null) as typeof streak | null, seen = countStreak();
+        streak = kept?.days && kept.last >= seen.last && kept.days >= seen.days ? kept : seen;
+        if (streak.last) Native.write("streak", streak);
     },
 
     stop() {

@@ -4,10 +4,13 @@
  */
 
 import { onStage } from "@utils/lunarStage";
+import { plugins, startPlugin, stopPlugin } from "@api/PluginManager";
 import { PlainSettings, Settings } from "@api/Settings";
 
 /** Everything a theme, a quick look or a shared look can change */
-const PARTS = ["LunarThemes", "LunarLook", "LunarPersonal", "CursorTrails", "TypingAnimations"];
+const PARTS = ["LunarThemes", "LunarLook", "LunarPersonal", "CursorTrails", "TypingAnimations", "SeasonalDecor"];
+/** These are switched on and off as a whole. The other parts never are */
+const SWITCHED = ["CursorTrails", "TypingAnimations", "SeasonalDecor"];
 const MOST = 20;
 const past: { label: string; before: Record<string, any>; }[] = [];
 let bar: HTMLElement | undefined;
@@ -38,6 +41,10 @@ export function undo() {
             if (key in before) store[key] = before[key];
             else delete store[key];
         }
+        const on = before.enabled === true, p = plugins[plugin];
+        if (!SWITCHED.includes(plugin) || !p || on === (now.enabled === true) && on === !!p.started) continue;
+        store.enabled = on;
+        if (on !== !!p.started) on ? startPlugin(p) : stopPlugin(p);
     }
     if (past.length) show(past[past.length - 1].label, true);
     else hide();
@@ -58,7 +65,7 @@ function show(label: string, again = false) {
     const text = document.createElement("span");
     text.textContent = again ? `Undone. Before that: ${label}` : label;
     const back = document.createElement("button");
-    back.textContent = again ? "Undo that too" : "↩ Undo";
+    back.textContent = again ? "Undo that too" : "Undo";
     back.onclick = undo;
     const keep = document.createElement("button");
     keep.textContent = "Keep it";

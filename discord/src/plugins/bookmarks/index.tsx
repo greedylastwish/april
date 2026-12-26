@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { LunarIcon } from "@components/lunar/icons";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import * as DataStore from "@api/DataStore";
 import { copyToClipboard } from "@utils/clipboard";
@@ -31,7 +32,7 @@ function toggle(message: any) {
         }, ...list].slice(0, MOST);
     }
     save();
-    showToast({ text: had ? "Bookmark removed" : "Bookmarked. Find it under the moon in your server list", variant: "success" });
+    showToast({ text: had ? "Bookmark removed" : "Bookmarked. Find it under the Fatal logo in your server list", variant: "success" });
 }
 
 const menu: NavContextMenuPatchCallback = (children, { message }) => {
@@ -59,9 +60,9 @@ function Panel() {
                 <div key={b.id} className="lunar-item">
                     <button title={b.text} onClick={() => NavigationRouter.transitionTo(b.link)}><b>{b.text}</b><small>{b.folder ? `${b.folder} · ` : ""}{b.who} · {b.where} · {new Date(b.at).toLocaleDateString()}</small></button>
                     <span>
-                        <button className="lunar-x" aria-label="Move to a folder" title="Move to a folder" aria-expanded={moving === b.id} onClick={() => setMoving(moving === b.id ? "" : b.id)}>🗀</button>
-                        <button className="lunar-x" aria-label="Copy the link" title="Copy the link" onClick={() => { copyToClipboard(`https://discord.com${b.link}`); showToast({ text: "Link copied", variant: "success" }); }}>⧉</button>
-                        <button className="lunar-x" aria-label="Remove" title="Remove" onClick={() => { setGone(list); list = list.filter(x => x !== b); save(); refresh(); }}>✕</button>
+                        <button className="lunar-x" aria-label="Move to a folder" title="Move to a folder" aria-expanded={moving === b.id} onClick={() => setMoving(moving === b.id ? "" : b.id)}><LunarIcon name="folder" size={16} /></button>
+                        <button className="lunar-x" aria-label="Copy the link" title="Copy the link" onClick={() => { copyToClipboard(`https://discord.com${b.link}`); showToast({ text: "Link copied", variant: "success" }); }}><LunarIcon name="copy" size={16} /></button>
+                        <button className="lunar-x" aria-label="Remove" title="Remove" onClick={() => { setGone(list); list = list.filter(x => x !== b); save(); refresh(); }}><LunarIcon name="close" size={16} /></button>
                     </span>
                     {moving === b.id && <input className="lunar-input" style={{ gridColumn: "1 / -1" }} autoFocus list="lunar-folders" aria-label="Folder name" placeholder="Folder name, or empty for none" defaultValue={b.folder ?? ""} maxLength={30} onKeyDown={e => { if (e.key !== "Enter") return; b.folder = e.currentTarget.value.trim() || undefined; save(); setMoving(""); }} />}
                 </div>

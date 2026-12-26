@@ -19,6 +19,9 @@ import (
 // all come from the bundle.
 const engine = 1
 
+// exe goes up with every change to this program, so the window knows what it can ask for.
+const exe = 2
+
 // bundle is everything that updates: dist (Discord's half) and ui (this window). One is
 // built into the exe. Newer ones are downloaded to Fatal's folder, so the exe stays the same file.
 type bundle struct {
@@ -26,6 +29,8 @@ type bundle struct {
 	version, discord string
 	thumbs           func() small
 	blurry           func() map[string]bool
+	picture          func() map[string]string // the background of each theme
+	moving           func() map[string]string // what a preview is called on its site, when a number isn't enough
 	close            func() error
 }
 
@@ -81,6 +86,24 @@ func open(from fs.FS) (*bundle, error) {
 			names[n] = true
 		}
 		return names
+	})
+	b.picture = sync.OnceValue(func() map[string]string {
+		var c struct{ Themes []struct{ ID, P string } }
+		json.Unmarshal(b.file("ui/discord.json"), &c)
+		all := make(map[string]string, len(c.Themes))
+		for _, t := range c.Themes {
+			all[t.ID] = t.P
+		}
+		return all
+	})
+	b.moving = sync.OnceValue(func() map[string]string {
+		all := map[string]string{}
+		for _, line := range strings.Fields(string(b.file("ui/moving.txt"))) {
+			if id, at, ok := strings.Cut(line, "/"); ok {
+				all[id] = at
+			}
+		}
+		return all
 	})
 	return b, nil
 }

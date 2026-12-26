@@ -106,7 +106,7 @@ function apply() {
     setVar("--lunar-c", running && c || (currentTheme()?.accent[2] ?? null));
     set("--lunar-stops", all.length > 2 ? all.join(", ") : null);
     set("--lunar-on", textOn(a, b));
-    setVar("--lu-on" as any, running ? textOn(a) : null);
+    setVar("--lu-on", running ? textOn(a) : null);
     set("--lunar-solid-a", solid(a));
     set("--lunar-solid-b", solid(b));
     set("--lunar-edge-style", style(edge === "theme" ? currentTheme()?.edge ?? "run" : edge as string));

@@ -11,6 +11,7 @@ import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useReducer, useState } from "@webpack/common";
 
 import { enhance, type Playing } from "./enhance";
+import { onClose } from "./later";
 import { BLURRY, byId, linkOf, smallOf, OWN, type Theme } from "./themes";
 
 const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof import("./native")>;
@@ -149,6 +150,16 @@ const readyThumbs = () => ready ??= Native.listThumbs().then(names => {
     }
     listeners.forEach(l => l());
 }).catch(() => { });
+/** Closes the previews nobody looked at for the longest. All of these can be read again from this PC */
+function letGo(most: number, keep: string[] = []) {
+    for (const [old, link] of thumbs) {
+        if (thumbs.size <= most) break;
+        if (!link || keep.includes(old) || !packed.has(old) && !(old.startsWith("file:") && smallOf(old.slice(5)))) continue;
+        thumbs.delete(old);
+        setTimeout(() => URL.revokeObjectURL(link), 8000);
+    }
+}
+onClose(() => letGo(12));
 async function readWanted() {
     asking = undefined;
     const ids = [...wanted].slice(0, 24);
@@ -159,12 +170,7 @@ async function readWanted() {
         if (data) thumbs.set(id, URL.createObjectURL(new Blob([data as BlobPart], { type: "image/webp" })));
         else packed.delete(id);
     });
-    for (const [old, link] of thumbs) {
-        if (thumbs.size <= MOST) break;
-        if (!packed.has(old) && !old.startsWith("file:zc") && !old.startsWith("file:wh") || ids.includes(old)) continue;
-        thumbs.delete(old);
-        if (link) setTimeout(() => URL.revokeObjectURL(link), 8000);
-    }
+    letGo(MOST, ids);
     listeners.forEach(l => l());
     if (wanted.size) asking ??= setTimeout(readWanted);
 }
@@ -180,7 +186,11 @@ async function fetchFar() {
         fetching++;
         void Native.smallPicture(name, from).catch(() => null).then(data => {
             fetching--;
-            if (data) thumbs.set(id, URL.createObjectURL(new Blob([data as BlobPart], { type: "image/jpeg" })));
+            if (data) {
+                thumbs.delete(id);
+                thumbs.set(id, URL.createObjectURL(new Blob([data as BlobPart], { type: "image/jpeg" })));
+                letGo(MOST, [id]);
+            }
             else setTimeout(() => thumbs.get(id) === null && thumbs.delete(id), 30_000);
             listeners.forEach(l => l());
             fetchFar();
@@ -456,7 +466,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
         tuneWall(store);
         if (isVideo(own)) poster(art);
         if (store.enhance !== false && !hasFlag("soft"))
-            enhance(file!.file, file!.url, !calm()).then(sharp => {
+            enhance(file!.file, file!.url, !calm(), own.id).then(sharp => {
                 if (!sharp) return;
                 if (id !== turn || !art.isConnected) return sharp.stop();
                 playing = sharp;

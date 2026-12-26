@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"path/filepath"
@@ -43,25 +45,64 @@ func compare(a, b string) int {
 	return 0
 }
 
-var web = &http.Client{Timeout: 5 * time.Minute, CheckRedirect: func(r *http.Request, via []*http.Request) error {
+// A slow download may take as long as it needs. fetch and preview stop it when nothing arrives any more.
+var web = &http.Client{Transport: &http.Transport{
+	Proxy:                 http.ProxyFromEnvironment,
+	DialContext:           (&net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+	TLSHandshakeTimeout:   20 * time.Second,
+	ResponseHeaderTimeout: 40 * time.Second,
+	IdleConnTimeout:       90 * time.Second,
+	ForceAttemptHTTP2:     true,
+}, CheckRedirect: func(r *http.Request, via []*http.Request) error {
 	if r.URL.Scheme != "https" || len(via) > 9 {
 		return errors.New("that address isn't safe")
 	}
 	return nil
 }}
 
+// quiet is how long a download may go without a single byte
+var quiet = 45 * time.Second
+
+// awake pushes the deadline back whenever something arrives
+type awake struct {
+	io.Reader
+	alarm *time.Timer
+}
+
+func (a awake) Read(p []byte) (int, error) {
+	n, err := a.Reader.Read(p)
+	if n > 0 {
+		a.alarm.Reset(quiet)
+	}
+	return n, err
+}
+
 func fetch(addr string, most int64) ([]byte, error) {
-	r, err := web.Get(addr)
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()
+	alarm := time.AfterFunc(quiet, stop)
+	defer alarm.Stop()
+	q, err := http.NewRequestWithContext(ctx, "GET", addr, nil)
+	if err != nil {
+		return nil, err
+	}
+	r, err := web.Do(q)
 	if err != nil {
 		return nil, errors.New("Couldn't reach GitHub. Check your internet and try again")
 	}
 	defer r.Body.Close()
-	if r.StatusCode != 200 {
+	switch {
+	case r.StatusCode == 200:
+	case r.StatusCode == 404:
 		return nil, errors.New("There's no release on GitHub yet")
+	case r.StatusCode == 403 || r.StatusCode == 429:
+		return nil, errors.New("GitHub is getting too many requests right now. Try again in a few minutes")
+	default:
+		return nil, errors.New("GitHub has a problem right now (" + strconv.Itoa(r.StatusCode) + "). Try again later")
 	}
-	b, err := io.ReadAll(io.LimitReader(r.Body, most+1))
+	b, err := io.ReadAll(io.LimitReader(awake{r.Body, alarm}, most+1))
 	if err != nil {
-		return nil, errors.New("Couldn't reach GitHub. Check your internet and try again")
+		return nil, errors.New("The download stopped halfway. Check your internet and try again")
 	}
 	if int64(len(b)) > most {
 		return nil, errors.New("That download is far too big")
@@ -96,28 +137,40 @@ func (l *launcher) check() error {
 	return nil
 }
 
+// wait is the pause before a download that didn't match is tried again
+var wait = 3 * time.Second
+
 // fetchUpdate downloads the new bundle and switches to it, then puts its Discord half in
 // Discord if Fatal is there. This exe isn't touched.
 func (l *launcher) fetchUpdate() error {
-	u := l.newer()
-	if u == nil {
-		return errors.New("You already have the newest Fatal")
-	}
-	if u.Needs > engine {
-		return errors.New("This one is too big a change for your Fatal.exe. Download it again from GitHub, just this once")
-	}
 	base, err := url.Parse(l.source)
 	if err != nil {
 		return err
 	}
-	l.say("Downloading Fatal %s", u.Version)
-	b, err := fetch(base.ResolveReference(&url.URL{Path: u.File}).String(), 200<<20)
-	if err != nil {
-		return err
-	}
-	sum := sha256.Sum256(b)
-	if !strings.EqualFold(hex.EncodeToString(sum[:]), u.Sum) {
-		return errors.New("The download is damaged or isn't the real one, so it wasn't used")
+	var u *release
+	var b []byte
+	// The file is always the newest one. If a release comes out in between, look again and take that one
+	for try := 0; ; try++ {
+		if err := l.check(); err != nil {
+			return err
+		}
+		if u = l.newer(); u == nil {
+			return errors.New("You already have the newest Fatal")
+		}
+		if u.Needs > engine {
+			return errors.New("This one is too big a change for your Fatal.exe. Download it again from GitHub, just this once")
+		}
+		l.say("Downloading Fatal %s", u.Version)
+		if b, err = fetch(base.ResolveReference(&url.URL{Path: u.File}).String(), 200<<20); err != nil {
+			return err
+		}
+		if sum := sha256.Sum256(b); strings.EqualFold(hex.EncodeToString(sum[:]), u.Sum) {
+			break
+		}
+		if try == 2 {
+			return errors.New("The download is damaged or isn't the real one, so it wasn't used")
+		}
+		time.Sleep(wait)
 	}
 	if err := l.keep(u, b); err != nil {
 		return err

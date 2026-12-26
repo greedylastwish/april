@@ -29,6 +29,8 @@ export const giveFinder = (f: typeof find) => void (find = f);
 
 let page = "vencord_main";
 let close: (() => void) | undefined;
+/** Looks whether Discord really showed the window. Closing it again before that is fine */
+let check: ReturnType<typeof setTimeout> | undefined;
 const watching = new Set<() => void>();
 export const isOpen = () => !!close;
 export const shutFatal = () => close?.();
@@ -66,6 +68,7 @@ function Window({ shut }: { shut(): void; }) {
         document.addEventListener("keydown", key);
         return () => {
             clearTimeout(focus);
+            clearTimeout(check);
             close = undefined;
             // The long list of themes isn't needed until next time
             setTimeout(() => { if (!close) closeRows(); }, 1200);
@@ -124,7 +127,8 @@ export function openFatal(to = "vencord_main") {
     } catch {
         return alone();
     }
-    setTimeout(() => {
+    clearTimeout(check);
+    check = setTimeout(() => {
         const at = document.querySelector(".fatal-window")?.getBoundingClientRect();
         if (at && at.width > innerWidth * 0.5) return;
         close?.();

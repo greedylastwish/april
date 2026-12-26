@@ -1,6 +1,6 @@
 # Fatal
 
-A Discord mod for Windows with its own launcher: 739 themes, a full look editor, message history and a set of small tools. It's a fork of [Vencord](https://github.com/Vendicated/Vencord).
+A Discord mod for Windows with its own launcher: thousands of themes, a full look editor, message history and a set of small tools. It's a fork of [Vencord](https://github.com/Vendicated/Vencord).
 
 ## Install
 
@@ -17,7 +17,7 @@ To remove it, open `Fatal.exe` and press **Uninstall**. Your settings stay on yo
 ## What's in it
 
 - **Themes**: still and moving backgrounds, filtered by color, type, anime or game, and genre. You can add your own.
-- **Personalize**: fonts, corners, outlines, icons, pointers, layouts and 28 whole looks.
+- **Personalize**: fonts, corners, outlines, icons, pointers, layouts and whole looks to start from.
 - **Plugins**: everything starts switched off.
 - **Archive**: deleted and edited messages, kept only on your PC.
 - **Tools**: notes, focus timer, reminders, countdowns and more.
@@ -32,7 +32,7 @@ To remove it, open `Fatal.exe` and press **Uninstall**. Your settings stay on yo
 ## Build
 
 ```sh
-npm install -g esbuild
+npm install -g esbuild@0.28.2
 ./build.sh
 ```
 

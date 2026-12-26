@@ -55,7 +55,7 @@ func TestUpdate(t *testing.T) {
 			w.WriteHeader(404)
 		}
 	}))
-	web = srv.Client()
+	web, wait = srv.Client(), 0
 	d := t.TempDir()
 	mk := func() *launcher {
 		current.Store(nil)

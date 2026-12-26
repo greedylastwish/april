@@ -14,11 +14,11 @@ const LINE: Record<string, string> = {
     gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 3.500v2.500M12 18v2.500M3.5 12H6M18 12h2.500M6 6l1.8 1.800M16.2 16.2 18 18M18 6l-1.8 1.800M7.8 16.2 6 18", palette: "M12 3.500a8.5 8.5 0 0 0 0 17c1.5 0 2-1 1.5-2.2-.6-1.5.3-2.8 2-2.800h2A3 3 0 0 0 20.5 12c0-5-4-8.5-8.5-8.500ZM8 11.500v.1M11 7.800v.1M15.5 8.500v.1",
     check: "m5 12.5 4.5 4.500L19 7.5", broom: "M19 4l-7.5 7.500M8.5 10.500l5 5L11 20H4c2-2 2-4 2-6.500ZM8 20c.5-1.5.8-2.5.8-4", target: "M12 3.500a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 12v.1", bell: "M6 17v-6a6 6 0 0 1 12 0v6l1.5 1h-15ZM10 21h4",
     puzzle: "M5 8h4a2.5 2.5 0 1 1 5 0h5v4.500a2.5 2.5 0 1 0 0 5V20H5Z", code: "m8.5 7-5 5 5 5M15.5 7l5 5-5 5", link: "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.300l-1.2 1.200M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1.2-1.2", star: "m12 4 2.5 5.2 5.7.7-4.2 3.9 1.1 5.7-5.1-2.8-5.1 2.800L8 13.8 3.8 9.900l5.7-.7Z",
+    folder: "M4 6h5.500l2 2.500H20V19H4Z", copy: "M9 9h11v11H9ZM15 9V4H4v11h5",
     calm: "M4 9c2.7-3 5.3-3 8 0s5.3 3 8 0M4 15c2.7-3 5.3-3 8 0s5.3 3 8 0", refresh: "M19.5 12a7.5 7.5 0 1 1-2.2-5.300L20 9M20 4v5h-5", sparkle: "M12 4c.6 4.8 3.2 7.4 8 8-4.8.6-7.4 3.2-8 8-.6-4.8-3.2-7.4-8-8 4.8-.6 7.4-3.2 8-8Z", paw: "M12 12c2.5 0 5 2.8 4.7 5-.3 2-2 1.8-3.2 1.500a6 6 0 0 0-3 0c-1.2.3-2.9.5-3.2-1.5-.3-2.2 2.2-5 4.7-5ZM5.5 10.500v.1M9.3 6.500v.1M14.7 6.500v.1M18.5 10.500v.1",
     moon: "M19.5 14.500A8 8 0 1 1 9.5 4.500a6.5 6.5 0 0 0 10 10Z", trash: "M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13", close: "M6 6l12 12M18 6 6 18", back: "M19 12H5M11 6l-6 6 6 6", undo: "M8 5 4 9l4 4M4 9h9.500a5.5 5.5 0 0 1 0 11H9", warn: "M12 4 21 19.500H3ZM12 10v4.500M12 17v.1"
 };
 for (const k in LINE) LINE[k] = LINE[k].replace(/(\.\d)00\b/g, "$1");
-export const hasIcon = (name: string) => !!LINE[name];
 /** Names not in the set are shown as text, so a plugin can still bring its own */
 export const LunarIcon = ({ name, size = 20 }: { name: string; size?: number; }) => LINE[name]
     ? <svg className="lunar-icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LINE[name]} /></svg>

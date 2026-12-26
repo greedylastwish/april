@@ -51,10 +51,11 @@
 .lunar-tag-add { background: none; box-shadow: inset 0 0 0 1px var(--lu-line); color: var(--text-muted); } .lunar-tag-new { all: unset; box-sizing: border-box; width: 112px; height: 25px; padding: 0 9px; border-radius: calc(9px * var(--lunar-k, 1)); font-size: 12px; box-shadow: inset 0 0 0 2px var(--lunar-a); }
 .lunar-browse { container-type: inline-size; } .lunar-browse > div { min-width: 0; }
 .vc-settings-tab { container: fatal / inline-size; }
-.lunar-browse:not([data-alone]) { display: flex; flex-direction: column-reverse; gap: 4px; } .lunar-browse > div { width: 100%; }
-/* Narrow windows get it flat across the top, wide ones beside the search and the list */
+.lunar-browse:not([data-alone]) { display: flex; flex-direction: column; gap: 4px; } .lunar-browse:not([data-alone]) > div { display: contents; }
+.lunar-browse > aside { order: 1; } .lunar-browse > div > :is(.lunar-shelf, .lunar-empty) { order: 2; }
+/* Narrow windows get it flat between the search and the list, wide ones beside both */
 .lunar-look-at { margin-top: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-content: start; } .lunar-look-at > * { grid-column: 2; } .lunar-look-at > figure:first-child { grid-column: 1; grid-row: 1 / span 7; }
-@container fatal (min-width: 860px) { .lunar-browse:not([data-alone]) { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 18px; align-items: start; container-type: normal; } .lunar-look-at { display: grid; grid-template-columns: minmax(0, 1fr); position: sticky; top: 10px; max-height: calc(100vh - 96px); overflow: auto; scrollbar-width: none; } .lunar-look-at > *, .lunar-look-at > figure:first-child { grid-column: 1; grid-row: auto; } }
+@container fatal (min-width: 860px) { .lunar-browse:not([data-alone]) > div { display: block; } .lunar-browse:not([data-alone]) { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 18px; align-items: start; container-type: normal; } .lunar-look-at { display: grid; grid-template-columns: minmax(0, 1fr); position: sticky; top: 10px; max-height: calc(100vh - 96px); overflow: auto; scrollbar-width: none; } .lunar-look-at > *, .lunar-look-at > figure:first-child { grid-column: 1; grid-row: auto; } }
 .lunar-shelf { position: relative; contain: layout style; } .lunar-shelf > div { position: absolute; inset: 0 0 auto; display: grid; gap: 12px; will-change: transform; }
 .lunar-pic { position: relative; display: flex; min-width: 0; }
 .lunar-pic > button:first-child { all: unset; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; min-width: 0; cursor: pointer; }

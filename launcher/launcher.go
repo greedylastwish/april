@@ -33,6 +33,8 @@ type launcher struct {
 	clients map[chan string]bool
 	left    time.Time // when the last window went away
 	update  *release
+
+	saving sync.Mutex // guards launcher.json
 }
 
 type object = map[string]any
@@ -101,6 +103,17 @@ func readObject(path string) object {
 func (l *launcher) settingsFile() string { return filepath.Join(l.data, "settings", "settings.json") }
 func (l *launcher) prefs() object        { return readObject(filepath.Join(l.data, "launcher.json")) }
 func (l *launcher) prefer(k string, v any) error {
+	l.saving.Lock()
+	defer l.saving.Unlock()
+	file := filepath.Join(l.data, "launcher.json")
+	if b, err := os.ReadFile(file); err == nil && !json.Valid(b) {
+		// Never write over something that can't be read
+		old := "launcher damaged " + time.Now().Format("2006-01-02 15-04-05") + ".json"
+		if err := os.Rename(file, filepath.Join(l.data, old)); err != nil {
+			return errors.New("Your favorites file is damaged and couldn't be set aside")
+		}
+		l.say("Your favorites file was damaged. The old one is kept as %s", old)
+	}
 	p := l.prefs()
 	p[k] = v
 	b, err := json.MarshalIndent(p, "", "  ")
@@ -110,7 +123,7 @@ func (l *launcher) prefer(k string, v any) error {
 	if err := os.MkdirAll(l.data, 0o755); err != nil {
 		return err
 	}
-	return replace(filepath.Join(l.data, "launcher.json"), b)
+	return replace(file, b)
 }
 
 var kinds = map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm"}
@@ -210,13 +223,13 @@ func (l *launcher) state() object {
 	look, _ := plugins["LunarThemes"].(object)
 	have := l.installed()
 	s := object{
-		"launcher": files().version, "update": l.newer(),
+		"exe": exe, "launcher": files().version, "update": l.newer(),
 		"version": files().discord, "installed": have, "older": have != "" && compare(have, files().discord) > 0,
 		"fresh": have == "", "off": set["lunarStart"] == "off" || !exists(l.settingsFile()), "status": "nodiscord", "discord": "",
 		"running": running("discord"), "memory": memory("discord"),
 		"theme": look["theme"], "backdrop": look["backdrop"], "plugins": on,
 		"archive": size(filepath.Join(l.data, "archive")), "disk": size(l.data),
-		"pictures": l.pictures(), "backups": l.backups(), "data": l.data, "look": l.prefs()["look"], "sets": l.prefs()["sets"], "stars": l.prefs()["stars"], "own": look["own"],
+		"previews": size(filepath.Join(l.data, "previews")) + l.spare(false), "pictures": l.pictures(), "backups": l.backups(), "data": l.data, "look": l.prefs()["look"], "sets": l.prefs()["sets"], "stars": l.prefs()["stars"], "own": look["own"],
 		"music": musicLeft(), "musicOpen": running("spotify"), "tune": l.tune(look),
 	}
 	if d, err := l.target(); err == nil {
@@ -411,6 +424,12 @@ func (l *launcher) do(name string, r request) (string, error) {
 			return "", errors.New("That couldn't be saved")
 		}
 		return "", l.prefer(r.What, r.Value)
+	case "clear":
+		n := l.spare(true) + size(filepath.Join(l.data, "previews"))
+		if err := os.RemoveAll(filepath.Join(l.data, "previews")); err != nil {
+			return "", errors.New("Some of them are in use. Close Discord and try again")
+		}
+		return fmt.Sprintf("Freed %d MB", n>>20), nil
 	case "look":
 		return "", l.prefer("look", r.Name)
 	case "shortcut":
@@ -563,8 +582,48 @@ func (l *launcher) backup() (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	name := "Fatal " + time.Now().Format("2006-01-02 15-04-05") + ".zip"
-	return name, replace(filepath.Join(dir, name), b.Bytes())
+	at := "Fatal " + time.Now().Format("2006-01-02 15-04-05")
+	name := at + ".zip"
+	for i := 2; exists(filepath.Join(dir, name)); i++ {
+		name = fmt.Sprintf("%s (%d).zip", at, i)
+	}
+	if err := replace(filepath.Join(dir, name), b.Bytes()); err != nil {
+		return "", err
+	}
+	// The newest ones are enough. Only what this function made is ever removed
+	for i, old := range l.backups() {
+		if i >= mostBackups && old.Name != name && ownBackup.MatchString(old.Name) {
+			os.Remove(filepath.Join(dir, old.Name))
+		}
+	}
+	return name, nil
+}
+
+const mostBackups = 30
+
+var ownBackup = regexp.MustCompile(`^Fatal \d{4}-\d\d-\d\d \d\d-\d\d-\d\d(?: \(\d+\))?\.zip$`)
+
+// spare is how much the downloaded theme backgrounds take that aren't in use, and removes them if asked.
+// Discord gets one again when its theme is picked. Pictures someone added themselves are never counted.
+func (l *launcher) spare(remove bool) (n int64) {
+	all, _ := readObject(l.settingsFile())["plugins"].(object)
+	look, _ := all["LunarThemes"].(object)
+	b, _ := json.Marshal(look) // the theme in use, and any picture chosen for one
+	theme, _ := look["theme"].(string)
+	keep := string(b) + files().picture()[theme]
+	dir := filepath.Join(l.data, "backgrounds", "downloads")
+	found, _ := os.ReadDir(dir)
+	for _, f := range found {
+		name := strings.TrimSuffix(f.Name(), filepath.Ext(f.Name()))
+		i, err := f.Info()
+		if err != nil || !previewName.MatchString(name) || strings.Contains(keep, name) {
+			continue
+		}
+		if !remove || os.Remove(filepath.Join(dir, f.Name())) == nil {
+			n += i.Size()
+		}
+	}
+	return
 }
 
 func (l *launcher) restore(name string) error {
@@ -601,6 +660,16 @@ func (l *launcher) restore(name string) error {
 			return errors.New("That backup is damaged")
 		}
 		files = append(files, out{path, b})
+	}
+	if len(files) == 0 {
+		return errors.New("That backup is empty")
+	}
+	if exists(l.settingsFile()) { // so this can be taken back too
+		now, err := l.backup()
+		if err != nil {
+			return errors.New("Your current settings couldn't be backed up, so nothing was changed")
+		}
+		l.say("Your settings from before are saved as %s", now)
 	}
 	for _, f := range files {
 		if err := os.MkdirAll(filepath.Dir(f.path), 0o755); err != nil {
@@ -696,7 +765,31 @@ func (l *launcher) load() {
 	l.newest()
 }
 
+// already shows the window of a Fatal that's still open, instead of starting a second one next to it.
+func (l *launcher) already() bool {
+	b, err := os.ReadFile(l.openFile())
+	host, key, ok := strings.Cut(strings.TrimSpace(string(b)), " ")
+	if err != nil || !ok || !strings.HasPrefix(host, "127.0.0.1:") {
+		return false
+	}
+	r, err := http.NewRequest("GET", "http://"+host+"/open", nil)
+	if err != nil {
+		return false
+	}
+	r.AddCookie(&http.Cookie{Name: "lunar", Value: key})
+	a, err := (&http.Client{Timeout: 2 * time.Second}).Do(r)
+	if err != nil {
+		return false
+	}
+	a.Body.Close()
+	return a.StatusCode == http.StatusNoContent && openWindow("http://"+host+"/?k="+key) == nil
+}
+func (l *launcher) openFile() string { return filepath.Join(l.data, "open.txt") }
+
 func (l *launcher) run() error {
+	if l.already() {
+		return nil
+	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -713,10 +806,13 @@ func (l *launcher) run() error {
 		}
 	}
 	go func() {
-		for told := ""; ; time.Sleep(30 * time.Minute) {
-			if l.check() != nil {
+		pause := time.Minute
+		for told := ""; ; time.Sleep(pause) {
+			if l.check() != nil { // offline, most likely: look again soon
+				pause = min(pause*2, 30*time.Minute)
 				continue
 			}
+			pause = 30 * time.Minute
 			if u := l.newer(); u != nil && u.Version != told {
 				told = u.Version
 				l.say("Your launcher is outdated. Fatal %s is out", u.Version)
@@ -724,6 +820,10 @@ func (l *launcher) run() error {
 		}
 	}()
 	go http.Serve(ln, l)
+	if os.MkdirAll(l.data, 0o755) == nil {
+		os.WriteFile(l.openFile(), []byte(l.host+" "+l.key), 0o600)
+		defer os.Remove(l.openFile())
+	}
 	if err := openWindow("http://" + l.host + "/?k=" + l.key); err != nil {
 		return err
 	}
@@ -780,6 +880,11 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(l.state())
 	case p == "/health":
 		reply(l.health())
+	case p == "/open": // another Fatal.exe asks if this one is still here
+		l.mu.Lock()
+		l.left = time.Now().Add(20 * time.Second) // time for its window to open
+		l.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
 	case p == "/events":
 		l.events(w, r)
 	case strings.HasPrefix(p, "/thumb/"):
@@ -790,7 +895,7 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if b := l.preview(r.Context(), strings.TrimPrefix(p, "/thumb/")); b != nil {
-			head.Set("Content-Type", "image/jpeg")
+			head.Set("Content-Type", http.DetectContentType(b))
 			head.Set("Cache-Control", "max-age=86400")
 			w.Write(b)
 			return
@@ -804,12 +909,14 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		http.NotFound(w, r)
 	case strings.HasPrefix(p, "/do/") && r.Method == http.MethodPost && r.Header.Get("Origin") == "http://"+l.host:
-		if !l.busy.TryLock() {
-			reply(object{"error": "Still working on the last thing"})
-			return
-		}
-		defer l.busy.Unlock()
 		name := strings.TrimPrefix(p, "/do/")
+		if name != "keep" && name != "look" { // favorites save right away, whatever else is going on
+			if !l.busy.TryLock() {
+				reply(object{"error": "Still working on the last thing"})
+				return
+			}
+			defer l.busy.Unlock()
+		}
 		var q request
 		if name == "upload" {
 			q.Name, q.file = r.URL.Query().Get("name"), r.Body

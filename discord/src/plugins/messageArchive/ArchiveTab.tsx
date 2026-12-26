@@ -11,6 +11,7 @@ import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { PluginNative } from "@utils/types";
 import { Alerts, NavigationRouter, Select, TextInput, useEffect, useState } from "@webpack/common";
 
+import { forget } from "./kept";
 import type { ArchiveEntry } from "./native";
 
 const Native = VencordNative.pluginHelpers.MessageArchive as PluginNative<typeof import("./native")>;
@@ -107,7 +108,7 @@ function ArchiveTab() {
                         body: "This deletes every saved message and image. It can't be undone.",
                         confirmText: "Delete everything",
                         cancelText: "Cancel",
-                        onConfirm: () => Native.remove(null).then(() => refresh(v => v + 1))
+                        onConfirm: () => forget().then(() => refresh(v => v + 1))
                     })}
                 >
                     Clear archive
@@ -117,7 +118,7 @@ function ArchiveTab() {
                 <Paragraph>{query || kind ? "Nothing matches." : "Nothing here yet. Deleted and edited messages will show up here."}</Paragraph>
             )}
             {result?.entries.map(e => (
-                <Entry key={e.id + e.time} entry={e} onRemove={() => Native.remove(e.id, e.time).then(() => refresh(v => v + 1))} />
+                <Entry key={e.id + e.time} entry={e} onRemove={() => forget(e).then(() => refresh(v => v + 1))} />
             ))}
             {result && result.total > result.entries.length && (
                 <Button size="small" variant="secondary" onClick={() => setLimit(l => l + 50)}>

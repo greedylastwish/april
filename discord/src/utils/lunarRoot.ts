@@ -64,7 +64,7 @@ export function whenPlain(f: (on: boolean) => void) {
 }
 
 /** Sets a CSS variable everywhere. Pass null to remove it */
-export function setVar(name: `--lunar-${string}`, value: string | null) {
+export function setVar(name: `--lunar-${string}` | `--lu-${string}`, value: string | null) {
     if ((vars.get(name) ?? null) === value) return;
     value === null ? vars.delete(name) : vars.set(name, value);
     if (waiting) return;

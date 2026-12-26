@@ -207,9 +207,9 @@ function resetPage(section: string) {
 }
 /** Puts every choice made here back to how a new copy of Fatal starts. The theme stays */
 function resetAll() {
-    const back = (plugin: string, keys?: string[]) => { const store = Settings.plugins[plugin] as any, def = (plugins[plugin].settings?.def ?? {}) as any; for (const k of keys ?? Object.keys(def)) if (def[k] && def[k].type !== undefined) store[k] = structuredClone(usual(def[k])); };
-    back("LunarPersonal");
-    back("LunarThemes", ["frame", "frameSpeed", "frameWidth", "lineAlpha", "lineColors", "boxColors", "textColor", "quietColor", "linkColor", "clear"]);
+    const back = (plugin: string, keys?: string[]) => { const store = Settings.plugins[plugin] as any, def = (plugins[plugin].settings?.def ?? {}) as any; for (const k of keys ?? Object.keys(def)) if (def[k] && usual(def[k]) !== undefined) store[k] = structuredClone(usual(def[k])); };
+    for (const name of ["LunarPersonal", "LunarLook", "LoudPings"]) if (plugins[name]) back(name);
+    back("LunarThemes", ["frame", "frameSpeed", "frameWidth", "lineAlpha", "lineColors", "boxColors", "textColor", "quietColor", "linkColor", "clear", "layout", "drift", "trim", "fonts"]);
     for (const name of ["CursorTrails", "TypingAnimations", "SeasonalDecor"]) { Settings.plugins[name].enabled = false; if (plugins[name].started) stopPlugin(plugins[name]); }
 }
 

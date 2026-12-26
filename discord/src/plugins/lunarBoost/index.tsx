@@ -39,6 +39,8 @@ interface Hint {
     text: string;
     active(): boolean;
     fix(): void;
+    /** What the button says. Without one, it turns something off that needs a restart */
+    button?: string;
 }
 
 const turnOff = (plugin: string) => ({
@@ -47,7 +49,7 @@ const turnOff = (plugin: string) => ({
 });
 
 const HINTS: Hint[] = [
-    { title: "Hardware acceleration is off", text: "Your processor draws everything, which makes any animation choppy. Turn it on in Discord's Advanced settings.", active: () => !graphicsOn, fix: () => { SettingsRouter.openUserSettings("advanced_panel"); } },
+    { title: "Hardware acceleration is off", text: "Your processor draws everything, which makes any animation choppy. Turn it on in Discord's Advanced settings.", active: () => !graphicsOn, button: "Open that setting", fix: () => { SettingsRouter.openUserSettings("advanced_panel"); } },
     { title: "Window transparency is on", text: "Stops Windows pausing Discord when another window covers it.", active: () => Settings.transparent, fix: () => { Settings.transparent = false; } },
     { title: "FixImagesQuality is on", text: "Loads bigger copies of images in chat.", ...turnOff("FixImagesQuality") }
 ];
@@ -106,11 +108,12 @@ function Usage() {
                         variant="secondary"
                         onClick={() => {
                             h.fix();
+                            if (h.button) return;
                             setFixed(f => [...f, h.title]);
                             setNote("Restart Discord to finish turning that off");
                         }}
                     >
-                        Turn off
+                        {h.button ?? "Turn off"}
                     </Button>
                 </div>
             ))}
@@ -171,11 +174,12 @@ function lookDeeper(what: "work" | "memory") {
     }).catch(() => { delete deep[key]; });
 }
 const onPress = () => {
+    pressedSomething();
+    if (!speedTimer) return;
     lookDeeper("work");
     keepOpening();
     pressed = performance.now();
     opening = [];
-    pressedSomething();
 };
 /** The slowest things you opened, so the report shows what each one spent its time on */
 function keepOpening() {
@@ -251,6 +255,12 @@ const settings = definePluginSettings({
         description: "Turn off blur and shadows, which helps weaker graphics cards",
         default: false,
         onChange: () => updateClasses()
+    },
+    measure: {
+        type: OptionType.BOOLEAN,
+        description: "Measure what's slow and keep it in speed-report.json on this PC. Only useful while tracking down lag, and it costs a little speed itself",
+        default: false,
+        onChange: () => watchSpeed()
     },
     trimMessages: {
         type: OptionType.BOOLEAN,
@@ -333,8 +343,8 @@ const TOUCHES = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
 let memory: { time: string; before: number; after: number; parts: Record<string, number>; }[] = [];
 async function tidy() {
     const now = performance.now();
-    if (now - startedAt > 90_000 && now - touched > 4000 && !document.hidden) void lookAt(hasFlag("fatal-open") ? "fatal" : hasFlag("settings-open") ? "settings" : "chat");
-    if (now - touched > 6000) lookDeeper("memory");
+    if (speedTimer && now - startedAt > 90_000 && now - touched > 4000 && !document.hidden) void lookAt(hasFlag("fatal-open") ? "fatal" : hasFlag("settings-open") ? "settings" : "chat");
+    if (speedTimer && now - touched > 6000) lookDeeper("memory");
     if (!settings.store.freeMemory || document.hidden || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
     const fresh = now - startedAt < 180_000;
     if (tidied && now - tidied < (fresh ? 60_000 : 300_000)) return;
@@ -357,6 +367,28 @@ function onVisibility() {
         free();
         repeatTimer = setInterval(free, 10 * 60_000);
     }, 60_000);
+}
+
+/** Measuring costs a little itself, so none of it runs unless it's switched on */
+function watchSpeed() {
+    watcher?.disconnect();
+    causeWatcher?.disconnect();
+    clearInterval(speedTimer);
+    speedTimer = undefined;
+    if (!settings.store.measure) return;
+    try {
+        watcher = new PerformanceObserver(list => {
+            for (const { duration } of list.getEntries()) {
+                slow.times++;
+                slow.total += Math.round(duration);
+                slow.worst = Math.max(slow.worst, Math.round(duration));
+            }
+        });
+        watcher.observe({ entryTypes: ["longtask"] });
+        causeWatcher = new PerformanceObserver(onSlowFrames);
+        causeWatcher.observe({ type: "long-animation-frame" } as any);
+    } catch { /* Not every version has it */ }
+    speedTimer = setInterval(measure, 60_000);
 }
 
 function setInCall(channelId: string | null | undefined) {
@@ -395,19 +427,7 @@ export default definePlugin({
         updateClasses();
         onVisibility();
 
-        try {
-            watcher = new PerformanceObserver(list => {
-                for (const { duration } of list.getEntries()) {
-                    slow.times++;
-                    slow.total += Math.round(duration);
-                    slow.worst = Math.max(slow.worst, Math.round(duration));
-                }
-            });
-            watcher.observe({ entryTypes: ["longtask"] });
-            causeWatcher = new PerformanceObserver(onSlowFrames);
-            causeWatcher.observe({ type: "long-animation-frame" } as any);
-        } catch { /* Not every version has it */ }
-        speedTimer = setInterval(measure, 60_000);
+        watchSpeed();
         startedAt = performance.now();
         window.addEventListener("pointerdown", onPress, { capture: true, passive: true });
         window.addEventListener("keydown", onKey, { capture: true, passive: true });
@@ -426,6 +446,7 @@ export default definePlugin({
         watcher?.disconnect();
         causeWatcher?.disconnect();
         clearInterval(speedTimer);
+        speedTimer = undefined;
         clearInterval(tidyTimer);
         clearTimeout(warmTimer);
         stopWarming();

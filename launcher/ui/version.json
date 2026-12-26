@@ -1,9 +1,19 @@
 {
-  "version": "12.15.0",
-  "discord": "9.14.0",
+  "version": "12.16.0",
+  "discord": "9.15.0",
   "notes": [
-    "178 new themes from Pinterest, for the series that were still short",
-    "595 of the 605 anime, games and shows now have at least 10 themes",
-    "Recently added only shows what this update brought"
+    "A full check of everything, and more than 40 problems fixed",
+    "The X that closes Fatal's window works with the mouse on every page again",
+    "Undo now also takes back trails, typing effects and decorations",
+    "A shared look with broken values can't mess up your settings anymore",
+    "Clearing the message archive also takes the messages out of your chats",
+    "The archive stays on your disk and only loads the chat you open, so it uses much less memory",
+    "Theme previews are closed again when you're done with them, which saves memory",
+    "The launcher's Themes page opens right away, even with thousands of themes",
+    "Keyword alerts look for whole words, and you can switch that off",
+    "The pet's emojis are drawn pictures now, and it falls equally fast on every screen",
+    "Measuring what is slow is off unless you switch it on",
+    "On small windows the theme search sits above the preview",
+    "Download Fatal.exe once more to get the fixes for the launcher itself"
   ]
 }

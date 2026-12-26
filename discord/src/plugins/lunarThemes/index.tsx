@@ -31,7 +31,7 @@ import { statusColors, themeCss } from "./css";
 import { drawFrames, FRAMES } from "./frames";
 import { choose, makeThemesTab } from "./library";
 import { playOpening } from "./opening";
-import { loadOwn, lookNow, looks, saveLooks, wear } from "./own";
+import { loadOwn, lookNow, looks, mend, saveLooks, wear } from "./own";
 import { leavePickers, watchPickers } from "./pickers";
 import { wearPlain } from "./plain";
 import { startSlash, stopSlash } from "./slash";
@@ -75,7 +75,7 @@ export const settings = definePluginSettings({
     wall: { type: OptionType.STRING, description: "Which of your own backgrounds is on", default: "", hidden: true, onChange: () => backdrop() },
     walls: { type: OptionType.CUSTOM, default: {} as Record<string, string>, onChange: () => backdrop() },
     fit: { type: OptionType.STRING, description: "How your own background fits", default: "fill", hidden: true, onChange: () => backdrop() },
-    dim: { type: OptionType.SLIDER, description: "Dim the background", markers: [0, 20, 40, 60, 80], default: 0, stickToMarkers: false, onChange: () => tuneWall(settings.store as any) },
+    dim: { type: OptionType.SLIDER, description: "Dim the background", markers: [0, 20, 40, 60, 80, 90], default: 0, stickToMarkers: false, onChange: () => tuneWall(settings.store as any) },
     blur: { type: OptionType.SLIDER, description: "Blur your own background", markers: [0, 5, 10, 20, 30], default: 0, stickToMarkers: false, onChange: () => tuneWall(settings.store as any) },
     clear: { type: OptionType.NUMBER, description: "How see-through the panels are, from 0 to 100. -1 lets the theme decide", default: 82, hidden: true, onChange: () => apply() },
     frame: {
@@ -297,7 +297,7 @@ function apply() {
     setFlag("ui-profiles", !!theme && settings.store.profiles);
     setFlag("ui-framed", !!theme && settings.store.frame !== "none");
     for (const [name, value] of [["line", settings.store.lineColors], ["box", settings.store.boxColors]] as const) {
-        const two = !theme ? [] : value === "theme" ? theme.accent : (value ?? "").split(",").map(c => c.trim()).filter(hex);
+        const two = !theme ? [] : value === "theme" ? theme.accent : String(value ?? "").split(",").map(c => c.trim()).filter(hex);
         setVar(`--lunar-${name}-a`, two[0] ?? null);
         setVar(`--lunar-${name}-b`, two[1] ?? two[0] ?? null);
         setVar(`--lunar-${name}-c`, two[2] ?? null);
@@ -432,6 +432,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         watchPickers();
         startSlash(() => !isPlain() && !document.documentElement.matches('[data-lunar~="calm"]') && !matchMedia("(prefers-reduced-motion: reduce)").matches);
         loadOwn();
+        mend();
         // Themes that were taken out hand over to the closest one that stayed
         const next = MOVED[settings.store.theme as string] ?? standIn(settings.store.theme as string);
         if (next && !OWN.some(t => t.id === settings.store.theme)) settings.store.theme = next;

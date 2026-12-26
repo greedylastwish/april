@@ -4,8 +4,7 @@
  */
 
 import { DATA_DIR } from "@main/utils/constants";
-import { IpcMainInvokeEvent, nativeImage, net, shell } from "electron";
-import { mkdirSync } from "fs";
+import { IpcMainInvokeEvent, nativeImage, net } from "electron";
 import { FileHandle, mkdir, open, readdir, readFile, rename, stat, writeFile } from "fs/promises";
 import { basename, extname, join } from "path";
 
@@ -19,16 +18,46 @@ function check(link: string) {
         throw new Error("That isn't a link to a website");
     return url;
 }
-const get = (url: string) => net.fetch(url, { credentials: "omit", headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" } });
+const AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
+const get = (url: string) => net.fetch(url, { credentials: "omit", headers: { "User-Agent": AGENT } });
+
+/** Every place a link sends us on to is checked before going there, and it stops as soon as the file is too big */
+const download = (url: string) => new Promise<{ type: string; data: Uint8Array; } | null>((done, fail) => {
+    const req = net.request({ url, redirect: "manual", credentials: "omit" });
+    const stop = (e: Error | null) => {
+        e ? fail(e) : done(null);
+        req.abort();
+    };
+    req.setHeader("User-Agent", AGENT);
+    req.on("redirect", (_status, _method, to) => {
+        try {
+            check(to);
+            req.followRedirect();
+        } catch (e) {
+            stop(e as Error);
+        }
+    });
+    req.on("response", res => {
+        const header = (name: string) => String([res.headers[name]].flat()[0] ?? ""), type = header("content-type").split(";")[0].trim();
+        if (res.statusCode !== 200 || !/^(image\/(png|jpeg|gif|webp|avif)|video\/(mp4|webm))$/.test(type)) return stop(null);
+        const chunks: Buffer[] = [], big = new Error("That file is over 200 MB");
+        let size = 0;
+        if (Number(header("content-length")) > LIMIT) return stop(big);
+        res.on("data", chunk => {
+            chunks.push(chunk);
+            if ((size += chunk.length) > LIMIT) stop(big);
+        });
+        res.on("end", () => done({ type, data: new Uint8Array(Buffer.concat(chunks)) }));
+        res.on("error", fail);
+        res.on("aborted", () => fail(new Error("Cut off")));
+    });
+    req.on("error", fail);
+    req.end();
+});
 
 async function media(url: string) {
-    const res = await get(check(url).href);
-    const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
-    if (!res.ok || !/^(image\/(png|jpeg|gif|webp|avif)|video\/(mp4|webm))$/.test(type)) return null;
-    if (Number(res.headers.get("content-length") ?? 0) > LIMIT) throw new Error("That file is over 200 MB");
-    const data = new Uint8Array(await res.arrayBuffer());
-    if (data.length > LIMIT) throw new Error("That file is over 200 MB");
-    return { type, data, name: new URL(url).pathname.split("/").pop() || "picture" };
+    const got = await download(check(url).href);
+    return got && { ...got, name: new URL(url).pathname.split("/").pop() || "picture" };
 }
 
 /** The same picture is kept in several sizes, largest first. Moving pins are listed as a still .jpg, with the real .gif next to it */
@@ -173,11 +202,13 @@ export async function smallPicture(_: IpcMainInvokeEvent, name: string, link: st
     if (!/^(wh|zc|mb|kc|sb|yd|gs|ac|pi)[a-z\d]{1,12}$/.test(name) || !/^https:\/\/(s1\.zerochan\.net|th\.wallhaven\.cc|motionbgs\.com\/i\/c|konachan\.net\/(?:sample|jpeg|image)|safebooru\.org\/samples|images\d?\.alphacoders\.com|i\.pinimg\.com\/736x|files\.yande\.re\/(?:sample|jpeg|image)|shared\.fastly\.steamstatic\.com\/store_item_assets\/steam\/apps)\//.test(link)) return null;
     const folder = join(DATA_DIR, "previews"), path = join(folder, `${name}.jpg`);
     const had = await readFile(path).catch(() => null);
-    if (had?.length) return new Uint8Array(had);
-    const got = await media(link).catch(() => null);
+    // Some were kept at full size once, by the launcher. Those are made small now
+    if (had?.length && had.length <= 90_000) return new Uint8Array(had);
+    const got = had?.length ? { data: had } : await media(link).catch(() => null);
     if (!got) return null;
     const picture = nativeImage.createFromBuffer(Buffer.from(got.data)), { width, height } = picture.getSize();
-    if (!width) return null;
+    if (!width) return had?.length ? new Uint8Array(had) : null;
+    if (had?.length && width <= 440) return new Uint8Array(had);
     const small = width > 440 ? picture.resize({ width: 440, height: Math.round(440 * height / width), quality: "best" }) : picture, data = small.toJPEG(84);
     await mkdir(folder, { recursive: true }).then(() => writeFile(path, data)).catch(() => { });
     return new Uint8Array(data);
@@ -197,9 +228,4 @@ export async function putAway(_: IpcMainInvokeEvent, names: string[]) {
         }
     }
     return moved;
-}
-
-export function openBackgrounds(_: IpcMainInvokeEvent) {
-    mkdirSync(FOLDER, { recursive: true });
-    shell.openPath(FOLDER);
 }

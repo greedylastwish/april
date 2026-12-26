@@ -23,7 +23,7 @@ function nameOf(id: string) {
 function jump(i: number) {
     const id = spots[i];
     const channel = id && ChannelStore.getChannel(id);
-    if (!channel) return showToast({ text: id ? "You can't see that chat anymore" : `Nothing on ${i + 1} yet. Set it from the moon in your server list`, variant: "critical" });
+    if (!channel) return showToast({ text: id ? "You can't see that chat anymore" : `Nothing on ${i + 1} yet. Set it from the Fatal logo in your server list`, variant: "critical" });
     NavigationRouter.transitionTo(`/channels/${channel.guild_id ?? "@me"}/${id}`);
 }
 function put(i: number, id: string | null) {

@@ -154,6 +154,7 @@ let bits: Bit[] = [];
 let drawing = false;
 let lastX = 0, lastY = 0;
 let step = 0;
+let lastDraw = 0;
 
 const kind = () => KINDS[preview ?? settings.store.shape] ?? KINDS[MOVED[settings.store.shape]] ?? KINDS.sparkle;
 const life = () => (kind().life ?? 800) * (settings.store.length ?? 1);
@@ -181,9 +182,9 @@ function wake() {
     canvas.style.display = "";
 }
 
-function drawBits(ctx: Ctx, now: number, k: Kind) {
+function drawBits(ctx: Ctx, now: number, k: Kind, passed = 1) {
     const { line, draw: drawBit, shapes, sway = 0, spin = 0, glow, fall = 0 } = k;
-    const span = life(), pace = settings.store.speed ?? 1;
+    const span = life(), pace = (settings.store.speed ?? 1) * passed;
     bits = bits.filter(b => now - b.born < span);
     ctx.globalCompositeOperation = glow ? "lighter" : "source-over";
     if (bits.length) line?.(ctx, now);
@@ -224,7 +225,10 @@ function draw() {
     if (dirty) ctx.clearRect(...dirty);
     dirty = undefined;
 
-    bits = drawBits(ctx, performance.now(), kind());
+    // How many sixtieths of a second went by, so it's as fast on every screen
+    const now = performance.now(), passed = lastDraw ? Math.min(4, (now - lastDraw) * 0.06) : 1;
+    lastDraw = now;
+    bits = drawBits(ctx, now, kind(), passed);
     if (bits.length) {
         const xs = bits.map(b => b.x), ys = bits.map(b => b.y), x = Math.min(...xs), y = Math.min(...ys);
         dirty = [x - 60, y - 60, Math.max(...xs) - x + 120, Math.max(...ys) - y + 120];
@@ -239,7 +243,7 @@ function draw() {
 export function previewTrail(target: HTMLCanvasElement, shape: string, moving: boolean) {
     const ctx = target.getContext("2d")!, { width: w, height: h } = target;
     const spot = (t: number): [number, number] => [w / 2 + Math.cos(t) * w * 0.36, h / 2 + Math.sin(t * 2) * h * 0.26];
-    let mine: Bit[] = [], frame = 0, last = [NaN, 0];
+    let mine: Bit[] = [], frame = 0, before = 0, last = [NaN, 0];
     const paint = (now: number, t: number) => {
         // The kinds read the shared list, so it's lent to them for one drawing
         const kept = [bits, preview] as const;
@@ -249,7 +253,8 @@ export function previewTrail(target: HTMLCanvasElement, shape: string, moving: b
             last = [x, y];
             bits.push(makeBit(x, y, k, now));
         }
-        mine = drawBits(ctx, now, k);
+        mine = drawBits(ctx, now, k, moving && before ? Math.min(4, (now - before) * 0.06) : 1);
+        before = now;
         [bits, preview] = kept;
     };
     if (moving) {
@@ -298,6 +303,7 @@ function onMove(e: PointerEvent) {
     if (bits.length > 180) bits.shift();
     if (!drawing) {
         drawing = true;
+        lastDraw = 0;
         wake();
         requestAnimationFrame(draw);
     }
