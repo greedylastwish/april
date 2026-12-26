@@ -26,6 +26,7 @@ import { openFatal } from "@components/lunar/window";
 import definePlugin, { IconComponent, OptionType, StartAt } from "@utils/types";
 import { showToast, useState } from "@webpack/common";
 
+import { bubbleCss } from "./bubbles";
 import { previewVars } from "./preview";
 import { iconsCss, partsCss } from "./parts";
 import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
@@ -55,6 +56,15 @@ const settings = definePluginSettings({
     extras: { type: OptionType.CUSTOM, default: {} as Record<string, boolean>, onChange: change },
     parts: { type: OptionType.CUSTOM, default: {} as Record<string, string>, onChange: change },
     iconPack: text("Icon pack. Empty keeps Discord's", ""),
+    bubble: text("Boxes around messages: empty for the usual, card, text or none", ""),
+    bubbleFill: number("How solid message boxes are, in percent. -1 is the usual", -1),
+    bubbleColor: text("Color of message boxes. Empty follows the theme", ""),
+    bubbleLine: number("How strong the edge of message boxes is, in percent. -1 is the usual", -1),
+    bubbleWidth: number("How thick the edge of message boxes is, in pixels. -1 is the usual", -1),
+    bubbleLineColor: text("Color of that edge. Empty follows the theme", ""),
+    bubbleRound: number("How round message boxes are, in pixels. -1 is the usual", -1),
+    bubblePad: number("Room inside message boxes, in pixels. -1 is the usual", -1),
+    bubbleGap: number("Room between message boxes, in pixels. -1 is the usual", -1),
     clock: toggle("Clock in the title bar"),
     seconds: toggle("Seconds on that clock"),
     calm: toggle("Stop all of Fatal's animations"),
@@ -148,7 +158,7 @@ function apply() {
         }
         if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
-        css.push(...partsCss(s.parts), iconsCss(s.iconPack));
+        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack));
         if (s.quiet) css.push('[class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.25; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; }');
     }
     setCss(style, css.join("\n"));

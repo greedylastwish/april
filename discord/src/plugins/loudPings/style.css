@@ -29,7 +29,10 @@ html[data-lunar~="ping-servers"]:not(#_) [class*="unreadMentionsBar_"] { min-wid
 html[data-lunar~="ping-messages"]:not(#_):not(#_) li[id^="chat-messages-"]:not(.messagelogger-deleted) > [class*="mentioned"] { background: linear-gradient(90deg, color-mix(in srgb, var(--ll-ping) 34%, transparent), color-mix(in srgb, var(--ll-ping) 10%, transparent)) !important; box-shadow: inset 5px 0 0 var(--ll-ping) !important; }
 html[data-lunar~="ping-messages"]:not(#_) li[id^="chat-messages-"] > [class*="mentioned"]::before { background: none !important; }
 html[data-lunar~="ping-messages"]:not(#_) [id="---new-messages-bar"] { border-top: 2px solid var(--ll-ping) !important; }
-html[data-lunar~="ping-messages"]:not(#_) [id="---new-messages-bar"] [class*="unreadPill"] { padding: 2px 8px; font-size: 12px; font-weight: 800; color: var(--ll-on) !important; background: var(--ll-ping) !important; }
+html[data-lunar~="ping-messages"]:not(#_) [id="---new-messages-bar"] [class*="unreadPill_"] { display: flex; align-items: center; height: auto; padding: 2px 8px; border-radius: calc(8px * var(--lunar-k, 1)); font-size: 12px; line-height: 14px; font-weight: 800; color: var(--ll-on) !important; background: var(--ll-ping) !important; }
+
+/* Discord draws the pointed end of that tag separately. The tag has its own shape here, and the end would sit on top of its first letter */
+html[data-lunar~="ping-messages"]:not(#_) [id="---new-messages-bar"] [class*="unreadPillCap"] { display: none !important; }
 
 /* ---------- A new ping: three beats, then still ---------- */
 @keyframes lunar-ping { 50% { filter: brightness(1.7) saturate(1.3); } }

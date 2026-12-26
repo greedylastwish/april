@@ -78,7 +78,7 @@ export function readTheme(text: string) {
 }
 
 // ---------- Whole looks: the theme plus fonts, pointer, outlines and trails ----------
-export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
+export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
 export type Values = Record<string, Record<string, string | number | boolean>>;
 export interface Look { id: string; name: string; star?: boolean; at: number; values: Values; }
 
@@ -86,13 +86,14 @@ export interface Look { id: string; name: string; star?: boolean; at: number; va
 const RANGES: Record<string, [number, number]> = {
     "LunarThemes.dim": [0, 90], "LunarThemes.clear": [-1, 100], "LunarThemes.frameSpeed": [2, 20], "LunarThemes.frameWidth": [1, 6], "LunarThemes.lineAlpha": [10, 100], "LunarLook.edgeSpeed": [1, 8],
     "LunarPersonal.pace": [0, 200], "LunarPersonal.fontWeight": [0, 900], "LunarPersonal.textSize": [80, 160], "LunarPersonal.lineGap": [80, 180], "LunarPersonal.round": [-1, 40], "LunarPersonal.chatWidth": [0, 1600], "LunarPersonal.letterGap": [-4, 16], "LunarPersonal.cursorSize": [20, 64],
+    "LunarPersonal.bubbleFill": [-1, 100], "LunarPersonal.bubbleLine": [-1, 100], "LunarPersonal.bubbleWidth": [-1, 5], "LunarPersonal.bubbleRound": [-1, 40], "LunarPersonal.bubblePad": [-1, 24], "LunarPersonal.bubbleGap": [-1, 24],
     "CursorTrails.amount": [1, 5], "CursorTrails.size": [0.4, 2], "CursorTrails.length": [0.3, 2.5], "CursorTrails.speed": [0, 2.5], "CursorTrails.alpha": [10, 100],
     "TypingAnimations.duration": [150, 1200], "TypingAnimations.glide": [0, 200], "SeasonalDecor.cornerSize": [60, 260], "SeasonalDecor.cornerAlpha": [10, 100]
 };
 const COLORS = /^(theme|#[\da-f]{6}(\s*,\s*#[\da-f]{6}){0,5})?$/i, FONT = /^[\p{L}\p{N} _-]{0,60}$/u, ID = /^([a-z\d][a-z\d-]{0,30})?$/i;
 /** What a text can be. Unknown pointers, frames and the like are only names, and those already fall back to the plain one */
 const WORDS: Record<string, RegExp> = {
-    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, color: COLORS,
+    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, color: COLORS, bubbleColor: COLORS, bubbleLineColor: COLORS, bubble: /^(card|text|none)?$/,
     font: FONT, headFont: FONT, codeFont: FONT, fontFrom: /^(web|pc|file)$/, corners: /^(theme|sharp|soft|round)$/
 };
 /** The value if that setting can be it, with numbers brought inside their slider. Nothing if it can't */
@@ -154,6 +155,7 @@ export const looks = (): Look[] => (PlainSettings.plugins.LunarThemes as any)?.l
 export const saveLooks = (list: Look[]) => { store().looks = JSON.parse(JSON.stringify(list)); };
 
 const LABELS: Record<string, string> = {
+    bubble: "Message bubbles", bubbleFill: "Bubble strength", bubbleColor: "Bubble color", bubbleLine: "Bubble edge", bubbleWidth: "Bubble edge thickness", bubbleLineColor: "Bubble edge color", bubbleRound: "Bubble roundness", bubblePad: "Room inside bubbles", bubbleGap: "Room between bubbles",
     theme: "Theme", drift: "Floating things", backdrop: "Background", layout: "Shape", trim: "Trim", fonts: "Theme fonts", statuses: "Status colors", dim: "Dimming", clear: "See-through panels", frame: "Outline", frameSpeed: "Outline speed", frameWidth: "Outline thickness", lineColors: "Outline colors", lineAlpha: "Outline strength", boxColors: "Message box colors", textColor: "Text color", quietColor: "Quiet text color", linkColor: "Link color",
     colors: "Gradient", customColors: "Gradient colors", edge: "Light on hover", messageEdge: "Light on messages", edgeSpeed: "Light speed", font: "Font", fontFrom: "Font source", fontWeight: "Text weight", textSize: "Text size", lineGap: "Line spacing", corners: "Corners", round: "Roundness", chatWidth: "Chat width", avatar: "Picture shape", avatarFrame: "Picture frame", cursorFill: "Pointer color", cursorEdge: "Pointer outline", cursorSize: "Pointer size", follow: "Pointer follower", length: "Trail length", speed: "Trail speed", alpha: "Trail strength", color: "Trail color", caret: "Text cursor", blink: "Blinking", glide: "Text cursor glide", corner: "Corner ornament", cornerSize: "Ornament size", cornerAlpha: "Ornament strength", kind: "Garland", cursor: "Pointer", click: "Click effect", codeFont: "Code font", letterGap: "Letter spacing", iconPack: "Icon pack", shape: "Trail", amount: "Trail amount", size: "Trail size", effect: "Typing effect", duration: "Typing effect length"
 };

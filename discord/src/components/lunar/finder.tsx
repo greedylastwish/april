@@ -35,7 +35,7 @@ function pluginEntries(): Entry[] {
 const SAME: Record<string, string> = { fps: "performance", lag: "performance", slow: "performance", ram: "performance", cpu: "performance", gpu: "performance", gif: "wallpaper moving", wallpaper: "background", mouse: "pointer", cursor: "pointer", avatar: "picture", colour: "color", radius: "roundness", border: "outline", opening: "intro", ads: "quest", transparent: "see-through", mute: "sounds" };
 
 /** A word that begins with it, so "import" doesn't find "important" halfway through another word */
-const starts = (text: string, part: string) => text.startsWith(part) || new RegExp(`[\\s:,/(-]${part.replace(/[^\p{L}\p{N}]/gu, "\\$&")}`, "u").test(text);
+const starts = (text: string, part: string) => text.startsWith(part) || new RegExp(`[\\s:,/(-]${part.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}`, "u").test(text);
 
 export function search(query: string, most = 40) {
     const parts = query.trim().toLowerCase().split(/\s+/).filter(Boolean);

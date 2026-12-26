@@ -37,6 +37,8 @@ import { IconsPage, PartsPage } from "./demos";
 import { FOLLOW } from "./follow";
 import { burstAt, clean, copyLook, FILE, googleUrl, loadFile, PairPicker, roundness, TextColors, useLook } from "./index";
 import { iconStyle, PACKS as ICONS, PARTS } from "./parts";
+import { currentTheme } from "@plugins/lunarThemes";
+import { BUBBLE_KEYS, bubbleOf, BUBBLES, USUAL } from "./bubbles";
 import { LivePreview } from "./preview";
 import { Tile, Tiles, useActive, useSeen } from "./tiles";
 
@@ -118,6 +120,8 @@ const MENU: [icon: string, name: string, pages: [id: string, tab: string][]][] =
     ["type", "Text", [["Typography", "Fonts and size"], ["Typing", "Typing animations"]]],
     ["panel", "Corners and outlines", [["Outlines", "Corners and outlines"]]],
     ["sliders", "Layout", [["Layouts", "Layout"], ["Icons", "Icons"], ["Details", "Details"], ["Decorations", "Decorations"]]],
+    ["window", "Transparency", [["Transparency", "Transparency"]]],
+    ["inbox", "Message bubbles", [["Bubbles", "Message bubbles"]]],
     ["face", "Profile pictures", [["Profile pictures", "Profile pictures"]]],
     ["pointer", "Pointer", [["Pointers", "Shape"], ["Pointer effects", "Trails and clicks"]]],
     ["calm", "Movement", [["Motion", "Movement"]]],
@@ -144,7 +148,8 @@ const KIND: Record<string, string> = { "icon pack": "A set of icons for calls, t
 addEntries(() => [
     ...INDEX().map(([n, w, section, find]): Entry => [n, KIND[w] ?? (w.startsWith("font typeface") ? "A font for all of Discord" : w[0].toUpperCase() + w.slice(1)), `Personalize, ${homeOf(section)[1]}`, { page: "lunar_personal", section, find, text: find ? undefined : n }, w]),
     ["Corners", "How round panels, buttons, menus, servers, folders and badges are", "Personalize, Corners and outlines", { page: "lunar_personal", section: "Outlines", text: "Roundness" }, "roundness radius round square folders badges"],
-    ["How clear the panels are", "Lets more of the background through", "Personalize, Corners and outlines", { page: "lunar_personal", section: "Outlines", text: "How clear the panels are" }, "transparent see-through opacity"],
+    ["Transparency", "Panels, message bubbles, outlines and the background, all in one place", "Personalize, Transparency", { page: "lunar_personal", section: "Transparency" }, "transparent see-through opacity opaque solid clear glass translucent invisible fade alpha panels bubbles background"],
+    ["Message bubbles", "How see-through, round and colored the boxes around messages are", "Personalize, Message bubbles", { page: "lunar_personal", section: "Bubbles" }, "chat bubble color edge round cards box background messages"],
     ["Outline thickness", "The line around the panels", "Personalize, Corners and outlines", { page: "lunar_personal", section: "Outlines", text: "Thickness" }, "border width"],
     ...LOOK_PLUGINS.filter(n => plugins[n]).map((n): Entry => [n.replace(/([a-z])([A-Z])/g, "$1 $2"), plugins[n].description, "Personalize, Names and lists", { page: "lunar_personal", section: "Lists" }, "names folders members servers"]),
     ["Pointer size", "In pixels", "Personalize, Pointer", { page: "lunar_personal", section: "Pointers", text: "Size" }, "cursor mouse bigger"],
@@ -177,8 +182,8 @@ export function PersonalTab() {
                 </nav>
                 <main>
                     {tabs.length > 1 && <div className="lunar-tabs" role="tablist" aria-label={group}>{tabs.map(([id, name]) => <button key={id} role="tab" aria-selected={id === section} onClick={() => go(id)}>{name}</button>)}</div>}
-                    {["Color palettes", "Typography", "Outlines", "Profile pictures"].includes(section) && <LivePreview />}
-                    <Page {...{ section, s, themes, gradient, trail, typing, decor, find }} />
+                    {["Color palettes", "Typography", "Outlines", "Profile pictures", "Bubbles", "Transparency"].includes(section) && <LivePreview />}
+                    <Page {...{ section, s, themes, gradient, trail, typing, decor, find, go }} />
                     {OF[section] && <button className="lunar-mini lunar-studio-page" onClick={() => withUndo(`${tabs.find(t => t[0] === section)?.[1] ?? group} is back to normal`, () => resetPage(section))}><LunarIcon name="undo" size={15} />Put this page back to normal</button>}
                 </main>
             </div>
@@ -192,7 +197,7 @@ const OF: Record<string, Record<string, string[]>> = {
     Typography: { LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "chatWidth", "codeFont"] },
     Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters"] },
     Outlines: { LunarPersonal: ["corners", "round"], LunarThemes: ["frame", "frameSpeed", "frameWidth", "lineAlpha", "clear"], LunarLook: ["edge", "messageEdge"] },
-    Icons: { LunarPersonal: ["iconPack"] }, Decorations: { SeasonalDecor: ["corner", "kind", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim", "drift"] },
+    Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha", "dim"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack"] }, Decorations: { SeasonalDecor: ["corner", "kind", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim", "drift"] },
     "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorSize"] },
     "Pointer effects": { LunarPersonal: ["follow", "click", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
     Motion: { LunarPersonal: ["calm", "pace"], LunarLook: ["entrance", "servers", "edgeSpeed"] }, Switches: { LunarPersonal: ["extras", "clock", "seconds", "quiet"] }
@@ -216,7 +221,7 @@ function resetAll() {
 const Group = ({ title, about, big, children }: { title: string; about?: string; big?: boolean; children?: any; }) => <section className="lunar-group" aria-label={title}><header>{big ? <h2>{title}</h2> : <h3>{title}</h3>}{about && <p>{about}</p>}</header>{children}</section>;
 const Chips = ({ list, value, set }: { list: readonly (readonly [string, any])[]; value: any; set(v: any): void; }) => <div className="lunar-chips" style={{ margin: 0 }}>{list.map(([label, v]) => <button key={label} className="lunar-chip" aria-pressed={value === v} onClick={() => set(v)}>{label}</button>)}</div>;
 
-function Page({ section, s, themes, gradient, trail, typing, decor, find }: any) {
+function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
     const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [code, setCode] = useState(""), [open, setOpen] = useState("");
     const slider = (store: any, key: string, title: string, min: number, max: number, step: number, show: (v: number) => string, usual = 1) => <Range key={key} title={title} value={store[key] ?? usual} min={min} max={max} step={step} show={show} set={v => { store[key] = v; }} />;
     const on = (plugin: string, setting: string, store: any, usual: string) => !isPluginEnabled(plugin) || store.enabled === false ? "none" : store[setting] ?? usual;
@@ -318,6 +323,53 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find }: any)
     }
     if (section === "Layouts" || section === "Details") return <PartsPage page={section === "Layouts" ? "Layout" : "Details"} chosen={s.parts ?? {}} set={v => { s.parts = v; }} find={find} />;
     if (section === "Icons") return <IconsPage pack={s.iconPack ?? ""} setPack={v => { s.iconPack = v; }} find={find} />;
+    const layout = themes.layout && themes.layout !== "theme" ? themes.layout : currentTheme()?.layout, boxes = bubbleOf(s, layout);
+    const through = (v: number) => v === 0 ? "Solid" : v === 100 ? "Fully see-through" : `${v}%`;
+    /** Kept as how solid they are. Every slider about this goes the same way, with see-through on the right */
+    const bubbleClear = (title = "How see-through they are") => boxes !== "none" && <Range key="bubbleClear" title={title} value={100 - (s.bubbleFill >= 0 ? s.bubbleFill : USUAL[boxes].bubbleFill)} min={0} max={100} step={1} show={through} set={v => { s.bubbleFill = 100 - v; }} />;
+    if (section === "Transparency") return (
+        <>
+            <Group big title="Transparency" about="How much of your background shows through each part. Further right is more see-through.">
+                {slider(themes, "clear", "Panels: chat, channels and members", 0, 100, 1, through, 82)}
+                {bubbleClear("Message bubbles")}
+                {boxes === "none" && <div className="lunar-tip">There are no boxes around messages right now. <button className="lunar-chip" onClick={() => { s.bubble = "card"; }}>Turn them on</button></div>}
+                <Range title="Outlines around panels" value={100 - (themes.lineAlpha ?? 100)} min={0} max={90} step={5} show={through} set={v => { themes.lineAlpha = 100 - v; }} />
+            </Group>
+            <Group title="Background" about="Darker makes text easier to read when a lot shows through.">
+                {slider(themes, "dim", "Darken the background", 0, 90, 5, v => v ? `${v}%` : "Not at all", 0)}
+            </Group>
+            <div><button className="lunar-mini" onClick={() => go("Bubbles")}>Bubble color, edge and shape</button></div>
+        </>
+    );
+    if (section === "Bubbles") {
+        const own = (key: keyof typeof USUAL.card, title: string, max: number, show: (v: number) => string) => boxes !== "none" && <Range key={key} title={title} value={s[key] >= 0 ? s[key] : USUAL[boxes][key]} min={0} max={max} step={1} show={show} set={v => { s[key] = v; }} />;
+        const color = (key: "bubbleColor" | "bubbleLineColor", label: string, usual: string) => (
+            <ColorField
+                key={key} label={label} about={s[key] ? "Your color" : "Follows the theme"} value={s[key] || usual} open={open === key} onOpen={o => setOpen(o ? key : "")}
+                live={() => { }} set={hex => { s[key] = hex; }} reset={() => { s[key] = ""; }} extra={!!s[key] && <button className="lunar-mini" onClick={() => { s[key] = ""; }}>Theme's own</button>}
+            />
+        );
+        return (
+            <>
+                <Group big title="Message bubbles" about="The boxes around messages in chat. Pings and deleted messages keep the color that marks them.">
+                    <Chips list={BUBBLES} value={s.bubble ?? ""} set={v => { s.bubble = v; }} />
+                    {boxes === "none" && <p className="lunar-empty">{s.bubble === "none" ? "There are no boxes around messages." : "Your theme has no boxes around messages. Pick a kind above to get them."}</p>}
+                    {bubbleClear()}
+                    {own("bubbleRound", "Roundness", 40, v => `${v} px`)}
+                </Group>
+                {boxes !== "none" && <Group title="Color">{color("bubbleColor", "Bubble", currentTheme()?.surface[0] ?? "#111111")}</Group>}
+                {boxes !== "none" && <Group title="Edge">
+                    {own("bubbleLine", "How strong it is", 100, v => v ? `${v}%` : "None")}
+                    {own("bubbleWidth", "Thickness", 5, v => v ? `${v} px` : "None")}
+                    {color("bubbleLineColor", "Edge", gradientPair()[0])}
+                </Group>}
+                {boxes !== "none" && <Group title="Space">
+                    {own("bubblePad", "Inside each one", 24, v => `${v} px`)}
+                    {own("bubbleGap", "Between them", 24, v => `${v} px`)}
+                </Group>}
+            </>
+        );
+    }
     if (section === "Lists") return (
         <Group big title="Names and lists" about="Small changes to names, folders, servers and the member list. Some need a restart.">
             <div className="lunar-look-cards">{LOOK_PLUGINS.filter(n => plugins[n]).map(n => <PluginCard key={n} plugin={plugins[n]} disabled={false} onRestartNeeded={() => promptToRestart("relaunch")} />)}</div>

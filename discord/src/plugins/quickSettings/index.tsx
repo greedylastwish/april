@@ -6,6 +6,7 @@
 import { definePluginSettings, useSettings } from "@api/Settings";
 import { FormSwitch } from "@components/FormSwitch";
 import { Range } from "@components/lunar/colors";
+import { bubbleOf, USUAL } from "@plugins/lunarPersonal/bubbles";
 import { byId } from "@plugins/lunarThemes/themes";
 import { withUndo } from "@plugins/lunarThemes/undo";
 import { addPanel, removePanel } from "@utils/lunarDock";
@@ -24,11 +25,12 @@ const settings = definePluginSettings({ shown: { type: OptionType.CUSTOM, defaul
 function Panel() {
     const { plugins } = useSettings(["plugins.LunarPersonal.*", "plugins.LunarThemes.*", "plugins.LunarBoost.*", "plugins.LunarLook.*"]) as any;
     const { shown } = settings.use(["shown"]);
-    const theme = byId(plugins.LunarThemes.theme);
+    const theme = byId(plugins.LunarThemes.theme), { layout } = plugins.LunarThemes, bubbles = bubbleOf(plugins.LunarPersonal, layout && layout !== "theme" ? layout : theme.layout);
     return (
         <div className="lunar-stack">
             <div className="lunar-line"><span>{theme.name}</span><button className="lunar-chip" onClick={() => openFatal("lunar_themes")}>Change</button></div>
             <Range title="See-through panels" value={plugins.LunarThemes.clear ?? 82} min={0} max={100} show={v => `${v}%`} set={v => { plugins.LunarThemes.clear = v; }} />
+            {bubbles !== "none" && <Range title="See-through message bubbles" value={100 - (plugins.LunarPersonal.bubbleFill >= 0 ? plugins.LunarPersonal.bubbleFill : USUAL[bubbles].bubbleFill)} min={0} max={100} show={v => `${v}%`} set={v => { plugins.LunarPersonal.bubbleFill = 100 - v; }} />}
             <Range title="Dim the background" value={plugins.LunarThemes.dim ?? 0} min={0} max={90} show={v => `${v}%`} set={v => { plugins.LunarThemes.dim = v; }} />
             <Range title="Message text size" value={plugins.LunarPersonal.textSize ?? 100} min={80} max={160} step={5} show={v => `${v}%`} set={v => { plugins.LunarPersonal.textSize = v; }} />
             {ROWS.filter(([id]) => shown.includes(id)).map(([id, name, plugin, key, on = true, off = false]) => <FormSwitch key={id} title={name} value={plugins[plugin]?.[key] === undefined ? on === true || on === "few" : plugins[plugin][key] !== off} hideBorder onChange={v => { withUndo(`${name} is ${v ? "on" : "off"}`, () => { plugins[plugin][key] = v ? on : off; }); }} />)}
