@@ -6,3 +6,4 @@ dist
 .env
 /fatal.zip
 /update.json
+/*.png
