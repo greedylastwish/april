@@ -453,8 +453,8 @@ export function makeThemesTab(def: any, open: () => void) {
                         {normal(["trim", "fonts"], "What themes may change")}
                     </Fold>
                     <Fold title="People and profiles" icon="face" about="Profile colors, statuses and ads">
-                        {switches([["profiles", "Profiles use my theme", "Your theme is the backdrop. Cards, buttons and the status bubble keep that person's own colors"], ["statuses", "Matching statuses", "Online, idle and other dots in the theme's colors"], ["hideAds", "Hide the ads above my name", "Discord's Quest ads. Changes after a restart"]])}
-                        {normal(["profiles", "statuses", "hideAds"], "People and profiles")}
+                        {switches([["statuses", "Matching statuses", "Online, idle and other dots in the theme's colors"], ["hideAds", "Hide the ads above my name", "Discord's Quest ads. Changes after a restart"]])}
+                        {normal(["statuses", "hideAds"], "People and profiles")}
                     </Fold>
                     <Fold title="Motion and startup" icon="sparkle" about="Floating things and the intro">
                         {select("drift", "Floating things", "Petals, stars and such drifting by. None is the lightest on your PC")}

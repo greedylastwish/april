@@ -75,8 +75,7 @@ export const PARTS: Record<string, Part> = {
     profiles: {
         title: "Profiles", about: "The card when you click someone", page: "Layout", looks: [
             ["quiet", "Quiet", "No profile effects or picture decorations", '[class*="profileEffects_"], .custom-user-profile-theme [class*="avatarDecoration"] { display: none !important; }'],
-            ["center", "Centered", "Name and details in the middle", '.custom-user-profile-theme :is([class*="body_"], [class*="usernameRow_"], [class*="tags_"]) { text-align: center; justify-content: center; }'],
-            ["glass", "Frosted", "See-through with a soft blur", '.custom-user-profile-theme { --profile-gradient-overlay-color: color-mix(in srgb, var(--t-back, #111) 42%, transparent) !important; backdrop-filter: blur(16px); }']
+            ["center", "Centered", "Name and details in the middle", '.custom-user-profile-theme :is([class*="body_"], [class*="usernameRow_"], [class*="tags_"]) { text-align: center; justify-content: center; }']
         ]
     },
     // ---------- Details ----------

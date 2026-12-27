@@ -150,12 +150,33 @@ function classFor(token: string) {
     return found;
 }
 
+/*
+ * Profiles are Discord's own, with the colors that person picked. Nothing loose reaches into one: this goes on the end of
+ * every rule for Discord's things, where it weighs nothing and is only looked at once the rest already fits. Rules for
+ * plugins' own parts, and the few that name profiles on purpose, are left as they are.
+ */
+const PROFILE = ".custom-user-profile-theme", OUTSIDE = `:where(:not(${PROFILE}, ${PROFILE} *))`;
+function outside(s: string) {
+    if (/\.vc-/.test(s) || s.replace(/:not\([^)]*custom-user-profile-theme[^)]*\)/g, "").includes(PROFILE)) return s;
+    let depth = 0, at = s.length;
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] === "(" || s[i] === "[") depth++;
+        else if (s[i] === ")" || s[i] === "]") depth--;
+        else if (!depth && s.startsWith("::", i)) {
+            at = i;
+            break;
+        }
+    }
+    return s.slice(0, at) + OUTSIDE + s.slice(at);
+}
+
 function selector(text: string) {
+    const loose = text.includes("[data-lunar") || text.includes("[class*=");
     const exact = ready || known.size > 400;
     const swapped = text
         .replace(FLAG, (all, a, b, c) => flags.has(a ?? b ?? c) ? all : OFF)
         .replace(TOKEN, (all, a, b, c) => exact ? classFor(a ?? b ?? c) : all);
-    return split(swapped).map(prune).filter(s => s !== undefined).flatMap(s => expand(s)).join(",");
+    return split(swapped).map(prune).filter(s => s !== undefined).flatMap(s => expand(s)).map(s => loose ? outside(s) : s).join(",");
 }
 
 export function tighten(css: string): string {
@@ -244,6 +265,7 @@ function restore() {
         if (kept?.build !== build() || !(kept.names?.length > 40)) return;
         for (const name of kept.names) known.add(name);
         for (const side of ["dark", "light"] as const) for (const [name, value] of kept[side]) discord[side].set(name, value);
+        for (const [name, value] of kept.brand ?? []) brand.set(name, value);
         names.clear();
         ready = true;
     } catch { /* They're read from the page again */ }
@@ -254,7 +276,7 @@ function keepNames() {
         if (!build() || known.size <= 400 && !ready) return;
         const tokens = [...names.keys()].map(t => t.trim());
         const wanted = [...known].filter(n => !/^(?:vc|lunar|messagelogger)-/.test(n) && tokens.some(t => n.includes(t)));
-        try { store?.setItem(KEPT, JSON.stringify({ build: build(), names: wanted, dark: [...discord.dark], light: [...discord.light] })); } catch { /* No room, so it learns them again */ }
+        try { store?.setItem(KEPT, JSON.stringify({ build: build(), names: wanted, dark: [...discord.dark], light: [...discord.light], brand: [...brand] })); } catch { /* No room, so it learns them again */ }
     }), 5000);
 }
 const queue = () => {
@@ -280,8 +302,19 @@ function learn(css: string) {
 
 /** Discord's own colors for its dark and light theme, by variable name. A theme needs the ones it doesn't set itself */
 const discord = { dark: new Map<string, string>(), light: new Map<string, string>() };
+/** Discord's own blue, which it sets once for the whole page. Profiles get it back */
+const brand = new Map<string, string>();
+export const discordBrand = () => [...brand];
 const waiting = new Set<() => void>();
 let fresh = false;
+function learnBrand(rule: CSSStyleRule) {
+    for (const name of rule.style) {
+        const value = /^--(brand|blurple)-\d+$/.test(name) && rule.style.getPropertyValue(name).trim();
+        if (!value || brand.get(name) === value) continue;
+        brand.set(name, value);
+        fresh = true;
+    }
+}
 function learnColors(rule: CSSStyleRule) {
     for (const side of ["dark", "light"] as const) {
         const all = discord[side], own = new RegExp(`^(?:(?:html|:root)?(?:\\.visual-refresh)? ?)?\\.theme-${side}$`);
@@ -311,6 +344,7 @@ function readSheet(sheet: CSSStyleSheet) {
         for (const rule of rules as any) {
             if (rule.selectorText) {
                 text += rule.selectorText + "\n";
+                if (/^(:root|html)$/.test(rule.selectorText)) learnBrand(rule);
                 if (rule.selectorText.includes(".theme-") && !(rule.parentRule instanceof CSSMediaRule)) learnColors(rule);
             } else if (rule.cssRules && !(rule instanceof CSSKeyframesRule)) walk(rule.cssRules);
         }

@@ -1,11 +1,9 @@
 {
-  "version": "12.17.0",
-  "discord": "9.16.0",
+  "version": "12.18.0",
+  "discord": "9.17.0",
   "notes": [
-    "Message bubbles can be customized: how see-through they are, color, edge, roundness and space, under Personalize",
-    "A new Transparency page in Personalize has every see-through slider in one place",
-    "See-through message bubbles are in Quick settings too",
-    "Searching the settings for words like transparent works again. It used to break the page",
-    "The NEW tag in chat isn't covered by its arrow anymore"
+    "Profiles are Discord's own again, with the exact colors that person picked. Fatal used to lay your theme's color over them, which turned white into gray",
+    "Outlines, corners, buttons, icons and picture shapes from Fatal stay out of profiles too",
+    "The Themed profiles switch and the Frosted profile look are gone"
   ]
 }

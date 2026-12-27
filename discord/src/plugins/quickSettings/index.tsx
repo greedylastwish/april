@@ -17,7 +17,7 @@ import definePlugin, { OptionType } from "@utils/types";
 type Row = [id: string, name: string, plugin: string, key: string, on?: any, off?: any];
 const ROWS: Row[] = [
     ["calm", "Calm mode", "LunarPersonal", "calm"], ["clock", "Clock in the title bar", "LunarPersonal", "clock"], ["quiet", "Quieter message box", "LunarPersonal", "quiet"],
-    ["floating", "Floating things", "LunarThemes", "drift", "few", "none"], ["fonts", "Theme fonts", "LunarThemes", "fonts"], ["profiles", "Themed profiles", "LunarThemes", "profiles"],
+    ["floating", "Floating things", "LunarThemes", "drift", "few", "none"], ["fonts", "Theme fonts", "LunarThemes", "fonts"],
     ["effects", "Blur and shadows", "LunarBoost", "reduceEffects", false, true], ["icons", "Gradient icons", "LunarLook", "icons"], ["entrance", "New messages slide in", "LunarLook", "entrance"]
 ];
 const settings = definePluginSettings({ shown: { type: OptionType.CUSTOM, default: ["calm", "floating", "effects", "clock"] as string[] } });

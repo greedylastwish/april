@@ -127,7 +127,6 @@ export const settings = definePluginSettings({
     tags: { type: OptionType.CUSTOM, default: {} as Record<string, string[]> },
     renamed: { type: OptionType.BOOLEAN, description: "Whether the look that came with the new name has been put on", default: false, hidden: true },
     redrawn: { type: OptionType.NUMBER, description: "When a theme you made last changed", default: 0, hidden: true, onChange: () => apply() },
-    profiles: toggle("Profiles use my theme behind the person's own colors"),
     trim: toggle("Icicles, lace or beads, on themes that have them"),
     statuses: toggle("Tint online, idle and other statuses, and the device icons, to match"),
     fonts: toggle("Most themes bring a font. A font you pick yourself wins"),
@@ -294,7 +293,6 @@ function apply() {
     setFlag("ui", !!theme);
     setFlag("ui-clear", !!theme && clear >= 50);
     settingsWindow(!!theme);
-    setFlag("ui-profiles", !!theme && settings.store.profiles);
     setFlag("ui-framed", !!theme && settings.store.frame !== "none");
     for (const [name, value] of [["line", settings.store.lineColors], ["box", settings.store.boxColors]] as const) {
         const two = !theme ? [] : value === "theme" ? theme.accent : String(value ?? "").split(",").map(c => c.trim()).filter(hex);

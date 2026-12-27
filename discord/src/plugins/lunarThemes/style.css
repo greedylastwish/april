@@ -105,35 +105,6 @@ html[data-lunar~="ui-framed"] :is([class*="channelTextArea_"], section[class*="p
 /* Discord paints these black whenever its own light mode is on, whatever the theme */
 html[data-lunar~="ui"]:not(#_) :is([class*="iconForeground_"], section[class*="panels_"] button:not([class*="redGlow_"])) { color: var(--t-text) !important; }
 [data-lunar~="ui"] section[class*="panels_"] [class*="micButtonParent_"], [data-lunar~="ui"] section[class*="panels_"] [class*="audioButtonParent_"] { border-radius: 10px; background: var(--t-chip); }
-/* Profiles: your theme behind, with the person's own colors showing through */
-html[data-lunar~="ui-profiles"]:not(#_) .custom-user-profile-theme { --profile-gradient-overlay-color: color-mix(in srgb, var(--t-back) 74%, transparent) !important; color: var(--t-text); }
-/* Someone's own two colors, on their cards, buttons and status bubble. Only how light they are is held in range, so words stay readable on any color */
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme {
-    --user-profile-border: rgb(0 0 0 / 85%) !important;
-    --fp-line: 0 0 0 1px rgb(0 0 0 / 85%);
-}
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme[style*="--profile-gradient-primary-color"] {
-    --fp-card: oklch(from var(--profile-gradient-primary-color) clamp(0.22, l, 0.36) min(c, 0.17) h);
-    --fp-button: oklch(from var(--profile-gradient-secondary-color, var(--profile-gradient-primary-color)) clamp(0.28, l, 0.44) min(c, 0.19) h);
-    --fp-hover: oklch(from var(--profile-gradient-secondary-color, var(--profile-gradient-primary-color)) clamp(0.34, l, 0.5) min(c, 0.2) h);
-    --profile-gradient-overlay-color: color-mix(in srgb, var(--t-back) 46%, transparent) !important;
-    --user-profile-overlay-background: var(--fp-card) !important; --user-profile-overlay-background-hover: color-mix(in oklab, var(--fp-card) 88%, white) !important;
-    --user-profile-activity-toolbar-background: var(--fp-button) !important; --user-profile-toolbar-background: var(--fp-button) !important; --user-profile-note-background-focus: var(--fp-card) !important;
-    --custom-status-bubble-background: var(--fp-button) !important; --custom-status-bubble-background-color: var(--fp-button) !important;
-    --control-primary-background-default: var(--fp-button) !important; --control-primary-background-hover: var(--fp-hover) !important; --control-primary-background-active: var(--fp-hover) !important;
-    --control-secondary-background-default: var(--fp-button) !important; --control-secondary-background-hover: var(--fp-hover) !important; --control-secondary-background-active: var(--fp-hover) !important;
-    --control-primary-border-default: rgb(0 0 0 / 85%) !important; --control-primary-border-hover: rgb(0 0 0 / 85%) !important; --control-secondary-border-default: rgb(0 0 0 / 85%) !important; --control-secondary-border-hover: rgb(0 0 0 / 85%) !important;
-}
-html[data-lunar~="ui-profiles"][data-lunar~="ui-light"]:not(#_):not(#_) .custom-user-profile-theme[style*="--profile-gradient-primary-color"] {
-    --fp-card: oklch(from var(--profile-gradient-primary-color) clamp(0.9, l, 0.96) min(c, 0.06) h);
-    --fp-button: oklch(from var(--profile-gradient-secondary-color, var(--profile-gradient-primary-color)) clamp(0.82, l, 0.9) min(c, 0.1) h);
-    --fp-hover: oklch(from var(--profile-gradient-secondary-color, var(--profile-gradient-primary-color)) clamp(0.76, l, 0.85) min(c, 0.12) h);
-}
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme :is([class*="statusBubble"], [class*="customStatusBubble"], [class*="bannerButton_"]) { background-color: var(--fp-button, var(--t-raised)) !important; box-shadow: var(--fp-line); }
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme :is([class*="statusBubbleOuter"], [class*="statusBubbleContainer"], [class*="statusBubbleWrapper"]) { background: none !important; box-shadow: none; }
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme :is(button[data-mana-component="button"], button[class*="lookFilled_"], [class*="overlay_"], [class*="card_"], [class*="activityCard"], [class*="cardWrapper"]) { box-shadow: var(--fp-line); }
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme :is(button[data-mana-component="button"], button[class*="lookFilled_"]):not([class*="Red"], [class*="critical"]) { background-color: var(--fp-button, var(--control-secondary-background-default)) !important; }
-html[data-lunar~="ui-profiles"]:not(#_):not(#_) .custom-user-profile-theme :is(button[data-mana-component="button"], button[class*="lookFilled_"]):not([class*="Red"], [class*="critical"]):hover { background-color: var(--fp-hover, var(--control-secondary-background-hover)) !important; }
 /* Scallops and lace hang behind what's in the header, never over it */
 [data-lunar~="ui"] [class*="page_"][data-collapsed] { isolation: isolate; }
 [data-lunar~="ui"] [class*="page_"][data-collapsed]::before { z-index: -1 !important; }
