@@ -1,8 +1,8 @@
 {
-  "version": "13.0.0",
-  "discord": "13.0.0",
-  "shown": "1.0.0",
+  "version": "13.0.1",
+  "discord": "13.0.1",
+  "shown": "1.0.1",
   "notes": [
-    "This is Fatal 1.0.0. The changelog starts here"
+    "New plugin: Keep Music Playing. Discord doesn't pause your Spotify while you talk or share your screen in a call. It's off until you turn it on under Plugins, and needs a restart"
   ]
 }
