@@ -5,3 +5,7 @@
     vertical-align: top;
     position: relative;
 }
+
+.vc-platform-own { display: inline-grid; place-items: center; width: var(--px); height: var(--px); } .vc-platform-own svg { width: var(--px); height: var(--px); }
+.vc-platform-letters { font-size: calc(var(--px) * 0.62); font-weight: 800; line-height: 1; border-radius: 4px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.vc-platform-circle { border-radius: 50%; background: color-mix(in srgb, currentColor 24%, transparent); } .vc-platform-circle svg { width: 62%; height: 62%; }

@@ -7,6 +7,7 @@ import "./demos.css";
 
 import { Motif } from "@components/lunar/motif";
 
+import { OwnIcons } from "./ownIcons";
 import { iconStyle, LINES, PACKS, PARTS } from "./parts";
 import { Tiles } from "./tiles";
 
@@ -72,6 +73,7 @@ export function IconsPage({ pack, setPack, find }: { pack: string; setPack(v: st
                     list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about]]) => ({ id, name, about, preview: <div className="lp-icons" aria-hidden="true">{LINES.map((_, i) => <i key={i} style={iconStyle(i, id)} />)}</div> }))]}
                 />
             </div>
+            <OwnIcons />
         </>
     );
 }

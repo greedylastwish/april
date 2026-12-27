@@ -13,12 +13,22 @@ import { classes } from "@utils/misc";
 import definePlugin, { OptionType, StartAt } from "@utils/types";
 import { Channel } from "@vencord/discord-types";
 import { findCssClassesLazy, findStoreLazy } from "@webpack";
-import { Clickable, ContextMenuApi, FluxDispatcher, Menu, React } from "@webpack/common";
+import { Motif } from "@components/lunar/motif";
+import { Clickable, ContextMenuApi, FluxDispatcher, Menu, React, ReadStateStore, useStateFromStores } from "@webpack/common";
 
 import { contextMenus } from "./components/contextMenu";
 import { openCategoryModal } from "./components/CreateCategoryModal";
 import { DEFAULT_CHUNK_SIZE } from "./constants";
-import { canMoveCategory, canMoveCategoryInDirection, Category, categoryLen, collapseCategory, getAllUncollapsedChannels, getCategoryByIndex, getSections, init, isPinned, moveCategory, removeCategory, usePinnedDms } from "./data";
+import { canMoveCategory, canMoveCategoryInDirection, Category, categoryLen, collapseCategory, getAllUncollapsedChannels, getCategoryByIndex, getSections, init, isPinned, moveCategory, removeCategory, usePinnedDms, currentUserCategories, sorted } from "./data";
+
+const pings = (c: Category) => c.channels.reduce((n, id) => n + ((ReadStateStore as any).getMentionCount?.(id) ?? 0), 0);
+/** Only watches while there's something to show */
+function Count({ category }: { category: Category; }) {
+    const { counts } = settings.use(["counts"]);
+    const n = useStateFromStores([ReadStateStore], () => counts === "size" ? category.channels.length : counts === "always" || counts === "closed" && category.collapsed ? pings(category) : 0, [counts, category.collapsed, category.channels.length]);
+    return n ? <i className={`fatal-pins-count${counts === "size" ? " fatal-pins-size" : ""}`}>{n}</i> : null;
+}
+const markRead = (c: Category) => FluxDispatcher.dispatch({ type: "BULK_ACK", context: "APP", channels: c.channels.filter(id => ReadStateStore.hasUnread(id)).map(id => ({ channelId: id, messageId: ReadStateStore.lastMessageId(id), readStateType: 0 })) } as any);
 
 interface ChannelComponentProps {
     children: React.ReactNode,
@@ -34,7 +44,9 @@ export let instance: any;
 
 export const enum PinOrder {
     LastMessage,
-    Custom
+    Custom,
+    Name,
+    Unread
 }
 
 export const settings = definePluginSettings({
@@ -43,9 +55,13 @@ export const settings = definePluginSettings({
         description: "Which order should pinned DMs be displayed in?",
         options: [
             { label: "Most recent message", value: PinOrder.LastMessage, default: true },
-            { label: "Custom (right click channels to reorder)", value: PinOrder.Custom }
+            { label: "Custom (right click channels to reorder)", value: PinOrder.Custom },
+            { label: "By name", value: PinOrder.Name },
+            { label: "Unread first", value: PinOrder.Unread }
         ]
     },
+    look: { type: OptionType.SELECT, description: "How category names look", options: [{ label: "Plain text", value: "plain", default: true }, { label: "Filled", value: "filled" }, { label: "A line below", value: "line" }, { label: "A bar at the side", value: "bar" }] },
+    counts: { type: OptionType.SELECT, description: "Beside a category's name", options: [{ label: "Nothing", value: "none", default: true }, { label: "Pings, while it's closed", value: "closed" }, { label: "Pings, always", value: "always" }, { label: "How many chats are in it", value: "size" }] },
     canCollapseDmSection: {
         type: OptionType.BOOLEAN,
         displayName: "Can Collapse DM Section",
@@ -299,6 +315,8 @@ export default definePlugin({
                                 )
                             }
 
+                            <Menu.MenuItem id="fatal-pins-read" label="Mark all of it as read" action={() => markRead(category)} />
+                            <Menu.MenuItem id="fatal-pins-fold" label={currentUserCategories.some(c => !c.collapsed) ? "Close every category" : "Open every category"} action={() => { const shut = currentUserCategories.some(c => !c.collapsed); currentUserCategories.forEach(c => collapseCategory(c.id, shut)); }} />
                             <Menu.MenuSeparator />
                             <Menu.MenuItem
                                 id="vc-pindms-delete-category"
@@ -313,12 +331,14 @@ export default definePlugin({
                 }}
             >
                 <h2
-                    className={classes(headerClasses.privateChannelsHeaderContainer, "vc-pindms-section-container", category.collapsed ? "vc-pindms-collapsed" : "")}
-                    style={{ color: `#${category.color.toString(16).padStart(6, "0")}` }}
+                    className={classes(headerClasses.privateChannelsHeaderContainer, "vc-pindms-section-container", `vc-pindms-look-${settings.store.look}`, category.collapsed ? "vc-pindms-collapsed" : "")}
+                    style={{ color: `#${category.color.toString(16).padStart(6, "0")}`, "--pin": `#${category.color.toString(16).padStart(6, "0")}` } as any}
                 >
+                    {category.icon && <Motif name={category.icon} size={15} />}
                     <span className={headerClasses.headerText}>
                         {category?.name ?? "uh oh"}
                     </span>
+                    <Count category={category} />
                     <svg className="vc-pindms-collapse-icon" aria-hidden="true" role="img" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                         <path fill="currentColor" d="M9.3 5.3a1 1 0 0 0 0 1.4l5.29 5.3-5.3 5.3a1 1 0 1 0 1.42 1.4l6-6a1 1 0 0 0 0-1.4l-6-6a1 1 0 0 0-1.42 0Z"></path>
                     </svg>
@@ -357,10 +377,6 @@ export default definePlugin({
     getCategoryChannels(category: Category) {
         if (category.channels.length === 0) return [];
 
-        if (settings.store.pinOrder === PinOrder.LastMessage) {
-            return PrivateChannelSortStore.getPrivateChannelIds().filter(c => category.channels.includes(c));
-        }
-
-        return category?.channels ?? [];
+        return sorted(category.channels ?? []);
     }
 });

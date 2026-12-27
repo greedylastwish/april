@@ -36,3 +36,14 @@
 .vc-pindms-collapsed .vc-pindms-collapse-icon {
     transform: rotate(0deg);
 }
+
+.vc-pindms-section-container > .lunar-motif, .vc-pindms-section-container > svg:first-child:not(.vc-pindms-collapse-icon) { flex: none; margin-inline-end: 6px; }
+.vc-pindms-look-filled { border-radius: 8px; background: color-mix(in srgb, var(--pin) 22%, transparent); }
+.vc-pindms-look-line { border-bottom: 1px solid color-mix(in srgb, var(--pin) 60%, transparent); }
+.vc-pindms-look-bar { box-shadow: inset 3px 0 0 var(--pin); }
+.fatal-pins-count { margin-inline: auto 6px; padding: 0 6px; border-radius: 99px; font-size: 12px; font-style: normal; font-weight: 700; line-height: 16px; color: #fff; background: #d83c3e; }
+.fatal-pins-size { color: inherit; background: color-mix(in srgb, currentColor 18%, transparent); }
+.fatal-pins-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.fatal-pins-icons button { all: unset; box-sizing: border-box; display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: var(--text-default); background: color-mix(in srgb, var(--text-default, #fff) 7%, transparent); cursor: pointer; }
+.fatal-pins-icons button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--lunar-a, #fff); }
+.fatal-pins-icons button:focus-visible { outline: 2px solid var(--lunar-a, #fff); }

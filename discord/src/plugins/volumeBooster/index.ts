@@ -17,6 +17,8 @@
 */
 
 import { definePluginSettings } from "@api/Settings";
+import { addPanel, removePanel } from "@utils/lunarDock";
+import { setMost, userMenu, Voices } from "./voices";
 import { Devs } from "@utils/constants";
 import definePlugin, { makeRange, OptionType } from "@utils/types";
 
@@ -53,6 +55,12 @@ export default definePlugin({
     description: "Allows you to set the user and stream volume above the default maximum",
     tags: ["Voice", "Utility"],
     settings,
+    contextMenus: { "user-context": userMenu },
+    start() {
+        setMost(() => 200 * settings.store.multiplier);
+        addPanel({ id: "voices", icon: "headphones", name: "Voices in my call", Component: Voices });
+    },
+    stop: () => removePanel("voices"),
 
     patches: [
         // Change the max volume for sliders to allow for values above 200

@@ -8,6 +8,7 @@ import "./settings.css";
 
 import { isPluginEnabled } from "@api/PluginManager";
 import { Button } from "@components/Button";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { Card } from "@components/Card";
 import { Divider } from "@components/Divider";
 import { Flex } from "@components/Flex";
@@ -19,7 +20,8 @@ import { debounce } from "@shared/debounce";
 import { classNameFactory } from "@utils/css";
 import { confirmAction } from "@utils/discord";
 import { ActivityType } from "@vencord/discord-types/enums";
-import { Select, TextInput, useState } from "@webpack/common";
+import { copyToClipboard } from "@utils/clipboard";
+import { Select, showToast, TextInput, useState } from "@webpack/common";
 
 import CustomRPCPlugin, { ActivityConfig, ActivityPreview, RpcProfile, selectedProfile, selectProfile, setRpc, settings, TimestampMode } from ".";
 
@@ -162,6 +164,29 @@ function SelectSetting<T>({ settingsKey, label, options, disabled }: SelectOptio
     );
 }
 
+const IDEAS: [string, Partial<RpcProfile>][] = [
+    ["Playing", { type: ActivityType.PLAYING, appName: "Something good", details: "Main menu", timestampMode: TimestampMode.NOW }], ["Listening", { type: ActivityType.LISTENING, appName: "My playlist", details: "Song title", state: "Artist" }],
+    ["Watching", { type: ActivityType.WATCHING, appName: "Anime", details: "Episode 1", timestampMode: TimestampMode.NOW }], ["Working", { type: ActivityType.PLAYING, appName: "Work", details: "Busy until later", state: "It's {time} here" }],
+    ["Studying", { type: ActivityType.PLAYING, appName: "Studying", details: "Do not disturb", timestampMode: TimestampMode.NOW }], ["Asleep", { type: ActivityType.PLAYING, appName: "Asleep", details: "Back in the morning" }], ["My clock", { type: ActivityType.WATCHING, appName: "the clock", details: "{day}, {date}", state: "{time}" }]
+];
+const TEXTS = ["label", "appID", "appName", "details", "detailsURL", "state", "stateURL", "streamLink", "imageBig", "imageBigURL", "imageBigTooltip", "imageSmall", "imageSmallURL", "imageSmallTooltip", "buttonOneText", "buttonOneURL", "buttonTwoText", "buttonTwoURL"], NUMBERS = ["type", "timestampMode", "startTime", "endTime", "partySize", "partyMaxSize"];
+/** Only the fields a profile has, and only as the kind of thing they are. Links have to be web links */
+function readCode(text: string): Partial<RpcProfile> | undefined {
+    try {
+        const got = JSON.parse(decodeURIComponent(escape(atob(text.trim().replace(/^FATALRPC:/, ""))))), out: any = {};
+        if (!/^FATALRPC:/.test(text.trim()) || !got || typeof got !== "object") return;
+        for (const k of TEXTS) if (typeof got[k] === "string" && got[k].length < 513 && (!/URL$|Link$/.test(k) || isUrlValid(got[k]) === true)) out[k] = got[k];
+        for (const k of NUMBERS) if (typeof got[k] === "number" && Number.isFinite(got[k])) out[k] = got[k];
+        if (out.appID && isAppIdValid(out.appID) !== true) delete out.appID;
+        return out.appName ? { label: "From a code", ...out } : undefined;
+    } catch { /* Not a code */ }
+}
+/** A date and time box instead of a long number */
+function When({ settingsKey, label, disabled }: { settingsKey: "startTime" | "endTime"; label: string; disabled: boolean; }) {
+    const at = selectedProfile()![settingsKey], d = at ? new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "";
+    return <div className={cl("single", { disabled })}><Heading>{label}</Heading><input className="lunar-input" type="datetime-local" aria-label={label} disabled={disabled} value={d} onChange={e => editProfile({ [settingsKey]: e.currentTarget.value ? new Date(e.currentTarget.value).getTime() : 0 })} /></div>;
+}
+
 export function RPCSettings() {
     const { profiles = [] } = settings.use(["profiles", "selectedProfileId"]);
     const profile = selectedProfile();
@@ -185,8 +210,12 @@ export function RPCSettings() {
         });
     }
 
+    const [code, setCode] = useState("");
+    const add = (p: Partial<RpcProfile>) => { const id = crypto.randomUUID(); settings.store.profiles = [...(settings.plain.profiles ?? []), { label: "New profile", ...p, id }]; selectProfile(id); };
     return (
         <div className={cl("root")}>
+            <Heading>Start from an idea</Heading>
+            <div className="lunar-chips" style={{ margin: 0 }}>{IDEAS.map(([label, p]) => <button key={label} className="lunar-chip" onClick={() => add({ label, ...p })}>{label}</button>)}</div>
             <Heading>Profile</Heading>
             <Select
                 placeholder="Select a profile"
@@ -209,14 +238,20 @@ export function RPCSettings() {
                 serialize={id => id}
                 closeOnSelect
             />
+            <div className="lunar-wall-link"><input className="lunar-input" aria-label="Profile code" placeholder="Paste a profile code" value={code} onChange={e => setCode(e.currentTarget.value)} /><button className="lunar-button" disabled={!code.trim()} onClick={() => { const p = readCode(code); if (!p) return showToast({ text: "That isn't a Custom RPC code", variant: "critical" }); add(p); setCode(""); }}>Add</button></div>
             {profile && (
                 <Card key={profile.id} className={cl("root")} defaultPadding>
                     <Heading>Profile name</Heading>
                     <TextInput value={profile.label} onChange={label => editProfile({ label })} />
 
-                    <ActivityPreview profile={profile} />
+                    <ErrorBoundary noop><ActivityPreview profile={profile} /></ErrorBoundary>
                     <ActivityEditor profile={profile} />
 
+                    <Paragraph>Words in braces fill themselves in: {"{time} {date} {day} {servers} {friends} {name}"}.</Paragraph>
+                    <div className="lunar-chips" style={{ margin: 0 }}>
+                        <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; add({ ...rest, label: `${profile.label} copy` }); }}>Duplicate</button>
+                        <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; copyToClipboard(`FATALRPC:${btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}`); showToast({ text: "Copied. Anyone with Fatal can add it", variant: "success" }); }}>Copy as a code</button>
+                    </div>
                     <Button variant="dangerSecondary" onClick={() => deleteProfile(profile)}>
                         Delete profile
                     </Button>
@@ -231,7 +266,7 @@ function ActivityEditor({ profile: s }: { profile: RpcProfile; }) {
         <div className={cl("root")}>
             <SelectSetting
                 settingsKey="type"
-                label="Activity Type"
+                label="Kind"
                 options={[
                     {
                         label: "Playing",
@@ -259,17 +294,17 @@ function ActivityEditor({ profile: s }: { profile: RpcProfile; }) {
 
             <PairSetting data={[
                 { settingsKey: "appID", label: "Application ID (optional)", isValid: isAppIdValid },
-                { settingsKey: "appName", label: "Application Name", isValid: makeValidator(128, true) },
+                { settingsKey: "appName", label: "Name", isValid: makeValidator(128, true) },
             ]} />
 
             <PairSetting data={[
-                { settingsKey: "details", label: "Detail (line 1)", isValid: maxLength128 },
-                { settingsKey: "detailsURL", label: "Detail URL", isValid: isUrlValid },
+                { settingsKey: "details", label: "First line", isValid: maxLength128 },
+                { settingsKey: "detailsURL", label: "First line opens", isValid: isUrlValid },
             ]} />
 
             <PairSetting data={[
-                { settingsKey: "state", label: "State (line 2)", isValid: maxLength128 },
-                { settingsKey: "stateURL", label: "State URL", isValid: isUrlValid },
+                { settingsKey: "state", label: "Second line", isValid: maxLength128 },
+                { settingsKey: "stateURL", label: "Second line opens", isValid: isUrlValid },
             ]} />
 
             <SingleSetting
@@ -325,7 +360,7 @@ function ActivityEditor({ profile: s }: { profile: RpcProfile; }) {
 
             <SelectSetting
                 settingsKey="timestampMode"
-                label="Timestamp Mode"
+                label="Timer"
                 options={[
                     {
                         label: "None",
@@ -333,11 +368,11 @@ function ActivityEditor({ profile: s }: { profile: RpcProfile; }) {
                         default: true
                     },
                     {
-                        label: "Since discord open",
+                        label: "Since now",
                         value: TimestampMode.NOW
                     },
                     {
-                        label: "Same as your current time (not reset after 24h)",
+                        label: "Your local time",
                         value: TimestampMode.TIME
                     },
                     {
@@ -347,22 +382,7 @@ function ActivityEditor({ profile: s }: { profile: RpcProfile; }) {
                 ]}
             />
 
-            <PairSetting data={[
-                {
-                    settingsKey: "startTime",
-                    label: "Start Timestamp (in milliseconds)",
-                    transform: parseNumber,
-                    isValid: isNumberValid,
-                    disabled: s.timestampMode !== TimestampMode.CUSTOM,
-                },
-                {
-                    settingsKey: "endTime",
-                    label: "End Timestamp (in milliseconds)",
-                    transform: parseNumber,
-                    isValid: isNumberValid,
-                    disabled: s.timestampMode !== TimestampMode.CUSTOM,
-                },
-            ]} />
+            {s.timestampMode === TimestampMode.CUSTOM && <div className={cl("pair")}><When settingsKey="startTime" label="Counts up from" disabled={false} /><When settingsKey="endTime" label="Counts down to" disabled={false} /></div>}
         </div>
     );
 }

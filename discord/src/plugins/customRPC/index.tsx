@@ -34,7 +34,7 @@ import definePlugin, { OptionType } from "@utils/types";
 import { Activity } from "@vencord/discord-types";
 import { ActivityType } from "@vencord/discord-types/enums";
 import { findByCodeLazy, findComponentByCodeLazy } from "@webpack";
-import { ApplicationAssetUtils, FluxDispatcher, Menu, React, UserStore } from "@webpack/common";
+import { ApplicationAssetUtils, FluxDispatcher, GuildStore, Menu, React, RelationshipStore, UserStore } from "@webpack/common";
 
 import { RPCSettings } from "./RpcSettings";
 
@@ -96,6 +96,12 @@ export const settings = definePluginSettings({
             }
         }
     },
+    rotate: {
+        type: OptionType.SELECT,
+        description: "Go through your profiles by itself",
+        options: [{ label: "Off", value: 0, default: true }, { label: "Every minute", value: 1 }, { label: "Every 5 minutes", value: 5 }, { label: "Every 15 minutes", value: 15 }, { label: "Every hour", value: 60 }],
+        onChange: () => tick()
+    },
     config: {
         type: OptionType.COMPONENT,
         component: RPCSettings
@@ -147,6 +153,32 @@ export function selectProfile(id: string | undefined) {
     }
 }
 
+const FILLS: Record<string, () => string> = {
+    time: () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), date: () => new Date().toLocaleDateString([], { month: "long", day: "numeric" }), day: () => new Date().toLocaleDateString([], { weekday: "long" }),
+    servers: () => `${Object.keys(GuildStore?.getGuilds?.() ?? {}).length}`, friends: () => `${RelationshipStore?.getFriendCount?.() ?? 0}`, name: () => (UserStore.getCurrentUser() as any)?.globalName ?? UserStore.getCurrentUser()?.username ?? ""
+};
+const HOLE = /\{(time|date|day|servers|friends|name)\}/g;
+/** Words in braces become what they stand for */
+export const fill = (text?: string) => text?.replace(HOLE, (_, k) => FILLS[k]());
+const moves = (p?: RpcProfile) => !!p && [p.appName, p.details, p.state].some(t => t && /\{time\}/.test(t));
+let ticking: ReturnType<typeof setTimeout> | undefined;
+/** One timer, and only while something has to change: the clock once a minute, or the next profile */
+export function tick() {
+    clearTimeout(ticking);
+    if (!isPluginEnabled("CustomRPC") || !settings.store.enablePresence) return;
+    const every = settings.store.rotate as number, list = settings.plain.profiles?.filter(p => p.appName) ?? [], turns = every > 0 && list.length > 1;
+    if (!turns && !moves(selectedProfile())) return;
+    const minutes = moves(selectedProfile()) ? 1 : every;
+    ticking = setTimeout(() => {
+        if (turns && Date.now() - lastTurn >= every * 60_000 - 2000) {
+            lastTurn = Date.now();
+            settings.store.selectedProfileId = list[(list.findIndex(p => p.id === selectedProfile()?.id) + 1) % list.length].id;
+        }
+        setRpc();
+    }, minutes * 60_000);
+}
+let lastTurn = Date.now();
+
 async function createActivity(profile: RpcProfile): Promise<Activity | undefined> {
     if (!profile.appName) {
         return;
@@ -181,9 +213,9 @@ async function createActivity(profile: RpcProfile): Promise<Activity | undefined
     const applicationId = appID || "0";
     const activity: Activity = {
         application_id: applicationId,
-        name: appName,
-        state,
-        details,
+        name: fill(appName)!,
+        state: fill(state),
+        details: fill(details),
         type: type ?? ActivityType.PLAYING,
         flags: 1 << 0,
     };
@@ -272,6 +304,8 @@ let revision = 0;
 
 export async function setRpc(disable = !settings.store.enablePresence) {
     const currentRevision = ++revision;
+    if (disable) clearTimeout(ticking);
+    else tick();
     const profile = selectedProfile();
     let activity: Activity | undefined;
     if (!disable && profile) {

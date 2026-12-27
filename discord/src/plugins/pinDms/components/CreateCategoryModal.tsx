@@ -5,6 +5,7 @@
  */
 
 import { Heading } from "@components/Heading";
+import { Motif } from "@components/lunar/motif";
 import { Margins } from "@components/margins";
 import { DEFAULT_COLOR, SWATCHES } from "@plugins/pinDms/constants";
 import { categoryLen, createCategory, getCategory } from "@plugins/pinDms/data";
@@ -57,11 +58,12 @@ export function NewCategoryModal({ categoryId, modalProps, initialChannelId }: P
     if (!category) return null;
 
     const [name, setName] = useState(category.name);
-    const [color, setColor] = useState(category.color);
+    const [color, setColor] = useState(category.color), [icon, setIcon] = useState(category.icon);
 
     const onSave = () => {
         category.name = name;
         category.color = color;
+        category.icon = icon;
 
         if (!categoryId) {
             createCategory(category);
@@ -94,6 +96,10 @@ export function NewCategoryModal({ categoryId, modalProps, initialChannelId }: P
                         value={name}
                         onChange={e => setName(e)}
                     />
+                </section>
+                <section>
+                    <Heading className={Margins.bottom8}>Icon</Heading>
+                    <div className="fatal-pins-icons">{["", "star", "heart", "moon", "flame", "crown", "gem", "bolt", "katana", "rose", "ghost", "bat", "cat", "bunny", "controller", "note", "book", "key"].map(i => <button key={i} type="button" aria-label={i || "None"} aria-pressed={(icon ?? "") === i} onClick={() => setIcon(i || undefined)}>{i ? <Motif name={i} size={20} /> : "None"}</button>)}</div>
                 </section>
                 <section>
                     <Heading className={Margins.bottom8}>Color</Heading>

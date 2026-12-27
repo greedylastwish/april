@@ -98,11 +98,12 @@ export const Magnifier = ErrorBoundary.wrap<MagnifierProps>(({ instance, size: i
                 }
 
                 updateMousePosition(e);
-                setOpacity(1);
+                if (settings.store.hold !== "press") setOpacity(1);
             }
         };
 
         const onMouseUp = () => {
+            if (settings.store.hold === "press") return;
             setOpacity(0);
         };
 
@@ -175,7 +176,7 @@ export const Magnifier = ErrorBoundary.wrap<MagnifierProps>(({ instance, size: i
 
     return (
         <div
-            className={cl("lens", { "nearest-neighbor": settings.store.nearestNeighbour, square: settings.store.square })}
+            className={cl("lens", `ring-${settings.store.ring}`, { "nearest-neighbor": settings.store.nearestNeighbour, square: settings.store.square })}
             style={{
                 opacity,
                 width: size.current + "px",

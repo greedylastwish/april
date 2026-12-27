@@ -6,7 +6,7 @@
 
 import { PinOrder, PrivateChannelSortStore, settings } from "@plugins/pinDms";
 import { useForceUpdater } from "@utils/react";
-import { UserStore } from "@webpack/common";
+import { ChannelStore, ReadStateStore, UserStore } from "@webpack/common";
 
 export interface Category {
     id: string;
@@ -14,6 +14,18 @@ export interface Category {
     color: number;
     channels: string[];
     collapsed?: boolean;
+    /** One of Fatal's shapes in front of the name */
+    icon?: string;
+}
+
+const nameOf = (id: string) => { const c = ChannelStore.getChannel(id) as any, u = c?.recipients?.length === 1 && UserStore.getUser(c.recipients[0]) as any; return `${c?.name || u && (u.globalName ?? u.username) || ""}`; };
+/** The order people asked for. Everything that needs the list goes through here, or clicking one would open another */
+export function sorted(ids: string[]): string[] {
+    const order = settings.store.pinOrder as number;
+    if (order === PinOrder.Custom) return ids;
+    if (order === PinOrder.Name) return [...ids].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    const recent = PrivateChannelSortStore.getPrivateChannelIds().filter(c => ids.includes(c));
+    return order === PinOrder.Unread ? [...recent.filter(c => ReadStateStore.hasUnread(c)), ...recent.filter(c => !ReadStateStore.hasUnread(c))] : recent;
 }
 
 let forceUpdateDms: (() => void) | undefined = undefined;
@@ -29,7 +41,7 @@ export async function init() {
 
 export function usePinnedDms() {
     forceUpdateDms = useForceUpdater();
-    settings.use(["pinOrder", "canCollapseDmSection", "dmSectionCollapsed", "userBasedCategoryList"]);
+    settings.use(["pinOrder", "canCollapseDmSection", "dmSectionCollapsed", "userBasedCategoryList", "look", "counts"]);
 }
 
 export function getCategory(id: string) {
@@ -84,12 +96,7 @@ export function categoryLen() {
 }
 
 export function getAllUncollapsedChannels() {
-    if (settings.store.pinOrder === PinOrder.LastMessage) {
-        const sortedChannels = PrivateChannelSortStore.getPrivateChannelIds();
-        return currentUserCategories.filter(c => !c.collapsed).flatMap(c => sortedChannels.filter(channel => c.channels.includes(channel)));
-    }
-
-    return currentUserCategories.filter(c => !c.collapsed).flatMap(c => c.channels);
+    return currentUserCategories.filter(c => !c.collapsed).flatMap(c => sorted(c.channels));
 }
 
 export function getSections() {

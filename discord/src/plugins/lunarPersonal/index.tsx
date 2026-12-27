@@ -35,6 +35,8 @@ import { previewVars } from "./preview";
 import { iconsCss, partsCss } from "./parts";
 import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
+import { iconMenus, startIcons, stopIcons } from "./ownIcons";
+import { SAFE } from "@utils/fatalSafe";
 import { historyKeys } from "./manage";
 import { PersonalTab } from "./studio";
 
@@ -331,6 +333,7 @@ export default definePlugin({
     enabledByDefault: true,
     startAt: StartAt.DOMContentLoaded,
     settings,
+    contextMenus: iconMenus,
 
     start() {
         running = true;
@@ -348,6 +351,7 @@ export default definePlugin({
         document.addEventListener("pointerdown", burst, { passive: true });
         window.addEventListener("lunar-colors", apply);
         document.addEventListener("keydown", historyKeys, true);
+        if (!SAFE) startIcons();
         window.addEventListener("blur", away);
         window.addEventListener("focus", back);
         SettingsPlugin.customEntries.unshift(entry);
@@ -361,6 +365,7 @@ export default definePlugin({
         document.removeEventListener("pointerdown", burst);
         window.removeEventListener("lunar-colors", apply);
         document.removeEventListener("keydown", historyKeys, true);
+        stopIcons();
         window.removeEventListener("blur", away);
         window.removeEventListener("focus", back);
         back();

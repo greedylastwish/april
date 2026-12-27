@@ -26,6 +26,7 @@ import { createRoot, Menu } from "@webpack/common";
 import { JSX } from "react";
 import type { Root } from "react-dom/client";
 
+import { Bar, isStraight } from "./components/Bar";
 import { Magnifier, MagnifierProps } from "./components/Magnifier";
 import { ELEMENT_ID } from "./constants";
 import managedStyle from "./styles.css?managed";
@@ -54,6 +55,10 @@ export const settings = definePluginSettings({
         description: "Make the lens square",
         default: false,
     },
+
+    bar: { type: OptionType.BOOLEAN, description: "Show a bar under pictures with their size, turning and the whole screen", default: false },
+    hold: { type: OptionType.SELECT, description: "How the lens comes up", options: [{ label: "While I hold the mouse button", value: "hold", default: true }, { label: "Press once, press again to stop", value: "press" }] },
+    ring: { type: OptionType.SELECT, description: "The lens's edge", options: [{ label: "Grey", value: "grey", default: true }, { label: "In my color", value: "theme" }, { label: "Thin white line", value: "thin" }, { label: "None", value: "none" }] },
 
     zoom: {
         description: "Zoom of the lens",
@@ -240,6 +245,7 @@ export default definePlugin({
                     this.currentMagnifierElement = <Magnifier size={settings.store.size} zoom={settings.store.zoom} instance={instance} />;
                     this.root = createRoot(this.element!);
                     this.root.render(this.currentMagnifierElement);
+                    this.renderBar(instance.props.src);
                 }
             }
         } catch (error) {
@@ -252,7 +258,19 @@ export default definePlugin({
         this.renderMagnifier(instance);
     },
 
+    // The bar has a place of its own. The lens is made anew at every move over the picture, and the bar shouldn't be
+    bar: null as Root | null,
+    barTimer: 0 as any,
+    renderBar(src: string) {
+        clearTimeout(this.barTimer);
+        this.barTimer = 0;
+        if (!this.barElement) return;
+        (this.bar ??= createRoot(this.barElement)).render(<Bar key={src} src={src} />);
+    },
+    barElement: null as HTMLDivElement | null,
+
     unMountMagnifier() {
+        this.barTimer ||= setTimeout(() => { this.barTimer = 0; this.bar?.unmount(); this.bar = null; }, 60);
         this.root?.unmount();
         this.currentMagnifierElement = null;
         this.root = null;
@@ -265,10 +283,13 @@ export default definePlugin({
         instance.setState((state: any) => ({ ...state, mouseOver: false }));
     },
     onMouseDown(e: React.MouseEvent, instance) {
-        if (e.button === 0 /* left */)
+        if (!isStraight()) return;
+        if (e.button === 0 && settings.store.hold === "press") instance.setState((state: any) => ({ ...state, mouseDown: !state.mouseDown }));
+        else if (e.button === 0 /* left */)
             instance.setState((state: any) => ({ ...state, mouseDown: true }));
     },
     onMouseUp(instance) {
+        if (settings.store.hold === "press") return;
         instance.setState((state: any) => ({ ...state, mouseDown: false }));
     },
 
@@ -276,11 +297,17 @@ export default definePlugin({
         this.element = document.createElement("div");
         this.element.classList.add("MagnifierContainer");
         document.body.appendChild(this.element);
+        document.body.appendChild(this.barElement = document.createElement("div"));
     },
 
     stop() {
         // so componenetWillUnMount gets called if Magnifier component is still alive
         this.root && this.root.unmount();
         this.element?.remove();
+        clearTimeout(this.barTimer);
+        this.bar?.unmount();
+        this.bar = null;
+        this.barElement?.remove();
+        this.barElement = null;
     }
 });

@@ -41,6 +41,7 @@ import { JSX } from "react";
 
 import Plugins from "~plugins";
 
+import { findings } from "./clashes";
 import { ABOUT, Area, AREAS, COLLECTIONS, UPDATED } from "./about";
 import { PluginCard, switchPlugin } from "./PluginCard";
 import { openPluginModal } from "./PluginModal";
@@ -64,7 +65,7 @@ function RestartCard() {
 }
 
 /** Added in the last couple of versions */
-export const NEW_PLUGINS = new Set(["Labels"]);
+export const NEW_PLUGINS = new Set(["EmojiEffects", "MessageFrames", "MyBadges"]);
 
 type Show = "All" | "On" | "Off" | "Favorites" | "Changed" | "New" | "Updated";
 const SHOWS: Show[] = ["All", "On", "Off", "Favorites", "Changed", "New", "Updated"];
@@ -162,6 +163,7 @@ function PluginSettings() {
     const parts = useMemo(() => plugins.length ? [...AREAS.map(a => [a, plugins.filter(p => ABOUT[p.name]?.area === a)] as const), ["More", plugins.filter(p => !ABOUT[p.name])] as const].filter(([, l]) => l.length) : [], [plugins.map(p => p.name).join()]);
     const [shown, more] = useMore(plugins.length, 18, `${search}${show}${area}`);
     let left = shown;
+    const [, again] = useState(0), found = findings();
     const count = (a: Area) => sortedPlugins.filter(p => !p.hidden && ABOUT[p.name]?.area === a).length;
     const goTo = (a: Area | "") => { setArea(a); showIn(top.current, "start"); };
 
@@ -174,6 +176,9 @@ function PluginSettings() {
                         <Picker label="Part of Discord" options={[{ label: "All of Discord", value: "" }, ...AREAS.map(a => ({ label: a, value: a as string, count: count(a) }))]} value={area as string} set={v => goTo(v as Area | "")} />
                         <Picker label="Show" options={SHOWS.map(x => ({ label: x === "All" ? "On and off" : x === "On" ? "Only on" : x === "Off" ? "Only off" : x === "Changed" ? "Changed by you" : x, value: x }))} value={show} set={v => setShow(v)} />
                     </div>
+                    {!search && !area && show === "All" && !!found.length && <Fold title={found.length === 1 ? "One thing to look at" : `${found.length} things to look at`} about="Plugins that get in each other's way, or have nothing to show" icon="warn">
+                        {found.map(f => <div key={f.id} className="fp-clash"><span><b>{f.about.map(readableName).join(" and ")}</b>{f.text}</span>{f.fix && <button className="lunar-chip" onClick={() => { f.go!(); again(n => n + 1); }}>{f.fix}</button>}<button className="lunar-chip" onClick={() => openPluginModal(Plugins[f.about[0]], restart)}>Open</button></div>)}
+                    </Fold>}
                     {!search && !area && show === "All" && <Fold title="Sets" about="Plugins that go well together, switched on in one press" icon="wand">
                         <div className="fp-sets">{COLLECTIONS.map(([name, icon, about, list]) => {
                             const here = list.map(n => Plugins[n]).filter(Boolean), off = here.filter(p => !isPluginEnabled(p.name));

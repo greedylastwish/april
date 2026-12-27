@@ -7,7 +7,7 @@
 
 import "./PluginModal.css";
 
-import { plugins, startPlugin } from "@api/PluginManager";
+import { isPluginEnabled, plugins, startPlugin } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { LunarIcon } from "@components/lunar/icons";
@@ -18,6 +18,8 @@ import { RenderModalProps } from "@vencord/discord-types";
 import { Modal, openModal, showToast, useEffect, useRef, useState } from "@webpack/common";
 
 import { ABOUT, AREA_ICON, HINTS, PLACES, UPDATED } from "./about";
+import { findings } from "./clashes";
+import { Preview } from "./previews";
 import { OptionComponentMap } from "./components";
 import { PluginSwitch } from "./PluginCard";
 import { titleOf } from "./names";
@@ -39,7 +41,7 @@ const PARTS = ["How it works", "Look", "Advanced"];
 export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState, find }: PluginModalProps) {
     const { name, settings } = plugin, about = ABOUT[name];
     const all = useSettings([`plugins.${name}.*`, "plugins.QuickSettings.*"]).plugins, mine = all[name];
-    const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState(""), [version, setVersion] = useState("");
+    const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState(""), [version, setVersion] = useState(""), [, again] = useState(0);
     const body = useRef<HTMLDivElement>(null);
     const options = visible(name), changed = changedOf(name), kept = pins();
 
@@ -104,6 +106,8 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                 {tab === "About" ? (
                     <div className="fp-about">
                         {(plugin as any).problem && <p className="fp-problem" role="alert"><b>It ran into a problem and isn't running.</b> Everything else still works. Restart Discord to try again.</p>}
+                        {isPluginEnabled(name) && findings().filter(f => f.about.includes(name)).map(f => <div key={f.id} className="fp-clash"><LunarIcon name="warn" size={18} /><span>{f.text}</span>{f.fix && <button className="lunar-chip" onClick={() => { f.go!(); again(n => n + 1); }}>{f.fix}</button>}</div>)}
+                        <Preview name={name} />
                         {!!about?.does.length && <section><h4>What it does</h4><ul>{about.does.map(d => <li key={d}><LunarIcon name="check" size={16} />{d}</li>)}</ul></section>}
                         {about && <section><h4>Where it is</h4><p><LunarIcon name={AREA_ICON[about.area]} size={18} />{about.where}</p></section>}
                         {UPDATED[name] && <section><h4>New in this version</h4><ul>{UPDATED[name].map(d => <li key={d}><LunarIcon name="sparkle" size={16} />{d}</li>)}</ul></section>}

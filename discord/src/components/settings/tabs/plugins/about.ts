@@ -18,6 +18,8 @@ export const ABOUT: Record<string, About> = {
     MessageLogger: a("note", "Messages", "Leaves deleted messages in the chat and shows what an edited one said before.", "Five looks for deleted messages|Earlier versions of edited messages|Can skip bots, yourself, people, channels or servers", "In chats", "MessageArchive"),
     Bookmarks: a("bookmark", "Messages", "Keeps messages you want to find again.", "Right-click a message to bookmark it|Search through them|Jump back to the message", "Message menu, and Bookmarks under Tools", "Reminders"),
     Labels: a("ticket", "Messages", "Your own labels for messages and people, and words that light up.", "Right-click a message or a person and pick a label|Make your own, each with a color|Messages with your words stand out|Only you see any of it", "Message and person menus, and Labels under Tools", "Bookmarks,KeywordAlerts"),
+    MessageFrames: a("window", "Messages", "Frames around messages, twelve kinds.", "Right-click a message to frame it|Or frame all of yours, pings, replies or bots|Only you see them", "Message menu, and in chats", "Labels,EmojiEffects"),
+    EmojiEffects: a("sparkle", "Messages", "Emoji that move, and words that set off a burst of shapes.", "Nine movements|When you point at them, once, or all the time|Your own words, each with its shape", "In chats, and under messages", "MessageFrames"),
     Reminders: a("alarm", "Messages", "Reminds you about a message, or anything you write down.", "Right-click a message and pick a time|Write your own|Missed ones show when Discord next opens", "Message menu, and Reminders under Tools", "Bookmarks"),
     MessageClickActions: a("pointer", "Messages", "Edit, reply or delete with a click.", "Double-click your message to edit it|Double-click someone else's to reply|Hold Backspace and click to delete", "In chats", "QuickReply"),
     MessageLinkEmbeds: a("link", "Messages", "Shows the message behind a message link, without leaving the chat.", "Pictures and embeds included|Can leave out servers, channels or people|Two styles of card", "Under message links in chats"),
@@ -48,12 +50,12 @@ export const ABOUT: Record<string, About> = {
     NotificationVolume: a("headphones", "Pings", "Its own volume for Discord's sounds, apart from calls.", "One slider", "Discord's sounds"),
     RelationshipNotifier: a("person", "Pings", "Tells you when a friend, group chat or server removes you.", "Also notices what happened while you were away|Pick which ones you want", "Notifications"),
     // ---------- Servers ----------
-    PinDMs: a("target", "Servers", "Keeps the DMs you choose at the top.", "Your own categories with colors|Order them by hand or by last message", "DM list, right-click a DM", "QuickJump"),
+    PinDMs: a("target", "Servers", "Keeps the DMs you choose at the top.", "Your own categories with colors|Order them by hand or by last message|Icons, looks and ping counts for categories|By name, or unread first", "DM list, right-click a DM", "QuickJump"),
     QuickJump: a("compass", "Servers", "Gets you to any chat from anywhere.", "Search every chat you have|The last ones you opened|Nine spots on Ctrl+Alt+1 to 9", "Quick jump under Tools", "PinDMs"),
     HideChannels: a("hidden", "Servers", "Takes channels out of your own list.", "Nobody else sees a difference|Pings still reach you", "Right-click a channel", "ShowHiddenChannels"),
     ShowHiddenChannels: a("shield", "Servers", "Shows channels you can't open, with a lock.", "Their name, topic and who can see them|Never the messages. Discord doesn't send those", "Channel list", "PermissionsViewer"),
     SearchHelper: a("search", "Servers", "Builds Discord searches from simple boxes.", "Who, where, when and what's attached|Save the ones you use often", "Search under Tools"),
-    BetterFolders: a("folder", "Servers", "Opens server folders in a strip of their own.", "Close the others by itself|Choose which icons stay|Its own animation", "Server list", "PlainFolderIcon"),
+    BetterFolders: a("folder", "Servers", "Opens server folders in a strip of their own.", "Close the others by itself|Choose which icons stay|Its own animation|Size and backdrop of the strip|Three more looks for closed folders|Can open by pointing", "Server list", "PlainFolderIcon"),
     PlainFolderIcon: a("folder", "Servers", "A plain folder instead of four tiny server icons.", "In the folder's own color", "Server list", "BetterFolders"),
     ServerInfo: a("info", "Servers", "Everything about a server on one page.", "Owner, dates, channels, roles, boosts and features|Friends, blocked and ignored people in it", "Right-click a server", "PermissionsViewer"),
     ServerListIndicators: a("chart", "Servers", "How many friends are online and how many servers you're in.", "Show one or both", "Server list"),
@@ -61,8 +63,9 @@ export const ABOUT: Record<string, About> = {
     PermissionsViewer: a("shield", "Servers", "Shows who may do what.", "Allowed, denied and not set, each in its own color|Search and filter|For servers, channels and people", "Right-click a server, channel or person", "ShowHiddenChannels"),
     // ---------- People ----------
     EditUsers: a("brush", "People", "Changes how someone looks, for you only.", "Another name, picture, banner or color|They never know, and nobody else sees it", "Right-click a person"),
+    MyBadges: a("shield", "People", "Badges of your own on your profile.", "Shapes in any color, or your own pictures|Seven kinds of backing|Beside your name in chats, if you like|Only you see them", "Your profile, and My badges under Tools", "EditUsers"),
     ShowMeYourName: a("type", "People", "Usernames beside nicknames, or no nicknames at all.", "Pick the order|Friends' nicknames too", "Names in chats"),
-    PlatformIndicators: a("window", "People", "Shows whether someone's on a computer, a phone or the web.", "Member list, chats and profiles, each on its own switch", "Beside names"),
+    PlatformIndicators: a("window", "People", "Shows whether someone's on a computer, a phone or the web.", "Member list, chats and profiles, each on its own switch|Filled, lines, letters or circles, in any size", "Beside names"),
     RoleColorEverywhere: a("palette", "People", "People's role color in more places.", "Mentions, voice, reactions and polls|Can color the messages too", "Names across Discord", "MentionAvatars"),
     AlwaysExpandRoles: a("more", "People", "Profiles show every role right away.", "No more +12 to press", "Profiles"),
     BetterRoleContext: a("more", "People", "More choices when you right-click a role.", "Copy its color|Open its picture|Edit it, if you may", "Roles on profiles"),
@@ -77,11 +80,11 @@ export const ABOUT: Record<string, About> = {
     CallTimer: a("hourglass", "Calls", "How long you've been in a call.", "Its own line, or beside the channel's name|With or without seconds|How long others have been in there", "Your account box, bottom left"),
     DisableCallIdle: a("power", "Calls", "Discord won't take you out of a quiet call.", "No kick after 3 minutes alone|No move to the AFK channel", "Calls"),
     KeepMusicPlaying: a("headphones", "Calls", "Your Spotify keeps playing while you talk or share your screen.", "Discord normally pauses Spotify after a while", "Calls"),
-    VolumeBooster: a("gauge", "Calls", "Lets people and streams go louder than Discord allows.", "You choose how far the slider goes", "Volume sliders in calls"),
+    VolumeBooster: a("gauge", "Calls", "Lets people and streams go louder than Discord allows.", "You choose how far the slider goes|Quick steps when you right-click someone in a call|Everyone in your call on one page", "Volume sliders in calls"),
     UserVoiceShow: a("headphones", "Calls", "Shows who's in a voice channel, and which one.", "Profiles, lists and chats, each on its own switch|Click it to go there", "Beside names"),
     StreamerModeOnStream: a("shield", "Calls", "Turns on streamer mode when you share your screen.", "And off again when you stop", "Streams"),
     // ---------- Media ----------
-    ImageZoom: a("search", "Media", "A lens for pictures.", "Scroll to zoom, Shift and scroll to change its size|Round or square|Remembers how you left it", "Opened pictures"),
+    ImageZoom: a("search", "Media", "A lens for pictures.", "Scroll to zoom, Shift and scroll to change its size|Round or square|Remembers how you left it|A bar with the real size, turning, mirroring and the whole screen|With the bar on: 1 to 9 for how close, R, H and F", "Opened pictures"),
     FixImagesQuality: a("image", "Media", "Loads pictures in their real quality.", "When you open them, or in chats too, which uses more data", "Pictures"),
     ViewIcons: a("image", "Media", "Opens profile pictures, banners and server icons in full size.", "Click them on a profile|Or right-click a person, server or group", "Profiles and menus"),
     ReverseImageSearch: a("search", "Media", "Finds where a picture comes from.", "Google, Yandex, SauceNAO and more", "Right-click a picture"),
@@ -92,7 +95,7 @@ export const ABOUT: Record<string, About> = {
     AlwaysTrust: a("warn", "Media", "No more warnings before links and files. Be careful with it.", "Links and downloads each have a switch|Without it, Discord asks before sites it doesn't know", "Links and files"),
     BlurNSFW: a("hidden", "Media", "Blurs pictures in age-restricted channels until you point at them.", "You choose how strong|Leave out channels", "Those channels", "HideMedia"),
     // ---------- Status ----------
-    CustomRPC: a("play", "Status", "Your own activity under your name.", "Several profiles to switch between|Pictures, buttons and a timer|Shows how it will look while you type", "Your profile"),
+    CustomRPC: a("play", "Status", "Your own activity under your name.", "Several profiles to switch between|Pictures, buttons and a timer|Shows how it will look while you type|Ideas to start from, codes to share|{time}, {date} and more fill themselves in|Can go through your profiles by itself", "Your profile"),
     GameActivityToggle: a("play", "Status", "One button to show or hide what you're playing.", "", "Beside your microphone", "IgnoreActivities"),
     IgnoreActivities: a("hidden", "Status", "Hides games and apps you choose from your status.", "Hide only some, or allow only some|Or everything of one kind", "Your status", "GameActivityToggle"),
     AutoDNDWhilePlaying: a("moon", "Status", "Changes your status while you're in a game.", "Goes back when you stop", "Your status"),
@@ -115,14 +118,12 @@ for (const k in ABOUT) ABOUT[k].does = ABOUT[k].does.filter(Boolean);
 
 /** Better in this version, and how */
 export const UPDATED: Record<string, string[]> = {
-    Bookmarks: ["Colors, notes and sorting"],
-    QuickNotes: ["Notes for servers and people", "Add a message to a note", "Search all your notes"],
-    UnreadList: ["Only pings, DMs or servers", "Sort by newest or by server", "The last message, when Discord has it"],
-    NightLight: ["Six colors of light", "Slow fade"],
-    KeywordAlerts: ["Skip people and places", "Color, and notices that stay"],
-    HideChannels: ["Hide a whole category", "Fade instead of hide"],
-    CustomShortcuts: ["Only while typing, in calls, in DMs or in servers"],
-    YourStats: ["7 to 90 days, by day of the week, and your biggest day"]
+    ImageZoom: ["A bar with size, turning, mirror and whole screen", "Press once instead of holding", "Four lens edges"],
+    CustomRPC: ["Seven ideas to start from", "The time, date and more inside your text", "Goes through your profiles by itself", "Share a profile as a code"],
+    PinDMs: ["Icons and looks for categories", "Ping counts", "Order by name or unread", "Mark a whole category as read"],
+    BetterFolders: ["Size and backdrop of the strip", "Looks for closed folders", "Open by pointing"],
+    PlatformIndicators: ["Four looks, any size, three colors", "Leave out people on a computer"],
+    VolumeBooster: ["Quick volume when you right-click someone", "Everyone in your call on one page"]
 };
 
 /** Which part of a plugin's page a setting goes in. What isn't here is under How it works */
@@ -130,14 +131,14 @@ export const PLACES: Record<string, string> = {
     "BetterFolders.sidebarAnim": "Look", "BetterFolders.keepIcons": "Look", "BetterFolders.showFolderIcon": "Look", "CallTimer.format": "Look", "CallTimer.place": "Look", "CallTimer.look": "Look", "CallTimer.seconds": "Look",
     "CharacterCounter.colorEffects": "Look", "ImageZoom.square": "Look", "ImageZoom.size": "Look", "ImageZoom.nearestNeighbour": "Advanced", "ImageZoom.saveZoomValues": "Advanced", "LunarPet.kind": "Look", "LunarPet.hat": "Look", "LunarPet.size": "Look",
     "MemberCount.numbers": "Look", "MemberCount.look": "Look", "MessageArchive.maxImageMb": "Advanced", "MessageArchive.totalImageMb": "Advanced", "MessageLinkEmbeds.messageBackgroundColor": "Look", "MessageLinkEmbeds.automodEmbeds": "Look", "MessageLinkEmbeds.clearMessageCache": "Advanced",
-    "MessageLogger.deletedLook": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced", "NightLight.tone": "Look", "NightLight.fade": "Look", "KeywordAlerts.color": "Look", "KeywordAlerts.skipPeople": "Advanced", "KeywordAlerts.skipPlaces": "Advanced", "Labels.look": "Look",
+    "MessageLogger.deletedLook": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced", "NightLight.tone": "Look", "NightLight.fade": "Look", "KeywordAlerts.color": "Look", "KeywordAlerts.skipPeople": "Advanced", "KeywordAlerts.skipPlaces": "Advanced", "Labels.look": "Look", "ImageZoom.bar": "Look", "ImageZoom.ring": "Look", "PinDMs.look": "Look", "PinDMs.counts": "Look", "BetterFolders.size": "Look", "BetterFolders.tint": "Look", "BetterFolders.closed": "Look", "PlatformIndicators.look": "Look", "PlatformIndicators.size": "Look", "PlatformIndicators.tone": "Look",
     "MentionAvatars.showAtSymbol": "Look", "PlatformIndicators.colorMobileIndicator": "Look", "RoleColorEverywhere.colorChatMessages": "Look", "RoleColorEverywhere.messageSaturation": "Look", "ShowConnections.iconSize": "Look", "ShowConnections.iconSpacing": "Look",
     "ShowTimeoutDuration.displayStyle": "Look", "SilentTyping.showTypingIn": "Advanced", "TypingIndicator.indicatorMode": "Look", "TypingIndicator.dots": "Look", "TypingIndicator.side": "Look", "TypingTweaks.showAvatars": "Look", "TypingTweaks.showRoleColors": "Look",
     "UserMessagesPronouns.pronounsFormat": "Look", "ViewRaw.sortKeys": "Advanced", "WhoReacted.reactionLimit": "Advanced", "WhoReacted.reactorLimit": "Advanced", "VoiceMessages.noiseSuppression": "Advanced", "VoiceMessages.echoCancellation": "Advanced"
 };
 /** Settings that only do something while another one is on, or set to one of these */
 export const NEEDS: Record<string, [key: string, ...is: any[]]> = {
-    "BetterFolders.sidebarAnim": ["sidebar", true], "BetterFolders.keepIcons": ["sidebar", true], "BetterFolders.showFolderIcon": ["sidebar", true], "BetterFolders.closeAllHomeButton": ["sidebar", true],
+    "BetterFolders.sidebarAnim": ["sidebar", true], "BetterFolders.size": ["sidebar", true], "BetterFolders.tint": ["sidebar", true], "EmojiEffects.when": ["move", "pop", "shake", "spin", "flip", "jump", "jelly", "swing", "float", "beat"], "EmojiEffects.speed": ["move", "pop", "shake", "spin", "flip", "jump", "jelly", "swing", "float", "beat"], "BetterFolders.keepIcons": ["sidebar", true], "BetterFolders.showFolderIcon": ["sidebar", true], "BetterFolders.closeAllHomeButton": ["sidebar", true],
     "MessageLogger.rainbowSpeed": ["deletedLook", "rainbow"], "MessageLogger.collapseDeleted": ["logDeletes", true], "MessageLogger.logDeletedAttachments": ["logDeletes", true], "MessageLogger.inlineEdits": ["logEdits", true],
     "MessageArchive.maxImageMb": ["saveImages", "dms", "all", "deleted"], "MessageArchive.totalImageMb": ["saveImages", "dms", "all"],
     "MessageClickActions.requireModifier": ["enableDoubleClickToEdit", true], "MemberCount.voiceActivity": ["memberList", true], "MemberCount.look": ["memberList", true],

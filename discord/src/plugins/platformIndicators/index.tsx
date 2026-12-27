@@ -84,6 +84,10 @@ const Icons = {
     vr: Icon("M8.46 8.64a1 1 0 0 1 1 1c0 .44-.3.8-.72.92l-.11.07c-.08.06-.2.19-.2.41a.99.99 0 0 1-.98.86h-.06a1 1 0 0 1-.94-1.05l.02-.32c.05-1.06.92-1.9 1.99-1.9ZM15.55 5a5.5 5.5 0 0 1 5.15 3.67h.3a2 2 0 0 1 2 2v3.18a2 2 0 0 1-2 1.99h-.2A4.54 4.54 0 0 1 16.55 19a4.45 4.45 0 0 1-3.6-1.83 1.2 1.2 0 0 0-1.9 0 4.44 4.44 0 0 1-3.9 1.82 4.54 4.54 0 0 1-3.94-3.15H3a2 2 0 0 1-2-2v-3.18c0-1.1.9-1.99 2-1.99h.3A5.5 5.5 0 0 1 8.46 5h7.09Zm-7.1 2C6.6 7 5.06 8.5 4.97 10.41l-.02.66v3.18c0 1.43 1.05 2.66 2.34 2.74.85.06 1.63-.32 2.14-1.01a3.2 3.2 0 0 1 2.57-1.3c1 0 1.97.48 2.57 1.3.5.69 1.3 1.08 2.14 1.01 1.3-.08 2.34-1.31 2.34-2.74l-.02-3.84a3.54 3.54 0 0 0-3.49-3.43H8.45Z", { viewBox: "0 4 24 16", height: 20, width: 20 }),
 } satisfies Record<DiscordPlatform, any>;
 
+const LINES: Record<string, string> = {
+    desktop: "M4 4h16v11H4ZM12 15v5M8 20h8", mobile: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11 18h2", web: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+    embedded: "M7 8h10a4 4 0 0 1 4 4v2a3 3 0 0 1-5 2l-1-1H9l-1 1a3 3 0 0 1-5-2v-2a4 4 0 0 1 4-4ZM8 10v3M6.500 11.500h3".replaceAll(".500", ".5"), vr: "M3 8h18v9h-6l-2-3h-2l-2 3H3Z"
+};
 const settings = definePluginSettings({
     ...Object.fromEntries(
         Object.entries(indicatorLocations).map(([key, value]) => {
@@ -96,6 +100,10 @@ const settings = definePluginSettings({
             }];
         })
     ),
+    look: { type: OptionType.SELECT, description: "How the icons look", options: [{ label: "Filled", value: "filled", default: true }, { label: "Lines", value: "lines" }, { label: "Letters", value: "letters" }, { label: "In a circle", value: "circle" }] },
+    size: { type: OptionType.SLIDER, description: "Size of the icons, in percent", markers: [60, 80, 100, 120, 150], default: 100, stickToMarkers: false },
+    tone: { type: OptionType.SELECT, description: "Color of the icons", options: [{ label: "Their status", value: "status", default: true }, { label: "My theme's color", value: "theme" }, { label: "Quiet grey", value: "grey" }] },
+    leave: { type: OptionType.SELECT, description: "Leave out", options: [{ label: "Nobody", value: "none", default: true }, { label: "People only on a computer", value: "desktop" }, { label: "Everyone who isn't on a phone", value: "phone" }] },
     colorMobileIndicator: {
         type: OptionType.BOOLEAN,
         description: "Whether to make the mobile indicator match the color of the user status.",
@@ -127,11 +135,19 @@ function getPlatformTooltip(platform: DiscordPlatform): string {
 }
 
 const PlatformIcon = ({ platform, status, small }: { platform: DiscordPlatform, status: OnlineStatus; small: boolean; }) => {
-    const tooltip = getPlatformTooltip(platform as DiscordPlatform);
+    const tooltip = getPlatformTooltip(platform as DiscordPlatform), { look, size, tone } = settings.use(["look", "size", "tone"]);
 
     const Icon = Icons[platform] ?? Icons.desktop;
 
-    return <Icon color={useStatusFillColor(status)} tooltip={tooltip} small={small} />;
+    const own = useStatusFillColor(status), color = tone === "theme" ? "var(--lunar-a, currentColor)" : tone === "grey" ? "var(--text-muted)" : own, px = Math.round((small ? 17 : 20) * size / 100);
+    if (look === "filled" && size === 100) return <Icon color={color} tooltip={tooltip} small={small} />;
+    return (
+        <Tooltip text={tooltip}>{tooltipProps => (
+            <span {...tooltipProps} className={`vc-platform-own vc-platform-${look}`} style={{ "--px": `${px}px`, color } as any}>
+                {look === "letters" ? tooltip[0] : look === "filled" ? <Icon color={color} tooltip={tooltip} small={small} /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={LINES[platform] ?? LINES.desktop} /></svg>}
+            </span>
+        )}</Tooltip>
+    );
 };
 
 function getOwnStatus(): ClientStatusMap {
@@ -183,6 +199,8 @@ function getBadges({ userId }: BadgeUserArgs): ProfileBadge[] {
 }
 
 function PlatformIndicators({ statusMap, small }: { statusMap: ClientStatusMap; small: boolean; }) {
+    const { leave } = settings.use(["leave"]), on = Object.keys(statusMap);
+    if (leave === "desktop" && on.every(p => p === "desktop") || leave === "phone" && !on.includes("mobile")) return null;
     const icons = Object.entries(statusMap).map(([platform, status]) => (
         <PlatformIcon
             key={platform}

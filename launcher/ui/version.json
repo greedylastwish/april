@@ -1,20 +1,19 @@
 {
-  "version": "13.0.9",
-  "discord": "13.0.9",
-  "shown": "1.0.9",
+  "version": "13.0.10",
+  "discord": "13.0.10",
+  "shown": "1.0.10",
   "notes": [
-    "Give any server, channel or chat its own look. Right-click it, or open Personalize, then Switching and undo",
-    "Undo history: go back to any of your last 60 changes, even after a restart. Ctrl+Alt+Z undoes, Ctrl+Alt+Y redoes",
-    "Looks can change by themselves: day and night, or a new one every start, hour or day",
-    "Mix makes a random look from the pieces you choose. Locks keep pieces the way they are",
-    "Setups save your whole look and your plugins together. Saved pieces keep only a part, such as your fonts",
-    "Ten more versions of every theme: muted, vivid, pastel, one color, black and white, darker, pure black, light and more",
-    "Backgrounds: position, zoom, color tone, fourteen overlays, sixteen moving effects, and they can follow your pointer",
-    "Part by part now covers 59 pieces of Discord with many more choices: letters, glow, spacing, tilt, light, corner marks and movement",
-    "Choose how menus appear and what buttons, rows, servers and messages do when you point at them",
-    "More details: loading animations, server icon shapes, mentions, pings, quotes, pictures, new message line and seven corner ornaments",
-    "New plugin: Labels, for messages and people, and words that light up",
-    "Better Bookmarks, Notes, Unread, Night Light, Keyword Alerts, Hide Channels, Shortcuts and Stats. Any plugin can keep several saved versions",
-    "Safe start on the Home page restarts once with plugins and looks off"
+    "Your own icons: put a picture or drawing of yours on 18 buttons, and on any server, folder or channel. Save them as a set and share it",
+    "New plugin: Message Frames. Twelve frames for single messages, or for yours, pings, replies and bots",
+    "New plugin: Emoji Effects. Emoji that move, and words of yours that set off a burst of shapes",
+    "New plugin: My Badges. Badges on your own profile that only you see",
+    "Every plugin's page shows what it looks like with it and without it",
+    "Plugins that get in each other's way are pointed out, most with a one-press fix",
+    "Image Zoom: size, turning, mirror and whole screen in a bar, press once instead of holding, and four lens edges",
+    "Custom RPC: ideas to start from, the time and date inside your text, codes to share, and it can go through your profiles",
+    "Pin DMs: icons, looks and ping counts for categories, two more orders, and mark a whole category as read",
+    "Better Folders: size and backdrop of the strip, looks for closed folders, and opening by pointing",
+    "Platform Indicators: four looks, any size, three colors",
+    "Volume Booster: quick volume when you right-click someone in a call, and everyone in your call on one page"
   ]
 }

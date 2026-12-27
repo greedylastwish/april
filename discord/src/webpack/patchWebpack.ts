@@ -17,6 +17,9 @@ import { WebpackRequire } from "@vencord/discord-types/webpack";
 import { AnyModuleFactory, AnyWebpackRequire, MaybePatchedModuleFactory } from "./types";
 import { _blacklistBadModules, _initWebpack, factoryListeners, moduleListeners, waitForSubscriptions, wreq } from "./webpack";
 
+/** Plugins that looked for something in Discord and found it changed. The plugin page says so */
+export const missed = new Set<string>();
+
 export const patches = [] as Patch[];
 
 export const SYM_ORIGINAL_MODULE_FACTORIES = Symbol("WebpackPatcher.originalModuleFactories");
@@ -596,6 +599,7 @@ function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory, 
 
                 if (newPatchedCode === patchedCode) {
                     if (!(patch.noWarn || replacement.noWarn)) {
+                        missed.add(patch.plugin);
                         logger.warn(`Patch by ${patch.plugin} had no effect (Module id is ${String(moduleId)}): ${replacement.match}`);
                         if (IS_DEV) {
                             logger.debug("Function Source:\n", patchedCode);

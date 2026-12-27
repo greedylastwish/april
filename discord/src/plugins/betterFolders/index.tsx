@@ -19,6 +19,8 @@
 import "./style.css";
 
 import { definePluginSettings } from "@api/Settings";
+import { managedStyleRootNode } from "@api/Styles";
+import { dropCss, setCss } from "@utils/lunarCss";
 import { Devs } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
 import { Logger } from "@utils/Logger";
@@ -123,6 +125,10 @@ export const settings = definePluginSettings({
         restartNeeded: true,
         default: false
     },
+    size: { type: OptionType.SLIDER, description: "Size of the servers in the strip, in percent", markers: [60, 75, 90, 100, 115], default: 100, stickToMarkers: false, onChange: () => dress() },
+    tint: { type: OptionType.SELECT, description: "Behind the strip", options: [{ label: "Nothing", value: "none", default: true }, { label: "A soft wash of my color", value: "wash" }, { label: "A line on the side", value: "line" }, { label: "A panel of its own", value: "panel" }], onChange: () => dress() },
+    closed: { type: OptionType.SELECT, description: "How closed folders look", options: [{ label: "Small pictures of the servers", value: "none", default: true }, { label: "A stack of cards", value: "stack" }, { label: "Only the folder's color", value: "color" }, { label: "Outlined", value: "outline" }], onChange: () => dress() },
+    hoverOpen: { type: OptionType.SELECT, description: "Open a folder by pointing at it", options: [{ label: "Off, only by clicking", value: 0, default: true }, { label: "After a moment", value: 600 }, { label: "Quickly", value: 250 }] },
     showFolderIcon: {
         type: OptionType.SELECT,
         description: "Show the folder icon above the folder guilds in the BetterFolders sidebar",
@@ -134,6 +140,31 @@ export const settings = definePluginSettings({
         restartNeeded: true
     }
 });
+
+let style: HTMLStyleElement | undefined, waiting: ReturnType<typeof setTimeout> | undefined, over: Element | null = null;
+const FOLDER = 'nav[class*="guilds_"] [class*="folderButton_"]';
+function dress() {
+    if (!style) return;
+    const { size, tint, closed } = settings.store, css: string[] = [], strip = ".vc-betterFolders-sidebar", shut = `${FOLDER}[aria-expanded="false"] [class*="folderButtonInner_"]`, color = "var(--custom-folder-color, var(--lunar-a))";
+    if (size !== 100) css.push(`${strip} [class*="listItem_"] { zoom: ${size / 100}; }`);
+    if (tint === "wash") css.push(`${strip} { background: linear-gradient(color-mix(in srgb, var(--lunar-a) 20%, transparent), transparent 70%); }`);
+    if (tint === "line") css.push(`${strip} { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--lunar-a) 70%, transparent); }`);
+    if (tint === "panel") css.push(`${strip} { border-radius: 14px; background: color-mix(in srgb, var(--lunar-a) 9%, rgb(0 0 0 / 38%)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lunar-a) 45%, transparent); }`);
+    if (closed === "color") css.push(`${shut} { background: ${color} !important; } ${shut} > * { opacity: 0; }`);
+    if (closed === "outline") css.push(`${shut} { background: none !important; box-shadow: inset 0 0 0 2px ${color}; }`);
+    if (closed === "stack") css.push(`${shut} { box-shadow: 3px -3px 0 -1px color-mix(in srgb, ${color} 62%, #000), 6px -6px 0 -2px color-mix(in srgb, ${color} 38%, #000); scale: 0.88; }`);
+    setCss(style, css.join("\n"));
+}
+/** Only looks when the pointer goes onto something else, and only while it's switched on */
+function pointed(e: PointerEvent) {
+    const wait = settings.store.hoverOpen as number;
+    if (!wait) return;
+    const folder = (e.target as Element)?.closest?.('[class*="folderButton"][aria-expanded="false"], [data-list-item-id^="guildsnav___"][aria-expanded="false"]') ?? null;
+    if (folder === over) return;
+    over = folder;
+    clearTimeout(waiting);
+    if (folder) waiting = setTimeout(() => { if (folder.isConnected && folder.matches(":hover") && !e.buttons) (folder as HTMLElement).click(); }, wait);
+}
 
 const IS_BETTER_FOLDERS_VAR = "typeof isBetterFolders!=='undefined'?isBetterFolders:arguments[0]?.isBetterFolders";
 const BETTER_FOLDERS_EXPANDED_IDS_VAR = "typeof betterFoldersExpandedIds!=='undefined'?betterFoldersExpandedIds:arguments[0]?.betterFoldersExpandedIds";
@@ -328,6 +359,19 @@ export default definePlugin({
         LOGOUT() {
             closeFolders();
         }
+    },
+
+    start() {
+        managedStyleRootNode.append(style = document.createElement("style"));
+        dress();
+        document.addEventListener("pointerover", pointed, { passive: true });
+    },
+    stop() {
+        if (style) dropCss(style);
+        style?.remove();
+        style = undefined;
+        clearTimeout(waiting);
+        document.removeEventListener("pointerover", pointed);
     },
 
     FolderSideBar,
