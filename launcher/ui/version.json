@@ -1,12 +1,8 @@
 {
-  "version": "13.0.4",
-  "discord": "13.0.4",
-  "shown": "1.0.4",
+  "version": "13.0.5",
+  "discord": "13.0.5",
+  "shown": "1.0.5",
   "notes": [
-    "About 1,250 more themes, picked from Pinterest searches, the home feed and similar pins",
-    "28 more series, like Gantz, Btooom!, Lookism, Eleceed, Monster, 20th Century Boys, Inuyashiki and Legend of the Northern Blade",
-    "Gleipnir now has over 30 themes, and the other short series got a lot more too",
-    "Manga panels for Berserk, Vagabond, Vinland Saga, One Punch Man, Jujutsu Kaisen and more",
-    "New dark art: katanas, samurai and gothic ink"
+    "Took out a Hestia theme that looked bad and nothing like her"
   ]
 }

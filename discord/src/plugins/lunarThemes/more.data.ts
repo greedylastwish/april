@@ -3315,7 +3315,7 @@ sb3258885|The Count of Monte Cristo|Gankutsuou|Anime;Drama|red|Crimson|slash fla
 ac1141909|Sherlock and William|Moriarty the Patriot|Anime;Mystery|blue teal|Celestial|cloud star|40d3ff db8c78 c6f2ff|060b0e 0b1418 17242a|edf5f7 a0b2b8|crystal double G galaxy fall bloom|a:5/114/1141909.jpg
 wh4v2o23|Pale Hair, Open Book|Umineko|Game;Mystery|white gray|Minimal|dot feather|979e9d 8c8c87 d6d9d8|dff0ed f0f9f7 ffffff|1f3835 56736f|outline pill H silk rise fall 1|w:4v2o23.jpg
 whexzd9r|The Red Night|Path to Nowhere|Game;Sci-fi|red|Crimson|rose spark|ff7791 9ea7db ffd6de|0d0a0e 171118 281f2a|f7edef b8a0a4|islands bracket G bloodmoon fall fall|w:exzd9r.png
-wh4gxvwq|Hestia III|DanMachi|Anime;Fantasy|blue|Celestial|star drop|73b6ff 86dbda d5e9ff|080a0e 0e1218 1b212a|edf2f7 a0abb8|islands invert H galaxy fall glitch|w:4gxvwq.png
+wh4gxvwq|Hestia II|DanMachi|Anime;Fantasy|blue|Celestial|star drop|73b6ff 86dbda d5e9ff|080a0e 0e1218 1b212a|edf2f7 a0abb8|islands invert H galaxy fall glitch|w:4gxvwq.png
 ac1032153|Squad in the Ruins|Girls' Frontline|Game;Sci-fi|gray|Melancholic|drop streak|a3f4ff 9eb3db e3fcff|090e0e 111818 1f2a2a|edf6f7 a0b5b8|glass ring H storm twinkle fall|a:6/103/1032153.png
 ac722611|The Fluffy Companion|Dofus|Game;Fantasy|orange|Cinematic|maple spark|ffb877 db888d ffead6|0e0a07 18120d 2a2018|f7f2ed b8aba0|glass fade B horizon fall curtain|a:6/722/722611.jpg
 ac1094021|Spider-Man and Everyone|Marvel|Movie;Action|orange|Cinematic|maple spark|ffd390 db9c98 fff2de|0e0b07 18130d 2a231a|f7f3ed b8aea0|paper double B horizon fall bloom|a:3/109/1094021.jpg
@@ -6014,7 +6014,6 @@ wh2kedq9|Lambdadelta and Bernkastel|Umineko|Game;Mystery|pink|Dreamy|petal bloss
 ac1369329|Iska and Alice|Our Last Crusade or the Rise of a New World|Anime;Fantasy|blue orange|Celestial|cloud star|7093ff dbb89e d4dfff|07080e 0d0f18 191b2a|edf0f7 a0a6b8|glass notch H galaxy float glitch|a:8/136/1369329.png
 who321z9|Viper Ning|Naraka: Bladepoint|Game;Action|white|Minimal|dot feather|9e575b 5b698c d9bcbd|f0dfe0 f9f0f0 ffffff|381f20 735658|outline ring H silk fall rise 1|w:o321z9.jpg
 wh855px2|White Dress in Motion|Path to Nowhere|Game;Sci-fi|pink|Dreamy|petal star|ffaaa3 9ecbdb ffe5e3|0e0b0c 181316 2a2226|f7eeed b8a1a0|glass ring G clouds float fall|w:855px2.jpg
-whl3jkzy|Hestia|DanMachi|Anime;Fantasy|pink red|Dreamy|petal star|ffaca3 dbc59e ffe6e3|0e0909 181011 2a1d1e|f7eeed b8a2a0|bubbles underline R clouds rise fall|w:l3jkzy.jpg
 ac653705|Fire Fighter|Dofus|Game;Fantasy|orange red|Cinematic|flame leaf|ff995b db7787 ffe0ce|0e0905 18100a 2a1d15|f7f1ed b8a9a0|glass notch H horizon float curtain|a:2/653/653705.jpg
 kc244909|Common Raccoon and Fennec|Kemono Friends|Anime;Adventure|orange red|Cinematic|flame leaf|ffac67 d4db9a ffe6d1|0e0a06 18110b 2a1f16|f7f2ed b8aba0|paper underline I horizon float bloom|n:943281cdab4a6042ad509772e39f53ed.s.png
 ac1352155|Venom|Marvel|Movie;Action|black gray|Dark|ring slash|fff4f4 d3d4db fffcfc|0e0d0e 181618 29272a|f7edee b8a0a2|outline fade G crescent rise curtain|a:5/135/1352155.png
@@ -6268,7 +6267,7 @@ gsb0e552ea|The Dam|Delta Force|Game;Action|gray|Melancholic|drop streak|a3ddff 9
 wh4dqlr3|Beatrice|Umineko|Game;Mystery|orange yellow|Cinematic|maple spark|fab549 cbdb6d ffeac9|0e0905 18110a 2a1f15|f7f4ed b8aea0|glass fade B horizon rise curtain|w:4dqlr3.jpg
 wh1krxrv|Viper Ning II|Naraka: Bladepoint|Game;Action|white|Minimal|dot feather|9e5452 8c785c d9baba|f0dfdf f9f0f0 ffffff|38201f 735756|paper notch H silk twinkle curtain 1|w:1krxrv.jpg
 wh9oz958|Rahu|Path to Nowhere|Game;Sci-fi|black gray|Dark|moon spark|ff7dae a192db ffd8e7|0e090e 181018 2a1d2a|f7edf1 b8a0a9|paper ring G crescent rise glitch|w:9oz958.jpg
-wh427dox|Hestia II|DanMachi|Anime;Fantasy|blue|Celestial|feather drop|6b77ff 81b9db d3d6ff|05060e 0a0b18 15162a|edeef7 a0a2b8|glass notch G galaxy float glitch|w:427dox.jpg
+wh427dox|Hestia|DanMachi|Anime;Fantasy|blue|Celestial|feather drop|6b77ff 81b9db d3d6ff|05060e 0a0b18 15162a|edeef7 a0a2b8|glass notch G galaxy float glitch|w:427dox.jpg
 ac653709|Edge of the World|Dofus|Game;Fantasy|green|Fantasy|leaf feather|d4faa0 dbc08f f3ffe3|0e0e0a 181811 2a2a1f|f3f7ed aeb8a0|crystal pill P gilded float rise|a:5/653/653709.png
 kc243968|Shoebill|Kemono Friends|Anime;Adventure|blue|Celestial|cloud star|91c3ff 9edbcf deedff|0a0e0d 121817 212a29|edf2f7 a0abb8|crystal double G galaxy float glitch|n:b0855f6e6d2b815f600ca01a3c835201.s.png
 ac1401468|The Silver Surfer|Marvel|Movie;Action|blue red|Celestial|moon star|ff4e52 92b3db ffcacb|0e0607 180b0d 2a161a|f7edee b8a0a0|islands invert I galaxy rise rise|a:3/140/1401468.png
