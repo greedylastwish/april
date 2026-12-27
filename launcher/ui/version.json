@@ -1,9 +1,8 @@
 {
-  "version": "12.18.0",
-  "discord": "9.17.0",
+  "version": "12.18.1",
+  "discord": "9.17.1",
   "notes": [
-    "Profiles are Discord's own again, with the exact colors that person picked. Fatal used to lay your theme's color over them, which turned white into gray",
-    "Outlines, corners, buttons, icons and picture shapes from Fatal stay out of profiles too",
-    "The Themed profiles switch and the Frosted profile look are gone"
+    "The channel list doesn't move up and down by itself anymore, like after going to your DMs and back",
+    "Channel rows keep Discord's own height in every layout, because other heights caused it"
   ]
 }

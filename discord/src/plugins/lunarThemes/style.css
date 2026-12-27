@@ -99,6 +99,8 @@ html[data-lunar~="ui-clear"]:not(#_) :is([class*="sidebarList_"], [class*="page_
 /* The list stops above your account box instead of running through it */
 html[data-lunar~="ui"]:not(#_) [class*="sidebarList_"] { margin-bottom: calc(var(--custom-app-panels-height, 56px) + 14px); }
 [data-lunar~="ui"] [class*="sidebarList_"] > :is(div, nav, section) { --custom-app-panels-height: 0px; }
+/* The browser shifts a list to make up for rows that change size. Discord answers a shift by drawing other rows, and the two can go on forever */
+[data-lunar~="ui"] [class*="sidebarList_"] [class*="scrollerBase_"] { overflow-anchor: none; }
 /* With an animated outline on, that outline is the only one */
 [data-lunar~="ui-framed"] { --t-frame: none !important; }
 html[data-lunar~="ui-framed"] :is([class*="channelTextArea_"], section[class*="panels_"]) { border: 0 !important; }

@@ -4,6 +4,8 @@
  */
 
 const NAV = 'nav[class*="guilds_"]';
+/** Rows in the channel and DM lists. Their height is Discord's: it only draws the ones near the screen and works out where they go
+    from that height. Any other height here makes the list move up and down by itself */
 const ROW = '[class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"]';
 const MSG = 'li[id^="chat-messages-"]';
 const PANELS = ':is([class*="sidebarList_"], [class*="page_"][data-collapsed])';
@@ -22,8 +24,8 @@ export const PARTS: Record<string, Part> = {
     arrange: {
         title: "Whole layout", about: "One choice that moves and resizes the big parts of Discord", page: "Layout", looks: [
             ["mirror", "Mirrored", "Moves servers and channels to the right of the chat", `${BODY}, ${BODY} > [class*="sidebar_"] { direction: rtl; } ${BODY} > :not([class*="sidebar_"]), ${BODY} > [class*="sidebar_"] > * { direction: ltr; }`],
-            ["compact", "Compact", "Shrinks rows, pictures and gaps so more fits", `${MSG} { zoom: 0.92; } :is(${ROW}) { min-height: 26px !important; padding-block: 0 !important; } ${NAV} [class*="listItem_"] { zoom: 0.84; } [class*="channelTextArea_"] { zoom: 0.94; }`],
-            ["spacious", "Spacious", "Adds room between messages and around panels", `${MSG}[id] > [class*="message_"] { padding-block: 9px !important; } [class*="channelTextArea_"] { margin-inline: 10px; } ${PANELS} { margin-inline: 4px 10px !important; } [class*="page_"][data-collapsed] { width: calc(100% - 14px) !important; height: calc(100% - 12px) !important; } :is(${ROW}) { min-height: 38px !important; }`],
+            ["compact", "Compact", "Shrinks messages, servers and the message box so more fits", `${MSG} { zoom: 0.92; } ${NAV} [class*="listItem_"] { zoom: 0.84; } [class*="channelTextArea_"] { zoom: 0.94; }`],
+            ["spacious", "Spacious", "Adds room between messages and around panels", `${MSG}[id] > [class*="message_"] { padding-block: 9px !important; } [class*="channelTextArea_"] { margin-inline: 10px; } ${PANELS} { margin-inline: 4px 10px !important; } [class*="page_"][data-collapsed] { width: calc(100% - 14px) !important; height: calc(100% - 12px) !important; }`],
             ["focus", "Focus", "Fades both lists until you point at them. Nothing moves", `${NAV}, [class*="sidebarList_"], [class*="membersWrap_"] { opacity: 0.16; transition: opacity 0.18s ease-out; } :is(${NAV}, [class*="sidebarList_"], [class*="membersWrap_"]):is(:hover, :focus-within) { opacity: 1; }`],
             ["reader", "Reader", "Centers the chat in one narrow column", `${MSG}, [class*="chatContent_"] > form { width: 100%; max-width: 820px; margin-inline: auto; box-sizing: border-box; }`],
             ["minimal", "Minimal", "Hides channel signs, header borders and the member list", `[class*="linkTop_"] > [class*="iconContainer_"], [class*="membersWrap_"] { display: none !important; } [class*="page_"] section[class*="themed_"] { border-bottom-color: transparent !important; }`]
@@ -51,8 +53,8 @@ export const PARTS: Record<string, Part> = {
     },
     channels: {
         title: "Channel and DM list", about: "How each row looks", page: "Layout", looks: [
-            ["tight", "Tight", "Fits more rows", `:is(${ROW}) { min-height: 26px !important; height: auto; padding-block: 0 !important; font-size: 14px; } [class*="privateChannels_"] [class*="interactive_"] { height: 32px !important; } [class*="privateChannels_"] [class*="avatar_"][class*="wrapper_"] { zoom: 0.75; }`],
-            ["cards", "Cards", "A thin outline around each", `:is([class*="channel_"] > [class*="interactive_"], [class*="link_"]:has(> [class*="linkTop_"])) { margin-block: 2px !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lunar-a) 24%, transparent); }`],
+            ["tight", "Small", "Smaller names and pictures", `:is(${ROW}), :is(${ROW}) [class*="name_"] { font-size: 14px !important; } [class*="privateChannels_"] [class*="avatar_"][class*="wrapper_"] { zoom: 0.75; }`],
+            ["cards", "Cards", "A thin outline around each", `:is([class*="channel_"] > [class*="interactive_"], [class*="link_"]:has(> [class*="linkTop_"])) { border-radius: 10px !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lunar-a) 24%, transparent); }`],
             ["bar", "Side line", "A colored line marks what's open", `:is([class*="interactiveSelected_"], [class*="modeSelected_"] [class*="link_"]) { border-radius: 0 8px 8px 0 !important; box-shadow: inset 3px 0 0 var(--lunar-a) !important; }`],
             ["plain", "No icons", "Hides the # and speaker signs", '[class*="linkTop_"] > [class*="iconContainer_"] { display: none !important; }']
         ]
