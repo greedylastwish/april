@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { shownVersion } from "@shared/shownVersion";
 import "./window.css";
 
 import ErrorBoundary from "@components/ErrorBoundary";
@@ -97,7 +98,7 @@ function Window({ shut }: { shut(): void; }) {
                 <FatalLogo height={46} />
                 {pages.filter(p => find(p.key)).map(p => button(p.key, p.name, p.icon, () => openFatal(p.key)))}
                 {!!tools.length && <><h2>Tools</h2>{tools.map(p => button(`tool:${p.id}`, p.name, p.icon, () => press(p)))}</>}
-                <small>Fatal {VERSION}</small>
+                <small>Fatal {shownVersion(VERSION)}</small>
             </nav>
             <main ref={main} className="fatal-main">
                 <div className="fatal-in">

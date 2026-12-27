@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { shownVersion } from "@shared/shownVersion";
 import { BrowserWindow, Menu, MenuItemConstructorOptions, shell } from "electron";
 import { LOGO } from "@utils/fatalArt";
 import aboutHtml from "file://about.html?minify";
@@ -39,7 +40,7 @@ function openAboutWindow() {
     });
 
     const aboutParams = aboutHtml
-        .replaceAll("{{VERSION}}", VERSION)
+        .replaceAll("{{VERSION}}", shownVersion(VERSION))
         .replace("{{LOGO}}", `<img src="${LOGO}" width="330" alt="Fatal">`);
     const base64Html = Buffer.from(aboutParams).toString("base64");
     aboutWindow.loadURL(`data:text/html;base64,${base64Html}`);

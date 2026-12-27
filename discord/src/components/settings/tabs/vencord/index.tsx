@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { shownVersion } from "@shared/shownVersion";
 import { BuiltIn, LOOK_PLUGINS } from "@components/lunar/extras";
 import { addEntries, Entry } from "@components/lunar/finder";
 import { LunarIcon } from "@components/lunar/icons";
@@ -52,7 +53,7 @@ function Version() {
     return (
         <div className="lunar-update" data-ready={ready || undefined}>
             <LunarIcon name={ready ? "sparkle" : "check"} />
-            <div role="status"><b>{ready ? `Fatal ${found.version} is ready` : `Fatal ${VERSION}`}</b><small>{ready ? "Open Fatal.exe and press Update. Your settings stay" : found === undefined ? "Looking for updates" : found ? "You have the newest one" : "Couldn't reach GitHub to look for updates"}</small></div>
+            <div role="status"><b>{ready ? `Fatal ${shownVersion(found.version)} is ready` : `Fatal ${shownVersion(VERSION)}`}</b><small>{ready ? "Open Fatal.exe and press Update. Your settings stay" : found === undefined ? "Looking for updates" : found ? "You have the newest one" : "Couldn't reach GitHub to look for updates"}</small></div>
             {!ready && found !== undefined && <button className="lunar-mini" onClick={() => { asked = undefined; ask(); }}>Check again</button>}
             {ready && !!found.notes.length && <details><summary>What's new</summary><ul>{found.notes.map(n => <li key={n}>{n}</li>)}</ul></details>}
         </div>

@@ -27,7 +27,8 @@ jobs:
       - name: Is this version new?
         id: new
         run: |
-          v=$(jq -er .version launcher/ui/version.json)
+          # The number people see. The one in "version" goes on from the old ones, so every Fatal.exe out there still updates
+          v=$(jq -er '.shown // .version' launcher/ui/version.json)
           echo "version=$v" >> "$GITHUB_OUTPUT"
           if gh release view "v$v" > /dev/null 2>&1; then
             echo "v$v is already out"
@@ -49,4 +50,4 @@ jobs:
         run: |
           jq -r '.notes[]? | "- " + .' launcher/ui/version.json > notes.md
           printf '\nNew here? Download **Fatal.exe**, open it and press Install. Already have Fatal? Open it and press **Update now**.\n' >> notes.md
-          gh release create "v$VERSION" Fatal.exe fatal.zip update.json --target "$GITHUB_SHA" --title "Fatal $VERSION" --notes-file notes.md
+          gh release create "v$VERSION" Fatal.exe fatal.zip update.json --target "$GITHUB_SHA" --title "Fatal $VERSION" --latest --notes-file notes.md

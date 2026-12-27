@@ -1,8 +1,8 @@
 {
-  "version": "12.18.3",
-  "discord": "9.17.3",
+  "version": "13.0.0",
+  "discord": "13.0.0",
+  "shown": "1.0.0",
   "notes": [
-    "The sword on the home button stays there after its animation",
-    "Header trims, glowing folders, moving edges and other small details that went missing in 12.18 are back"
+    "This is Fatal 1.0.0. The changelog starts here"
   ]
 }
