@@ -409,7 +409,7 @@ addEntries(() => [
     ["Make a theme", "Your own colors, shape and font", "Themes, My themes", { page: "lunar_themes", section: "mine" }, "create editor custom"],
     ["Add from a code or file", "A theme or look from a friend", "Themes, My themes", { page: "lunar_themes", section: "mine", text: "Add from a code or file" }, "import"],
     ["Save how it looks now", "Keeps everything as a look you can come back to", "Themes, My themes", { page: "lunar_themes", section: "mine", text: "My looks" }, "export preset"],
-    ["My own background", "A picture, GIF or video of yours behind Discord", "Themes, My background", { page: "lunar_themes", section: "background" }, "wallpaper upload dim blur"],
+    ["My own background", "A picture, GIF or video of yours behind Discord", "Themes, My background", { page: "lunar_themes", section: "background" }, "wallpaper upload dim blur make theme from picture person artist player rapper singer colors"],
     opt("See-through panels", "How much of the background shows through", "tune", "transparent clear opacity"), opt("Shape", "Corners, panels and message style", "tune", "layout islands glass bubbles neon"),
     opt("Decoration on top of the chat", "Icicles, lace or beads", "tune"), opt("Theme fonts", "Most themes bring a font", "tune"),
     opt("Profiles use my theme", "People's own colors stay on their cards and buttons", "tune", "profile colors"), opt("Matching statuses", "Online, idle and other dots in the theme's colors", "tune"),

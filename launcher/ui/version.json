@@ -1,11 +1,13 @@
 {
-  "version": "13.0.2",
-  "discord": "13.0.2",
-  "shown": "1.0.2",
+  "version": "13.0.3",
+  "discord": "13.0.3",
+  "shown": "1.0.3",
   "notes": [
-    "New opening: two real sword slashes, the name falls together, the katana lands as the T, and a last cut opens Discord",
-    "The opening no longer stutters while Discord loads, and it's sharp on every screen size",
-    "New logo with the lettering and the carved, blood red metal from the app's icon",
-    "New katana on the home button, in the logo and in the launcher"
+    "Over 2,700 new themes, and an anime can have more than 10 now",
+    "About 90 more anime, manga and manhwa, like Gleipnir, Fist of the North Star, Hikaru no Go, Food Wars, Nura and Return of the Mount Hua Sect",
+    "New arcs and seasons, like Infinity Castle, Thousand-Year Blood War, Boruto and Dragon Ball Daima",
+    "New hip-hop, music, sports and car themes",
+    "Themes are named after who's in them, instead of names like \"Scene in Blue\"",
+    "Make a theme from your own picture: it picks matching colors, and you give it a name"
   ]
 }

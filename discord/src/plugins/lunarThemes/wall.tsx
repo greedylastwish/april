@@ -12,6 +12,8 @@ import { showToast, useEffect, useReducer, useState } from "@webpack/common";
 
 import { enhance, type Playing } from "./enhance";
 import { onClose } from "./later";
+import { copyOf, put } from "./own";
+import { colorsFrom } from "./palette";
 import { BLURRY, byId, linkOf, smallOf, OWN, type Theme } from "./themes";
 
 const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof import("./native")>;
@@ -310,6 +312,40 @@ async function remove(id: string, store: WallSettings) {
     urls.delete(id);
 }
 
+/** A small copy of a picture, or of a moment from a video, to read its colors from */
+async function smallCopy(s: Saved) {
+    const file = await open(s);
+    if (!file) return;
+    const canvas = Object.assign(document.createElement("canvas"), { width: 96, height: 54 }), c = canvas.getContext("2d", { willReadFrequently: true })!;
+    if (isVideo(s)) {
+        const video = Object.assign(document.createElement("video"), { muted: true, preload: "auto", src: file.url });
+        await new Promise<void>((done, stop) => { video.onloadeddata = () => { video.currentTime = Math.min(1, (video.duration || 0) / 3); }; video.onseeked = () => done(); video.onerror = stop; setTimeout(stop, 8000); });
+        c.drawImage(video, 0, 0, 96, 54);
+        video.removeAttribute("src");
+        video.load();
+    } else {
+        const image = Object.assign(new Image(), { src: file.url });
+        await image.decode();
+        c.drawImage(image, 0, 0, 96, 54);
+    }
+    return c.getImageData(0, 0, 96, 54).data;
+}
+/** Turns your picture into a theme of its own: its colors, your name for it, and the picture stays with it */
+async function makeTheme(name: string, s: Saved, from: Theme, store: WallSettings & { theme: string; plain?: boolean; }) {
+    const data = await smallCopy(s).catch(() => undefined);
+    if (!data) return fail("Couldn't read the colors of that picture");
+    const theme = { ...copyOf(from, name), ...colorsFrom(data), blurb: "Made from my own picture", picture: undefined };
+    put(theme);
+    const walls = { ...store.walls, [theme.id]: s.id };
+    // The theme it was tried out on gets its own background back
+    if (walls[from.id] === s.id) delete walls[from.id];
+    store.walls = walls;
+    store.backdrop = "own";
+    store.plain = false;
+    store.theme = theme.id;
+    showToast({ text: `Made the theme ${theme.name}. It's under My themes`, variant: "success" });
+}
+
 /** Loads the saved pictures and redraws when they change */
 export function usePictures() {
     const [turns, refresh] = useReducer((n: number) => n + 1, 0);
@@ -501,6 +537,7 @@ export function WallPicker({ store, theme }: { store: WallSettings; theme: Theme
     usePictures();
     const [link, setLink] = useState("");
     const [busy, setBusy] = useState(false);
+    const [name, setName] = useState("");
     const current = store.backdrop === "own" ? pictureOf(theme.id, store) : undefined;
 
     const mine = current && !current.id.startsWith("file:") ? current : undefined;
@@ -555,6 +592,16 @@ export function WallPicker({ store, theme }: { store: WallSettings; theme: Theme
                 {mine && <button className="lunar-chip" aria-pressed={store.wall === mine.id} onClick={() => { store.wall = store.wall === mine.id ? "" : mine.id; }}>Use for every theme without its own</button>}
                 {current && [["Fill the window", "fill"], ["Show all of it", "fit"]].map(([name, fit]) => <button key={fit} className="lunar-chip" aria-pressed={store.fit === fit} onClick={() => { store.fit = fit; }}>{name}</button>)}
             </div>
+            {mine && !theme.id.startsWith("own") && (
+                <>
+                    <h3>Make it a theme</h3>
+                    <div>Fatal takes the colors from your picture. It goes under My themes and shows up in the library.</div>
+                    <div className="lunar-wall-link">
+                        <input className="lunar-input" aria-label="Name for the theme" placeholder="Name it, like your favorite artist or player" maxLength={40} value={name} disabled={busy} onChange={e => setName(e.currentTarget.value)} />
+                        <button className="lunar-button lunar-button-main" disabled={!name.trim() || busy} onClick={async () => { setBusy(true); await makeTheme(name.trim(), mine, theme, store as any); setBusy(false); setName(""); }}>{busy ? "Making it…" : "Make a theme"}</button>
+                    </div>
+                </>
+            )}
             <h3>Or something animated</h3>
             <div className="lunar-chips" style={{ margin: 0 }}>
                 {Object.entries(BACKDROPS).map(([id, name]) => (
