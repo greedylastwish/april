@@ -52,11 +52,22 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Show voice activity with member count in the member list",
         default: true
+    },
+    numbers: {
+        type: OptionType.SELECT,
+        description: "How numbers are written",
+        options: [{ label: "In full, 12,345", value: "full", default: true }, { label: "Short, 12.3K", value: "short" }]
+    },
+    look: {
+        type: OptionType.SELECT,
+        description: "How it looks above the member list",
+        options: [{ label: "Pills", value: "pills", default: true }, { label: "Plain", value: "plain" }, { label: "A bar with how many are online", value: "bar" }]
     }
 });
 
 const sharedIntlNumberFormat = new Intl.NumberFormat();
-export const numberFormat = (value: number) => sharedIntlNumberFormat.format(value);
+const shortNumbers = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+export const numberFormat = (value: number) => (settings.store.numbers === "short" ? shortNumbers : sharedIntlNumberFormat).format(value);
 export const cl = classNameFactory("vc-membercount-");
 
 export default definePlugin({

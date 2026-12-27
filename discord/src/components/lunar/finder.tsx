@@ -3,10 +3,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { listTools, TOOLS } from "@utils/lunarDock";
 import { plain } from "@utils/lunarSearch";
 import { plugins as allPlugins } from "@api/PluginManager";
 import { OptionType } from "@utils/types";
 import { useEffect, useMemo, useRef, useState } from "@webpack/common";
+
+import { titleOf } from "@components/settings/tabs/plugins/names";
 
 import { LunarIcon } from "./icons";
 import { jump, Place } from "./places";
@@ -14,7 +17,7 @@ import { jump, Place } from "./places";
 /** What it's called, what it does, where it is, how to get there, and other words people might type */
 export type Entry = [name: string, about: string, where: string, place: Place, words?: string];
 
-const ways: (() => Entry[])[] = [];
+const ways: (() => Entry[])[] = [() => listTools().filter(p => p.Component).map((p): Entry => [p.name, TOOLS[p.id] ?? "", "Tools", { page: `tool:${p.id}` }, "tool open"])];
 /** Every page brings its own settings, so the search can't fall behind the pages */
 export const addEntries = (list: () => Entry[]) => void ways.push(list);
 
@@ -28,7 +31,7 @@ function pluginEntries(): Entry[] {
         // Ones with their own page in Personalize are listed from there
         if (/^(Lunar|CursorTrails|TypingAnimations|SeasonalDecor)/.test(p.name)) continue;
         for (const [key, o] of Object.entries(p.settings?.def ?? {}) as [string, any][])
-            if (!o.hidden && o.type !== OptionType.COMPONENT && o.type !== OptionType.CUSTOM && o.description) list.push([o.displayName ?? words(key[0].toUpperCase() + key.slice(1)), o.description, `Plugins, ${words(p.name)}`, place]);
+            if (!o.hidden && o.type !== OptionType.COMPONENT && o.type !== OptionType.CUSTOM && o.description) list.push([titleOf(p.name, key, o), o.description, `Plugins, ${words(p.name)}`, place]);
     }
     return list;
 }

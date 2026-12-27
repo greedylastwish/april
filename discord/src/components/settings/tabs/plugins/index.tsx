@@ -16,16 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { finds } from "@utils/lunarSearch";
-import { LOOK_PLUGINS } from "@components/lunar/extras";
+import { everyWord, finds, plain } from "@utils/lunarSearch";
 import "./styles.css";
 
 import { useMore } from "@components/lunar/more";
 import { Fold, usePlace } from "@components/lunar/places";
 import { isPluginEnabled } from "@api/PluginManager";
 import { useSettings } from "@api/Settings";
-import { Divider } from "@components/Divider";
-import ErrorBoundary from "@components/ErrorBoundary";
 import { Heading } from "@components/Heading";
 import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
@@ -34,17 +31,21 @@ import { ChangeList } from "@utils/ChangeList";
 import { Picker } from "@components/lunar/picker";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
-import { classes } from "@utils/misc";
-import { PluginTarget } from "@utils/pluginTargets";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useCleanupEffect } from "@utils/react";
-import { PluginTag, PluginTags } from "@utils/types";
+import { Plugin } from "@utils/types";
+import { showIn } from "@utils/lunarScroll";
+import { LunarIcon } from "@components/lunar/icons";
 import { Tooltip, useMemo, useRef, useState } from "@webpack/common";
 import { JSX } from "react";
 
-import Plugins, { ExcludedPlugins, PluginMeta } from "~plugins";
+import Plugins from "~plugins";
 
-import { PluginCard } from "./PluginCard";
+import { ABOUT, Area, AREAS, COLLECTIONS, UPDATED } from "./about";
+import { PluginCard, switchPlugin } from "./PluginCard";
+import { openPluginModal } from "./PluginModal";
+import { titleOf } from "./names";
+import { changedOf, visible } from "./values";
 import { UIElementsButton } from "./UIElements";
 
 export const cl = classNameFactory("vc-plugins-");
@@ -65,49 +66,8 @@ function RestartCard() {
 /** Added in the last couple of versions */
 export const NEW_PLUGINS = new Set(["AmbientSounds", "Countdowns", "CuteCommands", "DailyFortune", "FocusTimer", "MoonClock", "NightLight", "QuickNotes", "Reminders"]);
 
-const enum SearchStatus {
-    ALL,
-    NEW,
-    FAVORITES,
-    ENABLED,
-    DISABLED,
-    USER_PLUGINS,
-    API_PLUGINS
-}
-
-function ExcludedPluginsList({ search }: { search: string; }) {
-    const matchingExcludedPlugins = search
-        ? Object.entries(ExcludedPlugins)
-            .filter(([name]) => finds(name, search))
-        : [];
-
-    const ExcludedReasons: Record<PluginTarget, string> = {
-        desktop: "desktop app",
-        discordDesktop: "Discord Desktop app",
-        vesktop: "desktop app",
-        web: "web version of Discord",
-        dev: "developer version",
-        browser: "web version"
-    };
-
-    return (
-        <Paragraph className={Margins.top16}>
-            {matchingExcludedPlugins.length
-                ? <>
-                    <Paragraph>Are you looking for:</Paragraph>
-                    <ul>
-                        {matchingExcludedPlugins.map(([name, reason]) => (
-                            <li key={name}>
-                                <b>{name}</b>: Only available on the {ExcludedReasons[reason]}
-                            </li>
-                        ))}
-                    </ul>
-                </>
-                : "No plugins meet the search criteria."
-            }
-        </Paragraph>
-    );
-}
+type Show = "All" | "On" | "Off" | "Favorites" | "Changed" | "New" | "Updated";
+const SHOWS: Show[] = ["All", "On", "Off", "Favorites", "Changed", "New", "Updated"];
 
 function PluginSettings() {
     const settings = useSettings();
@@ -144,58 +104,32 @@ function PluginSettings() {
     )
         .toSorted((a, b) => Number(settings.plugins[b.name]?.isFavorite ?? false) - Number(settings.plugins[a.name]?.isFavorite ?? false));
 
-    const hasUserPlugins = useMemo(() => !IS_STANDALONE && Object.values(PluginMeta).some(m => m.userPlugin), []);
+    const [query, setQuery] = useState(""), [show, setShow] = useState<Show>("All"), [area, setArea] = useState<Area | "">("");
+    const top = useRef<HTMLDivElement>(null);
+    const search = query.trim();
 
-    const [searchValue, setSearchValue] = useState({ value: "", tags: [] as PluginTag[], status: SearchStatus.ALL });
-
-    const search = searchValue.value.toLowerCase();
-    const onSearch = (query: string) => setSearchValue(prev => ({ ...prev, value: query }));
-
-    const pluginFilter = (plugin: typeof Plugins[keyof typeof Plugins]) => {
-        const { status, tags } = searchValue;
-
-        switch (status) {
-            case SearchStatus.NEW:
-                if (!NEW_PLUGINS.has(plugin.name)) return false;
-                break;
-            case SearchStatus.FAVORITES:
-                if (!settings.plugins[plugin.name]?.isFavorite) return false;
-                break;
-            case SearchStatus.DISABLED:
-                if (isPluginEnabled(plugin.name)) return false;
-                break;
-            case SearchStatus.ENABLED:
-                if (!isPluginEnabled(plugin.name)) return false;
-                break;
-            case SearchStatus.USER_PLUGINS:
-                if (!PluginMeta[plugin.name]?.userPlugin) return false;
-                break;
-            case SearchStatus.API_PLUGINS:
-                if (!plugin.name.endsWith("API")) return false;
-                break;
-        }
-
-        if (tags.length && tags.some(t => !plugin.tags?.includes(t))) return false;
-
-        if (!search.length) return true;
-
-        return (
-            finds(plugin.name, search.replaceAll(" ", "")) ||
-            plugin.name.match(/[A-Z]/g)?.join("").toLowerCase().includes(search) || // acronyms like BF for BetterFolders
-            finds(plugin.description, search) ||
-            plugin.searchTerms?.some(t => finds(t, search))
-        );
+    const says = (text: string) => { const t = plain(text); return everyWord(search, w => t.includes(w)); };
+    const fits = (plugin: Plugin) => {
+        const { name } = plugin, about = ABOUT[name];
+        if (show === "On" && !isPluginEnabled(name) || show === "Off" && isPluginEnabled(name) || show === "Favorites" && !settings.plugins[name]?.isFavorite
+            || show === "New" && !NEW_PLUGINS.has(name) || show === "Updated" && !UPDATED[name] || show === "Changed" && !changedOf(name).length) return false;
+        if (area && about?.area !== area) return false;
+        return !search || finds(name, search.replaceAll(" ", "")) || name.match(/[A-Z]/g)?.join("").toLowerCase() === search.toLowerCase()
+            || says(`${readableName(name)} ${plugin.description} ${about ? `${about.what} ${about.does.join(" ")} ${about.where} ${about.area}` : ""} ${plugin.tags?.join(" ") ?? ""}`) || plugin.searchTerms?.some(t => finds(t, search));
     };
+    /** Single settings of every plugin, found by name or by what they do */
+    const inside = useMemo(() => search.length < 3 ? [] : sortedPlugins.filter(p => !p.hidden && ABOUT[p.name]).flatMap(p => visible(p.name)
+        .map(([key, o]) => ({ p, key, title: titleOf(p.name, key, o), about: o.description ?? "" }))
+        .filter(x => says(`${x.title} ${x.about}`))).slice(0, 8), [search]);
 
-    const plugins = [] as JSX.Element[];
+    const plugins = [] as Plugin[];
     const requiredPlugins = [] as JSX.Element[];
-
-    const showApi = searchValue.status === SearchStatus.API_PLUGINS;
+    const restart = (name: string, key: string) => changes.handleChange(`${name}.${key}`);
     for (const p of sortedPlugins) {
-        if (p.hidden || LOOK_PLUGINS.includes(p.name) || (!p.settings && p.name.endsWith("API") && !showApi))
+        if (p.hidden || !p.settings && p.name.endsWith("API"))
             continue;
 
-        if (!pluginFilter(p)) continue;
+        if (!fits(p)) continue;
 
         const isRequired = p.required || p.isDependency || depMap[p.name]?.some(d => settings.plugins[d].enabled);
 
@@ -219,54 +153,51 @@ function PluginSettings() {
                 </Tooltip>
             );
         } else {
-            plugins.push(
-                <PluginCard
-                    onRestartNeeded={(name, key) => changes.handleChange(`${name}.${key}`)}
-                    disabled={false}
-                    plugin={p}
-                    key={p.name}
-                />
-            );
+            plugins.push(p);
         }
     }
 
-    usePlace("vencord_plugins", p => { if (p.find) setSearchValue({ value: p.find, tags: [], status: SearchStatus.ALL }); });
-    const [shown, more] = useMore(plugins.length, 36, JSON.stringify(searchValue));
+    usePlace("vencord_plugins", p => { if (p.find) { setQuery(p.find); setShow("All"); setArea(""); } });
+    // Without a search they're sorted into the parts of Discord they belong to
+    const parts = useMemo(() => plugins.length ? [...AREAS.map(a => [a, plugins.filter(p => ABOUT[p.name]?.area === a)] as const), ["More", plugins.filter(p => !ABOUT[p.name])] as const].filter(([, l]) => l.length) : [], [plugins.map(p => p.name).join()]);
+    const [shown, more] = useMore(plugins.length, 18, `${search}${show}${area}`);
+    let left = shown;
+    const count = (a: Area) => sortedPlugins.filter(p => !p.hidden && ABOUT[p.name]?.area === a).length;
+    const goTo = (a: Area | "") => { setArea(a); showIn(top.current, "start"); };
 
     return (
         <SettingsTab>
             {changes.hasChanges && <RestartCard />}
-
-            <ErrorBoundary noop>
-                <div className="lunar-toolbar">
-                    <input className="lunar-input" type="search" placeholder="Search plugins" aria-label="Search plugins" value={searchValue.value} onChange={e => onSearch(e.currentTarget.value)} autoFocus />
-                    <Picker label="Tag" options={[{ label: "Any tag", value: "" }, ...PluginTags.map(tag => ({ label: tag, value: tag as string }))]} value={searchValue.tags?.[0] ?? ""} set={tag => setSearchValue(prev => ({ ...prev, tags: tag ? [tag as PluginTag] : [] }))} />
-                </div>
-            </ErrorBoundary>
-
-            <div className="lunar-chips">
-                {([["All", SearchStatus.ALL], ["New", SearchStatus.NEW], ["On", SearchStatus.ENABLED], ["Off", SearchStatus.DISABLED], ["Favorites", SearchStatus.FAVORITES]] as const).map(([label, status]) => (
-                    <button key={label} className="lunar-chip" aria-pressed={status === searchValue.status} onClick={() => setSearchValue(prev => ({ ...prev, status }))}>{label}</button>
-                ))}
-            </div>
-
-            {plugins.length || requiredPlugins.length
-                ? (
-                    <div className={cl("grid")}>
-                        {plugins.length
-                            ? plugins.slice(0, shown)
-                            : <Paragraph>No plugins meet the search criteria.</Paragraph>
-                        }
+            <div ref={top} className="fp-page">
+                    <div className="fp-bar">
+                        <input className="lunar-input" type="search" placeholder="Search plugins and their settings" aria-label="Search plugins" value={query} onChange={e => setQuery(e.currentTarget.value)} autoFocus />
+                        <Picker label="Part of Discord" options={[{ label: "All of Discord", value: "" }, ...AREAS.map(a => ({ label: a, value: a as string, count: count(a) }))]} value={area as string} set={v => goTo(v as Area | "")} />
+                        <Picker label="Show" options={SHOWS.map(x => ({ label: x === "All" ? "On and off" : x === "On" ? "Only on" : x === "Off" ? "Only off" : x === "Changed" ? "Changed by you" : x, value: x }))} value={show} set={v => setShow(v)} />
                     </div>
-                )
-                : <ExcludedPluginsList search={search} />
-            }
+                    {!search && !area && show === "All" && <Fold title="Sets" about="Plugins that go well together, switched on in one press" icon="wand">
+                        <div className="fp-sets">{COLLECTIONS.map(([name, icon, about, list]) => {
+                            const here = list.map(n => Plugins[n]).filter(Boolean), off = here.filter(p => !isPluginEnabled(p.name));
+                            return (
+                                <div key={name}>
+                                    <span className="fp-icon"><LunarIcon name={icon} size={20} /></span><div><b>{name}</b><small>{about}</small><small>{here.map(p => readableName(p.name)).join(", ")}</small></div>
+                                    <button className="lunar-button" disabled={!off.length} onClick={() => off.forEach(p => switchPlugin(p, restart))}>{off.length ? `Turn on ${off.length}` : "All on"}</button>
+                                </div>
+                            );
+                        })}</div>
+                    </Fold>}
 
+                    {!!inside.length && <section className="fp-inside"><h2>Settings</h2>{inside.map(x => <button key={x.p.name + x.key} onClick={() => openPluginModal(x.p, restart, x.key)}><b>{x.title}</b><small>{x.about}</small><span>{readableName(x.p.name)}</span></button>)}</section>}
 
-            {more}
-            <UIElementsButton />
-
-            {!!requiredPlugins.length && <Fold title="Always on" about={`${requiredPlugins.length} plugins Fatal or another plugin needs`} icon="gear" open={!!search}><div className={cl("grid")}>{requiredPlugins}</div></Fold>}
+                    {parts.map(([name, list]) => {
+                        const some = list.slice(0, Math.max(0, left));
+                        left -= list.length;
+                        return !!some.length && <section key={name}><h2>{name}</h2><div className="fp-grid">{some.map(p => <PluginCard key={p.name} plugin={p} onRestartNeeded={restart} />)}</div></section>;
+                    })}
+                    {!plugins.length && !inside.length && !requiredPlugins.length && <p className="lunar-empty">{search ? `Nothing for “${search}”. Try one word, such as emoji, calls or links.` : "Nothing here yet."}</p>}
+                    {more}
+                    {!search && !area && show === "All" && <UIElementsButton />}
+                    {!!requiredPlugins.length && !area && <Fold title="Always on" about={`${requiredPlugins.length} plugins Fatal or another plugin needs`} icon="gear" open={!!search && !plugins.length}><div className="fp-grid">{requiredPlugins}</div></Fold>}
+            </div>
         </SettingsTab >
     );
 }

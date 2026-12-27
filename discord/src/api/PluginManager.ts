@@ -217,11 +217,14 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
             p.start();
         } catch (e) {
             logger.error(`Failed to start ${name}\n`, e);
+            // Shown on its card. The other plugins go on as usual
+            (p as any).problem = true;
             return false;
         }
     }
 
     p.started = true;
+    (p as any).problem = false;
 
     if (commands?.length) {
         logger.debug("Registering commands of plugin", name);
@@ -230,7 +233,7 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
                 registerCommand(cmd, name);
             } catch (e) {
                 logger.error(`Failed to register command ${cmd.name}\n`, e);
-                return false;
+                (p as any).problem = true;
             }
         }
     }

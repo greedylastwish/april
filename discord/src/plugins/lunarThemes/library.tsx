@@ -404,7 +404,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
     );
 }
 
-const PAGES = [["library", "Browse"], ["mine", "My themes"], ["background", "My background"], ["tune", "Options"]] as const;
+const PAGES = [["library", "Browse"], ["mine", "My themes"], ["background", "Background and options"]] as const;
 type PageId = typeof PAGES[number][0];
 const opt = (name: string, about: string, section: PageId, words = ""): Entry => [name, about, `Themes, ${PAGES.find(p => p[0] === section)![1]}`, { page: "lunar_themes", section, text: name }, words];
 addEntries(() => [
@@ -412,14 +412,14 @@ addEntries(() => [
     ["Make a theme", "Your own colors, shape and font", "Themes, My themes", { page: "lunar_themes", section: "mine" }, "create editor custom"],
     ["Add from a code or file", "A theme or look from a friend", "Themes, My themes", { page: "lunar_themes", section: "mine", text: "Add from a code or file" }, "import"],
     ["Save how it looks now", "Keeps everything as a look you can come back to", "Themes, My themes", { page: "lunar_themes", section: "mine", text: "My looks" }, "export preset"],
-    ["My own background", "A picture, GIF or video of yours behind Discord", "Themes, My background", { page: "lunar_themes", section: "background" }, "wallpaper upload dim blur make theme from picture person artist player rapper singer colors"],
-    opt("See-through panels", "How much of the background shows through", "tune", "transparent clear opacity"), opt("Shape", "Corners, panels and message style", "tune", "layout islands glass bubbles neon"),
-    opt("Decoration on top of the chat", "Icicles, lace or beads", "tune"), opt("Theme fonts", "Most themes bring a font", "tune"),
-    opt("Profiles use my theme", "People's own colors stay on their cards and buttons", "tune", "profile colors"), opt("Matching statuses", "Online, idle and other dots in the theme's colors", "tune"),
+    ["My own background", "A picture, GIF or video of yours behind Discord", "Themes, Background and options", { page: "lunar_themes", section: "background" }, "wallpaper upload dim blur make theme from picture person artist player rapper singer colors"],
+    opt("See-through panels", "How much of the background shows through", "background", "transparent clear opacity"), opt("Shape", "Corners, panels and message style", "background", "layout islands glass bubbles neon"),
+    opt("Decoration on top of the chat", "Icicles, lace or beads", "background"), opt("Theme fonts", "Most themes bring a font", "background"),
+    opt("Profiles use my theme", "People's own colors stay on their cards and buttons", "background", "profile colors"), opt("Matching statuses", "Online, idle and other dots in the theme's colors", "background"),
     ["Discord's own look", "Turns off all of Fatal's styling and keeps your settings", "Themes", { page: "lunar_themes", section: "library", text: "Discord's own look" }, "default base plain vanilla normal original off reset"],
-    opt("Hide the ads above my name", "Discord's Quest ads. Needs a restart", "tune", "quest promotion"),
-    opt("Floating things", "Petals, stars and such drifting by. Fewer is lighter", "tune", "particles performance animation"),
-    opt("Startup animation", "Plays when Discord opens", "tune", "intro opening"),
+    opt("Hide the ads above my name", "Discord's Quest ads. Needs a restart", "background", "quest promotion"),
+    opt("Floating things", "Petals, stars and such drifting by. Fewer is lighter", "background", "particles performance animation"),
+    opt("Startup animation", "Plays when Discord opens", "background", "intro opening"),
     ...[...OWN, ...THEMES].map((t): Entry => [split(t.name)[0], split(t.name)[1] ?? t.blurb, "Themes", { page: "lunar_themes", section: "library", find: split(t.name)[0] }, `theme ${t.group}`])
 ]);
 
@@ -430,7 +430,7 @@ export function makeThemesTab(def: any, open: () => void) {
         const [find, setFind] = useState<string>();
         const [editing, setEditing] = useState<Theme>();
         const done = () => { setEditing(undefined); setPage("mine"); };
-        usePlace("lunar_themes", p => { setEditing(undefined); setFind(p.find); if (p.section) setPage(p.section as PageId); });
+        usePlace("lunar_themes", p => { setEditing(undefined); setFind(p.find); if (p.section) setPage((p.section === "tune" ? "background" : p.section) as PageId); });
         useTrail(editing ? [["My themes", done], ["Editor"]] : []);
         if (editing) return <SettingsTab><Editor key={editing.id} start={editing} store={store} done={done} /></SettingsTab>;
         const switches = (list: [string, string, string?][]) => list.map(([key, title, about]) => <FormSwitch key={key} title={title} description={about ?? def[key].description} value={store[key] ?? true} hideBorder onChange={v => { store[key] = v; }} />);
@@ -443,14 +443,13 @@ export function makeThemesTab(def: any, open: () => void) {
                 <Tabs list={PAGES} now={page} pick={p => { setPage(p); setFind(undefined); }} label="Themes" />
                 {page === "library" && <Library store={store} edit={setEditing} start={find} />}
                 {page === "mine" && <Mine store={store} edit={setEditing} />}
-                {page === "background" && <><LivePreview /><WallPicker store={store} theme={byId(store.theme)} /></>}
-                {page === "tune" && <div className="lunar-narrow">
+                {page === "background" && <div className="lunar-narrow">
                     <LivePreview />
-                    <div className="lunar-group">
-                        <h3>Panels</h3>
+                    <WallPicker store={store} theme={byId(store.theme)} />
+                    <Fold title="Panels" icon="panel" about="How see-through they are, and their shape">
                         <Range title="See-through panels" value={store.clear ?? 82} min={-1} max={100} show={v => v < 0 ? "The theme decides" : v === 100 ? "Completely clear" : `${v}%`} set={v => { store.clear = v; }} />
                         {select("layout", "Shape", "The style of the panels and messages")}
-                    </div>
+                    </Fold>
                     <Fold title="What themes may change" icon="palette" about="Fonts and decoration">
                         {switches([["trim", "Decoration on top of the chat", "Icicles, lace or beads, on themes that have them"], ["fonts", "Theme fonts", "Most themes bring a font. One you pick yourself always wins"]])}
                         {normal(["trim", "fonts"], "What themes may change")}

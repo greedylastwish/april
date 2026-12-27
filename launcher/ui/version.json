@@ -1,11 +1,18 @@
 {
-  "version": "13.0.7",
-  "discord": "13.0.7",
-  "shown": "1.0.7",
+  "version": "13.0.8",
+  "discord": "13.0.8",
+  "shown": "1.0.8",
   "notes": [
-    "Search no longer cares about symbols. \"steins gate\", \"steinsgate\", \"rezero\", \"jojos\" and \"dgrayman\" all find what you mean, in the launcher and in every Fatal search in Discord",
-    "191 duplicate themes taken out. If you were using one, you get the matching picture that stayed",
-    "Fixed names, such as Yuzuriha and Gabimaru, Mei and Kouichi, and Yuuki and Asuna",
-    "A theme wearing a picture you chose yourself now says so in the list"
+    "Fatal's window has five places to go instead of about seventeen: Home, Themes, Personalize, Plugins and Tools. Search still finds everything",
+    "Personalize is sorted into eight parts that fold open one at a time",
+    "Part by part: give 18 pieces of Discord their own color, gradient, texture, edge, shadow, corners and font, and copy a style from one to another",
+    "New Plugins page: grouped by what they're for, clear descriptions, sets, and a search that finds single settings too",
+    "Every plugin has its own page with what it does, where it shows up and its settings in plain words. Put one setting back, share them as a code, or pin them to Quick settings",
+    "Ctrl and right-click on something a plugin added opens that plugin's settings",
+    "Better screens for Message Archive, Who Reacted, Quick Jump, Server Info, Permissions Viewer and Quick Settings",
+    "More looks for Typing Indicator, Call Timer and Member Count",
+    "Fixed: clicking your own banner opened it full size instead of letting you change it",
+    "Fixed: a plugin that fails to start no longer stops halfway, and its card says so",
+    "The launcher has five pages instead of eight"
   ]
 }

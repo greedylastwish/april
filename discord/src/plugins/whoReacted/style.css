@@ -1,0 +1,6 @@
+.wr-all { display: grid; gap: 14px; padding-bottom: 14px; color: var(--text-default); }
+.wr-all .lunar-chip { display: inline-flex; align-items: center; gap: 6px; } .wr-all :is(.lunar-chip, h4) img { width: 18px; height: 18px; object-fit: contain; }
+.wr-all h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.wr-all section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 6px; } .wr-all section > p { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); }
+.wr-all section > div button { all: unset; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 9px; border-radius: 9px; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 50px; } .wr-all section > div button:is(:hover, :focus-visible) { background: var(--background-mod-subtle); }
+.wr-all section > div img { width: 34px; height: 34px; border-radius: 50%; } .wr-all section span { min-width: 0; } .wr-all section > div :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.3; } .wr-all section > div small { font-size: 12.5px; color: var(--text-muted); }

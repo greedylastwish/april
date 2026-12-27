@@ -53,7 +53,7 @@ function ServerCard({ id, total, online }: { id: string; total: number; online?:
 }
 
 export function MemberCount({ isTooltip, tooltipGuildId }: { isTooltip?: true; tooltipGuildId?: string; }) {
-    const { voiceActivity } = settings.use(["voiceActivity"]);
+    const { voiceActivity, look } = settings.use(["voiceActivity", "numbers", "look"]);
     const includeVoice = voiceActivity && !isTooltip;
 
     const currentChannel = useStateFromStores(
@@ -154,7 +154,7 @@ export function MemberCount({ isTooltip, tooltipGuildId }: { isTooltip?: true; t
     if (isTooltip) return <ServerCard id={guildId!} total={totalCount} online={onlineCount} />;
 
     return (
-        <div className={cl("widget", { tooltip: isTooltip, "member-list": !isTooltip })}>
+        <div className={cl("widget", { tooltip: isTooltip, "member-list": !isTooltip })} data-look={look}>
             <Tooltip text={`${formattedOnlineCount} online in this channel`} position="bottom">
                 {props => (
                     <div {...props} className={cl("container")}>
@@ -183,6 +183,7 @@ export function MemberCount({ isTooltip, tooltipGuildId }: { isTooltip?: true; t
                     )}
                 </Tooltip>
             }
+            {look === "bar" && !!onlineCount && <div className="lunar-members-bar" aria-hidden="true"><span style={{ width: `${Math.max(2, Math.min(100, 100 * onlineCount / totalCount))}%` }} /></div>}
         </div>
     );
 }

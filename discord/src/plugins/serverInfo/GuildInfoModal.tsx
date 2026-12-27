@@ -7,15 +7,16 @@
 import "./styles.css";
 
 import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
 import { Paragraph } from "@components/Paragraph";
 import { classNameFactory } from "@utils/css";
 import { getGuildAcronym, openImageModal } from "@utils/discord";
 import { classes } from "@utils/misc";
 import { useAwaiter } from "@utils/react";
+import { LunarIcon } from "@components/lunar/icons";
+import { copyToClipboard } from "@utils/clipboard";
 import { Guild, RenderModalProps, User } from "@vencord/discord-types";
 import { findCssClassesLazy } from "@webpack";
-import { FluxDispatcher, GuildChannelStore, GuildMemberStore, GuildRoleStore, IconUtils, Modal, openModal, Parser, RelationshipStore, SnowflakeUtils, TabBar, Timestamp, useEffect, useRef, UserUtils, useState, useStateFromStores } from "@webpack/common";
+import { EmojiStore, FluxDispatcher, GuildChannelStore, GuildMemberStore, GuildRoleStore, IconUtils, Modal, openModal, Parser, RelationshipStore, SnowflakeUtils, StickersStore, TabBar, Timestamp, useEffect, useRef, UserUtils, useState, useStateFromStores } from "@webpack/common";
 
 import { UserRow } from "./UserRow";
 
@@ -191,29 +192,50 @@ function ServerInfoTab({ guild }: GuildProps) {
         fallbackValue: null
     });
 
-    const Fields = {
-        "Server Owner": owner ? Owner(guild.id, owner) : "Loading...",
-        "Created At": renderTimestamp(SnowflakeUtils.extractTimestamp(guild.id)),
-        "Joined At": guild.joinedAt ? renderTimestamp(guild.joinedAt.getTime()) : "-", // Not available in lurked guild
-        "Vanity Link": guild.vanityURLCode ? (<a>{`discord.gg/${guild.vanityURLCode}`}</a>) : "-", // Making the anchor href valid would cause Discord to reload
-        "Preferred Locale": guild.preferredLocale || "-",
-        "Verification Level": ["None", "Low", "Medium", "High", "Highest"][guild.verificationLevel] || "?",
-        "Server Boosts": `${guild.premiumSubscriberCount ?? 0} (Level ${guild.premiumTier ?? 0})`,
-        "Channels": GuildChannelStore.getChannels(guild.id)?.count - 1 || "?", // - null category
-        "Roles": GuildRoleStore.getSortedRoles(guild.id).length - 1, // - @everyone
-    };
+    const channels = GuildChannelStore.getChannels(guild.id) as any, all = [...channels?.SELECTABLE ?? [], ...channels?.VOCAL ?? []].map((c: any) => c.channel);
+    const kind = (...types: number[]) => all.filter(c => types.includes(c?.type)).length;
+    const roles = GuildRoleStore.getSortedRoles(guild.id).length - 1;
+    const emoji = Object.values((EmojiStore as any).getGuilds?.()?.[guild.id]?.emojis ?? {}).length, stickers = StickersStore.getStickersByGuildId(guild.id)?.length ?? 0;
+    const has = [...guild.features ?? []].map(f => FEATURES[f]).filter(Boolean);
+    const level = guild.verificationLevel;
+    const row = (name: string, value: any, about?: string) => value !== undefined && value !== "" && <div className={cl("row")} key={name}><span>{name}{about && <small>{about}</small>}</span><b>{value}</b></div>;
+    const part = (icon: string, name: string, children: any) => <section className={cl("part")} key={name}><h4><LunarIcon name={icon} size={18} />{name}</h4>{children}</section>;
 
     return (
-        <div className={cl("info")}>
-            {Object.entries(Fields).map(([name, node]) =>
-                <div className={cl("server-info-pair")} key={name}>
-                    <Heading className={Margins.bottom8}>{name}</Heading>
-                    {typeof node === "string" ? <span>{node}</span> : node}
-                </div>
-            )}
+        <div className={cl("parts")}>
+            {part("info", "About", <>
+                {row("Owner", owner ? Owner(guild.id, owner) : "Loading…")}
+                {row("Made on", renderTimestamp(SnowflakeUtils.extractTimestamp(guild.id)))}
+                {row("You joined", guild.joinedAt ? renderTimestamp(guild.joinedAt.getTime()) : "You're only visiting")}
+                {row("Language", guild.preferredLocale || "Not set")}
+                {!!guild.vanityURLCode && row("Invite", <button className="lunar-mini" onClick={() => copyToClipboard(`https://discord.gg/${guild.vanityURLCode}`)}>discord.gg/{guild.vanityURLCode}, copy</button>)}
+                {row("Server ID", <button className="lunar-mini" onClick={() => copyToClipboard(guild.id)}>Copy</button>)}
+            </>)}
+            {part("chart", "What's in it", <>
+                {row("Text channels", kind(0, 5) || "None you can see")}
+                {!!kind(2, 13) && row("Voice channels", kind(2, 13))}
+                {!!kind(15, 16) && row("Forums", kind(15, 16))}
+                {row("Roles", roles)}
+                {!!emoji && row("Emoji", emoji)}
+                {!!stickers && row("Stickers", stickers)}
+            </>)}
+            {part("shield", "Safety", <>
+                {row("Verification", ["None", "Low", "Medium", "High", "Highest"][level] || "Unknown", ["Anyone can write", "Needs an email address", "On Discord for 5 minutes", "In the server for 10 minutes", "Needs a phone number"][level])}
+                {row("Two-factor for moderators", guild.mfaLevel ? "Needed" : "Not needed")}
+            </>)}
+            {part("sparkle", "Boosts", <>
+                {row("Boosts", guild.premiumSubscriberCount ?? 0)}
+                {row("Level", guild.premiumTier ?? 0)}
+            </>)}
+            {!!has.length && <details className={cl("part")}><summary><h4><LunarIcon name="puzzle" size={18} />What it can do</h4><LunarIcon name="chevron" size={18} /></summary><ul>{has.map(f => <li key={f}>{f}</li>)}</ul></details>}
         </div>
     );
 }
+/** Discord's names for what a server has, in plain words */
+const FEATURES: Record<string, string> = {
+    ANIMATED_BANNER: "Moving banner", ANIMATED_ICON: "Moving icon", BANNER: "Banner", COMMUNITY: "Community server", DISCOVERABLE: "Listed in Discover", INVITE_SPLASH: "Picture behind invites", NEWS: "Announcement channels", PARTNERED: "Discord partner", VERIFIED: "Verified",
+    PREVIEW_ENABLED: "Can be looked at before joining", ROLE_ICONS: "Role icons", VANITY_URL: "Its own invite link", VIP_REGIONS: "Better voice quality", WELCOME_SCREEN_ENABLED: "Welcome screen", MEMBER_VERIFICATION_GATE_ENABLED: "Rules to accept first", MONETIZATION_ENABLED: "Paid roles", GUILD_TAGS: "Server tag", SOUNDBOARD: "Soundboard", INVITES_DISABLED: "Invites are paused right now"
+};
 
 function FriendsTab({ guild, setCount }: RelationshipProps) {
     return UserList("friends", guild, RelationshipStore.getFriendIDs(), setCount);

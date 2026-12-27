@@ -23,7 +23,7 @@ import { Devs } from "@utils/constants";
 import { openImageModal } from "@utils/discord";
 import definePlugin, { OptionType } from "@utils/types";
 import type { Channel, Guild, User } from "@vencord/discord-types";
-import { GuildMemberStore, IconUtils, Menu } from "@webpack/common";
+import { GuildMemberStore, IconUtils, Menu, UserProfileStore, UserStore } from "@webpack/common";
 import type { MouseEvent } from "react";
 
 
@@ -79,6 +79,15 @@ const settings = definePluginSettings({
 const openAvatar = (url: string, event?: MouseEvent) => openImage({ url, width: 512, height: 512, event });
 const openBanner = (url: string, event?: MouseEvent) => openImage({ url, width: 1024, event });
 
+/** Your own pictures, and ones you just picked that aren't saved yet. Clicking those is how Discord lets you change them */
+function isMine(url: unknown) {
+    if (typeof url !== "string") return true;
+    const me = UserStore.getCurrentUser()?.id;
+    return /^(?:blob|data):/.test(url) || !!me && url.includes(`/${me}/`);
+}
+/** Whether this is the profile you're editing in Discord's settings */
+const isEditing = (event?: MouseEvent) => !!(event?.currentTarget as Element | undefined)?.closest?.('[data-lunar-settings], [class*="profileCustomization"], [class*="customizationSection"], [class*="bannerUploader"]');
+
 interface OpenImageProps {
     url: string;
     width: number;
@@ -116,9 +125,19 @@ const UserContext: NavContextMenuPatchCallback = (children, { user, guildId }: U
     const memberAvatar = GuildMemberStore.getMember(guildId!, user.id)?.avatar || null;
 
     const avatarDecoration = user.avatarDecorationData ?? user.avatarDecoration;
+    const banner = (UserProfileStore.getUserProfile(user.id) as any)?.banner;
 
     children.splice(-1, 0, (
         <Menu.MenuGroup>
+            {banner && (
+                <Menu.MenuItem
+                    id="view-user-banner"
+                    label="View Banner"
+                    action={() => openBanner(`https://cdn.discordapp.com/banners/${user.id}/${banner}.${banner.startsWith("a_") ? "gif" : "png"}?size=1024`)}
+                    icon={ImageIcon}
+                    leadingAccessory={{ type: "icon", icon: ImageIcon }}
+                />
+            )}
             <Menu.MenuItem
                 id="view-avatar"
                 label="View Avatar"
@@ -268,6 +287,14 @@ export default definePlugin({
     openAvatar,
     openBanner,
 
+    /** Someone else's banner opens full size. Yours is left to Discord, so the button to change it works */
+    clickBanner(url: string, event: MouseEvent) {
+        if (!isMine(url) && !isEditing(event)) openBanner(url, event);
+    },
+    bannerPointer: (url: unknown) => url != null && !isMine(url) ? "pointer" : void 0,
+    /** The same for profile pictures */
+    clickAvatar: (usual: any, url: string) => isMine(url) ? usual : usual && openAvatar.bind(undefined, url),
+
     contextMenus: {
         "user-context": UserContext,
         "avatar-edit-context": AvatarEditContext,
@@ -281,7 +308,7 @@ export default definePlugin({
             find: "return{avatarProps:{",
             replacement: {
                 match: /(?<=onClick:.{0,30}?)null!=(\i)(?=.{0,200}children:.{0,50}...(\i),imageClassName:)/,
-                replace: "null!=($1&&=$self.openAvatar.bind(undefined,$2.src))",
+                replace: "null!=($1=$self.clickAvatar($1,$2.src))",
             }
         },
         // Avatar editor context used in the Profile Editor. This passes user & guildId to the context
@@ -297,7 +324,7 @@ export default definePlugin({
             find: '"--custom-cutout-radius":',
             replacement: {
                 match: /style:{(?=\.\.\.\i,backgroundImage:null!=(\i).{0,20}?\?`url\(\$\{\1\}\)`)/,
-                replace: (_, bannerSrc) => `onClick:vcEvent=>${bannerSrc}!=null&&$self.openBanner(${bannerSrc},vcEvent),style:{cursor:${bannerSrc}!=null?"pointer":void 0,`
+                replace: (_, bannerSrc) => `onClick:vcEvent=>${bannerSrc}!=null&&$self.clickBanner(${bannerSrc},vcEvent),style:{cursor:$self.bannerPointer(${bannerSrc}),`
             }
         },
         // Group DMs top small & large icon

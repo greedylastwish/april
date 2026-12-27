@@ -60,7 +60,7 @@
 }
 
 .vc-membercount-container { font-variant-numeric: tabular-nums; }
-.vc-membercount-member-list .vc-membercount-container { background: var(--background-mod-subtle, #8882); border-radius: 999px; padding: 3px 9px; }
+.vc-membercount-member-list[data-look="pills"] .vc-membercount-container { background: var(--background-mod-subtle, #8882); border-radius: 999px; padding: 3px 9px; }
 
 /* The card you get when you point at a server */
 .lunar-server { display: grid; gap: 8px; width: 216px; padding-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-muted); }
@@ -77,3 +77,5 @@
 .lunar-server-facts span { padding: 1px 9px; border-radius: 99px; background: var(--background-mod-subtle, #8882); color: var(--text-default); }
 .lunar-members-bar { height: 5px; margin-top: 2px; border-radius: 3px; background: var(--background-mod-normal, #8883); overflow: hidden; }
 .lunar-members-bar span { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); }
+
+.vc-membercount-widget[data-look="bar"] .lunar-members-bar { flex: 1 0 100%; margin-top: 8px; }

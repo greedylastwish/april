@@ -18,17 +18,18 @@
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Flex } from "@components/Flex";
-import { CopyIdIcon, InfoIcon, OwnerCrownIcon } from "@components/Icons";
+import { CopyIdIcon, OwnerCrownIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
 import { buildExtraRoleContextMenuItems } from "@plugins/betterRoleContext";
 import { settings } from "@plugins/permissionsViewer";
 import { cl, getGuildPermissionSpecMap, loadGetGuildPermissionSpecMap } from "@plugins/permissionsViewer/utils";
 import { copyToClipboard } from "@utils/clipboard";
+import { finds } from "@utils/lunarSearch";
 import { getIntlMessage, getUniqueUsername } from "@utils/discord";
 import { Guild, RenderModalProps, Role, RoleOrUserPermission, UnicodeEmoji, User } from "@vencord/discord-types";
 import { PermissionOverwriteType } from "@vencord/discord-types/enums";
 import { findByCodeLazy } from "@webpack";
-import { ContextMenuApi, FluxDispatcher, GuildMemberStore, GuildRoleStore, i18n, Menu, Modal, openModalLazy, PermissionsBits, ScrollerThin, Tooltip, useEffect, useMemo, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
+import { ContextMenuApi, FluxDispatcher, GuildMemberStore, GuildRoleStore, i18n, Menu, Modal, openModalLazy, PermissionsBits, ScrollerThin, useEffect, useMemo, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 import { PermissionAllowedIcon, PermissionDeniedIcon } from "./icons";
 
@@ -42,6 +43,9 @@ function getRoleIconSrc(role: Role) {
     const { customIconSrc, unicodeEmoji } = icon;
     return customIconSrc ?? unicodeEmoji?.url;
 }
+
+type State = "allowed" | "denied" | "default";
+const STATES: Record<State, string> = { allowed: "Allowed", denied: "Denied", default: "Not set" };
 
 function RolesAndUsersPermissionsComponent({ permissions, guild, modalProps, header }: { permissions: Array<RoleOrUserPermission>; guild: Guild; modalProps: RenderModalProps; header: string; }) {
     const guildPermissionSpecMap = useMemo(() => getGuildPermissionSpecMap(guild), [guild.id]);
@@ -72,6 +76,15 @@ function RolesAndUsersPermissionsComponent({ permissions, guild, modalProps, hea
     const selectedItem = permissions[selectedItemIndex];
 
     const roles = GuildRoleStore.getRolesSnapshot(guild.id);
+    const [query, setQuery] = useState(""), [only, setOnly] = useState<"all" | State>("all");
+    const rows = !selectedItem ? [] : Object.values(PermissionsBits).filter(bit => guildPermissionSpecMap[String(bit)]).map(bit => {
+        const { permissions: all, overwriteAllow, overwriteDeny } = selectedItem, spec = guildPermissionSpecMap[String(bit)];
+        // A role in a server has every permission or doesn't. In a channel, one can also be left to the roles
+        const state: State = all != null ? (all & bit) === bit ? "allowed" : "denied"
+            : overwriteAllow && (overwriteAllow & bit) === bit ? "allowed" : overwriteDeny && (overwriteDeny & bit) === bit ? "denied" : "default";
+        const about = typeof spec.description === "function" ? i18n.intl.format(spec.description, {}) : spec.description;
+        return { bit, state, title: spec.title as string, about: about as any };
+    });
 
     return (
         <Modal
@@ -160,44 +173,19 @@ function RolesAndUsersPermissionsComponent({ permissions, guild, modalProps, hea
                     </ScrollerThin>
                     <div className={cl("modal-divider")} />
                     <ScrollerThin className={cl("modal-perms")} orientation="auto">
-                        {Object.values(PermissionsBits).map(bit => {
-                            const overrideType = (() => {
-                                const { permissions, overwriteAllow, overwriteDeny } = selectedItem;
-
-                                if (permissions != null)
-                                    return (permissions & bit) === bit
-                                        ? "allowed"
-                                        : "denied";
-
-                                if (overwriteAllow && (overwriteAllow & bit) === bit)
-                                    return "allowed";
-                                if (overwriteDeny && (overwriteDeny & bit) === bit)
-                                    return "denied";
-
-                                return "default";
-                            })();
-
-                            if (overrideType === "default") return null;
-
-                            return (
-                                <div key={bit} className={cl("modal-perms-item")}>
-                                    <div className={cl("modal-perms-item-icon")}>
-                                        {overrideType === "allowed" && <PermissionAllowedIcon />}
-                                        {overrideType === "denied" && <PermissionDeniedIcon />}
-                                    </div>
-                                    <Paragraph size="md">{guildPermissionSpecMap[String(bit)].title}</Paragraph>
-
-                                    <Tooltip text={
-                                        (() => {
-                                            const { description } = guildPermissionSpecMap[String(bit)];
-                                            return typeof description === "function" ? i18n.intl.format(description, {}) : description;
-                                        })()
-                                    }>
-                                        {props => <InfoIcon {...props} />}
-                                    </Tooltip>
+                        <div className={cl("tools")}>
+                            <input className="lunar-input" type="search" aria-label="Find a permission" placeholder="Find a permission" value={query} onChange={e => setQuery(e.currentTarget.value)} />
+                            <div className="lunar-chips">{(["all", "allowed", "denied", "default"] as const).filter(k => k === "all" || rows.some(r => r.state === k)).map(k => <button key={k} className="lunar-chip" aria-pressed={only === k} onClick={() => setOnly(k)}>{k === "all" ? "All" : STATES[k]} {k === "all" ? rows.length : rows.filter(r => r.state === k).length}</button>)}</div>
+                        </div>
+                        {rows.filter(r => (only === "all" || r.state === only) && (!query.trim() || finds(`${r.title} ${typeof r.about === "string" ? r.about : ""}`, query))).map(({ bit, state, title, about }) => (
+                            <div key={String(bit)} className={cl("modal-perms-item")} data-state={state}>
+                                <div className={cl("modal-perms-item-icon")}>
+                                    {state === "allowed" ? <PermissionAllowedIcon /> : state === "denied" ? <PermissionDeniedIcon /> : <i />}
                                 </div>
-                            );
-                        })}
+                                <div className={cl("what")}><Paragraph size="md">{title}</Paragraph>{about && <small>{about}</small>}</div>
+                                <span>{STATES[state]}</span>
+                            </div>
+                        ))}
                     </ScrollerThin>
                 </div>
             )}

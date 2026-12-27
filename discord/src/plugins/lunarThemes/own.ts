@@ -8,6 +8,7 @@ import { PlainSettings, Settings } from "@api/Settings";
 import { readColor } from "@utils/lunarColor";
 import { motifName } from "@utils/lunarMotifs";
 
+import { checkStyles } from "@plugins/lunarPersonal/sections";
 import { SELECTS } from "./select";
 import { BOOK, byId, CLASSIC, ENGRAVED, HUMANIST, MONO, MOVED, NARROW, OWN, ROUND, SERIF, standIn, Theme } from "./themes";
 
@@ -78,7 +79,7 @@ export function readTheme(text: string) {
 }
 
 // ---------- Whole looks: the theme plus fonts, pointer, outlines and trails ----------
-export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
+export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
 export type Values = Record<string, Record<string, string | number | boolean>>;
 export interface Look { id: string; name: string; star?: boolean; at: number; values: Values; }
 
@@ -100,6 +101,7 @@ const WORDS: Record<string, RegExp> = {
 export function fits(plugin: string, key: string, value: any) {
     const def = (plugins[plugin]?.settings?.def as any)?.[key], range = RANGES[`${plugin}.${key}`];
     if (!def) return;
+    if (key === "sections") return value && typeof value === "object" ? checkStyles(value) as any : undefined;
     if (range) return typeof value === "number" && Number.isFinite(value) ? Math.max(range[0], Math.min(range[1], value)) : undefined;
     // Gradients from before are still understood, though they aren't offered any more
     if (def.options && plugin + key !== "LunarLookcolors") return def.options.some((o: any) => o.value === value) ? value : undefined;
@@ -114,7 +116,7 @@ export function mend() {
             if (key === "theme" || now?.[key] === undefined) continue;
             const right = fits(plugin, key, now[key]);
             if (right === undefined) delete store[key];
-            else if (right !== now[key]) store[key] = right;
+            else if (right !== now[key] && JSON.stringify(right) !== JSON.stringify(now[key])) store[key] = right;
         }
     }
 }

@@ -16,3 +16,13 @@
     z-index: 0;
     cursor: pointer;
 }
+
+/* Ours only fade, which the graphics card does by itself. Discord's own are worked out again for every frame */
+.vc-typing-indicator[data-side="before"] { order: -1; }
+.vc-typing-indicator-dots i { display: flex; gap: 3px; } .vc-typing-indicator-dots u { width: 4px; height: 4px; border-radius: 50%; background: currentColor; color: var(--text-default); animation: vc-typing-dot 1.2s infinite both; }
+.vc-typing-indicator-dots u:nth-child(2) { animation-delay: 0.18s; } .vc-typing-indicator-dots u:nth-child(3) { animation-delay: 0.36s; }
+.vc-typing-indicator-dots [data-look="one"] u { width: 7px; height: 7px; background: var(--lunar-a, currentColor); } .vc-typing-indicator-dots [data-look="one"] u + u { display: none; }
+.vc-typing-indicator-dots b { min-width: 8px; padding: 0 5px; border-radius: 99px; font-size: 11px; line-height: 16px; text-align: center; color: var(--lu-on, #111); background: var(--lunar-a, #c7d2fe); }
+@keyframes vc-typing-dot { 0%, 70%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vc-typing-indicator-dots u { animation: none; opacity: 0.8; } }
+[data-lunar~="calm"] .vc-typing-indicator-dots u { animation: none; opacity: 0.8; }

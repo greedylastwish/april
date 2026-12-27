@@ -16,17 +16,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import "./style.css";
+
+import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import NoBlockedMessagesPlugin from "@plugins/noBlockedMessages";
 import { Devs } from "@utils/constants";
+import { openUserProfile } from "@utils/discord";
+import { finds } from "@utils/lunarSearch";
 import { sleep } from "@utils/misc";
 import { Queue } from "@utils/Queue";
 import { useForceUpdater } from "@utils/react";
 import definePlugin, { makeRange, OptionType } from "@utils/types";
-import { CustomEmoji, Message, ReactionEmoji, User } from "@vencord/discord-types";
-import { ChannelStore, Constants, FluxDispatcher, PermissionsBits, PermissionStore, React, RestAPI, useEffect, useLayoutEffect, UserStore, UserSummaryItem } from "@webpack/common";
+import { CustomEmoji, Message, ReactionEmoji, RenderModalProps, User } from "@vencord/discord-types";
+import { ChannelStore, Constants, FluxDispatcher, GuildMemberStore, Menu, MessageStore, Modal, openModal, PermissionsBits, PermissionStore, React, RestAPI, useEffect, useLayoutEffect, UserStore, UserSummaryItem, useState, useStateFromStores } from "@webpack/common";
 
 interface ReactionCacheEntry {
     fetched: boolean;
@@ -105,6 +110,7 @@ function ReactionUsers({ message, users }: { message: Message, users: User[]; })
 
     return (
         <div
+            className="vc-who-reacted"
             style={{ marginLeft: "0.5em", transform: "scale(0.9)" }}
         >
             <div
@@ -124,6 +130,48 @@ function ReactionUsers({ message, users }: { message: Message, users: User[]; })
         </div>
     );
 }
+
+/** Every reaction of a message, with everyone who used it */
+function Everyone({ message: m, modalProps }: { message: Message; modalProps: RenderModalProps; }) {
+    const forceUpdate = useForceUpdater();
+    const message = useStateFromStores([MessageStore], () => MessageStore.getMessage(m.channel_id, m.id) ?? m) as any;
+    useEffect(() => {
+        const cb = (e: any) => { if (e?.messageId === m.id) forceUpdate(); };
+        FluxDispatcher.subscribe("MESSAGE_REACTION_ADD_USERS", cb);
+        return () => FluxDispatcher.unsubscribe("MESSAGE_REACTION_ADD_USERS", cb);
+    }, []);
+    const guildId = ChannelStore.getChannel(m.channel_id)?.guild_id;
+    const [only, setOnly] = useState(-1), [query, setQuery] = useState("");
+    const groups = (message.reactions as any[]).map(r => ({ r, users: Array.from(getReactionsWithQueue(message, r.emoji, r.burst_count > 0 && !r.count_details?.normal ? 1 : 0), ([id]) => UserStore.getUser(id)).filter(Boolean) as any[] }));
+    const sign = (e: any) => e.id ? <img alt={e.name} src={`https://cdn.discordapp.com/emojis/${e.id}.webp?size=48`} /> : <span>{e.name}</span>;
+    const nameOf = (u: any) => (guildId && GuildMemberStore.getNick(guildId, u.id)) || u.globalName || u.username;
+    return (
+        <Modal {...modalProps} size="md" title="Who reacted">
+            <div className="wr-all">
+                <input className="lunar-input" type="search" aria-label="Find a person" placeholder="Find a person" value={query} onChange={e => setQuery(e.currentTarget.value)} />
+                <div className="lunar-chips">
+                    <button className="lunar-chip" aria-pressed={only < 0} onClick={() => setOnly(-1)}>All</button>
+                    {groups.map(({ r }, i) => <button key={i} className="lunar-chip" aria-pressed={only === i} onClick={() => setOnly(i)}>{sign(r.emoji)} {r.count}</button>)}
+                </div>
+                {groups.map(({ r, users }, i) => {
+                    const list = users.filter(u => !query.trim() || finds(`${nameOf(u)} ${u.username}`, query));
+                    return (only < 0 || only === i) && (
+                        <section key={i}>
+                            <h4>{sign(r.emoji)}{r.count}</h4>
+                            <div>{list.map(u => <button key={u.id} onClick={() => openUserProfile(u.id)}><img alt="" loading="lazy" src={u.getAvatarURL?.(guildId, 64)} /><span><b>{nameOf(u)}</b><small>{u.username}</small></span></button>)}</div>
+                            {!list.length && <p>{query.trim() ? "Nobody called that here." : "Getting them…"}</p>}
+                            {r.count > 100 && !query.trim() && <p>Discord gives the first 100 of {r.count}.</p>}
+                        </section>
+                    );
+                })}
+            </div>
+        </Modal>
+    );
+}
+const menu: NavContextMenuPatchCallback = (children, { message }) => {
+    if (!message?.reactions?.length) return;
+    children.push(<Menu.MenuItem id="lunar-who-reacted" key="lunar-who-reacted" label="Who reacted" action={() => openModal(props => <ErrorBoundary message="This list didn't load"><Everyone message={message} modalProps={props} /></ErrorBoundary>)} />);
+};
 
 const settings = definePluginSettings({
     clickableAvatars: {
@@ -156,6 +204,7 @@ export default definePlugin({
     tags: ["Reactions", "Chat", "Appearance"],
     authors: [Devs.Ven, Devs.KannaDev, Devs.newwares, Devs.paige, Devs.BioTomateDE],
     settings,
+    contextMenus: { message: menu },
     patches: [
         {
             find: ",reactionRef:",

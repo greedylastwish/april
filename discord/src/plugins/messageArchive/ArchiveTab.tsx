@@ -8,6 +8,7 @@ import "./style.css";
 import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import { LunarIcon } from "@components/lunar/icons";
 import { PluginNative } from "@utils/types";
 import { Alerts, NavigationRouter, Select, TextInput, useEffect, useState } from "@webpack/common";
 
@@ -43,28 +44,47 @@ function SavedImage({ name }: { name: string; }) {
     return url ? <img className="lunar-archive-image" src={url} alt="Saved attachment" /> : null;
 }
 
-function Entry({ entry, onRemove }: { entry: Found; onRemove(): void; }) {
+const face = (e: Found) => e.avatar ? `https://cdn.discordapp.com/avatars/${e.authorId}/${e.avatar}.webp?size=64` : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(e.authorId) >> 22n) % 6}.png`;
+const LONG = 280;
+
+/** One message on the timeline. Long ones and pictures open when you ask, so a page of them stays light */
+function Entry({ entry: e, onRemove }: { entry: Found; onRemove(): void; }) {
+    const [open, setOpen] = useState(false);
+    const long = (e.text?.length ?? 0) > LONG || (e.before?.length ?? 0) > LONG || e.images.length > 1;
+    const cut = (t: string) => open || t.length <= LONG ? t : `${t.slice(0, LONG).trimEnd()}…`;
     return (
-        <div className={`lunar-archive-entry lunar-archive-${entry.kind}`}>
-            <div className="lunar-archive-head">
-                <img
-                    className="lunar-archive-avatar"
-                    alt=""
-                    src={entry.avatar
-                        ? `https://cdn.discordapp.com/avatars/${entry.authorId}/${entry.avatar}.webp?size=64`
-                        : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(entry.authorId) >> 22n) % 6}.png`}
-                />
-                <strong>{entry.author}</strong>
-                <span>{entry.kind} · {entry.where} · {new Date(entry.time).toLocaleString()}</span>
-                <a role="button" tabIndex={0} onClick={() => NavigationRouter.transitionTo(`/channels/${entry.guildId ?? "@me"}/${entry.channelId}/${entry.id}`)}>Go to</a>
-                <a role="button" tabIndex={0} onClick={onRemove}>Remove</a>
+        <article className="la-entry" data-kind={e.kind}>
+            <img alt="" loading="lazy" src={face(e)} />
+            <div>
+                <header>
+                    <b>{e.author}</b><time>{new Date(e.time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time><span>{e.kind === "deleted" ? "Deleted" : "Edited"}</span>
+                    <button onClick={() => NavigationRouter.transitionTo(`/channels/${e.guildId ?? "@me"}/${e.channelId}/${e.id}`)}>Go to</button>
+                    <button onClick={onRemove}>Remove</button>
+                </header>
+                {e.before && <p className="la-before"><small>Before</small>{cut(e.before)}</p>}
+                {e.text && <p>{e.before && <small>After</small>}{cut(e.text)}</p>}
+                {!!e.files?.length && <p className="la-files">{e.files.join(", ")}</p>}
+                {(open ? e.images : e.images.slice(0, 1)).map(name => <SavedImage key={name} name={name} />)}
+                {long && <button className="lunar-mini" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Show less" : e.images.length > 1 ? `Show all, ${e.images.length} pictures` : "Show all of it"}</button>}
             </div>
-            {entry.before && <p className="lunar-archive-before">{entry.before}</p>}
-            {entry.text && <p>{entry.text}</p>}
-            {!!entry.files?.length && <p className="lunar-archive-files">Files: {entry.files.join(", ")}</p>}
-            {entry.images.map(name => <SavedImage key={name} name={name} />)}
-        </div>
+        </article>
     );
+}
+
+function dayName(time: number) {
+    const day = new Date(time).setHours(0, 0, 0, 0), days = Math.round((new Date().setHours(0, 0, 0, 0) - day) / 86_400_000);
+    return days === 0 ? "Today" : days === 1 ? "Yesterday" : new Date(time).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: days > 300 ? "numeric" : undefined });
+}
+/** Days, and inside each day the chats, newest first. Messages from one chat that day sit together */
+function daysOf(list: Found[]) {
+    const days = new Map<string, Map<string, Found[]>>();
+    for (const e of list) {
+        const name = dayName(e.time);
+        if (!days.has(name)) days.set(name, new Map());
+        const chats = days.get(name)!;
+        chats.has(e.channelId) ? chats.get(e.channelId)!.push(e) : chats.set(e.channelId, [e]);
+    }
+    return [...days];
 }
 
 function ArchiveTab() {
@@ -117,8 +137,16 @@ function ArchiveTab() {
             {result && !result.entries.length && (
                 <Paragraph>{query || kind ? "Nothing matches." : "Nothing here yet. Deleted and edited messages will show up here."}</Paragraph>
             )}
-            {result?.entries.map(e => (
-                <Entry key={e.id + e.time} entry={e} onRemove={() => forget(e).then(() => refresh(v => v + 1))} />
+            {result && daysOf(result.entries).map(([day, chats]) => (
+                <section key={day} className="la-day" aria-label={day}>
+                    <h3><span>{day}</span></h3>
+                    {[...chats].map(([id, list]) => (
+                        <details key={id} className="la-chat" open>
+                            <summary><b>{list[0].where}</b><small>{list.length} {list.length === 1 ? "message" : "messages"}</small><LunarIcon name="chevron" size={18} /></summary>
+                            {list.map(e => <Entry key={e.id + e.time} entry={e} onRemove={() => forget(e).then(() => refresh(v => v + 1))} />)}
+                        </details>
+                    ))}
+                </section>
             ))}
             {result && result.total > result.entries.length && (
                 <Button size="small" variant="secondary" onClick={() => setLimit(l => l + 50)}>

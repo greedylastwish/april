@@ -7,7 +7,7 @@ import { shownVersion } from "@shared/shownVersion";
 import "./window.css";
 
 import ErrorBoundary from "@components/ErrorBoundary";
-import { DockPanel, listeners as dockListeners, listPanels } from "@utils/lunarDock";
+import { DockPanel, listeners as dockListeners, listPanels, listTools, TOOLS } from "@utils/lunarDock";
 import { closeRows } from "@plugins/lunarThemes/later";
 import { setFlag } from "@utils/lunarRoot";
 import { createRoot, openModal, useEffect, useReducer, useRef } from "@webpack/common";
@@ -36,13 +36,20 @@ const watching = new Set<() => void>();
 export const isOpen = () => !!close;
 export const shutFatal = () => close?.();
 
-/** What each tool is for, under its name */
-const TOOLS: Record<string, string> = {
-    notes: "Private notes, one page for each chat and one for everything else", timer: "Switches between focus and breaks for you", reminders: "Fatal tells you when it's time",
-    countdowns: "Days left until things you look forward to", fortune: "One cookie at a time. None repeats until you've seen them all", clock: "The time, the date and tonight's real moon",
-    unread: "Every unread chat in one list, pings first", bookmarks: "Messages you kept for later", quickjump: "Chats you can reach with one shortcut", quicksettings: "The settings you change most",
-    pet: "Look after the one on your message box", sounds: "Rain, ocean, fire and more to relax to", hidden: "Channels you took out of your own list", search: "Builds a Discord search from simple boxes", nightlight: "Warmer and dimmer at night"
-};
+/** Pages you don't need every day. They're on the Tools page, and search finds them */
+const TUCKED = ["lunar_archive", "lunar_stats", "vencord_themes", "vencord_backup_restore"];
+const press = (p: DockPanel) => p.Component ? openFatal(`tool:${p.id}`) : p.open?.();
+function Tools() {
+    const tile = (key: string, name: string, icon: string, about: string | undefined, go: () => void) => <button key={key} onClick={go}><span><LunarIcon name={icon} size={22} /></span><b>{name}</b><small>{about}</small></button>;
+    const setup = pages.filter(p => ["vencord_themes", "vencord_backup_restore"].includes(p.key) && find(p.key));
+    return (
+        <div className="fatal-tools">
+            <div>{listTools().map(p => tile(p.id, p.name, p.icon, TOOLS[p.id], () => press(p)))}</div>
+            <h2>Your setup</h2>
+            <div>{setup.map(p => tile(p.key, p.name, p.icon, p.about, () => openFatal(p.key)))}</div>
+        </div>
+    );
+}
 
 function Window({ shut }: { shut(): void; }) {
     const [, again] = useReducer((n: number) => n + 1, 0);
@@ -84,26 +91,24 @@ function Window({ shut }: { shut(): void; }) {
     useEffect(() => { if (main.current) main.current.scrollTop = 0; }, [page]);
 
     const tool = page.startsWith("tool:") ? listPanels().find(p => p.id === page.slice(5)) : undefined;
-    const Page = tool ? tool.Component : find(page) ?? find("vencord_main");
-    const press = (p: DockPanel) => p.Component ? openFatal(`tool:${p.id}`) : p.open?.();
-    // Those four are pages of their own already
-    const tools = listPanels().filter(p => !["themes", "personal", "archive", "stats", "settings"].includes(p.id));
+    const all = page === "tools" || page.startsWith("tool:") && !tool, Page = tool ? tool.Component : all ? Tools : find(page) ?? find("vencord_main");
+    const under = !!tool || TUCKED.includes(page);
     const button = (key: string, name: string, icon: string, go: () => void) => (
-        <button key={key} aria-current={key === page ? "page" : undefined} onClick={go}><LunarIcon name={icon} size={19} /><span>{name}</span></button>
+        <button key={key} aria-current={key === page || under && key === "tools" ? "page" : undefined} onClick={go}><LunarIcon name={icon} size={19} /><span>{name}</span></button>
     );
 
     return (
         <div ref={box} className="fatal-window" role="dialog" aria-modal="true" aria-label="Fatal" tabIndex={-1} data-lunar-settings="" onContextMenu={e => e.stopPropagation()}>
             <nav className="fatal-side" aria-label="Fatal">
                 <FatalLogo height={46} />
-                {pages.filter(p => find(p.key)).map(p => button(p.key, p.name, p.icon, () => openFatal(p.key)))}
-                {!!tools.length && <><h2>Tools</h2>{tools.map(p => button(`tool:${p.id}`, p.name, p.icon, () => press(p)))}</>}
+                {pages.filter(p => !TUCKED.includes(p.key) && find(p.key)).map(p => button(p.key, p.name, p.icon, () => openFatal(p.key)))}
+                {button("tools", "Tools", "wand", () => openFatal("tools"))}
                 <small>Fatal {shownVersion(VERSION)}</small>
             </nav>
             <main ref={main} className="fatal-main">
                 <div className="fatal-in">
-                    {tool && <div className="lunar-head"><div className="lunar-head-top"><header><div><h1>{tool.name}</h1>{TOOLS[tool.id] && <p>{TOOLS[tool.id]}</p>}</div></header><Finder /></div></div>}
-                    {Page && <ErrorBoundary key={page} message="This page didn't load">{tool ? <div className="fatal-tool-out"><div className="fatal-tool-in lunar-dock-body"><Page /></div></div> : <Page />}</ErrorBoundary>}
+                    {(tool || all) && <div className="lunar-head"><div className="lunar-head-top"><header>{tool && <button className="lunar-back" aria-label="Back to Tools" title="Back to Tools" onClick={() => openFatal("tools")}><LunarIcon name="back" size={20} /></button>}<div><h1>{tool?.name ?? "Tools"}</h1><p>{tool ? TOOLS[tool.id] : "Everything extra Fatal has, in one place"}</p></div></header><Finder /></div></div>}
+                    {Page && <ErrorBoundary key={page} message="This page didn't load">{tool || all ? <div className="fatal-tool-out"><div className="fatal-tool-in lunar-dock-body"><Page /></div></div> : <Page />}</ErrorBoundary>}
                 </div>
             </main>
             <button className="fatal-close" aria-label="Close Fatal" onClick={shut}><LunarIcon name="close" size={20} /><kbd>Esc</kbd></button>

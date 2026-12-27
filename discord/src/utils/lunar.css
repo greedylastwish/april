@@ -178,3 +178,4 @@ nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"]):hover::after
 .lunar-dock-body .lunar-empty { padding: 24px 12px; }
 @media (prefers-reduced-motion: reduce) { :root { --lu-ease: 0s; } }
 .lunar-dock-body .lunar-field { grid-template-columns: 1fr; gap: 4px; } .lunar-dock-body summary { cursor: pointer; font-weight: 500; }
+.fp-pinned { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px; }

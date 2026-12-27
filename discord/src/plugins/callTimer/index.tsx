@@ -49,6 +49,17 @@ const settings = definePluginSettings({
             }
         ] as const
     },
+    seconds: { type: OptionType.BOOLEAN, description: "Count the seconds too", default: true },
+    place: {
+        type: OptionType.SELECT,
+        description: "Where your own timer goes",
+        options: [{ label: "On its own line", value: "below", default: true }, { label: "Beside the channel's name", value: "beside" }]
+    },
+    look: {
+        type: OptionType.SELECT,
+        description: "How your own timer looks",
+        options: [{ label: "Plain", value: "plain", default: true }, { label: "In a pill", value: "pill" }, { label: "With a dot", value: "dot" }]
+    },
     showInHoverCard: {
         type: OptionType.BOOLEAN,
         description: "Show how long a user has been connected when hovering over them in a voice channel",
@@ -69,7 +80,11 @@ function useConnectedAt(channelId: string, userId?: string) {
 function ElapsedTime({ channelId, connectedAt }: { channelId: string; connectedAt: number | null; }) {
     const time = useTimer({ deps: [channelId] });
     const elapsed = connectedAt === null ? time : Math.max(0, Date.now() - connectedAt);
-    return formatDuration(elapsed, settings.store.format === "human");
+    const { format, seconds } = settings.use(["format", "seconds"]), text = formatDuration(elapsed, format === "human");
+    // The seconds are always the last part
+    if (seconds || elapsed < 60_000) return text;
+    const short = text.replace(format === "human" ? /\s*\d+s$/ : /:\d\d$/, "");
+    return /^\d+$/.test(short) ? `${Number(short)} min` : short;
 }
 
 export default definePlugin({
@@ -125,10 +140,10 @@ export default definePlugin({
     }, { noop: true }),
 
     renderTimer: ErrorBoundary.wrap(({ channelId }: { channelId: string; }) => {
-        const connectedAt = useConnectedAt(channelId);
+        const connectedAt = useConnectedAt(channelId), { place, look } = settings.use(["place", "look"]);
 
         return (
-            <Paragraph className={cl("timer")}>
+            <Paragraph className={cl("timer")} data-place={place} data-look={look}>
                 <ElapsedTime channelId={channelId} connectedAt={connectedAt} />
             </Paragraph>
         );

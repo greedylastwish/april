@@ -27,6 +27,8 @@ import definePlugin, { IconComponent, OptionType, StartAt } from "@utils/types";
 import { showToast, useState } from "@webpack/common";
 
 import { bubbleCss } from "./bubbles";
+import { clean } from "./clean";
+import { fontsIn, sectionsCss, Styles } from "./sections";
 import { previewVars } from "./preview";
 import { iconsCss, partsCss } from "./parts";
 import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
@@ -55,6 +57,8 @@ const settings = definePluginSettings({
     letterGap: number("Space between letters of a message, in hundredths of an em", 0),
     extras: { type: OptionType.CUSTOM, default: {} as Record<string, boolean>, onChange: change },
     parts: { type: OptionType.CUSTOM, default: {} as Record<string, string>, onChange: change },
+    /** One part of Discord at a time: what it is filled with, its edge, shadow, corners and letters */
+    sections: { type: OptionType.CUSTOM, default: {} as Styles, onChange: change },
     iconPack: text("Icon pack. Empty keeps Discord's", ""),
     bubble: text("Boxes around messages: empty for the usual, card, text or none", ""),
     bubbleFill: number("How solid message boxes are, in percent. -1 is the usual", -1),
@@ -88,7 +92,6 @@ let clock: HTMLElement | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 let running = false;
 
-const clean = (name: string) => String(name ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").trim();
 const googleUrl = (names: string[]) => `https://fonts.googleapis.com/css?family=${names.map(n => `${encodeURIComponent(n).replace(/%20/g, "+")}:400,500,600,700`).join("%7C")}&display=swap`;
 
 function setLink(url?: string) {
@@ -118,8 +121,8 @@ function apply() {
     const css: string[] = [];
     const font = running ? clean(s.font) : "";
     const codeFont = running ? clean(s.codeFont) : "", headFont = running ? clean(s.headFont) : "";
-    const web = [FONTS.some(f => f[0] === headFont && f[2]) && headFont, font && s.fontFrom === "web" && font, FONTS.some(f => f[0] === codeFont && f[2]) && codeFont].filter(Boolean) as string[];
-    setLink(web.length ? googleUrl(web) : undefined);
+    const web = [FONTS.some(f => f[0] === headFont && f[2]) && headFont, font && s.fontFrom === "web" && font, FONTS.some(f => f[0] === codeFont && f[2]) && codeFont, ...(running ? fontsIn(s.sections).filter(f => FONTS.some(x => x[0] === f && x[2])) : [])].filter(Boolean) as string[];
+    setLink(web.length ? googleUrl([...new Set(web)]) : undefined);
 
     if (running) {
         const themed = ":is(.theme-dark, .theme-light, .theme-darker, .theme-midnight)";
@@ -158,7 +161,7 @@ function apply() {
         }
         if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
-        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack));
+        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack), ...sectionsCss(s.sections, accents()));
         if (s.quiet) css.push('[class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.25; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; }');
     }
     setCss(style, css.join("\n"));
@@ -277,7 +280,7 @@ function TextColors({ store }: { store: any; }) {
 }
 
 export { PairPicker, TextColors, settings };
-export { loadFile, FILE, clean, googleUrl, roundness, copyLook, useLook };
+export { loadFile, FILE, googleUrl, roundness, copyLook, useLook };
 
 const Icon: IconComponent = props => (
     <svg viewBox="0 0 24 24" width={24} height={24} fill="currentColor" {...props}>

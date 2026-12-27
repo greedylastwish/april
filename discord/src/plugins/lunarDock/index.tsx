@@ -4,7 +4,10 @@
  */
 
 import { addServerListElement, removeServerListElement, ServerListRenderPosition } from "@api/ServerList";
+import { plugins } from "@api/PluginManager";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { TOUCHED } from "@components/settings/tabs/plugins/about";
+import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { addPanel, buttonShown, DockPanel, listeners, listPanels, removePanel } from "@utils/lunarDock";
 import { LunarIcon } from "@components/lunar/icons";
 import { FatalLogo } from "@components/lunar/logo";
@@ -82,6 +85,16 @@ const DockTile = ErrorBoundary.wrap(() => {
     );
 }, { noop: true });
 
+/** Ctrl and right-click on something a plugin added opens that plugin's settings */
+function onMenu(e: MouseEvent) {
+    if (!e.ctrlKey || !(e.target instanceof Element)) return;
+    const [, name] = TOUCHED.find(([at]) => (e.target as Element).closest(at)) ?? [];
+    if (!name || !plugins[name]) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openPluginModal(plugins[name], undefined, "");
+}
+
 export default definePlugin({
     name: "LunarDock",
     hidden: true,
@@ -93,11 +106,13 @@ export default definePlugin({
     enabledByDefault: true,
 
     start() {
+        document.addEventListener("contextmenu", onMenu, true);
         addServerListElement(ServerListRenderPosition.Above, DockTile);
         addPanel({ id: "settings", icon: "gear", name: "Open Fatal", open: () => openFatal() });
     },
 
     stop() {
+        document.removeEventListener("contextmenu", onMenu, true);
         removeServerListElement(ServerListRenderPosition.Above, DockTile);
         removePanel("settings");
     }

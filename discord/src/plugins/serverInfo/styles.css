@@ -94,3 +94,12 @@
 .vc-gp-user-info {
     align-items: center;
 }
+
+/* The first tab, sorted into parts */
+.vc-gp-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+.vc-gp-part { padding: 14px 16px; border-radius: calc(14px * var(--lunar-k, 1)); color: var(--text-default); background: var(--background-mod-subtle); }
+.vc-gp-part h4 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--text-default); } .vc-gp-part h4 svg { color: var(--lunar-a, currentColor); }
+.vc-gp-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 34px; padding: 3px 0; font-size: 14px; } .vc-gp-row + .vc-gp-row { border-top: 1px solid var(--border-subtle); }
+.vc-gp-row small { display: block; font-size: 12.5px; color: var(--text-muted); } .vc-gp-row > b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .vc-gp-row [class*="timestamp"] { margin: 0; }
+details.vc-gp-part { grid-column: 1 / -1; } .vc-gp-part summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; } .vc-gp-part summary h4 { margin: 0; } .vc-gp-part[open] summary > svg { rotate: 180deg; }
+.vc-gp-part ul { columns: 2; margin: 10px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }

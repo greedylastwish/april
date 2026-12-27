@@ -18,9 +18,10 @@
 
 import { isSettingDisabled } from "@api/PluginManager";
 import { PluginSettingSliderDef } from "@utils/types";
-import { React, Slider, useState } from "@webpack/common";
+import { Range } from "@components/lunar/colors";
+import { React, useState } from "@webpack/common";
 
-import { resolveError, SettingProps, SettingsSection } from "./Common";
+import { cl, resolveError, SettingProps } from "./Common";
 
 export function SliderSetting({ setting, pluginSettings, definedSettings, id, onChange }: SettingProps<PluginSettingSliderDef>) {
     const def = pluginSettings[id] ?? setting.default;
@@ -37,20 +38,15 @@ export function SliderSetting({ setting, pluginSettings, definedSettings, id, on
         }
     }
 
+    // The same slider as everywhere else in Fatal. With fixed stops it moves from one to the next
+    const { markers } = setting, sticks = setting.stickToMarkers ?? true, least = markers[0], most = markers[markers.length - 1];
+    const near = markers.reduce((a, m, i) => Math.abs(m - def!) < Math.abs(markers[a] - def!) ? i : a, 0);
+    const step = most - least >= 20 && markers.every(Number.isInteger) ? 1 : (most - least) / 100 < 0.05 ? 0.01 : 0.05;
+    const show = (v: number) => `${+(sticks ? markers[v] : v).toFixed(2)}`;
     return (
-        <SettingsSection name={setting.displayName} id={id} description={setting.description} error={error}>
-            <Slider
-                markers={setting.markers}
-                minValue={setting.markers[0]}
-                maxValue={setting.markers[setting.markers.length - 1]}
-                initialValue={def}
-                onValueChange={handleChange}
-                onValueRender={(v: number) => String(v.toFixed(2))}
-                stickToMarkers={setting.stickToMarkers ?? true}
-                disabled={isSettingDisabled(definedSettings, setting)}
-                {...setting.componentProps}
-            />
-        </SettingsSection>
+        <div className={cl("section")}>
+            <Range title={setting.displayName ?? id} about={setting.description} value={sticks ? near : def!} min={sticks ? 0 : least} max={sticks ? markers.length - 1 : most} step={sticks ? 1 : step} show={show} set={v => { if (!isSettingDisabled(definedSettings, setting)) handleChange(sticks ? markers[v] : +v.toFixed(2)); }} />
+            {error && <p className={cl("error")}>{error}</p>}
+        </div>
     );
 }
-

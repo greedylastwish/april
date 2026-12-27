@@ -165,3 +165,11 @@
     align-items: center;
     gap: 4px;
 }
+
+/* One row for each permission: a sign, what it allows, and how it's set. Color is never the only difference */
+.vc-permviewer-tools { position: sticky; top: 0; z-index: 1; display: grid; gap: 8px; padding: 2px 2px 10px; background: var(--modal-background, var(--background-base-low)); }
+.vc-permviewer-modal-perms .vc-permviewer-modal-perms-item { gap: 12px; margin-bottom: 4px; padding: 9px 12px; border: 0; border-radius: 9px; color: var(--text-default); background: var(--background-mod-subtle); box-shadow: inset 3px 0 0 var(--state, transparent); }
+.vc-permviewer-modal-perms-item[data-state="allowed"] { --state: var(--status-positive, #3ba55d); } .vc-permviewer-modal-perms-item[data-state="denied"] { --state: var(--status-danger, #f23f42); }
+.vc-permviewer-modal-perms-item[data-state="default"] { opacity: 0.8; }
+.vc-permviewer-modal-perms-item-icon { flex: none; display: grid; place-items: center; border: 0; } .vc-permviewer-modal-perms-item-icon i { width: 12px; height: 2px; border-radius: 2px; background: currentColor; }
+.vc-permviewer-what { flex: 1; min-width: 0; } .vc-permviewer-what small { display: block; font-size: 12.5px; line-height: 1.4; color: var(--text-muted); } .vc-permviewer-modal-perms-item > span { flex: none; font-size: 13px; font-weight: 600; }

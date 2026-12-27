@@ -16,6 +16,35 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+/* The Plugins page. Cards off screen aren't drawn, so a long list scrolls like a short one */
+.fp-page h2 { margin: 6px 0 10px; font-size: 16px; font-weight: 700; color: var(--text-default); }
+.fp-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.fp-bar { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) 190px 170px; gap: 8px; }
+@media (max-width: 900px) { .fp-bar { grid-template-columns: 1fr 1fr; } .fp-bar > input { grid-column: 1 / -1; } }
+.fp-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); }
+.fp-card { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 14px; border-radius: var(--lu-box); color: var(--text-default); background: var(--lu-fill); box-shadow: inset 0 0 0 1px var(--lu-line); content-visibility: auto; contain-intrinsic-size: auto 256px auto 132px; }
+.fp-card[data-on] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lunar-a, #c7d2fe) 60%, transparent); }
+.fp-card[data-off] { opacity: 0.75; }
+.fp-card header { display: flex; align-items: center; gap: 10px; }
+.fp-card .fp-open { all: unset; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.fp-card .fp-open b { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.fp-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: calc(10px * var(--lunar-k, 1)); color: var(--text-default); background: color-mix(in srgb, var(--text-default, #fff) 9%, transparent); }
+[data-on] .fp-icon, .fp-head .fp-icon, .fp-sets .fp-icon { color: var(--lu-on, #111); background: linear-gradient(135deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); }
+.fp-card > p { margin: 0; flex: 1; font-size: 14px; line-height: 1.45; color: var(--text-default); }
+.fp-card ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text-default); }
+.fp-card .fp-where { list-style: none; margin: 4px 0 0 -18px; color: var(--text-muted); }
+.fp-card footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 28px; }
+.fp-card footer > i { flex: 1; }
+.fp-card footer button, .fp-under button { all: unset; display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: calc(7px * var(--lunar-k, 1)); font-size: 13px; color: var(--text-default); cursor: pointer; }
+:is(.fp-card footer, .fp-under) button:hover, .fp-star:hover { background: color-mix(in srgb, var(--text-default, #fff) 10%, transparent); }
+:is(.fp-card, .fp-row, .fp-head, .fp-inside) button:focus-visible { outline: 2px solid var(--lunar-a, #c7d2fe); outline-offset: 1px; }
+.fp-star[aria-pressed="true"] { color: var(--lunar-a, #c7d2fe) !important; } .fp-star[aria-pressed="true"] svg { fill: currentColor; }
+.fp-tag { white-space: nowrap; padding: 1px 8px; border-radius: 99px; font-size: 12px; line-height: 18px; color: var(--text-default); background: color-mix(in srgb, var(--lunar-a, #c7d2fe) 24%, transparent); }
+.fp-bad { color: var(--text-feedback-critical, #ff8b92); background: color-mix(in srgb, #f23f42 18%, transparent); }
+.fp-sets { display: grid; gap: 6px; } .fp-sets > div { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 8px 0; } .fp-sets small { display: block; font-size: 13px; color: var(--text-muted); } .fp-sets small + small { color: var(--text-default); }
+.fp-inside { display: grid; gap: 4px; } .fp-inside button { all: unset; display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 9px 12px; border-radius: var(--lu-ctl); cursor: pointer; color: var(--text-default); background: var(--lu-fill); }
+.fp-inside button:hover { background: color-mix(in srgb, var(--lunar-a, #c7d2fe) 16%, transparent); } .fp-inside b { font-size: 14px; font-weight: 600; } .fp-inside small { grid-row: 2; font-size: 13px; color: var(--text-muted); } .fp-inside span { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 13px; }
+
 .vc-plugins-grid {
     margin-top: 16px;
     display: grid;

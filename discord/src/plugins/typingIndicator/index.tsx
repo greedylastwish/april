@@ -48,6 +48,7 @@ function TypingIndicator({ channelId, guildId }: { channelId: string; guildId: s
         [channelId],
         areArraysTheSame
     );
+    const { dots, side } = settings.use(["dots", "side"]);
     const currentChannelId = useStateFromStores([SelectedChannelStore], () => SelectedChannelStore.getChannelId());
 
     if (!settings.store.includeMutedChannels) {
@@ -93,7 +94,7 @@ function TypingIndicator({ channelId, guildId }: { channelId: string; guildId: s
         return (
             <Tooltip text={tooltipText!}>
                 {props => (
-                    <div className="vc-typing-indicator" {...props}>
+                    <div className="vc-typing-indicator" data-side={side} {...props}>
                         {((settings.store.indicatorMode & IndicatorMode.Avatars) === IndicatorMode.Avatars) && (
                             <div
                                 onClick={e => {
@@ -116,7 +117,7 @@ function TypingIndicator({ channelId, guildId }: { channelId: string; guildId: s
                         )}
                         {((settings.store.indicatorMode & IndicatorMode.Dots) === IndicatorMode.Dots) && (
                             <div className="vc-typing-indicator-dots">
-                                <ThreeDots dotRadius={3} themed={true} />
+                                {dots === "discord" ? <ThreeDots dotRadius={3} themed={true} /> : dots === "number" ? <b>{typingUsersArray.length}</b> : <i data-look={dots} aria-hidden="true"><u /><u /><u /></i>}
                             </div>
                         )}
                     </div>
@@ -157,6 +158,24 @@ const settings = definePluginSettings({
             { label: "Animated dots", value: IndicatorMode.Dots },
             { label: "Avatars", value: IndicatorMode.Avatars },
         ],
+    },
+    dots: {
+        type: OptionType.SELECT,
+        description: "What the dots look like",
+        options: [
+            { label: "Discord's own", value: "discord", default: true },
+            { label: "Small, one after the other", value: "small" },
+            { label: "One that breathes", value: "one" },
+            { label: "A number", value: "number" }
+        ]
+    },
+    side: {
+        type: OptionType.SELECT,
+        description: "Where it goes in the row",
+        options: [
+            { label: "After the other icons", value: "after", default: true },
+            { label: "Before the other icons", value: "before" }
+        ]
     }
 });
 

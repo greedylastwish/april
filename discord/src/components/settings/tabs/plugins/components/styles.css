@@ -33,3 +33,4 @@
 .vc-plugins-setting-error {
     color: var(--text-feedback-critical, #ff5c5c);
 }
+.vc-plugins-setting-section > .lunar-field { font-size: 16px; line-height: 1.3; }

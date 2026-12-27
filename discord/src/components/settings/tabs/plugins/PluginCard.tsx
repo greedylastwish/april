@@ -4,27 +4,30 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { LunarIcon } from "@components/lunar/icons";
 import { NoticeColors, showNotice } from "@api/Notices";
 import { hasAnyVisibleSettings, isPluginEnabled, pluginRequiresRestart, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { Settings } from "@api/Settings";
-import { AddonCard } from "@components/settings/AddonCard";
+import { LunarIcon } from "@components/lunar/icons";
+import { Switch } from "@components/Switch";
 import { Plugin } from "@utils/types";
-import { React, showToast } from "@webpack/common";
+import { React, showToast, useState } from "@webpack/common";
 
-import { cl, logger, NEW_PLUGINS, readableName } from ".";
+import { ABOUT, UPDATED } from "./about";
 import { openPluginModal } from "./PluginModal";
+import { changedOf, visible } from "./values";
+
+import { logger, NEW_PLUGINS, readableName } from ".";
 
 interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
     plugin: Plugin;
-    disabled: boolean;
+    disabled?: boolean;
     onRestartNeeded(name: string, key: string): void;
 }
 
-export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave }: PluginCardProps) {
-    const settings = Settings.plugins[plugin.name];
-
-    const isEnabled = () => isPluginEnabled(plugin.name);
+/** Switches a plugin on or off, and whatever it needs along with it */
+export function switchPlugin(plugin: Plugin, onRestartNeeded: (name: string, key: string) => void) {
+    const settings = Settings.plugins[plugin.name], isEnabled = () => isPluginEnabled(plugin.name);
+    toggleEnabled();
 
     function toggleEnabled() {
         const wasEnabled = isEnabled();
@@ -77,27 +80,37 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
 
         settings.enabled = !wasEnabled;
     }
+}
 
+export function PluginSwitch({ plugin, disabled, onRestartNeeded }: Omit<PluginCardProps, "onMouseEnter">) {
+    return <Switch checked={isPluginEnabled(plugin.name)} disabled={disabled} onChange={() => switchPlugin(plugin, onRestartNeeded)} />;
+}
+
+/** What it is, what it does and the switch. Everything else is one press away */
+export function PluginCard({ plugin, disabled = false, onRestartNeeded, onMouseEnter, onMouseLeave }: PluginCardProps) {
+    const { name } = plugin, about = ABOUT[name], store = Settings.plugins[name] as any, on = isPluginEnabled(name), changed = changedOf(name).length, all = visible(name).length;
+    const [more, setMore] = useState(false);
+    const open = () => openPluginModal(plugin, onRestartNeeded);
     return (
-        <AddonCard
-            name={<>{readableName(plugin.name)}{NEW_PLUGINS.has(plugin.name) && <span className="lunar-new">New</span>}</>}
-            description={plugin.description}
-            enabled={isEnabled()}
-            setEnabled={toggleEnabled}
-            disabled={disabled}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-            infoButton={
-                <button
-                    role="switch"
-                    onClick={() => openPluginModal(plugin, onRestartNeeded)}
-                    className={cl("info-button")}
-                >
-                    {hasAnyVisibleSettings(plugin)
-                        ? <LunarIcon name="gear" size={20} />
-                        : <LunarIcon name="info" size={20} />
-                    }
+        <article className="fp-card" data-on={on || undefined} data-off={disabled || undefined} onMouseEnter={onMouseEnter as any} onMouseLeave={onMouseLeave as any}>
+            <header>
+                <button className="fp-open" onClick={open} aria-label={`About ${readableName(name)}`}>
+                    <span className="fp-icon"><LunarIcon name={about?.icon ?? "puzzle"} size={22} /></span>
+                    <b>{readableName(name)}</b>
                 </button>
-            } />
+                <PluginSwitch plugin={plugin} disabled={disabled} onRestartNeeded={onRestartNeeded} />
+            </header>
+            <p>{about?.what ?? plugin.description}</p>
+            {more && !!about && <ul>{about.does.map(d => <li key={d}>{d}</li>)}<li className="fp-where">{about.where}</li></ul>}
+            <footer>
+                {(plugin as any).problem && <span className="fp-tag fp-bad">Had a problem</span>}
+                {NEW_PLUGINS.has(name) ? <span className="fp-tag">New</span> : UPDATED[name] && <span className="fp-tag">Updated</span>}
+                {!!changed && <span className="fp-tag" title="Settings you changed">{changed} changed</span>}
+                <i />
+                {!!about?.does.length && <button aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</button>}
+                <button className="fp-star" aria-label={`${store.isFavorite ? "Remove from" : "Add to"} favorites: ${readableName(name)}`} aria-pressed={!!store.isFavorite} onClick={() => { store.isFavorite = !store.isFavorite; }}><LunarIcon name="star" size={16} /></button>
+                <button onClick={() => openPluginModal(plugin, onRestartNeeded, all ? "" : undefined)} aria-label={`Settings of ${readableName(name)}`}><LunarIcon name={all ? "gear" : "info"} size={17} /></button>
+            </footer>
+        </article>
     );
 }

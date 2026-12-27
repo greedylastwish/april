@@ -1,186 +1,137 @@
 /*
  * Vencord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
-*/
+ * Fatal, a fork of Vencord
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 
 import "./PluginModal.css";
 
-import { generateId } from "@api/Commands";
-import { hasAnyVisibleSettings, isSettingHidden } from "@api/PluginManager";
-import { useSettings } from "@api/Settings";
+import { plugins, startPlugin } from "@api/PluginManager";
+import { Settings, useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
-import { Paragraph } from "@components/Paragraph";
+import { LunarIcon } from "@components/lunar/icons";
 import { debounce } from "@shared/debounce";
-import { gitRemote } from "@shared/vencordUserAgent";
-import { classNameFactory } from "@utils/css";
-import { proxyLazy } from "@utils/lazy";
-import { classes } from "@utils/misc";
-import { OptionType, Plugin, PluginTag } from "@utils/types";
-import { RenderModalProps, User } from "@vencord/discord-types";
-import { findCssClassesLazy } from "@webpack";
-import { Clickable, FluxDispatcher, Modal, openModal, React, Tooltip, useEffect, useMemo, UserStore, UserSummaryItem, UserUtils, useState } from "@webpack/common";
-import { Constructor } from "type-fest";
+import { copyToClipboard } from "@utils/clipboard";
+import { OptionType, Plugin } from "@utils/types";
+import { RenderModalProps } from "@vencord/discord-types";
+import { Modal, openModal, showToast, useEffect, useRef, useState } from "@webpack/common";
 
-import { PluginMeta } from "~plugins";
-
+import { ABOUT, AREA_ICON, HINTS, PLACES, UPDATED } from "./about";
 import { OptionComponentMap } from "./components";
-import { FavoriteButton, GithubButton, WebsiteButton } from "./PluginModalButtons";
+import { PluginSwitch } from "./PluginCard";
+import { titleOf } from "./names";
+import { canShare, changedOf, codeOf, counts, isChanged, pinnable, pins, putBack, togglePin, useCode, visible } from "./values";
 
 import { readableName } from ".";
-
-const cl = classNameFactory("vc-plugin-modal-");
-
-const AvatarStyles = findCssClassesLazy("moreUsers", "avatar", "clickableAvatar");
-const UserRecord: Constructor<Partial<User>> = proxyLazy(() => UserStore.getCurrentUser().constructor) as any;
 
 interface PluginModalProps extends RenderModalProps {
     plugin: Plugin;
     onRestartNeeded(key: string): void;
+    /** A setting to show right away */
+    find?: string;
 }
 
-function makeDummyUser(user: { username: string; id?: string; avatar?: string; }) {
-    const newUser = new UserRecord({
-        username: user.username,
-        id: user.id ?? generateId(),
-        avatar: user.avatar,
-        /** To stop discord making unwanted requests... */
-        bot: true,
-    });
+/** "Whether to log deleted messages" is easier to read as "Log deleted messages" */
+const clearer = (text = "") => { const t = text.replace(/^(?:Whether (?:or not )?(?:to )?(?:the )?|Enable |Option to )/i, "").replace(/\.$/, ""); return t && t[0].toUpperCase() + t.slice(1); };
+const PARTS = ["How it works", "Look", "Advanced"];
 
-    FluxDispatcher.dispatch({
-        type: "USER_UPDATE",
-        user: newUser,
-    });
+export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState, find }: PluginModalProps) {
+    const { name, settings } = plugin, about = ABOUT[name];
+    const all = useSettings([`plugins.${name}.*`, "plugins.QuickSettings.*"]).plugins, mine = all[name];
+    const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState("");
+    const body = useRef<HTMLDivElement>(null);
+    const options = visible(name), changed = changedOf(name), kept = pins();
 
-    return newUser;
-}
+    useEffect(() => {
+        if (!find) return;
+        const row = body.current?.querySelector(`[data-key="${CSS.escape(find)}"]`);
+        const fold = row?.closest("details");
+        if (fold) fold.open = true;
+        row?.scrollIntoView({ block: "center" });
+        row?.classList.add("lunar-found");
+    }, []);
 
-function PluginTags({ tags }: { tags: PluginTag[]; }) {
-    return (
-        <div className={cl("tags")}>
-            {tags.map(tag => (
-                <div key={tag} className={cl("tag")}>{tag}</div>
-            ))}
-        </div>
-    );
-}
-
-export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState }: PluginModalProps) {
-    const pluginSettings = useSettings([`plugins.${plugin.name}.*`]).plugins[plugin.name];
-    const hasSettings = hasAnyVisibleSettings(plugin);
-
-    function renderSettings() {
-        const { settings } = plugin;
-        if (!hasSettings || !settings)
-            return <Paragraph>There are no settings for this plugin.</Paragraph>;
-
-        const options = Object.entries(settings.def).map(([key, setting]) => {
-            if (setting.type === OptionType.CUSTOM) return null;
-
-            if (isSettingHidden(settings, setting)) return null;
-
-            function onChange(newValue: any) {
-                const option = plugin.settings!.def[key];
-                if (!option || option.type === OptionType.CUSTOM) return;
-
-                pluginSettings[key] = newValue;
-
-                if (option.restartNeeded) onRestartNeeded(key);
-            }
-
-            const Component = OptionComponentMap[setting.type];
-            return (
-                <ErrorBoundary noop key={key}>
+    function pin(id: string, title: string) {
+        const on = togglePin(id), quick = plugins.QuickSettings;
+        if (on && quick && !quick.started) { Settings.plugins.QuickSettings.enabled = true; startPlugin(quick); }
+        showToast({ text: on ? `${title} is in Quick settings, under Tools` : `${title} isn't in Quick settings anymore`, variant: "success" });
+    }
+    const row = ([key, setting]: [string, any]) => {
+        const Component = OptionComponentMap[setting.type] as any, title = titleOf(name, key, setting), id = `${name}.${key}`;
+        return (
+            <div key={key} className="fp-row" data-key={key} data-changed={isChanged(name, key) || undefined}>
+                <ErrorBoundary noop>
                     <Component
-                        id={key}
-                        setting={setting}
-                        onChange={debounce(onChange)}
-                        pluginSettings={pluginSettings}
-                        definedSettings={settings}
-                        closePluginSettings={onClose}
+                        id={key} setting={{ ...setting, displayName: title, description: clearer(setting.description) }} pluginSettings={mine} definedSettings={settings} closePluginSettings={onClose}
+                        onChange={debounce((value: any) => {
+                            if (setting.type === OptionType.CUSTOM) return;
+                            mine[key] = value;
+                            if (setting.restartNeeded) onRestartNeeded(key);
+                        })}
                     />
                 </ErrorBoundary>
-            );
-        });
-
-        return (
-            <div className="vc-plugins-settings">
-                {options}
+                {(HINTS[id] || setting.restartNeeded || pinnable(setting) || isChanged(name, key)) && (
+                    <div className="fp-under">
+                        {HINTS[id] && <span>{HINTS[id]}</span>}
+                        {setting.restartNeeded && <span className="fp-tag">Needs a restart</span>}
+                        {isChanged(name, key) && <button onClick={() => { putBack(name, [key]); if (setting.restartNeeded) onRestartNeeded(key); }}><LunarIcon name="undo" size={14} />Put back</button>}
+                        {pinnable(setting) && <button aria-pressed={kept.includes(id)} onClick={() => pin(id, title)}><LunarIcon name="target" size={14} />{kept.includes(id) ? "Pinned" : "Pin"}</button>}
+                    </div>
+                )}
             </div>
         );
-    }
-
-    const pluginMeta = PluginMeta[plugin.name];
+    };
+    const parts = PARTS.map(p => [p, options.filter(([k]) => (PLACES[`${name}.${k}`] ?? PARTS[0]) === p && counts(name, k))] as const).filter(([, l]) => l.length);
+    const waiting = options.filter(([k]) => !counts(name, k)).length;
 
     return (
         <Modal
-            transitionState={transitionState}
-            onClose={onClose}
-            size="lg"
+            transitionState={transitionState} onClose={onClose} size="lg"
             title={
-                <div className={cl("header")}>
-                    <Heading tag="h3">{readableName(plugin.name)}</Heading>
-                    {!pluginMeta.userPlugin && (
-                        <div className="vc-settings-modal-links">
-                            <FavoriteButton
-                                isFavorite={pluginSettings.isFavorite ?? false}
-                                onClick={() => pluginSettings.isFavorite = !pluginSettings.isFavorite}
-                            />
-                        </div>
-                    )}
-                </div>
-            }
-            subtitle={
-                <div className={cl("info")}>
-                    <div>
-                        <Paragraph>{plugin.description}</Paragraph>
-                        {!!plugin.tags?.length && <PluginTags tags={plugin.tags} />}
-                        <Paragraph className="lunar-credit">Made by {plugin.authors.map(a => a.name).join(", ")}</Paragraph>
-                    </div>
+                <div className="fp-head">
+                    <span className="fp-icon"><LunarIcon name={about?.icon ?? "puzzle"} size={24} /></span>
+                    <div><h3>{readableName(name)}</h3><small>{about?.what ?? plugin.description}</small></div>
+                    <button className="fp-star" aria-label={mine.isFavorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={!!mine.isFavorite} onClick={() => { mine.isFavorite = !mine.isFavorite; }}><LunarIcon name="star" size={18} /></button>
+                    <PluginSwitch plugin={plugin} onRestartNeeded={(_, key) => onRestartNeeded(key)} />
                 </div>
             }
         >
-            <div className={"vc-settings-modal-content"}>
-                {!!plugin.settingsAboutComponent && (
-                    <div className={Margins.top16}>
-                        <section>
-                            <ErrorBoundary message="An error occurred while rendering this plugin's custom Info Component">
-                                <plugin.settingsAboutComponent />
-                            </ErrorBoundary>
-                        </section>
+            <div ref={body} className="fp-body vc-settings-modal-content">
+                <div className="lunar-tabs" role="tablist" aria-label={readableName(name)}>
+                    {["About", "Settings"].map(t => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}{t === "Settings" && !!options.length && <small> {options.length}</small>}</button>)}
+                </div>
+                {tab === "About" ? (
+                    <div className="fp-about">
+                        {(plugin as any).problem && <p className="fp-problem" role="alert"><b>It ran into a problem and isn't running.</b> Everything else still works. Restart Discord to try again.</p>}
+                        {!!about?.does.length && <section><h4>What it does</h4><ul>{about.does.map(d => <li key={d}><LunarIcon name="check" size={16} />{d}</li>)}</ul></section>}
+                        {about && <section><h4>Where it is</h4><p><LunarIcon name={AREA_ICON[about.area]} size={18} />{about.where}</p></section>}
+                        {UPDATED[name] && <section><h4>New in this version</h4><ul>{UPDATED[name].map(d => <li key={d}><LunarIcon name="sparkle" size={16} />{d}</li>)}</ul></section>}
+                        {!!about?.with?.length && <section><h4>Goes well with</h4><div className="lunar-chips">{about.with.filter(n => plugins[n]).map(n => <button key={n} className="lunar-chip" onClick={() => { onClose(); openPluginModal(plugins[n], undefined); }}>{readableName(n)}</button>)}</div></section>}
+                        {!!plugin.settingsAboutComponent && <section><ErrorBoundary noop><plugin.settingsAboutComponent /></ErrorBoundary></section>}
+                        <small className="lunar-credit">Made by {plugin.authors.map(a => a.name).join(", ")}</small>
+                    </div>
+                ) : (
+                    <div className="fp-settings">
+                        {!options.length && <p className="lunar-empty">Nothing to set here. Switch it on and it works.</p>}
+                        {parts.map(([part, list]) => part === "Advanced"
+                            ? <details key={part} className="fp-part"><summary><h4>{part}</h4><LunarIcon name="chevron" size={18} /></summary>{list.map(row)}</details>
+                            : <section key={part} className="fp-part">{parts.length > 1 && <h4>{part}</h4>}{list.map(row)}</section>)}
+                        {!!waiting && <small className="fp-more">{waiting === 1 ? "One more shows up" : `${waiting} more show up`} when what they belong to is on.</small>}
+                        {!!options.length && (
+                            <div className="fp-foot">
+                                {!!changed.length && <button className="lunar-button" onClick={() => { putBack(name); if (changed.some(k => (settings!.def[k] as any).restartNeeded)) onRestartNeeded("settings"); }}>Put all {changed.length} back to normal</button>}
+                                {canShare(name) && <button className="lunar-button" onClick={() => { copyToClipboard(codeOf(name)); showToast({ text: "Copied. Lists of people, places and words stay with you", variant: "success" }); }}>Copy these settings</button>}
+                                {canShare(name) && <div className="fp-paste"><input className="lunar-input" aria-label="Settings code" placeholder="Paste a code" value={code} onChange={e => setCode(e.currentTarget.value)} /><button className="lunar-button" disabled={!code.trim()} onClick={() => { const r = useCode(name, code); if (typeof r === "string") return showToast({ text: r, variant: "critical" }); setCode(""); showToast({ text: r ? `${r} ${r === 1 ? "setting" : "settings"} changed` : "You already have it like that", variant: "success" }); }}>Use it</button></div>}
+                            </div>
+                        )}
                     </div>
                 )}
-
-                <section>
-                    <Heading tag="h3" className={classes(Margins.top16, Margins.bottom8)}>Settings</Heading>
-                    {renderSettings()}
-                </section>
             </div>
         </Modal>
     );
 }
 
-export function openPluginModal(plugin: Plugin, onRestartNeeded?: (pluginName: string, key: string) => void) {
-    openModal(modalProps => (
-        <PluginModal
-            {...modalProps}
-            plugin={plugin}
-            onRestartNeeded={(key: string) => onRestartNeeded?.(plugin.name, key)}
-        />
-    ));
+export function openPluginModal(plugin: Plugin, onRestartNeeded?: (pluginName: string, key: string) => void, find?: string) {
+    openModal(modalProps => <PluginModal {...modalProps} plugin={plugin} find={find} onRestartNeeded={key => onRestartNeeded?.(plugin.name, key)} />);
 }

@@ -1,19 +1,16 @@
 .lunar-archive-bar { display: grid; grid-template-columns: 1fr 220px; gap: 8px; margin-bottom: 8px; }
 .lunar-archive-actions { display: flex; gap: 8px; margin-bottom: 16px; }
-.lunar-archive-entry { color: var(--text-default); background: var(--background-base-lower); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;  }
-.lunar-archive-deleted {  }
-.lunar-archive-entry p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
-.lunar-archive-head { display: flex; gap: 10px; align-items: baseline; }
-.lunar-archive-head span { flex: 1; font-size: 12px; color: var(--text-muted); }
-.lunar-archive-head a { font-size: 12px; }
-.lunar-archive-before { color: var(--text-muted); text-decoration: line-through; }
-.lunar-archive-files { font-size: 12px; color: var(--text-muted); }
 .lunar-archive-image { display: block; max-width: 100%; max-height: 240px; border-radius: 6px; margin-top: 8px; }
 .lunar-archive-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; color: var(--text-default); }
 .lunar-archive-stats > div { background: var(--background-base-lower); border-radius: 12px; padding: 12px 14px; }
 .lunar-archive-stats b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
 .lunar-archive-stats span { font-size: 12px; color: var(--text-muted); }
-.lunar-archive-entry { border-radius: 12px; border: 0; }
-.lunar-archive-head { align-items: center; }
-.lunar-archive-avatar { width: 28px; height: 28px; border-radius: 50%; }
-.lunar-archive-deleted p:not(.lunar-archive-files) {  }
+/* The timeline: a day, its chats, and what happened in each */
+.la-day h3 { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; font-size: 15px; font-weight: 700; color: var(--text-default); } .la-day h3::after { content: ""; flex: 1; height: 1px; background: var(--lu-line, var(--border-subtle)); }
+.la-chat { margin-bottom: 10px; padding: 0 16px; border-radius: calc(14px * var(--lunar-k, 1)); color: var(--text-default); background: var(--lu-fill, var(--background-base-lower)); box-shadow: inset 0 0 0 1px var(--lu-line, transparent); content-visibility: auto; contain-intrinsic-size: auto 160px; }
+.la-chat summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; font-size: 14px; cursor: pointer; list-style: none; } .la-chat summary b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .la-chat summary small { font-size: 13px; color: var(--text-muted); } .la-chat[open] summary svg { rotate: 180deg; }
+.la-entry { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 0 0 16px; } .la-entry:not(:last-child)::before { content: ""; position: absolute; top: 38px; bottom: 6px; left: 15px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--lunar-a, #c7d2fe) 35%, transparent); }
+.la-entry > img { width: 32px; height: 32px; border-radius: 50%; } .la-entry header { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; } .la-entry time { font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.la-entry header span { margin-right: auto; padding: 0 8px; border-radius: 99px; font-size: 12px; line-height: 18px; background: color-mix(in srgb, var(--lunar-a, #c7d2fe) 22%, transparent); } .la-entry[data-kind="deleted"] header span { background: color-mix(in srgb, #f23f42 24%, transparent); }
+.la-entry header button { all: unset; padding: 3px 7px; border-radius: 6px; font-size: 13px; color: var(--text-default); cursor: pointer; opacity: 0.75; } .la-entry header button:is(:hover, :focus-visible) { opacity: 1; background: color-mix(in srgb, var(--text-default, #fff) 10%, transparent); }
+.la-entry p { margin: 3px 0 0; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; } .la-entry p small { display: block; font-size: 12px; color: var(--text-muted); } .la-entry .la-before { opacity: 0.8; } .la-files { color: var(--text-muted); font-size: 13px !important; } .la-entry .lunar-mini { margin-top: 8px; }

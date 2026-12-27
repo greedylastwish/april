@@ -1,27 +1,14 @@
-.vc-plugin-modal-header {
-    display: flex;
-}
-
-.vc-plugin-modal-info {
-    display: flex;
-    gap: 1em;
-    justify-content: space-between;
-    align-items: start;
-}
-
-.vc-plugin-modal-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 8px;
-}
-
-.vc-plugin-modal-tag {
-    align-items: center;
-    border: 1px solid var(--border-normal);
-    border-radius: calc(9999px * var(--lunar-k, 1));
-    display: flex;
-    justify-content: center;
-    padding: 6px 12px;
-    color: var(--text-default);
-}
+/* One plugin: what it is on the left tab, its settings on the right one */
+.fp-head { display: flex; align-items: center; gap: 12px; padding-right: 8px; } .fp-head > div:not([class]) { flex: 1; min-width: 0; } .fp-head h3 { margin: 0; font-size: 19px; line-height: 1.3; color: var(--text-default); } .fp-head small { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--text-default); }
+.fp-head .fp-star { all: unset; display: grid; padding: 8px; border-radius: 8px; color: var(--text-default); cursor: pointer; }
+.fp-body { padding-bottom: 12px; color: var(--text-default); } .fp-body .lunar-tabs small { color: var(--text-muted); }
+.fp-about { display: grid; gap: 20px; } .fp-about h4, .fp-part h4 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--text-default); }
+.fp-about ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; } .fp-about :is(li, section > p) { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 15px; line-height: 1.45; } .fp-about li svg, .fp-about p svg { flex: none; margin-top: 3px; color: var(--lunar-a, #c7d2fe); }
+.fp-problem { margin: 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, #f23f42 18%, transparent); }
+.fp-settings, .fp-part { display: grid; gap: 18px; } .fp-part + .fp-part { padding-top: 18px; border-top: 1px solid var(--lu-line, #8883); } .fp-part h4 { margin: 0; }
+details.fp-part { display: block; } details.fp-part summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; } details.fp-part[open] summary { margin-bottom: 16px; } details.fp-part[open] summary svg { rotate: 180deg; } details.fp-part .fp-row + .fp-row { margin-top: 18px; }
+.fp-row { position: relative; border-radius: 8px; } .fp-row[data-changed]::before { content: ""; position: absolute; left: -12px; top: 3px; bottom: 3px; width: 3px; border-radius: 3px; background: var(--lunar-a, #c7d2fe); }
+.fp-under { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 13px; color: var(--text-muted); } .fp-under > span:not(.fp-tag) { flex: 1 0 60%; } .fp-under button { margin-left: -8px; } .fp-under button + button { margin-left: 0; } .fp-under button[aria-pressed="true"] { color: var(--lunar-a, #c7d2fe); }
+.fp-more { font-size: 13px; color: var(--text-muted); }
+.fp-foot { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; border-top: 1px solid var(--lu-line, #8883); } .fp-paste { flex: 1 1 260px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.fp-body > .lunar-tabs { margin-bottom: 18px; }
