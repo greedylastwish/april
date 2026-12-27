@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { finds } from "@utils/lunarSearch";
 import { BuiltIn, LOOK_PLUGINS } from "@components/lunar/extras";
 import { PluginCard } from "@components/settings/tabs/plugins/PluginCard";
 import { promptToRestart } from "@utils/promptToRestart";
@@ -273,7 +274,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         </>
     );
     if (section === "Typography") {
-        const f = query.trim().toLowerCase(), current = clean(s.font);
+        const f = query.trim(), current = clean(s.font);
         const ownFont = async () => {
             const file = await chooseFile(".ttf,.otf,.woff,.woff2");
             if (!file) return;
@@ -301,7 +302,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                     <div className="lunar-fonts">
                         <button aria-pressed={!current} onClick={() => { s.font = ""; }}><b>Theme's own</b><small>Changes with the theme</small></button>
                         <button aria-pressed={s.fontFrom === "file" && !!current} onClick={ownFont}><b>A font file</b><small>TTF, OTF or WOFF</small></button>
-                        {FONTS.filter(([n, k]) => (kind === "All" || k === kind) && (!f || `${n} ${k}`.toLowerCase().includes(f))).map(([name, k, web]) => <button key={name} aria-pressed={current === name} style={{ fontFamily: `"${name}"` }} onClick={() => { s.fontFrom = web ? "web" : "pc"; s.font = name; }}><b>{name}</b><small>{k}</small></button>)}
+                        {FONTS.filter(([n, k]) => (kind === "All" || k === kind) && (!f || finds(`${n} ${k}`, f))).map(([name, k, web]) => <button key={name} aria-pressed={current === name} style={{ fontFamily: `"${name}"` }} onClick={() => { s.fontFrom = web ? "web" : "pc"; s.font = name; }}><b>{name}</b><small>{k}</small></button>)}
                     </div>
                 </Group>
                 <Group title="Pairs" about="One font for headings, another for everything you read. Picking a single font above keeps your heading font.">

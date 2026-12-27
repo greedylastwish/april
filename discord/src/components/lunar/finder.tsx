@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { plain } from "@utils/lunarSearch";
 import { plugins as allPlugins } from "@api/PluginManager";
 import { OptionType } from "@utils/types";
 import { useEffect, useMemo, useRef, useState } from "@webpack/common";
@@ -35,17 +36,17 @@ function pluginEntries(): Entry[] {
 const SAME: Record<string, string> = { fps: "performance", lag: "performance", slow: "performance", ram: "performance", cpu: "performance", gpu: "performance", gif: "wallpaper moving", wallpaper: "background", mouse: "pointer", cursor: "pointer", avatar: "picture", colour: "color", radius: "roundness", border: "outline", opening: "intro", ads: "quest", transparent: "see-through", mute: "sounds" };
 
 /** A word that begins with it, so "import" doesn't find "important" halfway through another word */
-const starts = (text: string, part: string) => text.startsWith(part) || new RegExp(`[\\s:,/(-]${part.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}`, "u").test(text);
+const starts = (text: string, part: string) => text.startsWith(part) || new RegExp(`\\s${part}`, "u").test(text);
 
 export function search(query: string, most = 40) {
-    const parts = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const parts = query.split(/\s+/).flatMap(w => plain(w).split("\n").pop()!.split(" ")).filter(Boolean);
     if (!parts.length) return [];
     const seen = new Set<string>(), scored: [number, Entry][] = [];
     for (const e of [...ways.flatMap(w => w()), ...pluginEntries()]) {
-        const name = e[0].toLowerCase(), all = `${name} ${e[1]} ${e[2]} ${e[4] ?? ""}`.toLowerCase();
+        const name = plain(e[0]), all = `${name} ${plain(`${e[1]}, ${e[2]}, ${e[4] ?? ""}`)}`;
         let score = 0;
         for (const part of parts) {
-            const here = name.startsWith(part) ? 6 : name.split(/[\s:,-]+/).some(w => w.startsWith(part)) ? 5 : name.includes(part) ? 3 : starts(all, part) ? 2 : SAME[part]?.split(" ").some(w => starts(all, w)) ? 1 : 0;
+            const here = name.startsWith(part) ? 6 : name.split(/\s+/).some(w => w.startsWith(part)) ? 5 : name.includes(part) ? 3 : starts(all, part) ? 2 : SAME[part]?.split(" ").some(w => starts(all, w)) ? 1 : 0;
             if (!here) { score = 0; break; }
             score += here;
         }

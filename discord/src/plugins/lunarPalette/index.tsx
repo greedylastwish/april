@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { finds } from "@utils/lunarSearch";
 import "./style.css";
 
 import { showIn } from "@utils/lunarScroll";
@@ -82,12 +83,12 @@ function Palette({ onClose }: { onClose(): void; }) {
     const list = useRef<HTMLDivElement>(null);
 
     const found = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        const fitting = commands().filter(c => c.name.toLowerCase().includes(q));
+        const q = query.trim();
+        const fitting = commands().filter(c => !q || finds(c.name, q));
         if (!q) return fitting;
 
         const settingsFor = Object.values(plugins)
-            .filter(p => !p.hidden && !p.required && p.name.toLowerCase().includes(q.replaceAll(" ", "")))
+            .filter(p => !p.hidden && !p.required && finds(p.name, q.replaceAll(" ", "")))
             .slice(0, 12)
             .map((p): Command => ({ icon: "gear", name: p.name, hint: isPluginEnabled(p.name) ? "On" : "Off", run: () => openPluginModal(p) }));
         return [...fitting, ...settingsFor];

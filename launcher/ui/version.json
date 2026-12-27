@@ -1,8 +1,11 @@
 {
-  "version": "13.0.6",
-  "discord": "13.0.6",
-  "shown": "1.0.6",
+  "version": "13.0.7",
+  "discord": "13.0.7",
+  "shown": "1.0.7",
   "notes": [
-    "Took out 28 themes that looked AI-made or badly drawn, like Mask on the Metro"
+    "Search no longer cares about symbols. \"steins gate\", \"steinsgate\", \"rezero\", \"jojos\" and \"dgrayman\" all find what you mean, in the launcher and in every Fatal search in Discord",
+    "191 duplicate themes taken out. If you were using one, you get the matching picture that stayed",
+    "Fixed names, such as Yuzuriha and Gabimaru, Mei and Kouichi, and Yuuki and Asuna",
+    "A theme wearing a picture you chose yourself now says so in the list"
   ]
 }

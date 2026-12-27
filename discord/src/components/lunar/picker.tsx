@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { finds } from "@utils/lunarSearch";
 import "./picker.css";
 
 import { showIn } from "@utils/lunarScroll";
@@ -35,8 +36,8 @@ export function Picker<T>({ options, value, set, label, placeholder = "Choose on
     const typed = useRef({ text: "", when: 0 });
     const now = options.find(o => o.value === value);
     const long = options.length >= SEARCH_FROM;
-    const q = query.trim().toLowerCase();
-    const shown = open ? options.filter(o => !q || `${o.label} ${o.hint ?? ""}`.toLowerCase().includes(q)) : [];
+    const q = query.trim();
+    const shown = open ? options.filter(o => !q || finds(`${o.label} ${o.hint ?? ""}`, q)) : [];
 
     const place = () => {
         const box = menu.current, r = button.current?.getBoundingClientRect();

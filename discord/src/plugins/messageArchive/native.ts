@@ -4,6 +4,7 @@
  */
 
 import { DATA_DIR } from "@main/utils/constants";
+import { finds } from "@utils/lunarSearch";
 import { IpcMainInvokeEvent, net, shell } from "electron";
 import { createReadStream } from "fs";
 import { appendFile, mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from "fs/promises";
@@ -150,7 +151,7 @@ export async function add(_: IpcMainInvokeEvent, entry: ArchiveEntry) {
 
 export async function search(_: IpcMainInvokeEvent, query: string, kind: string, limit: number) {
     await load();
-    const q = query.trim().toLowerCase();
+    const q = query.trim(), typed = q.toLowerCase();
     return serial(async () => {
         if (!q) {
             const found = kind ? spots.filter(s => s.kind === kind) : spots;
@@ -159,7 +160,7 @@ export async function search(_: IpcMainInvokeEvent, query: string, kind: string,
         let total = 0;
         const last: ArchiveEntry[] = [];
         for await (const { entry: e } of walk()) {
-            if (kind && e.kind !== kind || ![e.text, e.before, e.author, e.where].some(s => s?.toLowerCase().includes(q))) continue;
+            if (kind && e.kind !== kind || ![e.text, e.before, e.author, e.where].some(s => s && (s.toLowerCase().includes(typed) || finds(s, q)))) continue;
             total++;
             last.push(e);
             if (last.length > limit) last.shift();

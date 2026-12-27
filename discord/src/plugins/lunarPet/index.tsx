@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { finds } from "@utils/lunarSearch";
 import "./style.css";
 
 import { definePluginSettings, useSettings } from "@api/Settings";
@@ -395,7 +396,7 @@ function PetPanel() {
             </div>
             <input className="lunar-input" placeholder="Find a pet" value={query} onChange={e => setQuery(e.currentTarget.value)} />
             <div className="lunar-pet-grid">
-                {Object.entries(PETS).filter(([, p]) => p.name.toLowerCase().includes(query.toLowerCase())).map(([kind, p]) => (
+                {Object.entries(PETS).filter(([, p]) => !query.trim() || finds(p.name, query)).map(([kind, p]) => (
                     <button key={kind} title={p.name} aria-label={p.name} aria-pressed={kind === store.kind} onClick={() => { store.kind = kind; }} dangerouslySetInnerHTML={{ __html: drawPet(kind, "none", `g-${kind}`) }} />
                 ))}
             </div>

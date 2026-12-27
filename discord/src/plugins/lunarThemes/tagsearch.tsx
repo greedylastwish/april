@@ -5,9 +5,10 @@
 
 import { LunarIcon } from "@components/lunar/icons";
 import { Picker } from "@components/lunar/picker";
+import { bare } from "@utils/lunarSearch";
 import { useMemo, useRef, useState } from "@webpack/common";
 
-import { countTags, DOT, factsOf, NONE, passes, Picks, SELECTORS, tagFor, tagsOf } from "./tags";
+import { countTags, DOT, factsOf, NONE, passes, Picks, SELECTORS, tagFor, tagsOf, tagStarts, tagText } from "./tags";
 import type { Theme } from "./themes";
 
 /** "-dark" leaves dark ones out */
@@ -22,10 +23,10 @@ export function TagSearch({ all, store, tags, setTags, query, setQuery, left }: 
     const every = useMemo(() => countTags(all, store), [all.length, store.stars, store.tags]);
     // Only tags that still lead somewhere with what's picked already
     const now = useMemo(() => countTags(left, store), [left, every]);
-    const not = query.trimStart().startsWith("-"), word = query.trim().replace(/^-/, "").toLowerCase();
+    const not = query.trimStart().startsWith("-"), word = bare(query.trim().replace(/^-/, ""));
     const found = useMemo(() => {
         if (!word) return [];
-        const same = tagFor(word), score = (t: string) => t === same ? 0 : t.startsWith(word) ? 1 : t.split(" ").some(p => p.startsWith(word)) ? 2 : 9;
+        const same = tagFor(word), score = (t: string) => t === same || tagText(t).split("\n").includes(word) ? 0 : tagStarts(t, word) ? 1 : tagText(t).split(/\s/).some(p => p.startsWith(word)) ? 2 : 9;
         return [...(not ? every : now).keys()].filter(t => score(t) < 9 && !tags.map(plain).includes(t)).sort((a, b) => score(a) - score(b) || now.get(b)! - now.get(a)!).slice(0, 7);
     }, [word, not, now, tags.join()]);
 
@@ -35,7 +36,7 @@ export function TagSearch({ all, store, tags, setTags, query, setQuery, left }: 
         if (e.key === "Escape" && (query || open)) { e.stopPropagation(); e.preventDefault(); setQuery(""); return setOpen(false); }
         if (!found.length) return;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length); }
-        else if (e.key === "Enter" || e.key === "Tab" || e.key === "," || e.key === " " && (tagFor(word) === found[0] && !found.some(t => t.startsWith(`${word} `)))) { e.preventDefault(); add(found[Math.min(at, found.length - 1)]); }
+        else if (e.key === "Enter" || e.key === "Tab" || e.key === "," || e.key === " " && ((tagFor(word) === found[0] || tagText(found[0]).split("\n").includes(word)) && !found.some(t => tagStarts(t, `${word} `)))) { e.preventDefault(); add(found[Math.min(at, found.length - 1)]); }
     };
     return (
         <div className="lunar-tagbox" onClick={e => e.target === e.currentTarget && input.current?.focus()}>

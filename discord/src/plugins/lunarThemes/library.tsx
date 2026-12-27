@@ -18,17 +18,18 @@ import { LivePreview } from "@plugins/lunarPersonal/preview";
 import { copyToClipboard } from "@utils/clipboard";
 import { contrast } from "@utils/lunarColor";
 import { motifName, MOTIFS } from "@utils/lunarMotifs";
+import { bare, everyWord, plain, rank } from "@utils/lunarSearch";
 import { chooseFile, saveFile } from "@utils/web";
 import { showToast, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
 import { check, codeFor, copyOf, differences, Look, lookCode, looks, lookNow, MOVES, PATTERNS, put, readLook, readTheme, remove, saveLooks, SHAPES, TRIMS, TYPEFACES, wear } from "./own";
 import { Section, SECTIONS, Stage } from "./stage";
 import { SELECTS } from "./select";
-import { passes, Picks, saysIt, tagFor, tagsOf } from "./tags";
+import { passes, Picks, saysIt, tagFor, tagsOf, tagStarts } from "./tags";
 import { Filters, fits, TagList, TagSearch } from "./tagsearch";
 import { allThemes, anyNew, byId, isNew, kindOf, OWN, spot, Theme, THEMES } from "./themes";
 import { withUndo } from "./undo";
-import { pictureUrl, usePictures, WallPicker } from "./wall";
+import { pictureOf, pictureUrl, usePictures, WallPicker } from "./wall";
 
 export function choose(store: any, theme: Theme) {
     withUndo(`Theme changed to ${theme.name}`, () => {
@@ -139,6 +140,8 @@ function Library({ store, edit, start }: { store: any; edit(t: Theme): void; sta
     const [look, setLook] = useState(store.theme as string);
     const [section, setSection] = useState<Section>("chat");
     const [pinned, setPinned] = useState<string>();
+    // Names and descriptions as they're searched, kept while this page is open
+    const texts = useMemo(() => new WeakMap<Theme, string>(), []);
     const pictures = usePictures();
     useEffect(() => setLook(store.theme), [store.theme]);
     useEffect(() => { if (start !== undefined) { setQuery(start); setTags([]); setPicks({}); } }, [start]);
@@ -152,20 +155,20 @@ function Library({ store, edit, start }: { store: any; edit(t: Theme): void; sta
     const tagged = useMemo(() => everything.filter(t => passes(t, picks) && fits(tagsOf(t, store), tags)), [picks, tags.join(), stars.join(), store.tags, everything.length, store.redrawn]);
     const list = useMemo(() => {
         // "-red" being typed is on its way to becoming a tag
-        const parts = q[0] === "-" ? [] : q.split(/\s+/).filter(Boolean);
-        const shown = parts.length ? tagged.filter(t => { const own = tagsOf(t, store), text = `${t.name} ${t.blurb}`.toLowerCase(); return parts.every(w => saysIt(text, w) || own.some(x => x.startsWith(tagFor(w)))); }) : [...tagged];
+        const phrase = q[0] === "-" ? "" : bare(q), alike = new Map<string, string>(), like = (w: string) => alike.get(w) ?? (alike.set(w, bare(tagFor(w))), alike.get(w)!), closest = new Map<Theme, number>();
+        const shown = phrase ? tagged.filter(t => { const own = tagsOf(t, store); let text = texts.get(t); if (!text) texts.set(t, text = plain(`${t.name} ${t.blurb}`)); const yes = everyWord(q, w => saysIt(text!, w) || own.some(x => tagStarts(x, like(w)))); if (yes) closest.set(t, rank(text, phrase, t.name.length)); return yes; }) : [...tagged];
         const from = (t: Theme) => split(t.name)[1] ?? "~", worn: string[] = store.recent ?? [];
         if (sort === "used") return shown.filter(t => worn.includes(t.id)).sort((a, b) => worn.indexOf(a.id) - worn.indexOf(b.id));
-        return (sort === "new" ? shown.filter(isNew) : shown).sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "series" ? from(a).localeCompare(from(b)) || a.name.localeCompare(b.name) : Number(OWN.includes(b)) - Number(OWN.includes(a)) || spot(a.id) - spot(b.id));
+        return (sort === "new" ? shown.filter(isNew) : shown).sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "series" ? from(a).localeCompare(from(b)) || a.name.localeCompare(b.name) : (closest.get(a) ?? 0) - (closest.get(b) ?? 0) || Number(OWN.includes(b)) - Number(OWN.includes(a)) || spot(a.id) - spot(b.id));
     }, [tagged, sort, q, (store.recent ?? []).join()]);
 
     const card = (t: Theme) => {
-        const [name, from] = split(t.name), picture = stageProps(store, t).picture, starred = stars.includes(t.id);
+        const [name, from] = split(t.name), picture = stageProps(store, t).picture, starred = stars.includes(t.id), mine = store.walls?.[t.id], own = mine && !mine.startsWith("file:") && pictureOf(t.id, store)?.id === mine;
         return (
             <div key={t.id} className="lunar-pic" data-look={t.id === look || undefined} style={{ "--ta": t.accent[0] } as any}>
                 <button aria-pressed={t.id === look} aria-label={`Preview ${t.name}`} onClick={() => { setLook(t.id); if (!showing) choose(store, t); }} onDoubleClick={() => choose(store, t)}>
                     <i style={{ background: `radial-gradient(90% 90% at 12% 0, ${t.accent[0]}88, transparent), radial-gradient(90% 90% at 100% 100%, ${t.accent[1]}77, transparent), ${t.surface[0]}` }}>{picture && <img src={picture} alt="" decoding="async" draggable={false} />}</i>
-                    <span><b>{name}</b><small>{from ?? groupName(t.group)}</small></span>
+                    <span><b>{name}</b><small>{own ? "Your own picture" : from ?? groupName(t.group)}</small></span>
                 </button>
                 {(store.theme === t.id || kindOf(t) === "moving") && <em>{store.theme === t.id && !store.plain && <b>In use</b>}{kindOf(t) === "moving" && <LunarIcon name="play" size={13} />}</em>}
                 <button className="lunar-pic-star" aria-pressed={starred} aria-label={`${starred ? "Remove from" : "Add to"} favorites: ${t.name}`} onClick={() => { store.stars = starred ? stars.filter(x => x !== t.id) : [...stars, t.id]; }}><LunarIcon name="star" size={17} /></button>

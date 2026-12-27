@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { finds } from "@utils/lunarSearch";
 import { LOOK_PLUGINS } from "@components/lunar/extras";
 import "./styles.css";
 
@@ -77,7 +78,7 @@ const enum SearchStatus {
 function ExcludedPluginsList({ search }: { search: string; }) {
     const matchingExcludedPlugins = search
         ? Object.entries(ExcludedPlugins)
-            .filter(([name]) => name.toLowerCase().includes(search))
+            .filter(([name]) => finds(name, search))
         : [];
 
     const ExcludedReasons: Record<PluginTarget, string> = {
@@ -179,10 +180,10 @@ function PluginSettings() {
         if (!search.length) return true;
 
         return (
-            plugin.name.toLowerCase().includes(search.replaceAll(" ", "")) ||
+            finds(plugin.name, search.replaceAll(" ", "")) ||
             plugin.name.match(/[A-Z]/g)?.join("").toLowerCase().includes(search) || // acronyms like BF for BetterFolders
-            plugin.description.toLowerCase().includes(search) ||
-            plugin.searchTerms?.some(t => t.toLowerCase().includes(search))
+            finds(plugin.description, search) ||
+            plugin.searchTerms?.some(t => finds(t, search))
         );
     };
 

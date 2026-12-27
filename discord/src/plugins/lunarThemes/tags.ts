@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { bare, plain } from "@utils/lunarSearch";
 import { isMoving, onClose, rowOf } from "./later";
 import { TAGGED } from "./tags.data";
 import type { Theme } from "./themes";
@@ -60,9 +61,14 @@ export const SAME: Record<string, string> = {
     romantic: "romance", love: "romance", funny: "comedy", scary: "horror", creepy: "horror", grey: "gray", violet: "purple", cyan: "teal", turquoise: "teal", crimson: "red", gold: "yellow", games: "game", gaming: "game", "video game": "game", scifi: "sci-fi", "science fiction": "sci-fi", nature: "scenery", landscape: "scenery",
     sakura: "cherry blossom", "cherry blossoms": "cherry blossom", flower: "flowers", rose: "roses", lily: "lilies", star: "stars", cloud: "clouds", tree: "forest", trees: "forest", woods: "forest", sea: "ocean", katana: "sword", blade: "sword", swords: "sword", dogs: "dog", puppy: "dog", vampires: "vampire", guns: "gun", melancholic: "sad", melancholy: "sad", depressing: "sad", emo: "gothic", goth: "gothic", edgy: "gothic", kawaii: "cute", bright: "light", pixel: "pixel art", pixelart: "pixel art", bw: "monochrome", "black and white": "monochrome", film: "movie", webtoon: "manhwa", chill: "calm", relaxing: "calm", winter: "cold", trains: "train", moonlight: "moon", favourite: "favorites", favorite: "favorites", favs: "favorites", mine: "my themes", stream: "water", sport: "sports", volleyball: "sports", soccer: "sports", football: "sports", basketball: "sports"
 };
-export const tagFor = (word: string) => SAME[word] ?? word;
+export const tagFor = (word: string) => SAME[word] ?? SAME[bare(word)] ?? word;
 /** Whether a name or description has the word, or the one it stands for. That one has to be a whole word: "cats" isn't Catherine */
-export const saysIt = (text: string, word: string) => text.includes(word) || !!SAME[word] && new RegExp(`\\b${SAME[word]}s?\\b`).test(text);
+export const saysIt = (text: string, word: string) => text.includes(word) || !!SAME[word] && new RegExp(`\\b${bare(SAME[word])}s?\\b`).test(text);
+const seen = new Map<string, string>();
+/** A tag the way it's looked for. There are only a few hundred, so each is worked out once */
+export const tagText = (tag: string) => seen.get(tag) ?? (seen.set(tag, plain(tag)), seen.get(tag)!);
+/** Whether a tag begins with what was typed: "sci-fi", "scifi" and "sci fi" are the same */
+export const tagStarts = (tag: string, typed: string) => tagText(tag).split("\n").some(t => t.startsWith(typed));
 
 /** Everything a theme can be found by, its own tags last */
 export function tagsOf(theme: Theme, store: any): string[] {

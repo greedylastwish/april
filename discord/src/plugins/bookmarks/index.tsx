@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { finds } from "@utils/lunarSearch";
 import { LunarIcon } from "@components/lunar/icons";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import * as DataStore from "@api/DataStore";
@@ -47,8 +48,8 @@ function Panel() {
     const [folder, setFolder] = useState("");
     const [moving, setMoving] = useState("");
     const folders = [...new Set(list.map(b => b.folder).filter(Boolean) as string[])].sort();
-    const q = query.trim().toLowerCase();
-    const found = list.filter(b => (!folder || b.folder === folder) && (!q || `${b.text} ${b.who} ${b.where}`.toLowerCase().includes(q)));
+    const q = query.trim();
+    const found = list.filter(b => (!folder || b.folder === folder) && (!q || finds(`${b.text} ${b.who} ${b.where}`, q)));
     if (!list.length && !gone) return <p className="lunar-empty">No bookmarks yet. Right-click a message and choose Bookmark message.</p>;
     return (
         <div className="lunar-stack">
