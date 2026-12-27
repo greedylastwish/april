@@ -33,6 +33,7 @@ import { choose, makeThemesTab } from "./library";
 import { playOpening } from "./opening";
 import { loadOwn, lookNow, looks, mend, saveLooks, wear } from "./own";
 import { leavePickers, watchPickers } from "./pickers";
+import { startSideProfile, stopSideProfile } from "./sideProfile";
 import { wearPlain } from "./plain";
 import { startSlash, stopSlash } from "./slash";
 import { markSelection } from "./select";
@@ -428,6 +429,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
     start() {
         running = true;
         watchPickers();
+        startSideProfile();
         startSlash(() => !isPlain() && !document.documentElement.matches('[data-lunar~="calm"]') && !matchMedia("(prefers-reduced-motion: reduce)").matches);
         loadOwn();
         mend();
@@ -450,6 +452,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
     stop() {
         running = false;
         leavePickers();
+        stopSideProfile();
         stopSlash();
         stopColors?.();
         apply();

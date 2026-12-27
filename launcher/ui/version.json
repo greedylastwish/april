@@ -1,8 +1,7 @@
 {
-  "version": "12.18.1",
-  "discord": "9.17.1",
+  "version": "12.18.2",
+  "discord": "9.17.2",
   "notes": [
-    "The channel list doesn't move up and down by itself anymore, like after going to your DMs and back",
-    "Channel rows keep Discord's own height in every layout, because other heights caused it"
+    "The profile beside a DM looks the same as the one you get by clicking someone, so white stays white there too"
   ]
 }

@@ -107,6 +107,11 @@ html[data-lunar~="ui-framed"] :is([class*="channelTextArea_"], section[class*="p
 /* Discord paints these black whenever its own light mode is on, whatever the theme */
 html[data-lunar~="ui"]:not(#_) :is([class*="iconForeground_"], section[class*="panels_"] button:not([class*="redGlow_"])) { color: var(--t-text) !important; }
 [data-lunar~="ui"] section[class*="panels_"] [class*="micButtonParent_"], [data-lunar~="ui"] section[class*="panels_"] [class*="audioButtonParent_"] { border-radius: 10px; background: var(--t-chip); }
+/* The profile beside a DM, told apart the moment it appears. sideProfile.ts gives it the same light or dark look as the one that pops up */
+[class*="page_"] .custom-user-profile-theme { animation: lunar-panel-seen 1ms; }
+@keyframes lunar-panel-seen { from { outline-color: transparent; } }
+.custom-user-profile-theme[data-lunar-profile="light"] { --profile-gradient-overlay-color: rgb(255 255 255 / 60%) !important; }
+.custom-user-profile-theme[data-lunar-profile="dark"] { --profile-gradient-overlay-color: rgb(0 0 0 / 60%) !important; }
 /* Scallops and lace hang behind what's in the header, never over it */
 [data-lunar~="ui"] [class*="page_"][data-collapsed] { isolation: isolate; }
 [data-lunar~="ui"] [class*="page_"][data-collapsed]::before { z-index: -1 !important; }
