@@ -4,6 +4,7 @@
  */
 
 import * as DataStore from "@api/DataStore";
+import { overlayCss, TONES } from "./overlay";
 import { Range } from "@components/lunar/colors";
 import { hasFlag, setVar } from "@utils/lunarRoot";
 import { PluginNative } from "@utils/types";
@@ -35,7 +36,7 @@ export const BACKDROPS: Record<string, string> = {
     still: "Drawn scene, still"
 };
 
-export interface WallSettings { backdrop: string; wall: string; walls: Record<string, string>; fit: string; dim: number; blur: number; enhance?: boolean; }
+export interface WallSettings { backdrop: string; wall: string; walls: Record<string, string>; fit: string; dim: number; blur: number; enhance?: boolean; focusX?: number; focusY?: number; wallZoom?: number; wallTone?: string; overlay?: string; overlayAlpha?: number; weather?: string; weatherAlpha?: number; parallax?: number; }
 
 // ---------- Your own pictures and videos, kept in Discord's local storage on this PC ----------
 /** Your own are kept whole. The ones from the backgrounds folder only say where they are, and open when a theme uses them */
@@ -399,6 +400,20 @@ const MOTION: Record<string, (a: string, b: string, c: string, light: boolean) =
     speed: (a, b, c) => [[620, 20, 1.6, 90], [820, 12, 0.9, 190]].map(([size, n, s, len], i) => sheet(scatter(size, n, 7 + i, (x, y, r) => `<path d="M${Math.max(2, x - len)} ${y}h${Math.round(len * (0.5 + r / 2))}" stroke="${r > 0.6 ? c : r > 0.3 ? b : a}" stroke-width="${1.5 + i * 1.5}" stroke-linecap="round" opacity="0.6"/>`), size, -1, 0, s)).join("")
 };
 
+const drawnShape = (d: string, color: string) => (x: number, y: number, r: number) => `<g transform="translate(${x} ${y}) rotate(${Math.round(r * 360)}) scale(${(0.7 + r * 0.8).toFixed(2)})"><path d="${d}" fill="${color}" opacity="${(0.45 + r * 0.45).toFixed(2)}"/></g>`;
+const flash = (seconds: number, wait: number) => `<div style='inset:0;background:linear-gradient(#cfe0ff, transparent 80%);opacity:0;animation:lunar-wall-flash ${seconds}s linear ${wait}s infinite'></div>`;
+/** Only for on top of a picture. The rest are the same as the moving backgrounds */
+const OVER: typeof MOTION = {
+    storm: (a, b, c, l) => MOTION.rain(a, b, c, l) + flash(11, 2) + flash(17, 7),
+    leaves: (a, b, c) => [[620, 14, 26, a], [780, 9, 17, b]].map(([size, n, s, color], i) => sheet(scatter(size as number, n as number, 12 + i, drawnShape("M0-11C7-6 8 3 0 11C-8 3-7-6 0-11ZM-.6-8h1.2V14h-1.2Z", color as string)), size as number, i ? 1 : -1, 1, s as number)).join(""),
+    feathers: (a, _b, _c, light) => [[760, 8, 34], [900, 6, 24]].map(([size, n, s], i) => sheet(scatter(size, n, 21 + i, drawnShape("M0 18L1-4C8-8 8-18 2-26C-6-18-7-8-1-4Z", light ? a : "#e9e9ef")), size, i ? -1 : 0, 1, s)).join(""),
+    shooting: (a, _b, c) => [[900, 2, 5], [1100, 2, 8]].map(([size, n, s], i) => sheet(scatter(size, n, 31 + i * 9, (x, y) => `<g transform="translate(${Math.min(x, size - 190)} ${y})"><linearGradient id="g${i}"><stop stop-color="${i ? a : c}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><rect width="160" height="2" rx="1" fill="url(#g${i})"/><circle r="2.2" cy="1" cx="1" fill="#fff"/></g>`), size, -1, 0, s, "rotate:-24deg;")).join(""),
+    dust: (_a, _b, c) => [[500, 34, 60, 1], [700, 20, 42, 1.7]].map(([size, n, s, k], i) => sheet(scatter(size, n, 41 + i, (x, y, r) => `<circle cx="${x}" cy="${y}" r="${(k * (0.5 + r)).toFixed(1)}" fill="${r > 0.5 ? c : "#fff"}" opacity="${(0.25 + r * 0.45).toFixed(2)}"/>`), size, i ? 1 : -1, -1, s)).join(""),
+    fog: (a, _b, _c, light) => [["#ffffff44", -30, 45, 90, 60, 60, 0, 0.35], [`${light ? "#ffffff" : a}33`, 40, 60, 100, 80, -60, 0, 0.3], ["#ffffff33", 0, 75, 110, 70, 40, -4, 0.3]].map(v => (blob as any)(...v)).join(""),
+    code: (a, _b, c) => [[460, 15, 1], [600, 9, 1.5]].map(([size, s, k], i) => { let n = 77 + i; const next = () => (n = n * 16807 % 2147483647) / 2147483647, step = 23 * k; return sheet(tile(size, Array.from({ length: Math.floor(size / step) }, (_, col) => { const from = Math.floor(next() * 20), long = 6 + Math.floor(next() * 9); return Array.from({ length: long }, (_, j) => { const y = 14 * k + ((from + j) % Math.floor(size / (16 * k))) * 16 * k; return `<text x="${Math.round(col * step + 4)}" y="${Math.round(y)}" font-family="monospace" font-size="${14 * k}" fill="${j === long - 1 ? "#fff" : i ? c : a}" opacity="${((j + 1) / long).toFixed(2)}">${String.fromCharCode(0x30a0 + Math.floor(next() * 90))}</text>`; }).join(""); }).join("")), size, 0, 1, s); }).join(""),
+    tape: () => `<div style='left:0;right:0;top:-14%;height:14%;background:linear-gradient(transparent, #ffffff2e 40%, #ffffff10 60%, transparent), repeating-linear-gradient(#ffffff14 0 1px, transparent 1px 4px);--x:0px;--y:116vh;animation:lunar-wall-slide 9s linear infinite'></div><div style='left:0;right:0;top:-4%;height:3px;background:#ffffff55;--x:0px;--y:112vh;animation:lunar-wall-slide 5.3s linear infinite'></div>`
+};
+
 // Without the graphics card, a moving background would keep the processor busy all by itself
 const calm = () => hasFlag("soft") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 window.addEventListener("lunar-soft", () => redraw?.());
@@ -431,14 +446,68 @@ function poster(video: HTMLVideoElement) {
 let still = "";
 
 /** Dimming and blurring only touch what's there. Loading the picture again for every step made those sliders stutter */
-export function tuneWall({ dim, blur }: WallSettings) {
+export function tuneWall(now: WallSettings) {
     if (!wall) return;
+    const { dim, blur } = now, zoom = (now.wallZoom ?? 100) / 100, away = now.parallax ?? 0, tone = TONES[now.wallTone ?? "none"] ?? TONES.none;
     wall.style.setProperty("--dim", `${dim / 100}`);
+    wall.style.setProperty("--spot", `${now.focusX ?? 50}% ${now.focusY ?? 50}%`);
+    // Moving with the pointer needs a little to spare on every side, or the edges would show
+    wall.style.setProperty("--near", `${away ? Math.max(zoom, 1) + away * 2.4 / Math.min(innerWidth, innerHeight) : zoom}`);
+    wall.toggleAttribute("data-near", zoom !== 1 || !!away);
+    sway(away);
+    dress(now, !!tone[2]);
     const art = wall.querySelector<HTMLElement>(".lunar-wall-own");
     if (!art) return;
+    const filter = [blur ? `blur(${blur}px)` : "", tone[1]].filter(Boolean).join(" ");
+    Object.assign(art.style, { filter });
     Object.assign(art.style, blur
-        ? { filter: `blur(${blur}px)`, inset: `-${blur * 2}px`, width: `calc(100% + ${blur * 4}px)`, height: `calc(100% + ${blur * 4}px)` }
-        : { filter: "", inset: "", width: "", height: "" });
+        ? { inset: `-${blur * 2}px`, width: `calc(100% + ${blur * 4}px)`, height: `calc(100% + ${blur * 4}px)` }
+        : { inset: "", width: "", height: "" });
+}
+
+/** What lies on the background: its tint, the overlay, and one moving effect. Only what's new is made again */
+let dressed = "", colors: [string, string, string, boolean] = ["#c7d2fe", "#818cf8", "#ffffff", false];
+function dress(now: WallSettings, tinted: boolean, again = false) {
+    if (!wall) return;
+    const overlay = now.overlay ?? "none", weather = calm() ? "none" : now.weather ?? "none", key = [overlay, weather, tinted, ...colors].join("|");
+    if (again || key !== dressed) {
+        dressed = key;
+        wall.querySelectorAll(".lunar-wall-over").forEach(e => e.remove());
+        const [a, b, c, light] = colors, layer = (kind: string, css: string, inside = "") => {
+            const div = document.createElement("div");
+            div.className = `lunar-wall-over lunar-wall-${kind}`;
+            div.style.cssText = css;
+            div.innerHTML = inside;
+            wall!.insertBefore(div, wall!.querySelector(".lunar-wall-shade"));
+        };
+        if (tinted) layer("tint", `background: linear-gradient(135deg, ${a}, ${b})`);
+        const make = OVER[weather] ?? (weather !== "none" ? MOTION[weather] : undefined);
+        if (make) layer("weather", "", make(a, b, c, light));
+        const css = overlayCss(overlay, [a, b, c]);
+        if (css) layer("overlay", css);
+    }
+    wall.style.setProperty("--over", `${(now.overlayAlpha ?? 60) / 100}`);
+    wall.style.setProperty("--weather", `${(now.weatherAlpha ?? 70) / 100}`);
+}
+
+// ---------- Moving with the pointer ----------
+let reach = 0, waitingFrame = 0, px = 0, py = 0;
+const onMove = (e: PointerEvent) => {
+    px = e.clientX;
+    py = e.clientY;
+    // Once a frame at most, and it only shifts what's drawn already
+    waitingFrame ||= requestAnimationFrame(() => {
+        waitingFrame = 0;
+        if (!wall || document.body.classList.contains("lunar-frames-paused")) return;
+        wall.style.setProperty("--px", `${((0.5 - px / innerWidth) * reach * 2).toFixed(1)}px`);
+        wall.style.setProperty("--py", `${((0.5 - py / innerHeight) * reach * 2).toFixed(1)}px`);
+    });
+};
+function sway(far: number) {
+    if (calm()) far = 0;
+    if (!!far !== !!reach) far ? window.addEventListener("pointermove", onMove, { passive: true }) : window.removeEventListener("pointermove", onMove);
+    reach = far;
+    if (!far) { wall?.style.removeProperty("--px"); wall?.style.removeProperty("--py"); }
 }
 
 /** A blurred preview while the real picture downloads */
@@ -460,6 +529,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
     if (!theme) {
         playing?.stop();
         playing = undefined;
+        sway(0);
         wall?.remove();
         wall = undefined;
         setVar("--lunar-wall-url", null);
@@ -491,6 +561,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
     const own = file && chosen;
     setVar("--lunar-wall-url", own && !isVideo(own) ? `url("${file!.url}")` : null);
     const [a, b, c] = theme.accent;
+    colors = [a, b, c, !!theme.light];
     wall.replaceChildren();
     if (own) {
         const art = document.createElement(isVideo(own) ? "video" : "img") as HTMLVideoElement & HTMLImageElement;
@@ -499,7 +570,6 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
         art.className = "lunar-wall-own";
         art.style.objectFit = store.fit === "fit" ? "contain" : "cover";
         wall.append(art);
-        tuneWall(store);
         if (isVideo(own)) poster(art);
         if (store.enhance !== false && !hasFlag("soft"))
             enhance(file!.file, file!.url, !calm(), own.id).then(sharp => {
@@ -528,6 +598,8 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
     const shade = document.createElement("div");
     shade.className = "lunar-wall-shade";
     wall.append(shade);
+    dressed = "";
+    tuneWall(store);
     if (!document.hasFocus()) pause();
 
 }

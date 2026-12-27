@@ -12,3 +12,4 @@ details.fp-part { display: block; } details.fp-part summary { display: flex; ali
 .fp-more { font-size: 13px; color: var(--text-muted); }
 .fp-foot { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; border-top: 1px solid var(--lu-line, #8883); } .fp-paste { flex: 1 1 260px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .fp-body > .lunar-tabs { margin-bottom: 18px; }
+.fp-version { display: inline-flex; align-items: center; gap: 2px; }

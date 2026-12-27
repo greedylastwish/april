@@ -16,6 +16,7 @@ import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import NoTrack from "@plugins/_core/noTrack";
 import { byId } from "@plugins/lunarThemes/themes";
 import { pictureUrl, usePictures } from "@plugins/lunarThemes/wall";
+import { nextStartSafe, SAFE } from "@utils/fatalSafe";
 import { relaunch } from "@utils/native";
 import { promptToRestart } from "@utils/promptToRestart";
 import { useEffect, useState } from "@webpack/common";
@@ -39,6 +40,7 @@ addEntries(() => [
     ["Sharpen small pictures and videos", "Uses your graphics card. Turn it off on a slow PC", "Home, Speed and memory", { ...HOME, text: "Sharpen small pictures and videos" }, "performance gpu quality enhance fps"],
     ["Fatal's notifications", "Where they show up, and for how long", "Home", { ...HOME, text: "Fatal's notifications" }, "popup toast position"],
     ["Notification log", "Notifications you missed", "Home", HOME, "history"],
+    ["Safe start", "One restart with every plugin and all styling off", "Home", { ...HOME, text: "Safe start" }, "safe mode crash broken problem fix disable everything"],
     ["Restart Discord", "Applies changes that need it", "Home", HOME, "relaunch reload"]
 ]);
 
@@ -78,8 +80,10 @@ function HomeTab() {
                 <button onClick={() => openPage("vencord_plugins")}><LunarIcon name="puzzle" /><span>{on} plugins on<small>Switch features on or off</small></span></button>
                 <button onClick={openNotificationLogModal}><LunarIcon name="bell" /><span>Notification log<small>What you missed</small></span></button>
                 <button onClick={relaunch}><LunarIcon name="power" /><span>Restart Discord<small>Applies changes that need it</small></span></button>
+                <button onClick={() => { nextStartSafe(); relaunch(); }}><LunarIcon name="shield" /><span>Safe start<small>One restart with plugins and looks off</small></span></button>
             </div>
 
+            {SAFE && <div className="lunar-tip" role="status"><span>This is a safe start. Your plugins and look are off until the next restart, and all of it is kept. If the problem is gone now, one of them caused it.</span><button className="lunar-chip" onClick={relaunch}>Restart normally</button></div>}
             <Version />
             <Fold title="Speed and memory" icon="gauge" about="Turn these down on a slow PC">
                 <FormSwitch title="Calm mode" description="Stops all of Fatal's animations. The lightest way to run it" value={!!personal().calm} hideBorder onChange={v => { personal().calm = v; }} />

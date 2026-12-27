@@ -28,10 +28,13 @@ function Demo({ part, look }: { part: string; look: string; }) {
         menus: () => rows(3, i => ["Reply", "Copy text", "Pin"][i]), tips: () => <><span>Mute</span><b>Mic</b></>,
         scroll: () => <><p>{"Lines of text ".repeat(9)}</p><i /></>, status: () => rows(3, () => <i />),
         emoji: () => <><p>good night <i><Motif name="moon" size="1em" /></i></p><b><Motif name="bunny" size="1em" /></b></>, notes: () => <div><i /><span><b>Reminder</b><small>Drink some water</small></span></div>,
+        loading: () => <i />, picks: () => rows(3, i => "LMS"[i]), fresh: () => <><p>see you soon</p><div><span>New</span></div><p>I'm back</p></>,
+        mentions: () => <p>hey <b>@mira</b>, look</p>, pings: () => <><p>hello</p><p data-on>you're up next</p></>, groups: () => <><p><b>mira</b> hey</p><p>how are you</p><p data-on><b>sam</b> good!</p></>,
+        media: () => <div style={{ background: "linear-gradient(135deg, var(--lunar-a), var(--lunar-b))" }} />, quotes: () => <><blockquote>see you at eight</blockquote><p>works for me</p></>,
         motion: () => <><b>Menu</b><div>Opens</div></>
     };
     if (part === "arrange" || part === "gaps") return <div className="lp-wire" data-look={part === "arrange" ? look : undefined} data-gap={part === "gaps" ? look : undefined} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
-    return <div className={`lunar-demo lunar-demo-${part}`} data-look={look} aria-hidden="true">{inside[part]()}</div>;
+    return <div className={`lunar-demo lunar-demo-${part}`} data-look={look} aria-hidden="true">{inside[part]?.()}</div>;
 }
 
 const INTRO: Record<string, string> = {

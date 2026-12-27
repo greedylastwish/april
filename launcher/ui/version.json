@@ -1,18 +1,20 @@
 {
-  "version": "13.0.8",
-  "discord": "13.0.8",
-  "shown": "1.0.8",
+  "version": "13.0.9",
+  "discord": "13.0.9",
+  "shown": "1.0.9",
   "notes": [
-    "Fatal's window has five places to go instead of about seventeen: Home, Themes, Personalize, Plugins and Tools. Search still finds everything",
-    "Personalize is sorted into eight parts that fold open one at a time",
-    "Part by part: give 18 pieces of Discord their own color, gradient, texture, edge, shadow, corners and font, and copy a style from one to another",
-    "New Plugins page: grouped by what they're for, clear descriptions, sets, and a search that finds single settings too",
-    "Every plugin has its own page with what it does, where it shows up and its settings in plain words. Put one setting back, share them as a code, or pin them to Quick settings",
-    "Ctrl and right-click on something a plugin added opens that plugin's settings",
-    "Better screens for Message Archive, Who Reacted, Quick Jump, Server Info, Permissions Viewer and Quick Settings",
-    "More looks for Typing Indicator, Call Timer and Member Count",
-    "Fixed: clicking your own banner opened it full size instead of letting you change it",
-    "Fixed: a plugin that fails to start no longer stops halfway, and its card says so",
-    "The launcher has five pages instead of eight"
+    "Give any server, channel or chat its own look. Right-click it, or open Personalize, then Switching and undo",
+    "Undo history: go back to any of your last 60 changes, even after a restart. Ctrl+Alt+Z undoes, Ctrl+Alt+Y redoes",
+    "Looks can change by themselves: day and night, or a new one every start, hour or day",
+    "Mix makes a random look from the pieces you choose. Locks keep pieces the way they are",
+    "Setups save your whole look and your plugins together. Saved pieces keep only a part, such as your fonts",
+    "Ten more versions of every theme: muted, vivid, pastel, one color, black and white, darker, pure black, light and more",
+    "Backgrounds: position, zoom, color tone, fourteen overlays, sixteen moving effects, and they can follow your pointer",
+    "Part by part now covers 59 pieces of Discord with many more choices: letters, glow, spacing, tilt, light, corner marks and movement",
+    "Choose how menus appear and what buttons, rows, servers and messages do when you point at them",
+    "More details: loading animations, server icon shapes, mentions, pings, quotes, pictures, new message line and seven corner ornaments",
+    "New plugin: Labels, for messages and people, and words that light up",
+    "Better Bookmarks, Notes, Unread, Night Light, Keyword Alerts, Hide Channels, Shortcuts and Stats. Any plugin can keep several saved versions",
+    "Safe start on the Home page restarts once with plugins and looks off"
   ]
 }

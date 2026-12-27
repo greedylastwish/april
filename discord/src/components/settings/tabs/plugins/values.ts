@@ -70,6 +70,14 @@ export function useCode(plugin: string, text: string): number | string {
     return n;
 }
 
+// ---------- Saved versions ----------
+/** The same plugin set up in different ways, kept beside its settings */
+export const versions = (plugin: string) => ((PlainSettings.plugins.QuickSettings as any)?.versions?.[plugin] ?? []) as { name: string; code: string; }[];
+export function setVersions(plugin: string, list: { name: string; code: string; }[]) {
+    const s = Settings.plugins.QuickSettings as any, { [plugin]: _, ...rest } = (PlainSettings.plugins.QuickSettings as any)?.versions ?? {};
+    s.versions = list.length ? { ...rest, [plugin]: list.slice(-8) } : rest;
+}
+
 // ---------- Pins ----------
 /** Small enough to sit in Quick settings */
 export const pinnable = (o: any) => [OptionType.BOOLEAN, OptionType.SELECT, OptionType.SLIDER].includes(o?.type) && !o.restartNeeded;

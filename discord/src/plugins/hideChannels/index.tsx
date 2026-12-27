@@ -8,17 +8,28 @@ import { definePluginSettings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
 import { addPanel, removePanel } from "@utils/lunarDock";
 import definePlugin, { OptionType } from "@utils/types";
-import { ChannelStore, GuildStore, Menu, showToast, useReducer } from "@webpack/common";
+import { ChannelStore, GuildChannelStore, GuildStore, Menu, showToast, useReducer } from "@webpack/common";
 
-const settings = definePluginSettings({ hidden: { type: OptionType.CUSTOM, default: [] as string[], onChange: () => draw() } });
+const settings = definePluginSettings({
+    how: { type: OptionType.SELECT, description: "What happens to them", options: [{ label: "Gone from the list", value: "gone", default: true }, { label: "Faded", value: "faded" }, { label: "Faded until you point at them", value: "hover" }], onChange: () => draw() },
+    hidden: { type: OptionType.CUSTOM, default: [] as string[], onChange: () => draw() }
+});
 let style: HTMLStyleElement | undefined;
 let showing = false;
 
 function draw() {
-    const ids = settings.store.hidden.filter(id => /^\d{5,25}$/.test(id));
+    // A whole category takes its channels along
+    const ids = settings.store.hidden.filter(id => /^\d{5,25}$/.test(id)).flatMap(id => {
+        const c = ChannelStore?.getChannel?.(id) as any;
+        if (c?.type !== 4) return [id];
+        const all = GuildChannelStore.getChannels(c.guild_id) as any;
+        return [id, ...[...all.SELECTABLE ?? [], ...all.VOCAL ?? []].map(x => x.channel).filter(x => x.parent_id === id).map(x => x.id)];
+    });
     if (!style || !ids.length) return void style?.remove();
     const rows = ids.map(id => `[data-list-item-id="channels___${id}"]`).join(", ");
-    style.textContent = showing ? `li:has(:is(${rows})) { opacity: 0.45; }` : `li:has(:is(${rows})) { display: none !important; }`;
+    const { how } = settings.store;
+    if (how !== "gone" && !showing) style.textContent = `li:has(:is(${rows})) { opacity: 0.3; }${how === "hover" ? ` li:has(:is(${rows})):hover { opacity: 1; }` : ""}`;
+    else style.textContent = showing ? `li:has(:is(${rows})) { opacity: 0.45; }` : `li:has(:is(${rows})) { display: none !important; }`;
     if (!style.isConnected) managedStyleRootNode.append(style);
 }
 function toggle(id: string) {
@@ -38,9 +49,8 @@ function Panel() {
     return (
         <div className="lunar-stack">
             <div><button className="lunar-chip" aria-pressed={showing} onClick={() => { showing = !showing; draw(); refresh(); }}>{showing ? "Showing hidden channels" : "Show them for now"}</button></div>
-            {hidden.map(id => {
-                const c = ChannelStore.getChannel(id);
-                return <div key={id} className="lunar-line"><div>{c ? `#${c.name}` : "A channel you can't see now"}<br /><small>{c && GuildStore.getGuild(c.guild_id)?.name}</small></div><button className="lunar-chip" onClick={() => toggle(id)}>Bring back</button></div>;
+            {hidden.map(id => [id, ChannelStore.getChannel(id)] as const).sort((a, b) => (a[1]?.guild_id ?? "").localeCompare(b[1]?.guild_id ?? "")).map(([id, c]) => {
+                return <div key={id} className="lunar-line"><div>{c ? c.type === 4 ? `${c.name}, a whole category` : `#${c.name}` : "A channel you can't see now"}<br /><small>{c && GuildStore.getGuild(c.guild_id)?.name}</small></div><button className="lunar-chip" onClick={() => toggle(id)}>Bring back</button></div>;
             })}
         </div>
     );

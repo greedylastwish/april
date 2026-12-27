@@ -25,12 +25,17 @@ import { setFlag, setVar, isPlain, setPlain } from "@utils/lunarRoot";
 import { onSettingsComing } from "@utils/lunarSettings";
 import { removeFromArray } from "@utils/misc";
 import definePlugin, { IconComponent, OptionType, StartAt } from "@utils/types";
-import { useEffect, useReducer, useRef } from "@webpack/common";
+import { Menu, showToast, useEffect, useReducer, useRef } from "@webpack/common";
 
 import { statusColors, themeCss } from "./css";
 import { drawFrames, FRAMES } from "./frames";
 import { choose, makeThemesTab } from "./library";
 import { playOpening } from "./opening";
+import { FLOATERS, OVERLAYS, TONES, WEATHER } from "./overlay";
+import { dropPlace, givePlace, here, nameOf, places, startPlaces, stopPlaces, checkTime } from "./places";
+import { SAFE } from "@utils/fatalSafe";
+import { startHistory, stopHistory } from "./undo";
+import { TINTS, vary } from "./vary";
 import { loadOwn, lookNow, looks, mend, saveLooks, wear } from "./own";
 import { leavePickers, watchPickers } from "./pickers";
 import { startSideProfile, stopSideProfile } from "./sideProfile";
@@ -109,6 +114,37 @@ export const settings = definePluginSettings({
         ],
         onChange: () => apply()
     },
+    // ---------- The theme in another version ----------
+    tint: { type: OptionType.SELECT, description: "Version of the theme", hidden: true, options: Object.entries(TINTS).map(([value, [label]]) => ({ label, value, default: value === "none" })), onChange: () => apply() },
+    hue: { type: OptionType.NUMBER, description: "Turns every color of the theme, in degrees", default: 0, hidden: true, onChange: () => apply() },
+    swap: { type: OptionType.NUMBER, description: "Which of the theme's three accents leads", default: 0, hidden: true, onChange: () => apply() },
+    // ---------- The background ----------
+    focusX: { type: OptionType.NUMBER, description: "Which part of the background is shown, left to right", default: 50, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    focusY: { type: OptionType.NUMBER, description: "Which part of the background is shown, top to bottom", default: 50, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    wallZoom: { type: OptionType.NUMBER, description: "How close the background is, in percent", default: 100, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    wallTone: { type: OptionType.SELECT, description: "Color of the background", hidden: true, options: Object.entries(TONES).map(([value, [label]]) => ({ label, value, default: value === "none" })), onChange: () => tuneWall(settings.store as any) },
+    overlay: { type: OptionType.SELECT, description: "Something laid over the background", hidden: true, options: Object.entries(OVERLAYS).map(([value, [label]]) => ({ label, value, default: value === "none" })), onChange: () => tuneWall(settings.store as any) },
+    overlayAlpha: { type: OptionType.NUMBER, description: "How strong that is, in percent", default: 60, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    weather: { type: OptionType.SELECT, description: "A moving effect over the background", hidden: true, options: Object.entries(WEATHER).map(([value, label]) => ({ label, value, default: value === "none" })), onChange: () => tuneWall(settings.store as any) },
+    weatherAlpha: { type: OptionType.NUMBER, description: "How strong that is, in percent", default: 70, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    parallax: { type: OptionType.NUMBER, description: "How far the background moves with your pointer, in pixels", default: 0, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    floaters: { type: OptionType.SELECT, description: "What floats by", hidden: true, options: Object.entries(FLOATERS).map(([value, [label]]) => ({ label, value, default: value === "theme" })), onChange: () => apply() },
+    // ---------- Looks for one place, and by time ----------
+    places: { type: OptionType.CUSTOM, default: {} as Record<string, any> },
+    base: { type: OptionType.CUSTOM, default: null as any },
+    here: { type: OptionType.STRING, description: "Which place's look is on", default: "", hidden: true },
+    locks: { type: OptionType.CUSTOM, default: [] as string[] },
+    pieces: { type: OptionType.CUSTOM, default: [] as any[] },
+    setups: { type: OptionType.CUSTOM, default: [] as any[] },
+    lookStars: { type: OptionType.CUSTOM, default: [] as string[] },
+    auto: { type: OptionType.SELECT, description: "Changes the look by itself", hidden: true, options: [{ label: "Off", value: "off", default: true }, { label: "Day and night, by the clock", value: "time" }, { label: "Day and night, with Windows", value: "system" }, { label: "A new one at every start", value: "start" }, { label: "A new one every hour", value: "hour" }, { label: "A new one every day", value: "day" }], onChange: () => { (settings.store as any).autoNow = ""; checkTime(); } },
+    autoNow: { type: OptionType.STRING, description: "What that did last", default: "", hidden: true },
+    autoAt: { type: OptionType.NUMBER, description: "When", default: 0, hidden: true },
+    dayLook: { type: OptionType.STRING, description: "What to wear by day", default: "", hidden: true, onChange: () => { (settings.store as any).autoNow = ""; checkTime(); } },
+    nightLook: { type: OptionType.STRING, description: "What to wear by night", default: "", hidden: true, onChange: () => { (settings.store as any).autoNow = ""; checkTime(); } },
+    dayFrom: { type: OptionType.NUMBER, description: "The hour day starts", default: 7, hidden: true, onChange: () => checkTime() },
+    nightFrom: { type: OptionType.NUMBER, description: "The hour night starts", default: 19, hidden: true, onChange: () => checkTime() },
+    pool: { type: OptionType.STRING, description: "What to go through: stars or looks", default: "stars", hidden: true },
     hideAds: { type: OptionType.BOOLEAN, description: "Hide the Quest ads above your name", default: true, restartNeeded: true },
     lineColors: { type: OptionType.STRING, description: "Colors of the panel outlines", default: "", hidden: true, onChange: () => apply() },
     boxColors: { type: OptionType.STRING, description: "Colors of the message box outline", default: "", hidden: true, onChange: () => apply() },
@@ -145,7 +181,9 @@ let running = false;
 let style: HTMLStyleElement | undefined;
 let sky: HTMLElement | undefined;
 
-export const currentTheme = () => running && !isPlain() ? byId(settings.store.theme) : undefined;
+/** The theme you're on, in the version you picked */
+export const wornTheme = () => vary(byId(settings.store.theme), settings.store.tint, settings.store.hue, settings.store.swap);
+export const currentTheme = () => running && !isPlain() ? wornTheme() : undefined;
 /** Runs the callback now and whenever the theme changes */
 export function onTheme(callback: () => void) {
     listeners.add(callback);
@@ -164,7 +202,7 @@ function drift(theme?: Theme) {
     const amount = { few: 6, lots: 16 }[settings.store.drift as string];
     if (!theme || !amount || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const [glyphs, move] = theme.drift;
+    const other = FLOATERS[settings.store.floaters as string], [glyphs, move] = other?.[1].length ? [other[1], other[2]] : theme.drift;
     sky = document.createElement("div");
     sky.className = `lunar-sky lunar-sky-${move}`;
     for (let i = 0; i < amount; i++) {
@@ -312,7 +350,7 @@ function apply() {
     setVar("--lunar-sword", running && !isPlain() ? `url("${SWORD}")` : null);
     setVar("--lunar-c", theme ? theme.accent[2] : null);
     if (document.body) {
-        once("sky", look(theme) + settings.store.drift, () => drift(theme));
+        once("sky", look(theme) + settings.store.drift + settings.store.floaters, () => drift(theme));
         once("wall", look(theme), backdrop);
     }
     once("listeners", look(theme) + settings.store.statuses + running + isPlain() + theme?.edge, () => listeners.forEach(l => l()));
@@ -360,6 +398,13 @@ const Icon: IconComponent = props => (
         <path d="M12 2a10 10 0 1 0 0 20c1.7 0 2.5-1.2 2-2.5-.6-1.5.3-3 2-3h2.5A3.5 3.5 0 0 0 22 13c0-6-4.5-11-10-11ZM6.5 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" />
     </svg>
 );
+/** Right-click a server, a channel or a chat to give it a look of its own */
+const ownLook = (key: string, name: string, kind: string) => (
+    <Menu.MenuItem id="fatal-own-look" key="fatal-own-look" label={places()[key] ? "Remove its own look" : `Give this ${kind} its own look`} action={() => {
+        if (places()[key]) { dropPlace(key); showToast({ text: `${name} looks like the rest again`, variant: "success" }); }
+        else { givePlace(key, name); showToast({ text: `${name} has its own look. Go there and change anything, and it stays there`, variant: "success" }); }
+    }} />
+);
 const entry = { key: "lunar_themes", title: "Themes", Component: wrapTab(makeThemesTab(settings.def, open), "Themes"), Icon };
 
 export default definePlugin({
@@ -405,6 +450,13 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         }
     ],
 
+    contextMenus: {
+        "guild-context": (children, { guild }) => { if (guild) children.push(ownLook(`g:${guild.id}`, guild.name, "server")); },
+        "channel-context": (children, { channel }) => { if (channel?.guild_id) children.push(ownLook(`c:${channel.id}`, `#${channel.name}`, "channel")); },
+        "user-context": (children, { channel }) => { if (channel?.isDM?.()) children.push(ownLook(`c:${channel.id}`, nameOf(channel), "chat")); },
+        "gdm-context": (children, { channel }) => { if (channel) children.push(ownLook(`c:${channel.id}`, nameOf(channel), "chat")); }
+    },
+
     // Discord's own dark background, so gradients keep the exact colors people picked whatever theme is on
     nameBackground: (color: string) => currentTheme() ? "#121214" : color,
 
@@ -439,12 +491,14 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         for (const key of ["stars", "recent"] as const) if (settings.store[key]?.some(id => MOVED[id] ?? standIn(id))) settings.store[key] = [...new Set(settings.store[key].map(id => MOVED[id] ?? standIn(id) ?? id))];
         becomeFatal();
         worn = settings.store.theme as string;
-        setPlain(!!settings.store.plain);
+        setPlain(!!settings.store.plain || SAFE);
         apply();
         // The others start in the same moment, so this waits until they have
-        if (settings.store.plain) { const wait = () => wearPlain(!!settings.store.plain); setTimeout(wait, 0); setTimeout(wait, 1500); }
+        if (settings.store.plain && !SAFE) { const wait = () => wearPlain(!!settings.store.plain); setTimeout(wait, 0); setTimeout(wait, 1500); }
         stopColors = onDiscordColors(apply);
-        if (settings.store.intro && performance.now() < 60_000) open();
+        startHistory(here());
+        if (!SAFE) startPlaces();
+        if (!SAFE && settings.store.intro && performance.now() < 60_000) open();
         SettingsPlugin.customEntries.unshift(entry);
         addPanel({ id: "themes", icon: "palette", name: "Themes", Component: Picker });
     },
@@ -455,6 +509,8 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         stopSideProfile();
         stopSlash();
         stopColors?.();
+        stopHistory();
+        stopPlaces();
         apply();
         removePanel("themes");
         removeFromArray(SettingsPlugin.customEntries, e => e.key === entry.key);

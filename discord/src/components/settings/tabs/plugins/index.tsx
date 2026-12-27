@@ -64,7 +64,7 @@ function RestartCard() {
 }
 
 /** Added in the last couple of versions */
-export const NEW_PLUGINS = new Set(["AmbientSounds", "Countdowns", "CuteCommands", "DailyFortune", "FocusTimer", "MoonClock", "NightLight", "QuickNotes", "Reminders"]);
+export const NEW_PLUGINS = new Set(["Labels"]);
 
 type Show = "All" | "On" | "Off" | "Favorites" | "Changed" | "New" | "Updated";
 const SHOWS: Show[] = ["All", "On", "Off", "Favorites", "Changed", "New", "Updated"];

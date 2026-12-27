@@ -9,7 +9,9 @@ import { readColor } from "@utils/lunarColor";
 import { motifName } from "@utils/lunarMotifs";
 
 import { checkStyles } from "@plugins/lunarPersonal/sections";
+import { PARTS } from "@plugins/lunarPersonal/parts";
 import { SELECTS } from "./select";
+import { isLocked } from "./groups";
 import { BOOK, byId, CLASSIC, ENGRAVED, HUMANIST, MONO, MOVED, NARROW, OWN, ROUND, SERIF, standIn, Theme } from "./themes";
 
 export const SHAPES: Record<Theme["layout"], [string, string]> = {
@@ -79,13 +81,14 @@ export function readTheme(text: string) {
 }
 
 // ---------- Whole looks: the theme plus fonts, pointer, outlines and trails ----------
-export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
+export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor", "tint", "hue", "swap", "focusX", "focusY", "wallZoom", "wallTone", "overlay", "overlayAlpha", "weather", "weatherAlpha", "parallax", "floaters"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "parts", "clickRight", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
 export type Values = Record<string, Record<string, string | number | boolean>>;
 export interface Look { id: string; name: string; star?: boolean; at: number; values: Values; }
 
 /** The least and the most each number can be, the same as its slider */
 const RANGES: Record<string, [number, number]> = {
-    "LunarThemes.dim": [0, 90], "LunarThemes.clear": [-1, 100], "LunarThemes.frameSpeed": [2, 20], "LunarThemes.frameWidth": [1, 6], "LunarThemes.lineAlpha": [10, 100], "LunarLook.edgeSpeed": [1, 8],
+    "LunarThemes.dim": [0, 90], "LunarThemes.clear": [-1, 100], "LunarThemes.frameSpeed": [2, 20], "LunarThemes.frameWidth": [1, 6], "LunarThemes.lineAlpha": [10, 100], "LunarThemes.hue": [-180, 180], "LunarThemes.swap": [0, 2], "LunarThemes.focusX": [0, 100], "LunarThemes.focusY": [0, 100], "LunarThemes.wallZoom": [100, 250], "LunarThemes.overlayAlpha": [5, 100], "LunarThemes.weatherAlpha": [10, 100], "LunarThemes.parallax": [0, 40],
+    "LunarPersonal.enterTime": [60, 900], "LunarPersonal.enterDelay": [0, 400], "LunarPersonal.force": [20, 250], "LunarLook.edgeSpeed": [1, 8],
     "LunarPersonal.pace": [0, 200], "LunarPersonal.fontWeight": [0, 900], "LunarPersonal.textSize": [80, 160], "LunarPersonal.lineGap": [80, 180], "LunarPersonal.round": [-1, 40], "LunarPersonal.chatWidth": [0, 1600], "LunarPersonal.letterGap": [-4, 16], "LunarPersonal.cursorSize": [20, 64],
     "LunarPersonal.bubbleFill": [-1, 100], "LunarPersonal.bubbleLine": [-1, 100], "LunarPersonal.bubbleWidth": [-1, 5], "LunarPersonal.bubbleRound": [-1, 40], "LunarPersonal.bubblePad": [-1, 24], "LunarPersonal.bubbleGap": [-1, 24],
     "CursorTrails.amount": [1, 5], "CursorTrails.size": [0.4, 2], "CursorTrails.length": [0.3, 2.5], "CursorTrails.speed": [0, 2.5], "CursorTrails.alpha": [10, 100],
@@ -101,6 +104,7 @@ const WORDS: Record<string, RegExp> = {
 export function fits(plugin: string, key: string, value: any) {
     const def = (plugins[plugin]?.settings?.def as any)?.[key], range = RANGES[`${plugin}.${key}`];
     if (!def) return;
+    if (key === "parts") return value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([k, v]) => Object.hasOwn(PARTS, k) && PARTS[k].looks.some(l => l[0] === v))) as any : undefined;
     if (key === "sections") return value && typeof value === "object" ? checkStyles(value) as any : undefined;
     if (range) return typeof value === "number" && Number.isFinite(value) ? Math.max(range[0], Math.min(range[1], value)) : undefined;
     // Gradients from before are still understood, though they aren't offered any more
@@ -123,15 +127,16 @@ export function mend() {
 const themeFor = (id: any): string | undefined => typeof id === "string" ? (Object.hasOwn(MOVED, id) ? MOVED[id] : undefined) ?? standIn(id) ?? undefined : undefined;
 
 export const lookNow = (): Values => Object.fromEntries(Object.entries(SHARED).map(([plugin, keys]) => [plugin, Object.fromEntries(keys.map(k => [k, (Settings.plugins[plugin] as any)?.[k]]).filter(([, v]) => v !== undefined))]));
-export function wear(look: any) {
+/** Pieces you locked stay as they are, unless the whole of your own look is being put back */
+export function wear(look: any, whole = false) {
     for (const [plugin, keys] of Object.entries(SHARED)) {
         const s = Settings.plugins[plugin] as any;
         for (const key of keys) {
             const from = look[plugin]?.[key];
-            if (from === undefined) continue;
+            if (from === undefined || !whole && isLocked(plugin, key)) continue;
             // Only what that setting can really be
             const value = key === "theme" ? themeFor(from) ?? (byId(from)?.id === from ? from : undefined) : fits(plugin, key, from);
-            if (value !== undefined && s[key] !== value) s[key] = value;
+            if (value !== undefined && s[key] !== value && (typeof value !== "object" || JSON.stringify(s[key]) !== JSON.stringify(value))) s[key] = value;
         }
     }
 }
@@ -142,12 +147,12 @@ export const lookCode = (v: Values) => {
 export function readLook(code: string): Values | undefined {
     try {
         const { own, ...look } = unpack(code.trim().replace(/^(?:FATAL|LUNAR):/, ""));
-        if (!look.LunarThemes) return;
+        if (!Object.keys(SHARED).some(p => look[p] && typeof look[p] === "object")) return;
         // A look that uses someone's own theme brings that theme along
         const theme = own && check(own, own.id);
         if (theme) {
             if (!OWN.some(t => t.id === theme.id)) put(theme);
-            look.LunarThemes.theme = theme.id;
+            (look.LunarThemes ??= {}).theme = theme.id;
         }
         // What isn't a setting, or can't be that setting, is left behind
         return Object.fromEntries(Object.entries(SHARED).filter(([p]) => look[p] && typeof look[p] === "object").map(([p, keys]) => [p, Object.fromEntries(keys.map(k => [k, k === "theme" ? themeFor(look[p][k]) ?? (byId(look[p][k])?.id === look[p][k] ? look[p][k] : undefined) : fits(p, k, look[p][k])]).filter(([, v]) => v !== undefined))]));
@@ -158,8 +163,16 @@ export const saveLooks = (list: Look[]) => { store().looks = JSON.parse(JSON.str
 
 const LABELS: Record<string, string> = {
     bubble: "Message bubbles", bubbleFill: "Bubble strength", bubbleColor: "Bubble color", bubbleLine: "Bubble edge", bubbleWidth: "Bubble edge thickness", bubbleLineColor: "Bubble edge color", bubbleRound: "Bubble roundness", bubblePad: "Room inside bubbles", bubbleGap: "Room between bubbles",
+    tint: "Version of the theme", hue: "Color shift", swap: "Which color leads", focusX: "Background left and right", focusY: "Background up and down", wallZoom: "Background zoom", wallTone: "Background color", overlay: "Overlay", overlayAlpha: "Overlay strength", weather: "Effect over the background", weatherAlpha: "Effect strength", parallax: "Background moves with the pointer", floaters: "What floats by",
+    enter: "How menus appear", enterTime: "How long that takes", enterDelay: "Wait before that", hoverButtons: "Pointing at buttons", hoverRows: "Pointing at rows", hoverServers: "Pointing at servers", hoverMessages: "Pointing at messages", pressed: "Pressing buttons", force: "Animation strength", clickRight: "Right-click effect",
     theme: "Theme", drift: "Floating things", backdrop: "Background", layout: "Shape", trim: "Trim", fonts: "Theme fonts", statuses: "Status colors", dim: "Dimming", clear: "See-through panels", frame: "Outline", frameSpeed: "Outline speed", frameWidth: "Outline thickness", lineColors: "Outline colors", lineAlpha: "Outline strength", boxColors: "Message box colors", textColor: "Text color", quietColor: "Quiet text color", linkColor: "Link color",
     colors: "Gradient", customColors: "Gradient colors", edge: "Light on hover", messageEdge: "Light on messages", edgeSpeed: "Light speed", font: "Font", fontFrom: "Font source", fontWeight: "Text weight", textSize: "Text size", lineGap: "Line spacing", corners: "Corners", round: "Roundness", chatWidth: "Chat width", avatar: "Picture shape", avatarFrame: "Picture frame", cursorFill: "Pointer color", cursorEdge: "Pointer outline", cursorSize: "Pointer size", follow: "Pointer follower", length: "Trail length", speed: "Trail speed", alpha: "Trail strength", color: "Trail color", caret: "Text cursor", blink: "Blinking", glide: "Text cursor glide", corner: "Corner ornament", cornerSize: "Ornament size", cornerAlpha: "Ornament strength", kind: "Garland", cursor: "Pointer", click: "Click effect", codeFont: "Code font", letterGap: "Letter spacing", iconPack: "Icon pack", shape: "Trail", amount: "Trail amount", size: "Trail size", effect: "Typing effect", duration: "Typing effect length"
+};
+/** What one setting is called and what it's on, in words */
+export const inWords = (plugin: string, key: string, v: any): string | undefined => {
+    if (!LABELS[key]) return;
+    const option = (plugins[plugin]?.settings?.def as any)?.[key]?.options?.find((o: any) => o.value === v)?.label;
+    return `${LABELS[key]}: ${key === "theme" ? byId(v).name.split(" — ")[0] : option ?? (v === "" || v === null || v === undefined ? "theme's own" : v === true ? "on" : v === false ? "off" : typeof v === "object" ? "changed" : `${v}`)}`;
 };
 /** What would be different after putting on `next` */
 export function differences(next: Values, now = lookNow()) {

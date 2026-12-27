@@ -7,9 +7,13 @@ import { definePluginSettings } from "@api/Settings";
 import { Picker } from "@components/lunar/picker";
 import { commands } from "@plugins/lunarPalette";
 import definePlugin, { OptionType } from "@utils/types";
-import { showToast, useState } from "@webpack/common";
+import { SelectedChannelStore, showToast, useState } from "@webpack/common";
 
-interface Shortcut { keys: string; run: string; }
+interface Shortcut { keys: string; run: string; /** Where it counts. Nothing is everywhere */ when?: string; }
+const WHEN: Record<string, [string, () => boolean]> = {
+    "": ["Everywhere", () => true], typing: ["While I type", () => !!document.activeElement?.closest?.('[role="textbox"], input, textarea')], idle: ["While I don't type", () => !document.activeElement?.closest?.('[role="textbox"], input, textarea')],
+    call: ["In a call", () => !!SelectedChannelStore.getVoiceChannelId()], dms: ["In DMs", () => location.pathname.startsWith("/channels/@me")], servers: ["In servers", () => /^\/channels\/\d/.test(location.pathname)]
+};
 
 /** Turns a key press into text such as Ctrl+Shift+K, or nothing while only Ctrl and friends are down */
 function keysOf(e: any) {
@@ -30,7 +34,7 @@ function Editor() {
         <div className="lunar-stack">
             {!list.length && <p className="lunar-empty">No shortcuts yet. Add one, pick what it does, then press the keys.</p>}
             {list.map((s, i) => {
-                const twice = !!s.keys && list.some((x, k) => k !== i && x.keys === s.keys);
+                const twice = !!s.keys && list.some((x, k) => k !== i && x.keys === s.keys && (x.when ?? "") === (s.when ?? ""));
                 return (
                     <div key={i} className="lunar-stack">
                         <div className="lunar-line">
@@ -52,6 +56,7 @@ function Editor() {
                             >{recording === i ? "Press the keys…" : s.keys || "Set keys"}</button>
                             <button className="lunar-x" aria-label="Remove this shortcut" onClick={() => put(list.filter((_, k) => k !== i))}>✕</button>
                         </div>
+                        <div className="lunar-chips" style={{ margin: 0 }}>{Object.entries(WHEN).map(([id, [name]]) => <button key={id} className="lunar-chip" aria-pressed={(s.when ?? "") === id} onClick={() => put(list.map((x, k) => k === i ? { ...x, when: id || undefined } : x))}>{name}</button>)}</div>
                         {twice && <small>Another shortcut uses the same keys. Only the first one runs.</small>}
                     </div>
                 );
@@ -69,7 +74,7 @@ const settings = definePluginSettings({
 function onKey(e: KeyboardEvent) {
     // AltGr counts as Ctrl+Alt and types symbols on some keyboards
     if (!settings.store.list.length || e.repeat || e.getModifierState("AltGraph") || !(e.ctrlKey || e.altKey || /^F\d/.test(e.key))) return;
-    const keys = keysOf(e), found = keys && settings.store.list.find(s => s.keys === keys);
+    const keys = keysOf(e), found = keys && settings.store.list.filter(s => s.keys === keys && (WHEN[s.when ?? ""] ?? WHEN[""])[1]()).sort((a, b) => Number(!!b.when) - Number(!!a.when))[0];
     const command = found && commands().find(c => c.name === found.run);
     if (!command) return;
     e.preventDefault();

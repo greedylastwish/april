@@ -28,7 +28,7 @@ export function removePanel(id: string) {
     changed();
 }
 
-const ORDER = ["themes", "unread", "bookmarks", "quickjump", "quicksettings", "search", "pet", "notes", "timer", "reminders", "sounds", "countdowns", "fortune", "clock", "archive", "stats"];
+const ORDER = ["themes", "unread", "bookmarks", "labels", "quickjump", "quicksettings", "search", "pet", "notes", "timer", "reminders", "sounds", "countdowns", "fortune", "clock", "archive", "stats"];
 const rank = (id: string) => (ORDER.indexOf(id) + 1) || 99;
 export const listPanels = () => [...panels.values()].sort((a, b) => rank(a.id) - rank(b.id));
 
@@ -41,7 +41,7 @@ export const buttonShown = () => void (shown = true);
 export const TOOLS: Record<string, string> = {
     notes: "Private notes, one page for each chat and one for everything else", timer: "Switches between focus and breaks for you", reminders: "Fatal tells you when it's time",
     countdowns: "Days left until things you look forward to", fortune: "One cookie at a time. None repeats until you've seen them all", clock: "The time, the date and tonight's real moon",
-    unread: "Every unread chat in one list, pings first", bookmarks: "Messages you kept for later", quickjump: "Chats you can reach with one shortcut", quicksettings: "The settings you change most",
+    unread: "Every unread chat in one list, pings first", bookmarks: "Messages you kept for later", labels: "Your labels for messages and people, and words that light up", quickjump: "Chats you can reach with one shortcut", quicksettings: "The settings you change most",
     pet: "Look after the one on your message box", sounds: "Rain, ocean, fire and more to relax to", hidden: "Channels you took out of your own list", search: "Builds a Discord search from simple boxes", nightlight: "Warmer and dimmer at night", archive: "Deleted and edited messages Fatal kept", stats: "How much you've talked, and streaks"
 };
 /** What has its own place in the sidebar already */

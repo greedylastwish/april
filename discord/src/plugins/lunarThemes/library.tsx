@@ -29,6 +29,10 @@ import { passes, Picks, saysIt, tagFor, tagsOf, tagStarts } from "./tags";
 import { Filters, fits, TagList, TagSearch } from "./tagsearch";
 import { allThemes, anyNew, byId, isNew, kindOf, OWN, spot, Theme, THEMES } from "./themes";
 import { withUndo } from "./undo";
+import { OVERLAYS, TONES, WEATHER } from "./overlay";
+import { TINTS, vary } from "./vary";
+import { ownTexture } from "@plugins/lunarPersonal/sectionsPage";
+import { PlaceBar } from "@plugins/lunarPersonal/manage";
 import { pictureOf, pictureUrl, usePictures, WallPicker } from "./wall";
 
 export function choose(store: any, theme: Theme) {
@@ -419,6 +423,7 @@ addEntries(() => [
     ["Discord's own look", "Turns off all of Fatal's styling and keeps your settings", "Themes", { page: "lunar_themes", section: "library", text: "Discord's own look" }, "default base plain vanilla normal original off reset"],
     opt("Hide the ads above my name", "Discord's Quest ads. Needs a restart", "background", "quest promotion"),
     opt("Floating things", "Petals, stars and such drifting by. Fewer is lighter", "background", "particles performance animation"),
+    opt("Versions of this theme", "Muted, vivid, pastel, darker, light and more", "background", "variation variant black white light dark mono hue shift palette"), opt("Position, zoom and color", "Which part of the picture you see", "background", "focal point crop center parallax move grey sepia"), opt("Overlays and effects", "Film grain, light rays, rain, fog and more", "background", "vignette vhs scan lines storm snow layer particles"), opt("What floats by", "Bats, roses, swords, feathers and more", "background", "particles"),
     opt("Startup animation", "Plays when Discord opens", "background", "intro opening"),
     ...[...OWN, ...THEMES].map((t): Entry => [split(t.name)[0], split(t.name)[1] ?? t.blurb, "Themes", { page: "lunar_themes", section: "library", find: split(t.name)[0] }, `theme ${t.group}`])
 ]);
@@ -445,7 +450,32 @@ export function makeThemesTab(def: any, open: () => void) {
                 {page === "mine" && <Mine store={store} edit={setEditing} />}
                 {page === "background" && <div className="lunar-narrow">
                     <LivePreview />
+                    <PlaceBar />
                     <WallPicker store={store} theme={byId(store.theme)} />
+                    <Fold title="Versions of this theme" icon="palette" about="Muted, vivid, darker, light and more, from the same picture">
+                        <div className="fatal-tints" role="group" aria-label="Version">{Object.entries(TINTS).map(([id, [name, about]]) => { const v = vary(byId(store.theme), id, store.hue, store.swap); return <button key={id} title={about} aria-pressed={(store.tint ?? "none") === id} onClick={() => { store.tint = id; }}><span style={{ background: v.surface[1] }}>{v.accent.map((c, i) => <i key={i} style={{ background: c }} />)}<em style={{ color: v.text }}>Aa</em></span><b>{name}</b></button>; })}</div>
+                        <b className="lunar-label">Which color leads</b>
+                        <div className="lunar-chips" style={{ margin: 0 }}>{[0, 1, 2].map(n => { const v = vary(byId(store.theme), store.tint, store.hue, n); return <button key={n} className="lunar-chip" aria-pressed={(store.swap ?? 0) === n} onClick={() => { store.swap = n; }}><i className="fatal-dot" style={{ background: `linear-gradient(90deg, ${v.accent[0]} 50%, ${v.accent[1]} 50%)` }} />{["First", "Second", "Third"][n]}</button>; })}</div>
+                        <Range title="Turn all colors" value={store.hue ?? 0} min={-180} max={180} step={5} show={v => v ? `${v > 0 ? "+" : ""}${v}°` : "Not at all"} set={v => { store.hue = v; }} />
+                        {normal(["tint", "swap", "hue"], "The theme")}
+                    </Fold>
+                    <Fold title="Position, zoom and color" icon="image" about="Which part of the picture you see, and its tone">
+                        <Range title="Left to right" value={store.focusX ?? 50} min={0} max={100} show={v => v === 50 ? "Middle" : `${v}%`} set={v => { store.focusX = v; }} />
+                        <Range title="Top to bottom" value={store.focusY ?? 50} min={0} max={100} show={v => v === 50 ? "Middle" : `${v}%`} set={v => { store.focusY = v; }} />
+                        <Range title="Zoom" value={store.wallZoom ?? 100} min={100} max={250} step={5} show={v => `${v}%`} set={v => { store.wallZoom = v; }} />
+                        <Range title="Moves with your pointer" value={store.parallax ?? 0} min={0} max={40} step={2} show={v => v ? `${v} px` : "Holds still"} set={v => { store.parallax = v; }} />
+                        <b className="lunar-label">Tone</b>
+                        <div className="lunar-chips" style={{ margin: 0 }}>{Object.entries(TONES).map(([id, [name]]) => <button key={id} className="lunar-chip" aria-pressed={(store.wallTone ?? "none") === id} onClick={() => { store.wallTone = id; }}>{name}</button>)}</div>
+                        {normal(["focusX", "focusY", "wallZoom", "parallax", "wallTone"], "The background")}
+                    </Fold>
+                    <Fold title="Overlays and effects" icon="sparkle" about="Film grain, light rays, rain, fog and more over the picture">
+                        <div className="fatal-overlays" role="group" aria-label="Overlay">{Object.entries(OVERLAYS).map(([id, [name, about, css]]) => { const v = vary(byId(store.theme), store.tint, store.hue, store.swap); return <button key={id} title={about} aria-pressed={(store.overlay ?? "none") === id} onClick={() => id === "own" ? ownTexture(store.overlay === "own", () => { store.overlay = id; }) : store.overlay = id}><span style={{ background: `linear-gradient(135deg, ${v.accent[1]}, ${v.surface[1]})` }}><i ref={el => { if (el) (el as HTMLElement).style.cssText = `position:absolute;inset:0;${css(...v.accent)}`; }} /></span>{name}</button>; })}</div>
+                        {store.overlay !== "none" && <Range title="How strong" value={store.overlayAlpha ?? 60} min={5} max={100} step={5} show={v => `${v}%`} set={v => { store.overlayAlpha = v; }} />}
+                        <b className="lunar-label">Moving effect</b>
+                        <div className="lunar-chips" style={{ margin: 0 }}>{Object.entries(WEATHER).map(([id, name]) => <button key={id} className="lunar-chip" aria-pressed={(store.weather ?? "none") === id} onClick={() => { store.weather = id; }}>{name}</button>)}</div>
+                        {store.weather !== "none" && <><Range title="How strong it is" value={store.weatherAlpha ?? 70} min={10} max={100} step={5} show={v => `${v}%`} set={v => { store.weatherAlpha = v; }} /><p className="lunar-quiet">It stops while you're in another window, and calm mode turns it off.</p></>}
+                        {normal(["overlay", "overlayAlpha", "weather", "weatherAlpha"], "Overlays and effects")}
+                    </Fold>
                     <Fold title="Panels" icon="panel" about="How see-through they are, and their shape">
                         <Range title="See-through panels" value={store.clear ?? 82} min={-1} max={100} show={v => v < 0 ? "The theme decides" : v === 100 ? "Completely clear" : `${v}%`} set={v => { store.clear = v; }} />
                         {select("layout", "Shape", "The style of the panels and messages")}
@@ -460,10 +490,11 @@ export function makeThemesTab(def: any, open: () => void) {
                     </Fold>
                     <Fold title="Motion and startup" icon="sparkle" about="Floating things and the intro">
                         {select("drift", "Floating things", "Petals, stars and such drifting by. None is the lightest on your PC")}
+                        {store.drift !== "none" && select("floaters", "What floats by", "Your own pick instead of the theme's")}
                         {switches([["intro", "Startup animation", "Plays when Discord opens"]])}
                         {select("opening", "Which startup animation", "Black screen, sword and logo, or the theme's own", "fatal")}
                         <div className="lunar-tools"><button className="lunar-button" onClick={open}>Play it now</button></div>
-                        {normal(["drift", "intro", "opening"], "Motion and startup")}
+                        {normal(["drift", "floaters", "intro", "opening"], "Motion and startup")}
                     </Fold>
                 </div>}
             </SettingsTab>

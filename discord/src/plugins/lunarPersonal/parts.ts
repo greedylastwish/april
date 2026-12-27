@@ -14,6 +14,10 @@ const BODY = '[class*="content_"]:has(> [class*="sidebar_"][data-collapsed])';
 const DAY = '[class*="chatContent_"] [role="separator"]:not([id="---new-messages-bar"])';
 const CATEGORY = '[data-list-item-id^="channels___"][aria-expanded]';
 const BOX = '[class*="channelTextArea_"]';
+const NEW = '[id="---new-messages-bar"]';
+/** Discord's own three moving boxes make room for one drawn shape. It only runs while something is loading */
+const load = (shape: string) => `${SPIN} > * { display: none !important; } ${SPIN} { display: grid !important; place-items: center; } ${SPIN}::after { content: ""; box-sizing: border-box; ${shape} } @keyframes fatal-turn { to { transform: rotate(1turn); } } @keyframes fatal-dots { 33% { clip-path: inset(0 66% 0 0); } 66% { clip-path: inset(0 33% 0 0); } } @keyframes fatal-run { from { background-position: 100% 0; } to { background-position: -100% 0; } } @keyframes fatal-breathe { from { scale: 0.6; opacity: 0.4; } }`;
+const SPIN = '[class*="spinner_"]:not(button *)';
 const HOVER = "color-mix(in srgb, var(--lunar-a) 12%, transparent)";
 
 /** One thing in Discord with a few looks to choose from. Each look is a name, what it does, and the CSS that does it */
@@ -168,6 +172,62 @@ export const PARTS: Record<string, Part> = {
         title: "Pop-up notices", about: "The ones Fatal shows inside Discord", page: "Details", looks: [
             ["slim", "Slim", "One line high", '.vc-notification-root { min-height: 0 !important; width: 280px !important; } .vc-notification { padding: 8px 12px !important; } .vc-notification-icon { width: 24px !important; height: 24px !important; }'],
             ["glow", "Outlined", "A line in your main color", ".vc-notification-root { border-radius: 14px !important; box-shadow: inset 0 0 0 1.5px var(--lunar-a), 0 12px 30px rgb(0 0 0 / 40%) !important; }"]
+        ]
+    },
+    loading: {
+        title: "Loading animation", about: "While a page or picture loads", page: "Details", looks: [
+            ["ring", "Ring", "A turning line in your color", load("width: 34px; height: 34px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--lunar-a) 25%, transparent); border-top-color: var(--lunar-a); animation: fatal-turn 0.8s linear infinite;")],
+            ["dots", "Dots", "Three that light up in turn", load("width: 46px; height: 10px; background: radial-gradient(circle at 5px, var(--lunar-a) 5px, transparent 5.5px) 0 0 / 18px 10px; animation: fatal-dots 1.1s steps(1) infinite;")],
+            ["blade", "Blade", "The sword, turning", load("width: 44px; height: 44px; background: var(--lunar-a); -webkit-mask: var(--lunar-sword) center / contain no-repeat; animation: fatal-turn 1.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;")],
+            ["bar", "Bar", "A line that runs across", load("width: 90px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--lunar-a), transparent) 0 0 / 200% 100%; animation: fatal-run 1.1s linear infinite;")],
+            ["pulse", "Pulse", "A square that breathes", load("width: 22px; height: 22px; background: var(--lunar-a); rotate: 45deg; animation: fatal-breathe 1s ease-in-out infinite alternate;")]
+        ]
+    },
+    picks: {
+        title: "Pictures on servers", about: "More shapes for the icons on the left", page: "Layout", looks: ([["diamond", "Diamond", "polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"], ["hex", "Hexagon", "polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%)"], ["shield", "Shield", "polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%)"], ["cut", "Cut corners", "polygon(22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%, 0 22%)"], ["slant", "Slanted", "polygon(16% 0, 100% 0, 84% 100%, 0 100%)"], ["arch", "Arch", "inset(0 round 50% 50% 8px 8px)"]] as const).map(([id, name, shape]) => [id, name, "Hides the parts outside", `${NAV} foreignObject { mask: none !important; } ${NAV} foreignObject :is(img, [class*="childWrapper_"]) { border-radius: 0 !important; clip-path: ${shape}; }`])
+    },
+    fresh: {
+        title: "New messages line", about: "Where you stopped reading", page: "Details", looks: [
+            ["color", "In your color", "Instead of red", `${NEW} { border-color: var(--lunar-a) !important; } ${NEW} span { background: var(--lunar-a) !important; color: var(--lu-on, #111) !important; }`],
+            ["glow", "Glowing", "Easy to find", `${NEW} { border-color: var(--lunar-a) !important; box-shadow: 0 0 12px 1px var(--lunar-a); } ${NEW} span { background: var(--lunar-a) !important; color: var(--lu-on, #111) !important; }`],
+            ["dashed", "Dashed", "Cut into pieces", `${NEW} { border-top-style: dashed !important; border-top-width: 2px !important; }`],
+            ["quiet", "Quiet", "Thin and faded", `${NEW} { opacity: 0.45; }`]
+        ]
+    },
+    mentions: {
+        title: "Mentions", about: "@people and #channels in messages", page: "Details", looks: [
+            ["plain", "Only colored", "No box behind", '[id^="message-content-"] [class*="mention"] { background: none !important; padding: 0 !important; font-weight: 600; }'],
+            ["outline", "Outlined", "A thin line around", '[id^="message-content-"] [class*="mention"] { background: none !important; box-shadow: inset 0 0 0 1px currentColor; border-radius: 6px; }'],
+            ["pill", "Pill", "Round and filled", '[id^="message-content-"] [class*="mention"] { border-radius: 99px !important; padding-inline: 8px !important; }'],
+            ["under", "Underlined", "Like a link", '[id^="message-content-"] [class*="mention"] { background: none !important; border-radius: 0 !important; border-bottom: 2px solid currentColor; }']
+        ]
+    },
+    pings: {
+        title: "Messages that ping you", about: "How they stand out", page: "Details", looks: [
+            ["wash", "Washed", "In your color, all the way across", `${MSG} > [class*="mentioned_"] { background: linear-gradient(90deg, color-mix(in srgb, var(--lunar-a) 34%, transparent), color-mix(in srgb, var(--lunar-a) 8%, transparent)) !important; }`],
+            ["frame", "Framed", "A line around", `${MSG} > [class*="mentioned_"] { background: none !important; box-shadow: inset 0 0 0 1.5px var(--lunar-a) !important; border-radius: 8px; }`],
+            ["bar", "Thick bar", "At the side only", `${MSG} > [class*="mentioned_"] { background: none !important; box-shadow: inset 5px 0 0 var(--lunar-a) !important; }`]
+        ]
+    },
+    groups: {
+        title: "Room between people", about: "When someone else starts talking", page: "Layout", looks: [
+            ["none", "None", "Everything close together", `${MSG} > [class*="groupStart"] { margin-top: 2px !important; }`],
+            ["wide", "Wide", "Easier to tell apart", `${MSG} > [class*="groupStart"] { margin-top: 30px !important; }`],
+            ["line", "A line", "Thin, above the first message", `${MSG}:has(> [class*="groupStart"]) { border-top: 1px solid color-mix(in srgb, var(--lunar-a) 26%, transparent); }`]
+        ]
+    },
+    media: {
+        title: "Pictures in chat", about: "Corners and edges", page: "Details", looks: [
+            ["frame", "Framed", "A line in your color", `${MSG} [class*="imageWrapper_"] { box-shadow: 0 0 0 2px var(--lunar-a); }`],
+            ["photo", "Photo print", "White edges, like a polaroid", `${MSG} [class*="imageWrapper_"] { box-shadow: 0 0 0 7px #f4f2ee, 0 0 0 8px #0003, 0 8px 20px 6px #0006; margin: 10px; border-radius: 1px !important; }`],
+            ["cut", "Cut corners", "Two corners gone", `${MSG} [class*="imageWrapper_"] { clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); border-radius: 0 !important; }`],
+            ["grey", "Black and white", "Color when you point at them", `${MSG} [class*="imageWrapper_"] { filter: grayscale(1); } ${MSG} [class*="imageWrapper_"]:hover { filter: none; }`]
+        ]
+    },
+    quotes: {
+        title: "Quotes", about: "Text after a >", page: "Details", looks: [
+            ["card", "Card", "In its own box", '[id^="message-content-"] blockquote { padding: 6px 12px !important; border-radius: 8px; background: color-mix(in srgb, var(--lunar-a) 13%, transparent); }'],
+            ["slant", "Slanted", "Like a printed quote", '[id^="message-content-"] blockquote { font-style: italic; opacity: 0.85; }']
         ]
     },
     motion: {

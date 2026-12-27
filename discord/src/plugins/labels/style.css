@@ -1,0 +1,4 @@
+.fatal-label { display: inline-flex; align-items: center; gap: 4px; max-width: 160px; margin-inline-start: 6px; padding: 0 7px; border-radius: 99px; overflow: hidden; font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: middle; text-overflow: ellipsis; white-space: nowrap; color: #fff; background: color-mix(in srgb, var(--c) 34%, transparent); box-shadow: inset 0 0 0 1px var(--c); }
+.fatal-label-message { width: fit-content; margin: 3px 0 1px; }
+.fatal-mark { display: none; }
+.fatal-swatches { display: flex; flex-wrap: wrap; gap: 6px; } .fatal-swatches button { all: unset; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; } .fatal-swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--background-base-low, #111), 0 0 0 4px currentColor; } .fatal-swatches button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

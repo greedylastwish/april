@@ -83,19 +83,20 @@ function bank() {
 let banker: ReturnType<typeof setInterval> | undefined;
 
 function StatsTab() {
-    const [, refresh] = useState(0);
+    const [, refresh] = useState(0), [long, setLong] = useState(14), [what, setWhat] = useState<keyof Day>("messages");
     useEffect(() => {
         const id = setInterval(() => refresh(n => n + 1), 5000);
         return () => clearInterval(id);
     }, []);
 
-    const range = Array.from({ length: 14 }, (_, i) => {
+    const range = Array.from({ length: long }, (_, i) => {
         const date = new Date();
-        date.setDate(date.getDate() - 13 + i);
+        date.setDate(date.getDate() - long + 1 + i);
         return { date, ...(days[dateKey(date)] ?? empty()) };
     });
-    const today = range[13];
-    const most = Math.max(1, ...range.map(d => d.messages));
+    const today = range[long - 1];
+    const most = Math.max(1, ...range.map(d => d[what]));
+    const week = Array.from({ length: 7 }, (_, d) => range.filter(x => x.date.getDay() === d).reduce((n, x) => n + x[what], 0)), top = range.reduce((a, b) => b[what] > a[what] ? b : a), names = { messages: "Messages", words: "Words", reactions: "Reactions", voice: "Call minutes" } as Record<keyof Day, string>;
     const sum = (key: keyof Day) => Math.round(range.reduce((n, d) => n + d[key], 0));
 
     return (
@@ -109,17 +110,22 @@ function StatsTab() {
                     ["Day streak", [dateKey(new Date()), yesterday()].includes(streak.last) ? streak.days : 0]
                 ].map(([label, value]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}
             </div>
-            <div className="lunar-stats-chart" role="img" aria-label={`${sum("messages")} messages in the last 14 days`}>
+            <div className="lunar-chips" style={{ margin: "12px 0 0" }}>{(Object.keys(names) as (keyof Day)[]).map(k => <button key={k} className="lunar-chip" aria-pressed={what === k} onClick={() => setWhat(k)}>{names[k]}</button>)}</div>
+            <div className="lunar-chips" style={{ margin: "6px 0 0" }}>{[7, 14, 30, 90].map(n => <button key={n} className="lunar-chip" aria-pressed={long === n} onClick={() => setLong(n)}>{n} days</button>)}</div>
+            <div className="lunar-stats-chart" role="img" aria-label={`${sum(what)} ${names[what].toLowerCase()} in the last ${long} days`}>
                 {range.map(d => (
                     <div key={dateKey(d.date)} title={`${d.date.toLocaleDateString()}: ${d.messages} messages, ${d.words} words`}>
-                        <i style={{ height: `${Math.max(2, 100 * d.messages / most)}%` }} />
-                        <span>{d.date.getDate()}</span>
+                        <i style={{ height: `${Math.max(2, 100 * d[what] / most)}%` }} />
+                        <span>{long < 31 || d.date.getDate() === 1 ? d.date.getDate() : ""}</span>
                     </div>
                 ))}
             </div>
             <Paragraph>
-                Last 14 days: {sum("messages")} messages, {sum("words")} words, {sum("reactions")} reactions and {sum("voice")} minutes in calls.
+                Last {long} days: {sum("messages")} messages, {sum("words")} words, {sum("reactions")} reactions and {sum("voice")} minutes in calls.
             </Paragraph>
+            {top[what] > 0 && <><h3 className="lunar-label" style={{ marginTop: 16 }}>By day of the week</h3>
+                <div className="lunar-stats-chart" role="img" aria-label="By day of the week" style={{ height: 110 }}>{week.map((n, d) => <div key={d} title={`${Math.round(n)}`}><i style={{ height: `${Math.max(2, 100 * n / Math.max(1, ...week))}%` }} /><span>{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]}</span></div>)}</div>
+                <Paragraph>Your biggest day was {top.date.toLocaleDateString()}, with {Math.round(top[what])} {names[what].toLowerCase()}. On an average day it's {Math.round(sum(what) / long)}.</Paragraph></>}
         </SettingsTab>
     );
 }

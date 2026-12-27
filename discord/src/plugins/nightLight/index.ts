@@ -11,6 +11,8 @@ const hours = Array.from({ length: 24 }, (_, h) => ({ label: `${h % 12 || 12} ${
 const settings = definePluginSettings({
     warmth: { type: OptionType.SLIDER, description: "How warm", markers: [10, 20, 30, 45, 60], default: 25, stickToMarkers: false, onChange: () => apply() },
     dim: { type: OptionType.SLIDER, description: "How dim", markers: [0, 10, 20, 35, 50], default: 10, stickToMarkers: false, onChange: () => apply() },
+    tone: { type: OptionType.SELECT, description: "Color of the light", options: [{ label: "Amber", value: "255 140 40", default: true }, { label: "Candle", value: "255 105 20" }, { label: "Red", value: "255 40 20" }, { label: "Rose", value: "255 110 130" }, { label: "Sunset", value: "255 120 70" }, { label: "Only dimmer", value: "none" }], onChange: () => apply() },
+    fade: { type: OptionType.SLIDER, description: "Seconds it takes to come on", markers: [0, 2, 10, 60, 300], default: 2, stickToMarkers: false, onChange: () => apply() },
     from: { type: OptionType.SELECT, description: "Comes on at", options: hours.map(h => ({ ...h, default: h.value === 21 })), onChange: () => apply() },
     to: { type: OptionType.SELECT, description: "Goes off at", options: hours.map(h => ({ ...h, default: h.value === 7 })), onChange: () => apply() }
 });
@@ -32,8 +34,9 @@ function apply() {
     const plan = scheduled();
     if (plan !== lastScheduled) forced = undefined;
     lastScheduled = plan;
-    const { warmth, dim } = settings.store;
-    shade.style.background = `linear-gradient(rgb(255 140 40 / ${warmth / 2}%), rgb(255 140 40 / ${warmth / 2}%)), rgb(0 0 0 / ${dim}%)`;
+    const { warmth, dim, tone, fade } = settings.store, warm = tone === "none" ? "0 0 0 / 0%" : `${tone} / ${warmth / 2}%`;
+    shade.style.transitionDuration = `${fade}s`;
+    shade.style.background = `linear-gradient(rgb(${warm}), rgb(${warm})), rgb(0 0 0 / ${dim}%)`;
     shade.style.opacity = forced ?? plan ? "1" : "0";
 }
 

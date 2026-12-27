@@ -22,6 +22,7 @@ import { previewTrail, TRAILS } from "@plugins/cursorTrails";
 import { PingOptions } from "@plugins/loudPings";
 import { pair as gradientPair } from "@plugins/lunarLook";
 import { frameElement, FRAMES } from "@plugins/lunarThemes/frames";
+import { GROUPS, isLocked } from "@plugins/lunarThemes/groups";
 import { Stage } from "@plugins/lunarThemes/stage";
 import { byId } from "@plugins/lunarThemes/themes";
 import { withUndo } from "@plugins/lunarThemes/undo";
@@ -41,6 +42,8 @@ import { burstAt, copyLook, FILE, googleUrl, loadFile, PairPicker, roundness, Te
 import { iconStyle, PACKS as ICONS, PARTS } from "./parts";
 import { currentTheme } from "@plugins/lunarThemes";
 import { BUBBLE_KEYS, bubbleOf, BUBBLES, USUAL } from "./bubbles";
+import { MANAGE, PlaceBar } from "./manage";
+import { ENTER, HOVER, MOVES, PRESS, TARGETS } from "./motion";
 import { LivePreview } from "./preview";
 import { SECTIONS } from "./sections";
 import { SectionsPage } from "./sectionsPage";
@@ -116,6 +119,13 @@ function use(plugin: string, setting: string, value: string, off = "none") {
     else if (p && !on && p.started) stopPlugin(p);
 }
 
+const MoveArt = ({ values }: { values: Record<string, any>; }) => { const h = HOVER[values.hoverButtons]?.[2](values.force / 100) ?? ""; return <div className="fatal-move" style={Object.fromEntries(h.split("; ").filter(r => /^(translate|scale|rotate|--)/.test(r)).map(r => { const at = r.indexOf(":"); return [`--m-${r.slice(0, at).replace("--", "")}`, r.slice(at + 1).trim()]; })) as any}><span>{ENTER[values.enter][0]}</span></div>; };
+function EnterDemo({ way, time }: { way: string; time: number; }) {
+    const ref = useRef<HTMLDivElement>(null), [n, again] = useState(0);
+    useEffect(() => { const [, , from, ease] = ENTER[way] ?? ENTER[""]; if (from) ref.current?.animate([Object.fromEntries(from.split("; ").map(r => { const at = r.indexOf(":"); return [r.slice(0, at).replace(/-(\w)/g, (_, c) => c.toUpperCase()), r.slice(at + 1).trim()]; })), {}], { duration: time, easing: ease ?? "cubic-bezier(0.2, 0.9, 0.3, 1)" }); }, [way, time, n]);
+    return <div className="fatal-enter-demo"><div ref={ref}><b>Mark as read</b><span>Mute channel</span><span>Copy link</span></div><button className="lunar-button" onClick={() => again(n + 1)}>Play it</button></div>;
+}
+
 // ---------- The menu on the left ----------
 /** Icon, name, and what's inside. With more than one, they fold open one at a time */
 const MENU: [icon: string, name: string, pages: [id: string, name: string, about: string, icon: string][]][] = [
@@ -126,7 +136,8 @@ const MENU: [icon: string, name: string, pages: [id: string, name: string, about
     ["brush", "Part by part", [["Parts", "Part by part", "One piece of Discord at a time", "brush"]]],
     ["face", "Pictures and pointer", [["Profile pictures", "Profile pictures", "Their shape and frame", "face"], ["Pointers", "Pointer", "Shape, color and size", "pointer"], ["Pointer effects", "Trails and clicks", "What follows the pointer", "sparkle"]]],
     ["calm", "Movement and pings", [["Motion", "Movement", "Speed, and calm mode", "calm"], ["Pings", "Pings and unread", "How loud they look", "bell"]]],
-    ["sliders", "Hide, blur and more", [["Switches", "Hide, blur and extras", "Buttons you don't use, privacy and fun", "hidden"], ["Lists", "Names and lists", "Names, folders and the member list", "person"]]]
+    ["sliders", "Hide, blur and more", [["Switches", "Hide, blur and extras", "Buttons you don't use, privacy and fun", "hidden"], ["Lists", "Names and lists", "Names, folders and the member list", "person"]]],
+    ["undo", "Switching and undo", [["Places", "Looks for one server or chat", "A different look in every place you like", "home"], ["History", "Undo history", "Go back to any point", "undo"], ["By time", "Day, night and rotation", "Changes the look by itself", "moon"], ["Mix", "Mix and lock", "Something new, without losing what you like", "wand"], ["Setups", "Setups and saved pieces", "Look and plugins together, or only a part", "archive"]]]
 ];
 const homeOf = (section: string) => MENU.find(m => m[2].some(p => p[0] === section)) ?? MENU[0];
 /** What it's called, extra words to find it by, where it is, and the exact choice there */
@@ -140,6 +151,8 @@ const INDEX = (): Hit[] => [
     ...TRAILS.map((t): Hit => [t.label, "cursor trail pointer mouse", "Pointer effects", t.value]), ...words(CLICKS, "Pointer effects", "click effect"), ...words(FOLLOW, "Pointer effects", "follows the pointer cursor"),
     ...TYPING.map((t): Hit => [t.name, "typing animation letters", "Typing", t.value]), ...Object.entries(CARETS).map(([id, n]): Hit => [n, "text cursor caret blinking typing", "Typing", id]), ...FONTS.map(([n, kind]): Hit => [n, `font typeface ${kind}`, "Typography"]),
     ...Object.values(EXTRAS).flatMap(([t, list]) => list.map(([, n, about]): Hit => [n, `${t} ${about}`, "Switches"])),
+    ["A look for one server, channel or chat", "per server different theme dm place own look", "Places"], ["Undo history", "undo redo go back previous versions restore", "History"], ["Day and night looks", "schedule automatic time rotate rotation", "By time"], ["Mix me a look", "random randomizer surprise shuffle roulette", "Mix"], ["Lock pieces", "keep protect overwrite", "Mix"], ["Setups", "profiles gaming work plugins preset manager", "Setups"], ["Saved pieces", "components part fonts only", "Setups"],
+    ["How menus appear", "entrance animation popup transition", "Motion"], ["When you point at buttons", "hover animation effect", "Motion"], ["Pressing a button", "click press animation", "Motion"], ["When you right-click", "right click effect burst", "Pointer effects"],
     ["Clock in the title bar", "time", "Switches"], ["Calm mode", "stop animations motion", "Motion"], ["How fast menus open", "speed animation duration transition", "Motion"], ["New messages slide in", "animation entrance", "Motion"], ["Server icons lift", "animation hover", "Motion"], ["Light around what you point at", "hover edge", "Motion"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all pointer effects", "disable cursor", "Pointer effects"], ["Roundness", "corners radius", "Outlines"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
 ];
 
@@ -186,6 +199,7 @@ export function PersonalTab() {
                     <button className="lunar-studio-reset" onBlur={() => setSure(false)} onClick={() => { if (!sure) return setSure(true); setSure(false); withUndo("Everything in Personalize is back to normal", resetAll); }}><LunarIcon name={sure ? "warn" : "undo"} size={18} />{sure ? "Click again to reset" : "Reset all of this"}</button>
                 </nav>
                 <main>
+                    {group !== "Switching and undo" && <PlaceBar />}
                     {tabs.some(([id]) => PREVIEWED.includes(id)) && PREVIEWED.includes(shown) && <LivePreview />}
                     {tabs.length === 1 ? body(section, group) : tabs.map(([id, name, about, icon]) => (
                         <section key={id} className="lunar-acc" data-open={id === shown || undefined}>
@@ -208,8 +222,8 @@ const OF: Record<string, Record<string, string[]>> = {
     Outlines: { LunarPersonal: ["corners", "round"], LunarThemes: ["frame", "frameSpeed", "frameWidth", "lineAlpha", "clear"], LunarLook: ["edge", "messageEdge"] },
     Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha", "dim"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack"] }, Decorations: { SeasonalDecor: ["corner", "kind", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim", "drift"] },
     "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorSize"] },
-    "Pointer effects": { LunarPersonal: ["follow", "click", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
-    Motion: { LunarPersonal: ["calm", "pace"], LunarLook: ["entrance", "servers", "edgeSpeed"] }, Switches: { LunarPersonal: ["extras", "clock", "seconds", "quiet"] }
+    "Pointer effects": { LunarPersonal: ["follow", "click", "clickRight", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
+    Motion: { LunarPersonal: ["calm", "pace", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["entrance", "servers", "edgeSpeed"] }, Switches: { LunarPersonal: ["extras", "clock", "seconds", "quiet"] }
 };
 const usual = (o: any) => o.default ?? o.options?.find((x: any) => x.default)?.value;
 function resetPage(section: string) {
@@ -231,22 +245,24 @@ const Group = ({ title, about, big, children }: { title: string; about?: string;
 const Chips = ({ list, value, set }: { list: readonly (readonly [string, any])[]; value: any; set(v: any): void; }) => <div className="lunar-chips" style={{ margin: 0 }}>{list.map(([label, v]) => <button key={label} className="lunar-chip" aria-pressed={value === v} onClick={() => set(v)}>{label}</button>)}</div>;
 
 function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
-    const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [code, setCode] = useState(""), [open, setOpen] = useState("");
+    const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
     const slider = (store: any, key: string, title: string, min: number, max: number, step: number, show: (v: number) => string, usual = 1) => <Range key={key} title={title} value={store[key] ?? usual} min={min} max={max} step={step} show={show} set={v => { store[key] = v; }} />;
     const on = (plugin: string, setting: string, store: any, usual: string) => !isPluginEnabled(plugin) || store.enabled === false ? "none" : store[setting] ?? usual;
     const percent = (v: number) => `${Math.round(v * 100)}%`;
     const def = (plugin: string, setting: string) => ((plugins[plugin]?.settings?.def as any)?.[setting]?.options ?? []) as { label: string; value: string; }[];
 
+    const Manage = MANAGE[section];
+    if (Manage) return <Manage />;
     if (section === "Whole looks") return (
         <Group big title="Whole looks" about="Each one sets the theme, panels, layout, font, icons, picture shape and frame, pointer, outline, trail, typing effect and decorations together. You can undo it, and change any single part afterwards.">
-                <Chips list={["All", ...Object.keys(LOOK_KINDS)].map(k => [k, k] as const)} value={kind} set={setKind} />
+                <Chips list={["All", "Favorites", ...Object.keys(LOOK_KINDS)].map(k => [k, k] as const)} value={kind} set={setKind} />
                 <div className="lp-take" role="group" aria-label="What to take from a look"><span>Take</span>{Object.entries(PIECES).map(([id, [name]]) => <button key={id} className="lunar-chip" aria-pressed={keep.includes(id)} onClick={() => setKeep(keep.includes(id) ? keep.filter(k => k !== id) : [...keep, id])}>{keep.includes(id) && <LunarIcon name="check" size={14} />}{name}</button>)}</div>
             <div className="lp-looks">
-                {PRESETS.filter(([name]) => kind === "All" || LOOK_KINDS[kind]?.includes(name)).map(([name, hint, values]) => {
+                {PRESETS.filter(([name]) => kind === "All" || kind === "Favorites" && themes.lookStars?.includes(name) || LOOK_KINDS[kind]?.includes(name)).map(([name, hint, values]) => {
                     const v = values.LunarPersonal, theme = byId(values.LunarThemes.theme), [a, b] = theme.accent, pointer = pointerOf(v.cursor), art = frameImage(v.avatarFrame, a, b), shape = shapeOf(v.avatar, !!art);
                     return (
-                        <button key={name} aria-label={`Use the look ${name}`} disabled={!keep.length} onClick={() => withUndo(`Look changed to ${name}`, () => {
-                            for (const [plugin, set] of Object.entries(piecesOf(values, keep))) Object.assign(Settings.plugins[plugin], set);
+                        <div key={name} className="fatal-look"><button aria-label={`Use the look ${name}`} disabled={!keep.length} onClick={() => withUndo(`Look changed to ${name}`, () => {
+                            for (const [plugin, set] of Object.entries(piecesOf(values, keep))) Object.assign(Settings.plugins[plugin], Object.fromEntries(Object.entries(set).filter(([k]) => !isLocked(plugin, k))));
                             for (const plugin of ["CursorTrails", "TypingAnimations", "SeasonalDecor"]) { const p = plugins[plugin], want = Settings.plugins[plugin].enabled; if (want && !p.started) startPlugin(p); else if (!want && p.started) stopPlugin(p); }
                         })}>
                             <Stage theme={theme} mini layout={values.LunarThemes.layout} clear={themes.clear} picture={pictureUrl(theme.id, { ...themes, backdrop: "own" })} />
@@ -257,20 +273,23 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                             </div>
                             <b style={v.font ? { fontFamily: `"${v.headFont || v.font}"` } : undefined}>{name}</b><small>{hint}</small>
                         </button>
+                        <button className="fatal-star" aria-label={themes.lookStars?.includes(name) ? `Remove ${name} from favorites` : `Add ${name} to favorites`} aria-pressed={!!themes.lookStars?.includes(name)} onClick={() => { const now = themes.lookStars ?? []; themes.lookStars = now.includes(name) ? now.filter((n: string) => n !== name) : [...now, name]; }}><LunarIcon name="star" size={16} /></button>
+                        </div>
                     );
                 })}
             </div>
         </Group>
     );
-    if (section === "Share") return (
+    if (section === "Share") return (<>
         <Group big title="Share your look" about="Copies your theme, colors, font, packs and pointer as a code. Your own pictures and font files stay with you.">
             <div className="lunar-wall-link">
                 <input className="lunar-input" aria-label="Look code" placeholder="Paste a friend's code" value={code} onChange={e => setCode(e.currentTarget.value)} />
-                <button className="lunar-button" disabled={!code.trim()} onClick={() => { if (useLook(code)) setCode(""); }}>Use it</button>
-                <button className="lunar-button lunar-button-main" onClick={copyLook}>Copy mine</button>
+                <button className="lunar-button" disabled={!code.trim() || !share.length} onClick={() => { if (useLook(code, share)) setCode(""); }}>Use it</button>
+                <button className="lunar-button lunar-button-main" disabled={!share.length} onClick={() => copyLook(share)}>Copy mine</button>
             </div>
+            <div className="lp-take" role="group" aria-label="What to copy or use"><span>Only</span>{Object.entries(GROUPS).map(([id, [name]]) => <button key={id} className="lunar-chip" aria-pressed={share.includes(id)} onClick={() => setShare(share.includes(id) ? share.filter(k => k !== id) : [...share, id])}>{share.includes(id) && <LunarIcon name="check" size={14} />}{name}</button>)}</div>
         </Group>
-    );
+    </>);
     if (section === "Color palettes") return (
         <>
             <Group big title="Color palettes" about="Two to six colors, used for buttons, outlines, icons, trails and frames. More than two show in the outlines.">
@@ -396,6 +415,18 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 <FormSwitch title="Calm mode" description="Nothing of Fatal's moves. Also the lightest way to run it" value={!!s.calm} hideBorder onChange={v => { s.calm = v; }} />
                 <div><b className="lunar-label">How fast menus open</b><Chips list={[["At once", 0], ["Quick", 60], ["Normal", 100], ["Slow", 200]]} value={s.pace ?? 100} set={v => { s.pace = v; }} /></div>
             </Group>
+            <Group title="Sets" about="Movement that goes together. Change any part of it below.">
+                <Tiles label="Sets" size="small" value={Object.keys(MOVES).find(n => Object.entries(MOVES[n][1]).every(([k, v]) => (s[k] ?? "") === v)) ?? ""} find={find} set={n => withUndo(`Movement set to ${n}`, () => { for (const [k, v] of Object.entries(MOVES[n][1])) s[k] = v; })} list={Object.entries(MOVES).map(([id, [about]]): Tile => ({ id, name: id, about, preview: <MoveArt values={MOVES[id][1]} /> }))} />
+            </Group>
+            <Group title="How menus and windows appear" about="Right-click menus, tooltips, dropdowns and small windows.">
+                <Chips list={Object.entries(ENTER).map(([k, v]) => [v[0], k] as const)} value={s.enter ?? ""} set={v => { s.enter = v; }} />
+                {!!s.enter && <>{slider(s, "enterTime", "How long it takes", 60, 900, 20, v => `${v} ms`, 180)}{slider(s, "enterDelay", "Wait before that", 0, 400, 20, v => v ? `${v} ms` : "None", 0)}<div><b className="lunar-label">Try it</b><EnterDemo way={s.enter} time={s.enterTime ?? 180} /></div></>}
+            </Group>
+            <Group title="When you point at things" about="Each kind has its own. For a single part of Discord, see Part by part.">
+                {Object.entries(TARGETS).map(([key, [name, about]]) => <label key={key} className="lunar-field"><span>{name}<small>{about}</small></span><Picker label={name} options={Object.entries(HOVER).map(([k, v]) => ({ label: v[0], value: k, hint: v[1] }))} value={s[key] ?? ""} set={v => { s[key] = v; }} /></label>)}
+                <label className="lunar-field"><span>Pressing a button<small>While you hold it down</small></span><Picker label="Pressing a button" options={Object.entries(PRESS).map(([k, v]) => ({ label: v[0], value: k }))} value={s.pressed ?? ""} set={v => { s.pressed = v; }} /></label>
+                {slider(s, "force", "How strong", 20, 250, 10, v => `${v}%`, 100)}
+            </Group>
             <Group title="In the chat and lists">
                 {([["entrance", "New messages slide in"], ["servers", "Server icons lift when you point at them"]] as const).map(([key, title]) => <FormSwitch key={key} title={title} value={gradient[key] ?? true} hideBorder onChange={v => { gradient[key] = v; }} />)}
                 {slider(gradient, "edgeSpeed", "Light around what you point at, seconds for one lap", 1, 8, 0.5, v => `${v} s`, 3)}
@@ -501,6 +532,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                     </>}
                 </Group>
                 <Group title="Following the pointer"><Tiles label="Follower" value={s.follow ?? "none"} find={find} set={v => { s.follow = v; }} list={Object.entries(FOLLOW).map(([id, [name, about]]) => ({ id, name, about, preview: id === "none" ? null : <div className="lp-follow" aria-hidden="true"><span>Link</span><div className="lunar-follow" data-kind={id}><i /></div><div className="lunar-follow" data-kind={id} data-over=""><i /></div></div> }))} /></Group>
+                <Group title="When you right-click"><Chips list={[["Nothing", "none"], ...Object.entries(CLICKS).map(([id, [name]]) => [name, id] as const)]} value={s.clickRight ?? "none"} set={v => { s.clickRight = v; }} /></Group>
                 <Group title="When you click"><Tiles label="Click effect" size="small" value={CLICKS[s.click] ? s.click : "none"} find={find} set={v => { s.click = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
             </>
         );

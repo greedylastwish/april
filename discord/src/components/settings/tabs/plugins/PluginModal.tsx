@@ -21,7 +21,7 @@ import { ABOUT, AREA_ICON, HINTS, PLACES, UPDATED } from "./about";
 import { OptionComponentMap } from "./components";
 import { PluginSwitch } from "./PluginCard";
 import { titleOf } from "./names";
-import { canShare, changedOf, codeOf, counts, isChanged, pinnable, pins, putBack, togglePin, useCode, visible } from "./values";
+import { canShare, changedOf, codeOf, counts, isChanged, pinnable, pins, putBack, setVersions, togglePin, useCode, versions, visible } from "./values";
 
 import { readableName } from ".";
 
@@ -39,7 +39,7 @@ const PARTS = ["How it works", "Look", "Advanced"];
 export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState, find }: PluginModalProps) {
     const { name, settings } = plugin, about = ABOUT[name];
     const all = useSettings([`plugins.${name}.*`, "plugins.QuickSettings.*"]).plugins, mine = all[name];
-    const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState("");
+    const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState(""), [version, setVersion] = useState("");
     const body = useRef<HTMLDivElement>(null);
     const options = visible(name), changed = changedOf(name), kept = pins();
 
@@ -118,6 +118,13 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                             ? <details key={part} className="fp-part"><summary><h4>{part}</h4><LunarIcon name="chevron" size={18} /></summary>{list.map(row)}</details>
                             : <section key={part} className="fp-part">{parts.length > 1 && <h4>{part}</h4>}{list.map(row)}</section>)}
                         {!!waiting && <small className="fp-more">{waiting === 1 ? "One more shows up" : `${waiting} more show up`} when what they belong to is on.</small>}
+                        {canShare(name) && (
+                            <details className="fp-part"><summary><h4>Saved versions{versions(name).length ? ` ${versions(name).length}` : ""}</h4><LunarIcon name="chevron" size={18} /></summary>
+                                <p className="lunar-quiet">Keep more than one way this plugin is set up, and switch between them.</p>
+                                <div className="lunar-chips">{versions(name).map((v, i) => <span key={v.name + i} className="fp-version"><button className="lunar-chip" onClick={() => { const n = useCode(name, v.code); showToast({ text: typeof n === "number" ? n ? `${v.name} is on` : "It's set up like that already" : n, variant: "success" }); }}>{v.name}</button><button className="lunar-x" aria-label={`Delete ${v.name}`} onClick={() => setVersions(name, versions(name).filter((_, k) => k !== i))}><LunarIcon name="close" size={14} /></button></span>)}</div>
+                                <div className="fp-paste"><input className="lunar-input" aria-label="Name of this version" placeholder="Name it" maxLength={24} value={version} onChange={e => setVersion(e.currentTarget.value)} /><button className="lunar-button" disabled={!version.trim()} onClick={() => { setVersions(name, [...versions(name).filter(v => v.name !== version.trim()), { name: version.trim(), code: codeOf(name) }]); setVersion(""); }}>Save</button></div>
+                            </details>
+                        )}
                         {!!options.length && (
                             <div className="fp-foot">
                                 {!!changed.length && <button className="lunar-button" onClick={() => { putBack(name); if (changed.some(k => (settings!.def[k] as any).restartNeeded)) onRestartNeeded("settings"); }}>Put all {changed.length} back to normal</button>}

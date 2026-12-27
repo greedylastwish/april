@@ -17,6 +17,7 @@ export const ABOUT: Record<string, About> = {
     MessageArchive: a("archive", "Messages", "Keeps deleted and edited messages for good, on this PC only.", "Deleted messages stay in their chat after a restart|Saves their pictures|A timeline you can search|Nothing is ever uploaded", "In chats, and on the Archive page", "MessageLogger"),
     MessageLogger: a("note", "Messages", "Leaves deleted messages in the chat and shows what an edited one said before.", "Five looks for deleted messages|Earlier versions of edited messages|Can skip bots, yourself, people, channels or servers", "In chats", "MessageArchive"),
     Bookmarks: a("bookmark", "Messages", "Keeps messages you want to find again.", "Right-click a message to bookmark it|Search through them|Jump back to the message", "Message menu, and Bookmarks under Tools", "Reminders"),
+    Labels: a("ticket", "Messages", "Your own labels for messages and people, and words that light up.", "Right-click a message or a person and pick a label|Make your own, each with a color|Messages with your words stand out|Only you see any of it", "Message and person menus, and Labels under Tools", "Bookmarks,KeywordAlerts"),
     Reminders: a("alarm", "Messages", "Reminds you about a message, or anything you write down.", "Right-click a message and pick a time|Write your own|Missed ones show when Discord next opens", "Message menu, and Reminders under Tools", "Bookmarks"),
     MessageClickActions: a("pointer", "Messages", "Edit, reply or delete with a click.", "Double-click your message to edit it|Double-click someone else's to reply|Hold Backspace and click to delete", "In chats", "QuickReply"),
     MessageLinkEmbeds: a("link", "Messages", "Shows the message behind a message link, without leaving the chat.", "Pictures and embeds included|Can leave out servers, channels or people|Two styles of card", "Under message links in chats"),
@@ -114,15 +115,14 @@ for (const k in ABOUT) ABOUT[k].does = ABOUT[k].does.filter(Boolean);
 
 /** Better in this version, and how */
 export const UPDATED: Record<string, string[]> = {
-    MessageArchive: ["Messages are grouped by day and by chat", "Long ones open with a click", "Edits show before and after"],
-    WhoReacted: ["Right-click a message to see everyone in one grid"],
-    QuickJump: ["Search every chat", "The last chats you opened"],
-    ServerInfo: ["Sorted into parts, with icons", "Kinds of channels, emoji, stickers and server features"],
-    MemberCount: ["Short numbers, and three looks"],
-    PermissionsViewer: ["Shows what isn't set as well", "Search and filters"],
-    TypingIndicator: ["Three kinds of dots, or a number", "Choose the side"],
-    CallTimer: ["Beside the channel's name, and without seconds"],
-    QuickSettings: ["Search, groups, and pins for any plugin's settings"]
+    Bookmarks: ["Colors, notes and sorting"],
+    QuickNotes: ["Notes for servers and people", "Add a message to a note", "Search all your notes"],
+    UnreadList: ["Only pings, DMs or servers", "Sort by newest or by server", "The last message, when Discord has it"],
+    NightLight: ["Six colors of light", "Slow fade"],
+    KeywordAlerts: ["Skip people and places", "Color, and notices that stay"],
+    HideChannels: ["Hide a whole category", "Fade instead of hide"],
+    CustomShortcuts: ["Only while typing, in calls, in DMs or in servers"],
+    YourStats: ["7 to 90 days, by day of the week, and your biggest day"]
 };
 
 /** Which part of a plugin's page a setting goes in. What isn't here is under How it works */
@@ -130,7 +130,7 @@ export const PLACES: Record<string, string> = {
     "BetterFolders.sidebarAnim": "Look", "BetterFolders.keepIcons": "Look", "BetterFolders.showFolderIcon": "Look", "CallTimer.format": "Look", "CallTimer.place": "Look", "CallTimer.look": "Look", "CallTimer.seconds": "Look",
     "CharacterCounter.colorEffects": "Look", "ImageZoom.square": "Look", "ImageZoom.size": "Look", "ImageZoom.nearestNeighbour": "Advanced", "ImageZoom.saveZoomValues": "Advanced", "LunarPet.kind": "Look", "LunarPet.hat": "Look", "LunarPet.size": "Look",
     "MemberCount.numbers": "Look", "MemberCount.look": "Look", "MessageArchive.maxImageMb": "Advanced", "MessageArchive.totalImageMb": "Advanced", "MessageLinkEmbeds.messageBackgroundColor": "Look", "MessageLinkEmbeds.automodEmbeds": "Look", "MessageLinkEmbeds.clearMessageCache": "Advanced",
-    "MessageLogger.deletedLook": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced",
+    "MessageLogger.deletedLook": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced", "NightLight.tone": "Look", "NightLight.fade": "Look", "KeywordAlerts.color": "Look", "KeywordAlerts.skipPeople": "Advanced", "KeywordAlerts.skipPlaces": "Advanced", "Labels.look": "Look",
     "MentionAvatars.showAtSymbol": "Look", "PlatformIndicators.colorMobileIndicator": "Look", "RoleColorEverywhere.colorChatMessages": "Look", "RoleColorEverywhere.messageSaturation": "Look", "ShowConnections.iconSize": "Look", "ShowConnections.iconSpacing": "Look",
     "ShowTimeoutDuration.displayStyle": "Look", "SilentTyping.showTypingIn": "Advanced", "TypingIndicator.indicatorMode": "Look", "TypingIndicator.dots": "Look", "TypingIndicator.side": "Look", "TypingTweaks.showAvatars": "Look", "TypingTweaks.showRoleColors": "Look",
     "UserMessagesPronouns.pronounsFormat": "Look", "ViewRaw.sortKeys": "Advanced", "WhoReacted.reactionLimit": "Advanced", "WhoReacted.reactorLimit": "Advanced", "VoiceMessages.noiseSuppression": "Advanced", "VoiceMessages.echoCancellation": "Advanced"
@@ -153,7 +153,7 @@ export const HINTS: Record<string, string> = {
 
 /** Things that go well together, switched on in one press */
 export const COLLECTIONS: [name: string, icon: string, about: string, plugins: string[]][] = [
-    ["Never miss a thing", "bell", "Unread chats, alerts for your words and reminders", ["UnreadList", "KeywordAlerts", "Reminders", "ReadAllNotificationsButton", "Bookmarks"]],
+    ["Never miss a thing", "bell", "Unread chats, alerts for your words and reminders", ["UnreadList", "KeywordAlerts", "Reminders", "ReadAllNotificationsButton", "Bookmarks", "Labels"]],
     ["Peace and quiet", "calm", "Fewer sounds, less on screen", ["OnePingPerDM", "NoReplyMention", "NotificationVolume", "FocusMode", "NightLight"]],
     ["Always in a call", "headphones", "Timer, louder voices and who's where", ["CallTimer", "VolumeBooster", "UserVoiceShow", "DisableCallIdle"]],
     ["Running a server", "shield", "Permissions, numbers and timeouts", ["PermissionsViewer", "ServerInfo", "MemberCount", "ShowTimeoutDuration", "BetterRoleContext", "ExpressionManager"]],

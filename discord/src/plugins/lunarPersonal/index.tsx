@@ -6,7 +6,7 @@
 import "./style.css";
 
 import * as DataStore from "@api/DataStore";
-import { definePluginSettings } from "@api/Settings";
+import { definePluginSettings, Settings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
 import { currentTheme } from "@plugins/lunarThemes";
 import { withUndo } from "@plugins/lunarThemes/undo";
@@ -15,6 +15,7 @@ import { onStage } from "@utils/lunarStage";
 import { ColorField, GradientEditor } from "@components/lunar/colors";
 import { wrapTab } from "@components/settings/tabs/BaseTab";
 import SettingsPlugin from "@plugins/_core/settings";
+import { only } from "@plugins/lunarThemes/groups";
 import { lookCode, lookNow, readLook, wear } from "@plugins/lunarThemes/own";
 import { addPanel, removePanel } from "@utils/lunarDock";
 import { motifUrl } from "@utils/lunarMotifs";
@@ -28,11 +29,13 @@ import { showToast, useState } from "@webpack/common";
 
 import { bubbleCss } from "./bubbles";
 import { clean } from "./clean";
+import { motionCss } from "./motion";
 import { fontsIn, sectionsCss, Styles } from "./sections";
 import { previewVars } from "./preview";
 import { iconsCss, partsCss } from "./parts";
 import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
+import { historyKeys } from "./manage";
 import { PersonalTab } from "./studio";
 
 const change = () => apply();
@@ -79,6 +82,17 @@ const settings = definePluginSettings({
     cursorEdge: text("Color of the pointer's outline. Empty is nearly black", ""),
     cursorSize: number("Size of the pointer in pixels", 32),
     follow: text("What follows the pointer", "none"),
+    clickRight: text("What bursts out on a right-click. Empty is the same as nothing", "none"),
+    // ---------- How things come in, and what they do when you point at them ----------
+    enter: text("How menus and windows appear. Empty leaves it to Discord", ""),
+    enterTime: number("How long that takes, in milliseconds", 180),
+    enterDelay: number("How long it waits first, in milliseconds", 0),
+    hoverButtons: text("Buttons when you point at them", ""),
+    hoverRows: text("Channels, chats and members when you point at them", ""),
+    hoverServers: text("Server icons when you point at them", ""),
+    hoverMessages: text("Messages when you point at them", ""),
+    pressed: text("Buttons while you press them", ""),
+    force: number("How strong all of that is, in percent", 100),
     noCursor: toggle("Switch off every pointer effect at once")
 });
 
@@ -108,6 +122,23 @@ function setLink(url?: string) {
 }
 
 /** Your own font file is kept in Discord's local storage on this PC */
+/** A small picture of yours that repeats over parts and the background, kept on this PC */
+const TEXTURE = "FatalTexture";
+let textureUrl = "";
+export async function loadTexture() {
+    const file = await DataStore.get<Blob>(TEXTURE).catch(() => undefined);
+    if (textureUrl) URL.revokeObjectURL(textureUrl);
+    textureUrl = file ? URL.createObjectURL(file) : "";
+    setVar("--lunar-own-texture", textureUrl ? `url("${textureUrl}")` : null);
+    return !!file;
+}
+export async function keepTexture(file: Blob) {
+    const pic = await createImageBitmap(file), by = Math.min(1, 512 / Math.max(pic.width, pic.height)), canvas = new OffscreenCanvas(Math.max(1, Math.round(pic.width * by)), Math.max(1, Math.round(pic.height * by)));
+    canvas.getContext("2d")!.drawImage(pic, 0, 0, canvas.width, canvas.height);
+    pic.close();
+    await DataStore.set(TEXTURE, await canvas.convertToBlob({ type: "image/webp", quality: 0.9 }));
+    await loadTexture();
+}
 async function loadFile() {
     const file = await DataStore.get<Blob>(FILE);
     if (!file) return;
@@ -161,7 +192,7 @@ function apply() {
         }
         if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
-        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack), ...sectionsCss(s.sections, accents()));
+        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack), ...sectionsCss(s.sections, accents()), ...motionCss(s));
         if (s.quiet) css.push('[class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.25; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; }');
     }
     setCss(style, css.join("\n"));
@@ -229,19 +260,19 @@ export function burstAt(x: number, y: number, kind: string, into: HTMLElement = 
 function burst(e: PointerEvent) {
     if (!running) return;
     const s = settings.store;
-    if (e.button !== 0 || s.calm || s.noCursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    burstAt(e.clientX, e.clientY, s.click);
+    if (e.button !== 0 && e.button !== 2 || s.calm || s.noCursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    burstAt(e.clientX, e.clientY, e.button === 2 ? s.clickRight : s.click);
 }
 const away = () => document.body.classList.add("lunar-away");
 const back = () => document.body.classList.remove("lunar-away");
 
 // ---------- Sharing a look ----------
-function copyLook() {
-    copyToClipboard(lookCode(lookNow()));
+function copyLook(groups?: string[]) {
+    copyToClipboard(lookCode(groups ? only(lookNow(), groups) : lookNow()));
     showToast({ text: "Copied. Send it to a friend who uses Fatal", variant: "success" });
 }
-function useLook(code: string) {
-    const look = readLook(code);
+function useLook(code: string, groups?: string[]) {
+    const all = readLook(code), look = all && groups ? only(all, groups) : all;
     if (!look) {
         showToast({ text: "That isn't a Fatal look. Copy the whole code and try again", variant: "critical" });
         return false;
@@ -312,9 +343,11 @@ export default definePlugin({
         }
         if (settings.store.iconPack === "emoji") settings.store.iconPack = "solid";
         apply();
+        if (Object.values(settings.store.sections ?? {}).some(s => s?.texture === "own") || (Settings.plugins.LunarThemes as any).overlay === "own") loadTexture();
         if (settings.store.fontFrom === "file") loadFile().catch(() => { });
         document.addEventListener("pointerdown", burst, { passive: true });
         window.addEventListener("lunar-colors", apply);
+        document.addEventListener("keydown", historyKeys, true);
         window.addEventListener("blur", away);
         window.addEventListener("focus", back);
         SettingsPlugin.customEntries.unshift(entry);
@@ -327,6 +360,7 @@ export default definePlugin({
         apply();
         document.removeEventListener("pointerdown", burst);
         window.removeEventListener("lunar-colors", apply);
+        document.removeEventListener("keydown", historyKeys, true);
         window.removeEventListener("blur", away);
         window.removeEventListener("focus", back);
         back();

@@ -8,12 +8,13 @@ import { LunarIcon } from "@components/lunar/icons";
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import * as DataStore from "@api/DataStore";
 import { copyToClipboard } from "@utils/clipboard";
+import { COLORS } from "@plugins/labels";
 import { addPanel, removePanel } from "@utils/lunarDock";
 import definePlugin from "@utils/types";
 import { saveFile } from "@utils/web";
 import { ChannelStore, GuildStore, Menu, NavigationRouter, showToast, useReducer, useState } from "@webpack/common";
 
-interface Bookmark { id: string; link: string; text: string; who: string; where: string; at: number; folder?: string; }
+interface Bookmark { id: string; link: string; text: string; who: string; where: string; at: number; folder?: string; color?: string; note?: string; }
 
 const KEY = "LunarBookmarks", MOST = 1000;
 let list: Bookmark[] = [];
@@ -46,26 +47,31 @@ function Panel() {
     const [query, setQuery] = useState("");
     const [gone, setGone] = useState<Bookmark[]>();
     const [folder, setFolder] = useState("");
-    const [moving, setMoving] = useState("");
+    const [moving, setMoving] = useState(""), [sort, setSort] = useState("new"), [hue, setHue] = useState("");
     const folders = [...new Set(list.map(b => b.folder).filter(Boolean) as string[])].sort();
     const q = query.trim();
-    const found = list.filter(b => (!folder || b.folder === folder) && (!q || finds(`${b.text} ${b.who} ${b.where}`, q)));
+    const found = list.filter(b => (!folder || b.folder === folder) && (!hue || b.color === hue) && (!q || finds(`${b.text} ${b.who} ${b.where} ${b.note ?? ""}`, q)));
+    if (sort !== "new") found.sort((a, b) => sort === "old" ? a.at - b.at : sort === "who" ? a.who.localeCompare(b.who) || b.at - a.at : a.where.localeCompare(b.where) || b.at - a.at);
+    const hues = [...new Set(list.map(b => b.color).filter(Boolean) as string[])];
     if (!list.length && !gone) return <p className="lunar-empty">No bookmarks yet. Right-click a message and choose Bookmark message.</p>;
     return (
         <div className="lunar-stack">
             <input className="lunar-input" type="search" aria-label="Search bookmarks" placeholder={`Search ${list.length} ${list.length === 1 ? "bookmark" : "bookmarks"}`} value={query} onChange={e => setQuery(e.currentTarget.value)} />
             {!!folders.length && <div className="lunar-chips" style={{ margin: 0 }}>{["", ...folders].map(f => <button key={f} className="lunar-chip" aria-pressed={folder === f} onClick={() => setFolder(f)}>{f || "All"}</button>)}</div>}
+            {list.length > 2 && <div className="lunar-chips" style={{ margin: 0 }}>{[["new", "Newest"], ["old", "Oldest"], ["who", "By person"], ["where", "By place"]].map(([v, l]) => <button key={v} className="lunar-chip" aria-pressed={sort === v} onClick={() => setSort(v)}>{l}</button>)}{hues.map(c => <button key={c} className="lunar-chip" aria-label="Only this color" aria-pressed={hue === c} onClick={() => setHue(hue === c ? "" : c)}><i style={{ display: "inline-block", width: 12, height: 12, borderRadius: "50%", background: c, verticalAlign: -1 }} /></button>)}</div>}
             {gone && <button className="lunar-chip" onClick={() => { list = gone; save(); setGone(undefined); }}>Bring back the one you removed</button>}
             {!found.length && <p className="lunar-empty">Nothing matches.</p>}
             {found.slice(0, 60).map(b => (
-                <div key={b.id} className="lunar-item">
-                    <button title={b.text} onClick={() => NavigationRouter.transitionTo(b.link)}><b>{b.text}</b><small>{b.folder ? `${b.folder} · ` : ""}{b.who} · {b.where} · {new Date(b.at).toLocaleDateString()}</small></button>
+                <div key={b.id} className="lunar-item" style={b.color ? { boxShadow: `inset 3px 0 0 ${b.color}` } : undefined}>
+                    <button title={b.text} onClick={() => NavigationRouter.transitionTo(b.link)}><b>{b.text}</b>{b.note && <small>{b.note}</small>}<small>{b.folder ? `${b.folder} · ` : ""}{b.who} · {b.where} · {new Date(b.at).toLocaleDateString()}</small></button>
                     <span>
-                        <button className="lunar-x" aria-label="Move to a folder" title="Move to a folder" aria-expanded={moving === b.id} onClick={() => setMoving(moving === b.id ? "" : b.id)}><LunarIcon name="folder" size={16} /></button>
+                        <button className="lunar-x" aria-label="Folder, note and color" title="Folder, note and color" aria-expanded={moving === b.id} onClick={() => setMoving(moving === b.id ? "" : b.id)}><LunarIcon name="folder" size={16} /></button>
                         <button className="lunar-x" aria-label="Copy the link" title="Copy the link" onClick={() => { copyToClipboard(`https://discord.com${b.link}`); showToast({ text: "Link copied", variant: "success" }); }}><LunarIcon name="copy" size={16} /></button>
                         <button className="lunar-x" aria-label="Remove" title="Remove" onClick={() => { setGone(list); list = list.filter(x => x !== b); save(); refresh(); }}><LunarIcon name="close" size={16} /></button>
                     </span>
                     {moving === b.id && <input className="lunar-input" style={{ gridColumn: "1 / -1" }} autoFocus list="lunar-folders" aria-label="Folder name" placeholder="Folder name, or empty for none" defaultValue={b.folder ?? ""} maxLength={30} onKeyDown={e => { if (e.key !== "Enter") return; b.folder = e.currentTarget.value.trim() || undefined; save(); setMoving(""); }} />}
+                    {moving === b.id && <input className="lunar-input" style={{ gridColumn: "1 / -1" }} aria-label="Note" placeholder="A note for yourself" defaultValue={b.note ?? ""} maxLength={200} onBlur={e => { b.note = e.currentTarget.value.trim() || undefined; save(); }} />}
+                    {moving === b.id && <div className="fatal-swatches" style={{ gridColumn: "1 / -1" }} role="group" aria-label="Color">{COLORS.map(c => <button key={c} aria-label={c} aria-pressed={b.color === c} style={{ background: c, color: c }} onClick={() => { b.color = b.color === c ? undefined : c; save(); refresh(); }} />)}</div>}
                 </div>
             ))}
             <datalist id="lunar-folders">{folders.map(f => <option key={f} value={f} />)}</datalist>

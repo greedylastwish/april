@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { MOTIFS } from "@utils/lunarMotifs";
+
 /**
  * Corner ornaments. Each is one drawing for a top left corner on a 120 grid; the other three are the same one turned over.
  * They sit behind the text of the chat panel, so they never cover a word
@@ -15,7 +17,19 @@ const spark = (x: number, y: number, k: number) => `<path transform='translate($
 const leaf = (x: number, y: number, r: number, k = 1) => `<path transform='translate(${x} ${y}) rotate(${r}) scale(${k})' d='M0 0C5-6 6-13 0-20-6-13-5-6 0 0Z'/>`;
 const rose = (x: number, y: number, k: number) => `<g transform='translate(${x} ${y}) scale(${k})'>${L("M0 0c-3-3 1-7 4-4s0 9-5 8-7-8-2-12 13-3 14 4-5 13-12 12-13-8-10-15", 1.7)}</g>`;
 
+/** One of Fatal's shapes, placed and turned */
+const M = (name: string, x: number, y: number, k: number, r = 0, o = 1) => `<path transform='translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-12 -12)' d='${MOTIFS[name]}' fill='#000' fill-rule='evenodd'${o < 1 ? ` opacity='${o}'` : ""}/>`;
+const link = (x: number, y: number, r: number, side: boolean, o = 1) => `<g transform='translate(${x} ${y}) rotate(${r})' opacity='${o}'>${side ? L("M-8 0H8", 3) : `<rect x='-8' y='-4.500' width='16' height='9' rx='4.500' fill='none' stroke='#000' stroke-width='2.2'/>`}</g>`.replaceAll(".500", ".5");
+const chain = (n: number, at: (t: number) => [number, number, number]) => Array.from({ length: n }, (_, i) => { const [x, y, r] = at(i / (n - 1)); return link(+x.toFixed(1), +y.toFixed(1), Math.round(r), i % 2 === 1); }).join("");
+
 export const PACKS: Record<string, [name: string, about: string, art: string]> = {
+    chains: ["Chains", "Two hung across the corner, one with a cross", chain(11, t => [6 + 108 * t, 8 + 60 * t * (1 - t), Math.atan2(60 * (1 - 2 * t), 108) * 180 / Math.PI]) + chain(9, t => [8 + 26 * t * (1 - t), 14 + 88 * t, 90 - 14 * (1 - 2 * t)]) + F("M6 106h5v7h7v5h-7v12H6V118H-1v-5H6Z") + O(8, 8, 5, 2)],
+    roses: ["Roses", "Three full ones, buds and leaves", L("M6 114C8 88 16 74 26 58M114 6C88 8 74 16 58 26", 1.8) + leaf(14, 86, 62, 1.1) + leaf(18, 78, -40, 0.9) + leaf(88, 14, 30, 1.1) + leaf(78, 18, 134, 0.9) + leaf(46, 46, 135, 1.3) + leaf(10, 52, -74, 1) + leaf(52, 10, -14, 1) + rose(28, 28, 2.1) + rose(60, 22, 1.2) + rose(22, 60, 1.2) + rose(8, 106, 0.6) + rose(104, 10, 0.6)],
+    bats: ["Bats", "A small flock leaving the corner", M("moon", 24, 24, 1.7) + M("bat", 56, 26, 1.5, -12) + M("bat", 28, 62, 1.2, 14) + M("bat", 88, 16, 0.95, 8, 0.85) + M("bat", 62, 56, 0.85, -20, 0.8) + M("bat", 14, 94, 0.7, -8, 0.7) + M("bat", 110, 36, 0.55, 12, 0.6)],
+    butterflies: ["Butterflies", "Five, getting smaller", M("butterfly", 26, 26, 2, 135) + M("butterfly", 66, 22, 1.25, 104, 0.9) + M("butterfly", 20, 66, 1.15, 168, 0.9) + M("butterfly", 100, 14, 0.75, 80, 0.75) + M("butterfly", 54, 56, 0.7, 140, 0.7) + `<path d='M40 40Q70 48 96 24M34 44Q36 74 18 92' fill='none' stroke='#000' stroke-width='1' stroke-dasharray='1 5' stroke-linecap='round'/>`],
+    crystals: ["Crystals", "Shards growing out of the corner", [[45, 74, 11], [22, 60, 9], [68, 62, 9], [5, 46, 7], [85, 44, 7], [34, 44, 6], [57, 46, 6]].map(([r, h, w]) => `<g transform='rotate(${r})'><path d='M4-${w}H${h - 12}L${h} 0 ${h - 12} ${w}H4Z' fill='#000' opacity='.32'/><path d='M4-${w}H${h - 12}L${h} 0 ${h - 12} ${w}H4ZM4-${(w * 0.25).toFixed(1)}H${h - 12}L${h} 0M${h - 12}-${w}V${w}' fill='none' stroke='#000' stroke-width='1.3' stroke-linejoin='round'/></g>`).join("") + spark(84, 74, 0.6) + spark(104, 34, 0.4) + spark(36, 98, 0.45)],
+    webs: ["Cobweb", "Threads across the corner and one spider", L("M0 0L118 14M0 0L104 46M0 0L78 78M0 0L46 104M0 0L14 118", 1.1) + [26, 46, 68, 92].map((r, i) => L([7, 24, 45, 66, 83].map((a, k) => { const at = (v: number, m = r) => `${(m * Math.cos(v * Math.PI / 180)).toFixed(1)} ${(m * Math.sin(v * Math.PI / 180)).toFixed(1)}`; return k ? `Q${at((a + [7, 24, 45, 66, 83][k - 1]) / 2, r * 0.84)} ${at(a)}` : `M${at(a)}`; }).join(""), 1 - i * 0.08)).join("") + L("M96 40V74", 0.9) + O(96, 79, 4.6) + O(96, 86, 3) + L("M92 78Q85 74 84 66M92 80Q84 80 80 84M100 78Q107 74 108 66M100 80Q108 80 112 84", 1)],
+    moons: ["Moon phases", "From new to full, along both edges", [0, 1, 2, 3].flatMap(i => [[24 + i * 26, 14, i], ...i ? [[14, 24 + i * 26, i]] : []]).map(([x, y, i]) => `<g transform='translate(${x} ${y})'><circle r='9' fill='none' stroke='#000' stroke-width='1.2'/><path d='M0-9A9 9 0 0 1 0 9A${[9, 4, 4, 9][i]} 9 0 0 ${i < 2 ? 0 : 1} 0-9Z' fill='#000'/></g>`).join("") + spark(46, 46, 0.8) + spark(76, 40, 0.4) + spark(40, 76, 0.4) + `<path d='M34 34A60 60 0 0 1 84 32M34 34A60 60 0 0 0 32 84' fill='none' stroke='#000' stroke-width='.9' stroke-dasharray='1 6' stroke-linecap='round'/>`],
     gothic: ["Gothic tracery", "Pointed arches hanging from a double rule, with a quatrefoil in the corner", (() => {
         const row = L("M46 6H116M46 10H116", 1.1) + [0, 1, 2].map(i => `<g transform='translate(${48 + i * 22} 10)' opacity='${1 - i * 0.22}'>${L("M0 0V7C0 16 5 22 10 28 15 22 20 16 20 7V0", 1.5)}${L("M4 0V7C4 12 7 16 10 20 13 16 16 12 16 7V0", 0.9)}</g>`).join("") + F("M112 5h5l-2.500 9Z".replace(".500", ".5"));
         return row + `<g transform='matrix(0 1 1 0 0 0)'>${row}</g>` + O(25, 25, 20, 1.6) + O(25, 25, 16.5, 0.8) + turn(4, 25, 25, O(25, 17.5, 6, 1.4)) + F("M25 21 29 25 25 29 21 25Z");
