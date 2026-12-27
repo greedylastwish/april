@@ -7,7 +7,7 @@ import { shownVersion } from "@shared/shownVersion";
 import "./window.css";
 
 import ErrorBoundary from "@components/ErrorBoundary";
-import { DockPanel, listeners as dockListeners, listPanels, listTools, TOOLS } from "@utils/lunarDock";
+import { DockPanel, listeners as dockListeners, listPanels, listTools, TOOL_GROUPS, TOOLS } from "@utils/lunarDock";
 import { closeRows } from "@plugins/lunarThemes/later";
 import { setFlag } from "@utils/lunarRoot";
 import { createRoot, openModal, useEffect, useReducer, useRef } from "@webpack/common";
@@ -41,10 +41,12 @@ const TUCKED = ["lunar_archive", "lunar_stats", "vencord_themes", "vencord_backu
 const press = (p: DockPanel) => p.Component ? openFatal(`tool:${p.id}`) : p.open?.();
 function Tools() {
     const tile = (key: string, name: string, icon: string, about: string | undefined, go: () => void) => <button key={key} onClick={go}><span><LunarIcon name={icon} size={22} /></span><b>{name}</b><small>{about}</small></button>;
+    const list = listTools(), others = list.filter(p => !TOOL_GROUPS.some(([, ids]) => ids.includes(p.id)));
     const setup = pages.filter(p => ["vencord_themes", "vencord_backup_restore"].includes(p.key) && find(p.key));
     return (
         <div className="fatal-tools">
-            <div>{listTools().map(p => tile(p.id, p.name, p.icon, TOOLS[p.id], () => press(p)))}</div>
+            {TOOL_GROUPS.map(([name, ids]) => { const here = ids.map(id => list.find(p => p.id === id)).filter(p => p !== undefined); return !!here.length && <section key={name}><h2>{name}</h2><div>{here.map(p => tile(p.id, p.name, p.icon, TOOLS[p.id], () => press(p)))}</div></section>; })}
+            {!!others.length && <section><h2>More</h2><div>{others.map(p => tile(p.id, p.name, p.icon, TOOLS[p.id], () => press(p)))}</div></section>}
             <h2>Your setup</h2>
             <div>{setup.map(p => tile(p.key, p.name, p.icon, p.about, () => openFatal(p.key)))}</div>
         </div>

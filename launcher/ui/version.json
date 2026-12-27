@@ -1,19 +1,13 @@
 {
-  "version": "13.0.10",
-  "discord": "13.0.10",
-  "shown": "1.0.10",
+  "version": "13.0.11",
+  "discord": "13.0.11",
+  "shown": "1.0.11",
   "notes": [
-    "Your own icons: put a picture or drawing of yours on 18 buttons, and on any server, folder or channel. Save them as a set and share it",
-    "New plugin: Message Frames. Twelve frames for single messages, or for yours, pings, replies and bots",
-    "New plugin: Emoji Effects. Emoji that move, and words of yours that set off a burst of shapes",
-    "New plugin: My Badges. Badges on your own profile that only you see",
-    "Every plugin's page shows what it looks like with it and without it",
-    "Plugins that get in each other's way are pointed out, most with a one-press fix",
-    "Image Zoom: size, turning, mirror and whole screen in a bar, press once instead of holding, and four lens edges",
-    "Custom RPC: ideas to start from, the time and date inside your text, codes to share, and it can go through your profiles",
-    "Pin DMs: icons, looks and ping counts for categories, two more orders, and mark a whole category as read",
-    "Better Folders: size and backdrop of the strip, looks for closed folders, and opening by pointing",
-    "Platform Indicators: four looks, any size, three colors",
-    "Volume Booster: quick volume when you right-click someone in a call, and everyone in your call on one page"
+    "Personalize is sorted anew: 31 plain categories under short headings, each with only what its name says",
+    "Transparency, Startup, Privacy, Hide things, Per server, Day and night, Undo history and more have their own place now",
+    "Messages, Message box, Servers, Channels, People and Pictures each hold everything about that part, plugins included",
+    "Themes has separate pages for Versions, Background and Effects",
+    "Plugins are in 15 categories instead of 9, such as Links, Privacy, Shortcuts and Saving things",
+    "Tools are grouped too"
   ]
 }

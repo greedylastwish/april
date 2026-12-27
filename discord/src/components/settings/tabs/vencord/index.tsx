@@ -101,7 +101,7 @@ function HomeTab() {
                     onChange={v => { NoTrack.settings.store.disableAnalytics = v; promptToRestart("relaunch"); }}
                 />
                 <BuiltIn name="LunarTheme" skip={["menus", "chat", "scrollbars", "appIcon"]} />
-                <p className="lunar-quiet">To blur chats, pictures or names while you share your screen, see Personalize, then Hide, blur and more.</p>
+                <p className="lunar-quiet">To blur chats, pictures or names while you share your screen, see Personalize, then Privacy.</p>
             </Fold>
             <Fold title="Fatal's notifications" icon="bell" about="Where they show up, and for how long">
                 <div><button className="lunar-button" onClick={openNotificationSettingsModal}>Change how they look</button></div>

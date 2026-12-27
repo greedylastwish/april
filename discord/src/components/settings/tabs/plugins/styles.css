@@ -108,3 +108,5 @@
     flex-direction: column;
     gap: 1.25em;
 }
+
+.fp-area { display: flex; align-items: center; gap: 9px; }

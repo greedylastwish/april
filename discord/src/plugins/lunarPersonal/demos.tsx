@@ -38,17 +38,12 @@ function Demo({ part, look }: { part: string; look: string; }) {
     return <div className={`lunar-demo lunar-demo-${part}`} data-look={look} aria-hidden="true">{inside[part]?.()}</div>;
 }
 
-const INTRO: Record<string, string> = {
-    Layout: "Where things are and how much room they get. Whatever a layout moves or resizes is drawn in your color.",
-    Details: "The small things: dividers, badges, scrollbars, menus. They work with every theme, and you can mix them freely."
-};
-export function PartsPage({ page, chosen, set, find }: { page: string; chosen: Record<string, string>; set(v: Record<string, string>): void; find?: string; }) {
-    const list = Object.entries(PARTS).filter(([, p]) => p.page === page);
-    const used = list.some(([id]) => chosen[id]);
+export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: Record<string, string>; set(v: Record<string, string>): void; find?: string; }) {
+    const list = ids.map(id => [id, PARTS[id]] as const).filter(([, p]) => p), used = ids.some(id => chosen[id]);
     const [where, which] = find?.split("/") ?? [];
     return (
         <>
-            <div className="lunar-group"><header><h2>{page === "Layout" ? "Layouts" : page}</h2><p>{INTRO[page]}</p></header>{used && <div><button className="lunar-button" onClick={() => set(Object.fromEntries(Object.entries(chosen).filter(([k]) => PARTS[k]?.page !== page)))}>Put this page back to normal</button></div>}</div>
+            {used && <div><button className="lunar-mini" onClick={() => set(Object.fromEntries(Object.entries(chosen).filter(([k]) => !ids.includes(k))))}>Put these back to normal</button></div>}
             {list.map(([id, { title, about, looks }]) => (
                 <section key={id} className="lunar-group" aria-label={title}>
                     <header><h3>{title}</h3><p>{about}</p></header>

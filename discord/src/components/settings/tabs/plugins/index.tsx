@@ -42,7 +42,7 @@ import { JSX } from "react";
 import Plugins from "~plugins";
 
 import { findings } from "./clashes";
-import { ABOUT, Area, AREAS, COLLECTIONS, UPDATED } from "./about";
+import { ABOUT, Area, AREA_ICON, AREAS, COLLECTIONS, UPDATED } from "./about";
 import { PluginCard, switchPlugin } from "./PluginCard";
 import { openPluginModal } from "./PluginModal";
 import { titleOf } from "./names";
@@ -173,7 +173,7 @@ function PluginSettings() {
             <div ref={top} className="fp-page">
                     <div className="fp-bar">
                         <input className="lunar-input" type="search" placeholder="Search plugins and their settings" aria-label="Search plugins" value={query} onChange={e => setQuery(e.currentTarget.value)} autoFocus />
-                        <Picker label="Part of Discord" options={[{ label: "All of Discord", value: "" }, ...AREAS.map(a => ({ label: a, value: a as string, count: count(a) }))]} value={area as string} set={v => goTo(v as Area | "")} />
+                        <Picker label="Category" options={[{ label: "Every category", value: "" }, ...AREAS.map(a => ({ label: a, value: a as string, count: count(a) }))]} value={area as string} set={v => goTo(v as Area | "")} />
                         <Picker label="Show" options={SHOWS.map(x => ({ label: x === "All" ? "On and off" : x === "On" ? "Only on" : x === "Off" ? "Only off" : x === "Changed" ? "Changed by you" : x, value: x }))} value={show} set={v => setShow(v)} />
                     </div>
                     {!search && !area && show === "All" && !!found.length && <Fold title={found.length === 1 ? "One thing to look at" : `${found.length} things to look at`} about="Plugins that get in each other's way, or have nothing to show" icon="warn">
@@ -196,7 +196,7 @@ function PluginSettings() {
                     {parts.map(([name, list]) => {
                         const some = list.slice(0, Math.max(0, left));
                         left -= list.length;
-                        return !!some.length && <section key={name}><h2>{name}</h2><div className="fp-grid">{some.map(p => <PluginCard key={p.name} plugin={p} onRestartNeeded={restart} />)}</div></section>;
+                        return !!some.length && <section key={name}><h2 className="fp-area">{AREA_ICON[name as Area] && <LunarIcon name={AREA_ICON[name as Area]} size={19} />}{name}</h2><div className="fp-grid">{some.map(p => <PluginCard key={p.name} plugin={p} onRestartNeeded={restart} />)}</div></section>;
                     })}
                     {!plugins.length && !inside.length && !requiredPlugins.length && <p className="lunar-empty">{search ? `Nothing for “${search}”. Try one word, such as emoji, calls or links.` : "Nothing here yet."}</p>}
                     {more}

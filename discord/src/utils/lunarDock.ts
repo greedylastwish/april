@@ -44,5 +44,10 @@ export const TOOLS: Record<string, string> = {
     unread: "Every unread chat in one list, pings first", bookmarks: "Messages you kept for later", badges: "Badges on your own profile that only you see", voices: "How loud everyone in your call is, on one page", labels: "Your labels for messages and people, and words that light up", quickjump: "Chats you can reach with one shortcut", quicksettings: "The settings you change most",
     pet: "Look after the one on your message box", sounds: "Rain, ocean, fire and more to relax to", hidden: "Channels you took out of your own list", search: "Builds a Discord search from simple boxes", nightlight: "Warmer and dimmer at night", archive: "Deleted and edited messages Fatal kept", stats: "How much you've talked, and streaks"
 };
+/** In the order they're shown. A tool in none of these comes last, under More */
+export const TOOL_GROUPS: [string, string[]][] = [
+    ["Finding chats", ["unread", "quickjump", "search", "hidden"]], ["Saved for later", ["bookmarks", "labels", "notes", "reminders", "archive"]], ["Calls and sound", ["voices", "sounds"]],
+    ["Focus and time", ["timer", "countdowns", "clock", "nightlight"]], ["You and fun", ["badges", "stats", "pet", "fortune"]], ["Settings", ["quicksettings"]]
+];
 /** What has its own place in the sidebar already */
 export const listTools = () => listPanels().filter(p => !["themes", "personal", "settings"].includes(p.id));

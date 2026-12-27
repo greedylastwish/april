@@ -4,7 +4,7 @@
  */
 
 import { finds } from "@utils/lunarSearch";
-import { BuiltIn, LOOK_PLUGINS } from "@components/lunar/extras";
+import { BuiltIn } from "@components/lunar/extras";
 import { PluginCard } from "@components/settings/tabs/plugins/PluginCard";
 import { promptToRestart } from "@utils/promptToRestart";
 import * as DataStore from "@api/DataStore";
@@ -16,7 +16,7 @@ import { ColorField, Range } from "@components/lunar/colors";
 import { Picker } from "@components/lunar/picker";
 import { addEntries, Entry } from "@components/lunar/finder";
 import { LunarIcon } from "@components/lunar/icons";
-import { usePlace } from "@components/lunar/places";
+import { jump, usePlace } from "@components/lunar/places";
 import { SettingsTab } from "@components/settings/tabs/BaseTab";
 import { previewTrail, TRAILS } from "@plugins/cursorTrails";
 import { PingOptions } from "@plugins/loudPings";
@@ -40,7 +40,7 @@ import { clean } from "./clean";
 import { FOLLOW } from "./follow";
 import { burstAt, copyLook, FILE, googleUrl, loadFile, PairPicker, roundness, TextColors, useLook } from "./index";
 import { iconStyle, PACKS as ICONS, PARTS } from "./parts";
-import { currentTheme } from "@plugins/lunarThemes";
+import { currentTheme, playOpen } from "@plugins/lunarThemes";
 import { BUBBLE_KEYS, bubbleOf, BUBBLES, USUAL } from "./bubbles";
 import { MANAGE, PlaceBar } from "./manage";
 import { ENTER, HOVER, MOVES, PRESS, TARGETS } from "./motion";
@@ -127,44 +127,107 @@ function EnterDemo({ way, time }: { way: string; time: number; }) {
 }
 
 // ---------- The menu on the left ----------
-/** Icon, name, and what's inside. With more than one, they fold open one at a time */
-const MENU: [icon: string, name: string, pages: [id: string, name: string, about: string, icon: string][]][] = [
-    ["wand", "Whole looks", [["Whole looks", "Pick a look", "Everything at once, from 32 ready-made ones", "sparkle"], ["Share", "Share or import", "Your look as a code, or a friend's", "share"]]],
-    ["palette", "Colors", [["Color palettes", "Colors", "Buttons, outlines, text and links", "palette"], ["Transparency", "See-through", "How much of the background shows", "window"], ["Bubbles", "Message bubbles", "The boxes around messages", "inbox"]]],
-    ["type", "Text", [["Typography", "Fonts and size", "Fonts, pairs, spacing and your own file", "type"], ["Typing", "Typing animations", "How letters appear while you type", "sparkle"]]],
-    ["panel", "Shape and layout", [["Outlines", "Corners and outlines", "Roundness, and the line around the panels", "panel"], ["Layouts", "Layout", "Where things are and how much room they get", "sliders"], ["Icons", "Icons", "Packs, and your own pictures for buttons, servers and channels", "puzzle"], ["Details", "Small details", "Dividers, badges, scrollbars, menus", "more"], ["Decorations", "Decorations", "Corners of the chat, and along the top", "sparkle"]]],
-    ["brush", "Part by part", [["Parts", "Part by part", "One piece of Discord at a time", "brush"]]],
-    ["face", "Pictures and pointer", [["Profile pictures", "Profile pictures", "Their shape and frame", "face"], ["Pointers", "Pointer", "Shape, color and size", "pointer"], ["Pointer effects", "Trails and clicks", "What follows the pointer", "sparkle"]]],
-    ["calm", "Movement and pings", [["Motion", "Movement", "Speed, and calm mode", "calm"], ["Pings", "Pings and unread", "How loud they look", "bell"]]],
-    ["sliders", "Hide, blur and more", [["Switches", "Hide, blur and extras", "Buttons you don't use, privacy and fun", "hidden"], ["Lists", "Names and lists", "Names, folders and the member list", "person"]]],
-    ["undo", "Switching and undo", [["Places", "Looks for one server or chat", "A different look in every place you like", "home"], ["History", "Undo history", "Go back to any point", "undo"], ["By time", "Day, night and rotation", "Changes the look by itself", "moon"], ["Mix", "Mix and lock", "Something new, without losing what you like", "wand"], ["Setups", "Setups and saved pieces", "Look and plugins together, or only a part", "archive"]]]
+type Sub = [id: string, name: string, about: string, icon: string];
+/**
+ * Every category holds one kind of thing, and is called what it is. With more than one part, they fold open one at a time.
+ * Something new that fits none of these gets a category of its own
+ */
+const GROUPED: [heading: string, list: [icon: string, name: string, pages: Sub[]][]][] = [
+    ["Whole look", [
+        ["wand", "Ready-made looks", [["Whole looks", "Ready-made looks", "", "wand"]]],
+        ["refresh", "Mix and lock", [["Mix", "Mix and lock", "", "refresh"]]],
+        ["archive", "Setups", [["Setups", "Setups", "", "archive"]]],
+        ["share", "Share", [["Share", "Share", "", "share"]]],
+        ["home", "Per server", [["Places", "Per server", "", "home"]]],
+        ["moon", "Day and night", [["By time", "Change by itself", "Day and night, or a new look now and then", "moon"], ["Night plugins", "Night light", "Warmer and dimmer at night", "lamp"]]],
+        ["undo", "Undo history", [["History", "Undo history", "", "undo"]]]
+    ]],
+    ["Colors and letters", [
+        ["palette", "Colors", [["Color palettes", "Colors", "", "palette"]]],
+        ["type", "Fonts", [["Typography", "Fonts", "", "type"]]]
+    ]],
+    ["Panels", [
+        ["window", "Transparency", [["Transparency", "Transparency", "", "window"]]],
+        ["panel", "Corners and outlines", [["Panel style", "Panel style", "Islands, glass, neon and more", "window"], ["Corners", "Corners", "How round everything is", "panel"], ["Outlines", "Outlines", "The line around the panels", "target"]]],
+        ["sliders", "Layout", [["Layouts", "Layout", "", "sliders"]]],
+        ["brush", "Part by part", [["Parts", "Part by part", "", "brush"]]]
+    ]],
+    ["Chat", [
+        ["inbox", "Messages", [["Bubbles", "Message bubbles", "The boxes around messages", "inbox"], ["Message looks", "Style and spacing", "Cards, bars, zebra, and room between people", "sliders"], ["Message marks", "Lines, mentions and quotes", "Day lines, new messages, pings and quotes", "note"], ["Reading", "Easier to read", "Shade, times, links and stripes", "search"], ["Message plugins", "More for messages", "Frames, labels, times and small pictures", "puzzle"]]],
+        ["image", "Pictures and emoji", [["Chat pictures", "Pictures and emoji", "Frames, sizes and shapes", "image"], ["Emoji plugins", "Moving emoji", "Emoji effects and word bursts", "sparkle"]]],
+        ["note", "Message box", [["Box look", "How it looks", "Its shape, glow and buttons", "note"], ["Typing", "Typing animations", "How letters and the text cursor move", "type"], ["Box plugins", "While typing", "Letter counter, and who else is typing", "puzzle"]]]
+    ]],
+    ["Lists", [
+        ["compass", "Servers", [["Server looks", "How they look", "Size and shape of the icons, and folders", "compass"], ["Server plugins", "More for servers", "Folder strip and counters", "puzzle"]]],
+        ["more", "Channels and DMs", [["Channel looks", "How they look", "Rows, category names and what's open", "more"], ["Channel plugins", "More for channels", "Shows where people are typing", "puzzle"]]],
+        ["person", "People", [["Member looks", "Member list and profiles", "Their layout and status dots", "person"], ["People plugins", "Names and badges", "Role colors, devices, pronouns and more", "puzzle"]]],
+        ["face", "Profile pictures", [["Profile pictures", "Profile pictures", "", "face"]]]
+    ]],
+    ["Around Discord", [
+        ["star", "Icons", [["Icons", "Icons", "", "star"]]],
+        ["sparkle", "Decorations", [["Decorations", "Decorations", "", "sparkle"]]],
+        ["window", "Menus and title bar", [["Window looks", "Menus and title bar", "", "window"]]],
+        ["chevron", "Scrollbars and loading", [["Scrolling", "Scrollbars and loading", "", "chevron"]]],
+        ["bell", "Pings and unread", [["Pings", "Pings and unread", "", "bell"]]]
+    ]],
+    ["Pointer and movement", [
+        ["pointer", "Pointer", [["Pointers", "Pointer", "Shape, color and size", "pointer"], ["Pointer effects", "Trails and clicks", "What follows the pointer, and what bursts out", "sparkle"]]],
+        ["calm", "Movement", [["Motion", "Speed and sets", "Calm mode, and movement that goes together", "calm"], ["Appearing", "How things appear", "Menus, windows and new messages", "window"], ["Pointing", "When you point at things", "Buttons, rows, servers and messages", "pointer"]]],
+        ["play", "Startup", [["Startup", "Startup", "", "play"]]]
+    ]],
+    ["Extras", [
+        ["hidden", "Hide things", [["Hide", "Hide things", "", "hidden"]]],
+        ["shield", "Privacy", [["Privacy", "Privacy", "", "shield"]]],
+        ["paw", "Just for fun", [["Fun", "Just for fun", "", "paw"]]]
+    ]]
 ];
+const MENU = GROUPED.flatMap(g => g[1]);
+/** Names from before, for links that still use them */
+const WAS: Record<string, string> = { Details: "Window looks", Switches: "Hide", Lists: "People plugins" };
 const homeOf = (section: string) => MENU.find(m => m[2].some(p => p[0] === section)) ?? MENU[0];
+/** Which small looks are on which page */
+const PARTS_ON: Record<string, string[]> = {
+    Layouts: ["arrange", "gaps"], "Message looks": ["messages", "groups"], "Message marks": ["dividers", "fresh", "mentions", "pings", "quotes"], "Chat pictures": ["media", "emoji"], "Box look": ["input"], "Server looks": ["servers", "icons", "picks"],
+    "Channel looks": ["channels", "select", "hover", "headers"], "Member looks": ["members", "profiles", "status"], "Window looks": ["menus", "tips", "window", "notes"], Scrolling: ["scroll", "loading"], Pings: ["badges"], Motion: ["motion"]
+};
+const partHome = (id: string) => Object.keys(PARTS_ON).find(k => PARTS_ON[k].includes(id)) ?? "Layouts";
+/** Which switches are on which page. The first set they come from is in choices.ts */
+const EXTRAS_ON: Record<string, [title: string, keys: string[]][]> = {
+    Hide: [["Above your DMs", ["nitro", "shop", "quests", "active"]], ["In the message box", ["gift", "gif", "sticker", "apps"]], ["Around names", ["tags", "decorations", "nameplates"]], ["Everywhere else", ["help", "typing", "bars"]]],
+    Reading: [["", ["backing", "links", "dividers", "stripes", "times", "notimes", "avatars"]]], "Chat pictures": [["Size and shadow", ["emoji", "small", "shadow"]]], Privacy: [["", Object.values(EXTRAS.privacy[1]).map(x => x[0])]], Fun: [["", Object.values(EXTRAS.fun[1]).map(x => x[0])]]
+};
+const allExtras = Object.values(EXTRAS).flatMap(([, list]) => list);
+const extraHome = (id: string) => Object.keys(EXTRAS_ON).find(k => EXTRAS_ON[k].some(([, keys]) => keys.includes(id))) ?? "Hide";
+/** Plugins that change how something looks sit beside the rest of it */
+const PLUGINS_ON: Record<string, string[]> = {
+    "Night plugins": ["NightLight"], "Message plugins": ["MessageFrames", "Labels", "TimeFormat", "MentionAvatars"], "Emoji plugins": ["EmojiEffects"], "Box plugins": ["CharacterCounter", "TypingTweaks"], "Server plugins": ["BetterFolders", "PlainFolderIcon", "ServerListIndicators"], "Channel plugins": ["TypingIndicator", "PinDMs", "HideChannels"],
+    "People plugins": ["EditUsers", "ShowMeYourName", "RoleColorEverywhere", "PlatformIndicators", "MyBadges", "UserMessagesPronouns", "MemberCount", "AlwaysExpandRoles"]
+};
 /** What it's called, extra words to find it by, where it is, and the exact choice there */
 type Hit = [name: string, words: string, section: string, find?: string];
 const words = (r: Record<string, any>, section: string, kind: string, name = (v: any) => v[0] as string): Hit[] => Object.entries(r).map(([id, v]) => [name(v), kind, section, id]);
 const INDEX = (): Hit[] => [
     ...PRESETS.map(([n, about]): Hit => [n, `whole look ${about}`, "Whole looks"]),
-    ...Object.entries(PARTS).flatMap(([id, p]): Hit[] => [[p.title, `${p.about} ${p.page}`, p.page === "Layout" ? "Layouts" : "Details", `${id}/`], ...p.looks.map(([look, n, about]): Hit => [`${p.title}: ${n}`, about, p.page === "Layout" ? "Layouts" : "Details", `${id}/${look}`])]),
+    ...Object.entries(PARTS).flatMap(([id, p]): Hit[] => [[p.title, p.about, partHome(id), `${id}/`], ...p.looks.map(([look, n, about]): Hit => [`${p.title}: ${n}`, about, partHome(id), `${id}/${look}`])]),
     ...words(ICONS, "Icons", "icon pack"), ...words(FRAMES, "Outlines", "panel outline border"), ...words(CORNERS, "Decorations", "corner ornament decoration"), ...words(GARLANDS, "Decorations", "garland hanging decoration"),
     ...words(SHAPES, "Profile pictures", "avatar picture shape", v => v.name), ...words(PIC_FRAMES, "Profile pictures", "avatar picture frame"), ...words(POINTERS, "Pointers", "cursor pointer mouse", v => v.name),
     ...TRAILS.map((t): Hit => [t.label, "cursor trail pointer mouse", "Pointer effects", t.value]), ...words(CLICKS, "Pointer effects", "click effect"), ...words(FOLLOW, "Pointer effects", "follows the pointer cursor"),
     ...TYPING.map((t): Hit => [t.name, "typing animation letters", "Typing", t.value]), ...Object.entries(CARETS).map(([id, n]): Hit => [n, "text cursor caret blinking typing", "Typing", id]), ...FONTS.map(([n, kind]): Hit => [n, `font typeface ${kind}`, "Typography"]),
-    ...Object.values(EXTRAS).flatMap(([t, list]) => list.map(([, n, about]): Hit => [n, `${t} ${about}`, "Switches"])),
+    ...Object.values(EXTRAS).flatMap(([t, list]) => list.map(([id, n, about]): Hit => [n, `${t} ${about}`, extraHome(id)])),
     ["A look for one server, channel or chat", "per server different theme dm place own look", "Places"], ["Undo history", "undo redo go back previous versions restore", "History"], ["Your own icons", "custom icon upload svg png picture button server folder channel pack", "Icons"], ["Day and night looks", "schedule automatic time rotate rotation", "By time"], ["Mix me a look", "random randomizer surprise shuffle roulette", "Mix"], ["Lock pieces", "keep protect overwrite", "Mix"], ["Setups", "profiles gaming work plugins preset manager", "Setups"], ["Saved pieces", "components part fonts only", "Setups"],
-    ["How menus appear", "entrance animation popup transition", "Motion"], ["When you point at buttons", "hover animation effect", "Motion"], ["Pressing a button", "click press animation", "Motion"], ["When you right-click", "right click effect burst", "Pointer effects"],
-    ["Clock in the title bar", "time", "Switches"], ["Calm mode", "stop animations motion", "Motion"], ["How fast menus open", "speed animation duration transition", "Motion"], ["New messages slide in", "animation entrance", "Motion"], ["Server icons lift", "animation hover", "Motion"], ["Light around what you point at", "hover edge", "Motion"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all pointer effects", "disable cursor", "Pointer effects"], ["Roundness", "corners radius", "Outlines"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
+    ["How menus appear", "entrance animation popup transition", "Appearing"], ["When you point at buttons", "hover animation effect", "Pointing"], ["Pressing a button", "click press animation", "Pointing"], ["When you right-click", "right click effect burst", "Pointer effects"],
+    ["Clock in the title bar", "time", "Window looks"], ["Quieter message box", "fade buttons", "Box look"], ["Panel style", "shape layout islands glass bubbles neon crystal terminal", "Panel style"], ["Startup animation", "intro opening sword", "Startup"], ["Hide the ads above my name", "quest promotion", "Hide"], ["Matching statuses", "online idle dots theme color", "Member looks"], ["Calm mode", "stop animations motion", "Motion"], ["How fast menus open", "speed animation duration transition", "Motion"], ["New messages slide in", "animation entrance", "Appearing"], ["Server icons lift", "animation hover", "Pointing"], ["Light around what you point at", "hover edge", "Pointing"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all pointer effects", "disable cursor", "Pointer effects"], ["Roundness", "corners radius", "Outlines"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
 ];
 
 const KIND: Record<string, string> = { "icon pack": "A set of icons for calls, the message box and the top bar", "panel outline border": "An animated outline for the panels", "corner ornament decoration": "An ornament in the corners of the chat", "garland hanging decoration": "Hangs along the top of the window", "avatar picture shape": "A shape for profile pictures", "avatar picture frame": "A frame around profile pictures", "cursor pointer mouse": "A mouse pointer", "cursor trail pointer mouse": "A trail behind the pointer", "click effect": "What happens when you click", "follows the pointer cursor": "Follows the pointer around", "typing animation letters": "How letters appear while you type", "text cursor caret blinking typing": "The blinking line in the message box" };
 addEntries(() => [
     ...Object.entries(SECTIONS).map(([id, x]): Entry => [`${x.name}: its own look`, "Color, gradient, texture, edge, shadow, corners and font of just that part", "Personalize, Part by part", { page: "lunar_personal", section: "Parts", find: id }, `${x.about} style element texture gradient shadow border font`]),
     ...INDEX().map(([n, w, section, find]): Entry => [n, KIND[w] ?? (w.startsWith("font typeface") ? "A font for all of Discord" : w[0].toUpperCase() + w.slice(1)), `Personalize, ${homeOf(section)[1]}`, { page: "lunar_personal", section, find, text: find ? undefined : n }, w]),
-    ["Corners", "How round panels, buttons, menus, servers, folders and badges are", `Personalize, ${homeOf("Outlines")[1]}`, { page: "lunar_personal", section: "Outlines", text: "Roundness" }, "roundness radius round square folders badges"],
+    ["Corners", "How round panels, buttons, menus, servers, folders and badges are", `Personalize, ${homeOf("Corners")[1]}`, { page: "lunar_personal", section: "Corners", text: "Roundness" }, "roundness radius round square folders badges"],
     ["Transparency", "Panels, message bubbles, outlines and the background, all in one place", `Personalize, ${homeOf("Transparency")[1]}`, { page: "lunar_personal", section: "Transparency" }, "transparent see-through opacity opaque solid clear glass translucent invisible fade alpha panels bubbles background"],
     ["Message bubbles", "How see-through, round and colored the boxes around messages are", `Personalize, ${homeOf("Bubbles")[1]}`, { page: "lunar_personal", section: "Bubbles" }, "chat bubble color edge round cards box background messages"],
     ["Outline thickness", "The line around the panels", `Personalize, ${homeOf("Outlines")[1]}`, { page: "lunar_personal", section: "Outlines", text: "Thickness" }, "border width"],
-    ...LOOK_PLUGINS.filter(n => plugins[n]).map((n): Entry => [n.replace(/([a-z])([A-Z])/g, "$1 $2"), plugins[n].description, `Personalize, ${homeOf("Lists")[1]}`, { page: "lunar_personal", section: "Lists" }, "names folders members servers"]),
+    ...Object.entries(PLUGINS_ON).flatMap(([where, list]) => list.filter(n => plugins[n]).map(n => [n, where] as const)).map(([n, where]): Entry => [n.replace(/([a-z])([A-Z])/g, "$1 $2"), plugins[n].description, `Personalize, ${homeOf(where)[1]}`, { page: "lunar_personal", section: where }, "names folders members servers"]),
     ["Pointer size", "In pixels", `Personalize, ${homeOf("Pointers")[1]}`, { page: "lunar_personal", section: "Pointers", text: "Size" }, "cursor mouse bigger"],
     ["Share your look", "Copy everything as a code, or paste a friend's", `Personalize, ${homeOf("Share")[1]}`, { page: "lunar_personal", section: "Share" }, "import export code"]
 ]);
@@ -179,6 +242,7 @@ export function PersonalTab() {
     const top = useRef<HTMLDivElement>(null);
     usePictures();
     const go = (name: string, exact?: string) => {
+        name = WAS[name] ?? name;
         setSection(name);
         setShut(false);
         setFind(exact);
@@ -186,6 +250,8 @@ export function PersonalTab() {
     };
     usePlace("lunar_personal", p => { if (p.section) go(p.section, p.find); });
     const [, group, tabs] = homeOf(section), shown = shut ? "" : section;
+    // Search can bring you to a category further down the menu
+    useEffect(() => showIn(top.current?.querySelector("nav [aria-current]"), "nearest"), [group]);
     const body = (id: string, name: string) => <>
         <Page {...{ section: id, s, themes, gradient, trail, typing, decor, find, go }} />
         {OF[id] && <button className="lunar-mini lunar-studio-page" onClick={() => withUndo(`${name} is back to normal`, () => resetPage(id))}><LunarIcon name="undo" size={15} />Put this back to normal</button>}
@@ -195,11 +261,11 @@ export function PersonalTab() {
         <SettingsTab>
             <div ref={top} className="lunar-studio">
                 <nav aria-label="Personalize">
-                    {MENU.map(([icon, name, pages]) => <button key={name} aria-current={name === group ? "page" : undefined} onClick={() => go(pages[0][0])}><LunarIcon name={icon} size={18} />{name}</button>)}
+                    {GROUPED.map(([heading, list]) => <div key={heading} role="group" aria-label={heading}><h4>{heading}</h4>{list.map(([icon, name, pages]) => <button key={name} aria-current={name === group ? "page" : undefined} onClick={() => go(pages[0][0])}><LunarIcon name={icon} size={17} />{name}</button>)}</div>)}
                     <button className="lunar-studio-reset" onBlur={() => setSure(false)} onClick={() => { if (!sure) return setSure(true); setSure(false); withUndo("Everything in Personalize is back to normal", resetAll); }}><LunarIcon name={sure ? "warn" : "undo"} size={18} />{sure ? "Click again to reset" : "Reset all of this"}</button>
                 </nav>
                 <main>
-                    {group !== "Switching and undo" && <PlaceBar />}
+                    {group !== "Per server" && <PlaceBar />}
                     {tabs.some(([id]) => PREVIEWED.includes(id)) && PREVIEWED.includes(shown) && <LivePreview />}
                     {tabs.length === 1 ? body(section, group) : tabs.map(([id, name, about, icon]) => (
                         <section key={id} className="lunar-acc" data-open={id === shown || undefined}>
@@ -213,17 +279,17 @@ export function PersonalTab() {
     );
 }
 
-const PREVIEWED = ["Color palettes", "Typography", "Outlines", "Profile pictures", "Bubbles", "Transparency", "Parts"];
+const PREVIEWED = ["Color palettes", "Typography", "Panel style", "Corners", "Outlines", "Profile pictures", "Bubbles", "Transparency", "Parts"];
 /** The settings on each page, for putting just that page back */
 const OF: Record<string, Record<string, string[]>> = {
     "Color palettes": { LunarLook: ["colors", "customColors"], LunarThemes: ["textColor", "quietColor", "linkColor", "lineColors", "boxColors"] },
     Typography: { LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "chatWidth", "codeFont"] },
     Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters"] },
-    Outlines: { LunarPersonal: ["corners", "round"], LunarThemes: ["frame", "frameSpeed", "frameWidth", "lineAlpha", "clear"], LunarLook: ["edge", "messageEdge"] },
-    Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha", "dim"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack"] }, Decorations: { SeasonalDecor: ["corner", "kind", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim", "drift"] },
+"Panel style": { LunarThemes: ["layout"] }, Corners: { LunarPersonal: ["corners", "round"], LunarTheme: ["menus", "chat"] }, Outlines: { LunarThemes: ["frame", "frameSpeed", "frameWidth"] }, Pointing: { LunarPersonal: ["hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed", "servers"] }, Appearing: { LunarPersonal: ["enter", "enterTime", "enterDelay"], LunarLook: ["entrance"] }, Startup: { LunarThemes: ["intro", "opening"] },
+    Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack"] }, Decorations: { SeasonalDecor: ["corner", "kind", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim"] },
     "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorSize"] },
     "Pointer effects": { LunarPersonal: ["follow", "click", "clickRight", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
-    Motion: { LunarPersonal: ["calm", "pace", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["entrance", "servers", "edgeSpeed"] }, Switches: { LunarPersonal: ["extras", "clock", "seconds", "quiet"] }
+    Motion: { LunarPersonal: ["calm", "pace"] }
 };
 const usual = (o: any) => o.default ?? o.options?.find((x: any) => x.default)?.value;
 function resetPage(section: string) {
@@ -295,7 +361,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             <Group big title="Color palettes" about="Two to six colors, used for buttons, outlines, icons, trails and frames. More than two show in the outlines.">
                 <PairPicker value={gradient.colors === "theme" ? "theme" : gradientPair().join(", ")} set={v => { if (v !== "theme") gradient.customColors = v; gradient.colors = v === "theme" ? "theme" : "custom"; }} options={[["theme", "Match each theme"]]} vars={([a, b, c, ...more]) => ({ "--lunar-stops": [a, b, c, ...more].filter(Boolean).join(", "), "--lunar-a": a, "--lunar-b": b, ...c && { "--lunar-c": c } })} />
             </Group>
-            <Group title="Text" about="Names with their own colors or gradients stay as they are."><TextColors store={themes} /></Group>
+            <Group title="Text" about="Names with their own colors or gradients stay as they are."><TextColors store={themes} /><BuiltIn name="LunarLook" only={["selection"]} /></Group>
             <Group title="Panel outlines"><PairPicker value={themes.lineColors ?? ""} set={v => { themes.lineColors = v; }} options={[["", "Same as my palette"], ["theme", "Match each theme"]]} vars={([a, b, c, ...more]) => ({ "--lunar-line-stops": [a, b, c, ...more].filter(Boolean).join(", "), "--lunar-line-a": a, "--lunar-line-b": b, "--lunar-line-c": c ?? b })} /></Group>
             <Group title="Message box outline"><PairPicker value={themes.boxColors ?? ""} set={v => { themes.boxColors = v; }} options={[["", "Same as the panels"], ["theme", "Match each theme"]]} vars={([a, b, c, ...more]) => ({ "--lunar-box-stops": [a, b, c, ...more].filter(Boolean).join(", "), "--lunar-box-a": a, "--lunar-box-b": b, "--lunar-box-c": c ?? b })} /></Group>
         </>
@@ -349,9 +415,30 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             </>
         );
     }
-    if (section === "Layouts" || section === "Details") return <PartsPage page={section === "Layouts" ? "Layout" : "Details"} chosen={s.parts ?? {}} set={v => { s.parts = v; }} find={find} />;
+    const looks = PARTS_ON[section] && <PartsPage ids={PARTS_ON[section]} chosen={s.parts ?? {}} set={v => { s.parts = v; }} find={find} />;
+    const switches = EXTRAS_ON[section]?.map(([title, keys]) => <Group key={title} title={title || homeOf(section)[2].find(p => p[0] === section)![1]}><div className="lunar-switches">{keys.map(k => allExtras.find(x => x[0] === k)!).map(([key, name, description]) => <FormSwitch key={key} title={name} description={title.toLowerCase().startsWith(description.toLowerCase()) ? undefined : description} value={!!s.extras?.[key]} hideBorder onChange={v => { s.extras = { ...s.extras, [key]: v }; }} />)}</div></Group>);
+    const cards = PLUGINS_ON[section] && <div className="lunar-look-cards">{PLUGINS_ON[section].filter(n => plugins[n]).map(n => <PluginCard key={n} plugin={plugins[n]} disabled={false} onRestartNeeded={() => promptToRestart("relaunch")} />)}</div>;
+    const flag = (store: any, key: string, title: string, description: string, usual = false) => <FormSwitch key={key} title={title} description={description} value={store[key] ?? usual} hideBorder onChange={v => { store[key] = v; }} />;
+    if (cards) return cards;
+    if (section === "Hide") return <><Group title="Ads">{flag(themes, "hideAds", "Hide the ads above my name", "Discord's Quest ads. Changes after a restart", true)}</Group>{switches}</>;
+    if (section === "Member looks") return <>{looks}<Group title="Status colors">{flag(themes, "statuses", "Matching statuses", "Online, idle and other dots in the theme's colors", true)}</Group></>;
+    if (section === "Box look") return <>{looks}<Group title="Buttons and glow">{flag(s, "quiet", "Quieter message box", "Its buttons fade until you point at it")}<BuiltIn name="LunarLook" only={["chatBox"]} /></Group></>;
+    if (section === "Server looks") return <>{looks}<Group title="Folders"><BuiltIn name="LunarLook" only={["folders"]} /></Group></>;
+    if (section === "Message marks") return <>{looks}<Group title="Behind messages that ping you"><BuiltIn name="LunarLook" only={["mentions"]} /></Group></>;
+    if (section === "Window looks") return <>{looks}<Group title="Clock">{flag(s, "clock", "Clock in the title bar", "Next to the inbox and help buttons")}{!!s.clock && flag(s, "seconds", "Show seconds", "On that clock")}</Group></>;
+    if (section === "Scrolling") return <>{looks}<Group title="Scrollbar color"><BuiltIn name="LunarTheme" only={["scrollbars"]} /></Group></>;
+    if (section === "Startup") return (
+        <Group title="When Discord opens">
+            {flag(themes, "intro", "Startup animation", "Plays when Discord opens", true)}
+            <label className="lunar-field"><span>Which one<small>Black screen, sword and logo, or the theme's own</small></span><Picker label="Which startup animation" options={def("LunarThemes", "opening")} value={themes.opening ?? "fatal"} set={v => { themes.opening = v; }} /></label>
+            <div><button className="lunar-button" onClick={playOpen}>Play it now</button></div>
+        </Group>
+    );
+    if (section === "Panel style") return <Group title="Panel style" about="The shape of the panels and messages. Every theme picks one, and this overrides it."><Picker label="Panel style" options={def("LunarThemes", "layout")} value={themes.layout ?? "theme"} set={v => { themes.layout = v; }} /></Group>;
+    if (looks && !["Pings", "Motion"].includes(section)) return <>{looks}{switches}</>;
+    if (switches) return <>{switches}</>;
     if (section === "Parts") return <SectionsPage styles={s.sections ?? {}} set={v => { s.sections = v; }} find={find} />;
-    if (section === "Icons") return <IconsPage pack={s.iconPack ?? ""} setPack={v => { s.iconPack = v; }} find={find} />;
+    if (section === "Icons") return <><IconsPage pack={s.iconPack ?? ""} setPack={v => { s.iconPack = v; }} find={find} /><Group title="Color, and the taskbar"><BuiltIn name="LunarLook" only={["icons"]} /><BuiltIn name="LunarTheme" only={["appIcon"]} /></Group></>;
     const layout = themes.layout && themes.layout !== "theme" ? themes.layout : currentTheme()?.layout, boxes = bubbleOf(s, layout);
     const through = (v: number) => v === 0 ? "Solid" : v === 100 ? "Fully see-through" : `${v}%`;
     /** Kept as how solid they are. Every slider about this goes the same way, with see-through on the right */
@@ -364,10 +451,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 {boxes === "none" && <div className="lunar-tip">There are no boxes around messages right now. <button className="lunar-chip" onClick={() => { s.bubble = "card"; }}>Turn them on</button></div>}
                 <Range title="Outlines around panels" value={100 - (themes.lineAlpha ?? 100)} min={0} max={90} step={5} show={through} set={v => { themes.lineAlpha = 100 - v; }} />
             </Group>
-            <Group title="Background" about="Darker makes text easier to read when a lot shows through.">
-                {slider(themes, "dim", "Darken the background", 0, 90, 5, v => v ? `${v}%` : "Not at all", 0)}
-            </Group>
-            <div><button className="lunar-mini" onClick={() => go("Bubbles")}>Bubble color, edge and shape</button></div>
+            <div className="lunar-tools"><button className="lunar-mini" onClick={() => go("Bubbles")}>Bubble color, edge and shape</button><button className="lunar-mini" onClick={() => jump({ page: "lunar_themes", section: "background" })}>Darken the background</button></div>
         </>
     );
     if (section === "Bubbles") {
@@ -399,15 +483,10 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             </>
         );
     }
-    if (section === "Lists") return (
-        <Group big title="Names and lists" about="Small changes to names, folders, servers and the member list. Some need a restart.">
-            <div className="lunar-look-cards">{LOOK_PLUGINS.filter(n => plugins[n]).map(n => <PluginCard key={n} plugin={plugins[n]} disabled={false} onRestartNeeded={() => promptToRestart("relaunch")} />)}</div>
-        </Group>
-    );
-    if (section === "Pings") return (
+    if (section === "Pings") return (<>
         <Group big title="Pings and unread" about="Makes them hard to miss. Muted servers and channels stay quiet.">
             {isPluginEnabled("LoudPings") ? <PingOptions /> : <div><button className="lunar-button lunar-button-main" onClick={() => { Settings.plugins.LoudPings.enabled = true; startPlugin(plugins.LoudPings); }}>Turn on loud pings</button></div>}
-        </Group>
+        </Group>{looks}</>
     );
     if (section === "Motion") return (
         <>
@@ -418,44 +497,50 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             <Group title="Sets" about="Movement that goes together. Change any part of it below.">
                 <Tiles label="Sets" size="small" value={Object.keys(MOVES).find(n => Object.entries(MOVES[n][1]).every(([k, v]) => (s[k] ?? "") === v)) ?? ""} find={find} set={n => withUndo(`Movement set to ${n}`, () => { for (const [k, v] of Object.entries(MOVES[n][1])) s[k] = v; })} list={Object.entries(MOVES).map(([id, [about]]): Tile => ({ id, name: id, about, preview: <MoveArt values={MOVES[id][1]} /> }))} />
             </Group>
+            {looks}
+        </>
+    );
+    if (section === "Appearing") return (
+        <>
             <Group title="How menus and windows appear" about="Right-click menus, tooltips, dropdowns and small windows.">
                 <Chips list={Object.entries(ENTER).map(([k, v]) => [v[0], k] as const)} value={s.enter ?? ""} set={v => { s.enter = v; }} />
                 {!!s.enter && <>{slider(s, "enterTime", "How long it takes", 60, 900, 20, v => `${v} ms`, 180)}{slider(s, "enterDelay", "Wait before that", 0, 400, 20, v => v ? `${v} ms` : "None", 0)}<div><b className="lunar-label">Try it</b><EnterDemo way={s.enter} time={s.enterTime ?? 180} /></div></>}
             </Group>
+            <Group title="New messages">{flag(gradient, "entrance", "New messages slide in", "In the chat you have open", true)}</Group>
+        </>
+    );
+    if (section === "Pointing") return (
+        <>
             <Group title="When you point at things" about="Each kind has its own. For a single part of Discord, see Part by part.">
                 {Object.entries(TARGETS).map(([key, [name, about]]) => <label key={key} className="lunar-field"><span>{name}<small>{about}</small></span><Picker label={name} options={Object.entries(HOVER).map(([k, v]) => ({ label: v[0], value: k, hint: v[1] }))} value={s[key] ?? ""} set={v => { s[key] = v; }} /></label>)}
                 <label className="lunar-field"><span>Pressing a button<small>While you hold it down</small></span><Picker label="Pressing a button" options={Object.entries(PRESS).map(([k, v]) => ({ label: v[0], value: k }))} value={s.pressed ?? ""} set={v => { s.pressed = v; }} /></label>
                 {slider(s, "force", "How strong", 20, 250, 10, v => `${v}%`, 100)}
             </Group>
-            <Group title="In the chat and lists">
-                {([["entrance", "New messages slide in"], ["servers", "Server icons lift when you point at them"]] as const).map(([key, title]) => <FormSwitch key={key} title={title} value={gradient[key] ?? true} hideBorder onChange={v => { gradient[key] = v; }} />)}
-                {slider(gradient, "edgeSpeed", "Light around what you point at, seconds for one lap", 1, 8, 0.5, v => `${v} s`, 3)}
+            <Group title="Light when you point at something">
+                <label className="lunar-field"><span>Rows, buttons and menus<small>A light that runs around whatever is under your pointer</small></span><Picker label="Light on rows" options={def("LunarLook", "edge")} value={gradient.edge ?? "theme"} set={v => { gradient.edge = v; }} /></label>
+                {slider(gradient, "edgeSpeed", "Seconds for one lap", 1, 8, 0.5, v => `${v} s`, 3)}
+                <label className="lunar-field"><span>Messages<small>The same, for messages in chat</small></span><Picker label="Light on messages" options={def("LunarLook", "messageEdge")} value={gradient.messageEdge ?? "theme"} set={v => { gradient.messageEdge = v; }} /></label>
             </Group>
-            <Group title="Around the panels" about="Which outline runs there is under Corners and outlines.">
-                {slider(themes, "frameSpeed", "Seconds for one round of the outline", 2, 20, 1, v => `${v}`, 6)}
-                <div><b className="lunar-label">Things that drift by</b><Chips list={[["None", "none"], ["A few", "few"], ["Lots", "lots"]]} value={themes.drift ?? "few"} set={v => { themes.drift = v; }} /></div>
-            </Group>
+            <Group title="Servers">{flag(gradient, "servers", "Server icons lift when you point at them", "On the left", true)}</Group>
         </>
     );
-    if (section === "Outlines") return (
+    if (section === "Corners") return (
         <>
             <Group big title="Corners" about="One slider for everything: panels, buttons, menus, profiles, servers, folders, badges and pictures in chat.">
                 <Range title="Roundness" value={Math.max(0, roundness())} min={0} max={40} show={v => roundness() < 0 && !v ? "Whatever suits the theme" : !v ? "Square" : `${v} px`} set={v => { s.round = v; }} />
                 <Chips list={[["Theme's own", -1], ["Square", 0], ["Slightly round", 10], ["Round", 22], ["Very round", 40]]} value={roundness()} set={r => { s.round = r; if (r < 0) s.corners = "theme"; }} />
             </Group>
+            <Group title="Where they show"><BuiltIn name="LunarTheme" only={["menus", "chat"]} /></Group>
+        </>
+    );
+    if (section === "Outlines") return (
             <Group title="Outlines" about="The line around the channel list, the chat and the message box.">
                 {s.calm && <div className="lunar-tip">Calm mode is on, so outlines hold still. <button className="lunar-chip" onClick={() => { s.calm = false; }}>Turn it off</button></div>}
                 <Tiles label="Outline" value={themes.frame ?? "orbit"} find={find} set={v => { themes.frame = v; }} list={Object.entries({ none: ["None", 0] as [string, number], ...FRAMES }).map(([id, [name]]) => ({ id, name, preview: <FrameArt name={id} /> }))} />
                 {slider(themes, "frameSpeed", "Seconds for one round", 2, 20, 1, v => `${v}`, 6)}
                 {slider(themes, "frameWidth", "Thickness", 1, 6, 0.5, v => `${v} px`, 2)}
-                {slider(themes, "lineAlpha", "How solid they are", 10, 100, 5, v => `${v}%`, 100)}
-                {slider(themes, "clear", "How clear the panels are", 0, 100, 2, v => `${v}%`, 82)}
+                <div><button className="lunar-mini" onClick={() => go("Transparency")}>How see-through they are</button></div>
             </Group>
-            <Group title="Light when you point at something">
-                <label className="lunar-field"><span>Rows, buttons and menus<small>A light that runs around whatever is under your pointer</small></span><Picker label="Light on rows" options={def("LunarLook", "edge")} value={gradient.edge ?? "theme"} set={v => { gradient.edge = v; }} /></label>
-                <label className="lunar-field"><span>Messages<small>The same, for messages in chat</small></span><Picker label="Light on messages" options={def("LunarLook", "messageEdge")} value={gradient.messageEdge ?? "theme"} set={v => { gradient.messageEdge = v; }} /></label>
-            </Group>
-        </>
     );
     if (section === "Decorations") {
         const corner = isPluginEnabled("SeasonalDecor") ? decor.corner ?? "none" : "none", top = isPluginEnabled("SeasonalDecor") ? decor.kind ?? "auto" : "none";
@@ -479,9 +564,8 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 <Group title="Along the top of the window" about="Strung across the title bar. It leaves room for the window buttons.">
                     <Tiles label="Garland" value={top} find={find} set={v => set("kind", v)} list={[{ id: "none", name: "Nothing", preview: null }, { id: "auto", name: "With the seasons", about: "Fairy lights now, blossoms in spring", preview: <GarlandArt kind={season()} /> }, ...Object.entries(GARLANDS).map(([id, [name]]): Tile => ({ id, name, preview: <GarlandArt kind={id} /> }))]} />
                 </Group>
-                <Group title="Along the top of the chat, and floating things" about="Icicles, lace, thorns and what drifts by belong to the theme.">
-                    <FormSwitch title="Theme's edge on the chat" value={themes.trim ?? true} hideBorder onChange={v => { themes.trim = v; }} />
-                    <Chips list={[["A few floating things", "few"], ["Lots", "lots"], ["None", "none"]]} value={themes.drift ?? "few"} set={v => { themes.drift = v; }} />
+                <Group title="Along the top of the chat">{flag(themes, "trim", "Theme's edge on the chat", "Icicles, lace or thorns, on themes that have them", true)}
+                    <div><button className="lunar-mini" onClick={() => jump({ page: "lunar_themes", section: "effects" })}>Floating things and other effects</button></div>
                 </Group>
             </>
         );
@@ -553,15 +637,5 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             </>
         );
     }
-    return (
-        <>
-            <Group big title="Extras" about="Small things to turn on or off.">
-                <div className="lunar-switches">
-                    {([["clock", "Clock in the title bar", "Next to the inbox and help buttons"], ["seconds", "Show seconds", "On that clock"], ["quiet", "Quieter message box", "Its buttons fade until you point at it"]] as const).map(([key, title, description]) => <FormSwitch key={key} title={title} description={description} value={s[key]} hideBorder onChange={v => { s[key] = v; }} />)}
-                </div>
-            </Group>
-            <Group title="Where your colors and round corners show"><div className="lunar-switches"><BuiltIn name="LunarLook" skip={["entrance", "servers"]} /><BuiltIn name="LunarTheme" skip={["report"]} /></div></Group>
-            {Object.entries(EXTRAS).map(([id, [title, list]]) => <Group key={id} title={title}><div className="lunar-switches">{list.map(([key, name, description]) => <FormSwitch key={key} title={name} description={description} value={!!s.extras?.[key]} hideBorder onChange={v => { s.extras = { ...s.extras, [key]: v }; }} />)}</div></Group>)}
-        </>
-    );
+    return null;
 }

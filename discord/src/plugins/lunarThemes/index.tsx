@@ -216,7 +216,7 @@ function drift(theme?: Theme) {
     document.body.append(sky);
 }
 
-const open = () => settings.store.opening === "theme" ? playIntro(byId(settings.store.theme)) : playOpening(byId(settings.store.theme));
+export const playOpen = () => settings.store.opening === "theme" ? playIntro(byId(settings.store.theme)) : playOpening(byId(settings.store.theme));
 
 /** Discord's settings sit on your background too. A tiny animation on its menu tells us the moment it opens */
 let settingsTimer: ReturnType<typeof setInterval> | undefined;
@@ -405,7 +405,7 @@ const ownLook = (key: string, name: string, kind: string) => (
         else { givePlace(key, name); showToast({ text: `${name} has its own look. Go there and change anything, and it stays there`, variant: "success" }); }
     }} />
 );
-const entry = { key: "lunar_themes", title: "Themes", Component: wrapTab(makeThemesTab(settings.def, open), "Themes"), Icon };
+const entry = { key: "lunar_themes", title: "Themes", Component: wrapTab(makeThemesTab(settings.def), "Themes"), Icon };
 
 export default definePlugin({
     name: "LunarThemes",
@@ -498,7 +498,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         stopColors = onDiscordColors(apply);
         startHistory(here());
         if (!SAFE) startPlaces();
-        if (!SAFE && settings.store.intro && performance.now() < 60_000) open();
+        if (!SAFE && settings.store.intro && performance.now() < 60_000) playOpen();
         SettingsPlugin.customEntries.unshift(entry);
         addPanel({ id: "themes", icon: "palette", name: "Themes", Component: Picker });
     },
