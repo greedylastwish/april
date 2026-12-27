@@ -1,8 +1,8 @@
 {
-  "version": "13.0.5",
-  "discord": "13.0.5",
-  "shown": "1.0.5",
+  "version": "13.0.6",
+  "discord": "13.0.6",
+  "shown": "1.0.6",
   "notes": [
-    "Took out a Hestia theme that looked bad and nothing like her"
+    "Took out 28 themes that looked AI-made or badly drawn, like Mask on the Metro"
   ]
 }
