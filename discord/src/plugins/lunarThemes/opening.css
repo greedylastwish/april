@@ -1,8 +1,21 @@
-/* The opening film. What happens in it is in the film itself; this only holds it and lets go of it */
-.fatal-opening { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; overflow: hidden; background: #000; cursor: pointer; user-select: none; contain: strict; will-change: opacity; }
-.fatal-opening > video { width: 100%; height: 100%; object-fit: cover; will-change: transform; } .fatal-opening > img { width: min(620px, 60vw); animation: fatal-logo 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.fatal-opening-out { pointer-events: none; animation: fatal-gone 0.6s cubic-bezier(0.4, 0, 0.7, 1) both; } .fatal-opening-out > video { animation: fatal-through 0.6s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
-@keyframes fatal-logo { from { opacity: 0; transform: scale(0.96); } }
-@keyframes fatal-gone { 25% { opacity: 1; } to { opacity: 0; } }
-@keyframes fatal-through { to { transform: scale(1.05); } }
-@media (prefers-reduced-motion: reduce) { .fatal-opening-out > video { animation: none; } }
+/* The opening. How it moves is in opening.ts; this is what it's made of, and nothing here changes while it plays */
+.fatal-opening { position: fixed; inset: 0; z-index: 10001; overflow: hidden; background: #000; cursor: pointer; user-select: none; contain: strict; }
+.fatal-opening > img { position: absolute; inset: 0; margin: auto; width: min(620px, 60vw); }
+.fatal-opening [class^="fatal-o-"] { position: absolute; pointer-events: none; }
+.fatal-opening img { max-width: none; }
+.fatal-opening :is(.fatal-o-live, .fatal-o-half, .fatal-o-flash) { inset: 0; will-change: transform, opacity; }
+.fatal-opening .fatal-o-half { background: #000; }
+.fatal-opening .fatal-o-word { --w: min(72vw, 136vh, 1240px); width: var(--w); aspect-ratio: 1360 / 673; left: 0; right: 0; top: 0; bottom: 4vh; margin: auto; }
+.fatal-opening :is(.fatal-o-a, .fatal-o-b, .fatal-o-t, .fatal-o-all) { inset: 0; width: 100%; height: 100%; }
+.fatal-opening :is(.fatal-o-a, .fatal-o-b, .fatal-o-t) { will-change: transform, opacity; }
+.fatal-opening .fatal-o-a { clip-path: polygon(-20% -20%, 120% -20%, 120% 81%, -20% 21%); }
+.fatal-opening .fatal-o-b { clip-path: polygon(-20% 20.8%, 120% 80.8%, 120% 120%, -20% 120%); }
+.fatal-opening .fatal-o-tag { left: 50%; top: 106%; transform: translate(-50%, 0); font: 500 clamp(12px, 1.15vw, 18px) / 1 Georgia, "Times New Roman", serif; letter-spacing: 0.42em; text-indent: 0.42em; white-space: nowrap; color: #b9aeaa; }
+.fatal-opening .fatal-o-glow { inset: -22% -12%; will-change: opacity; background: radial-gradient(closest-side, rgb(150 8 30 / 34%), rgb(120 4 22 / 14%) 48%, transparent); }
+.fatal-opening .fatal-o-splash { left: 50%; top: 62%; width: 92%; aspect-ratio: 1; will-change: transform, opacity; }
+.fatal-opening .fatal-o-ring { left: 50%; top: 62%; width: 96%; aspect-ratio: 1; border: 3px solid #d8203a; border-radius: 50%; will-change: transform, opacity; }
+.fatal-opening .fatal-o-hand { width: 0; height: 0; }
+.fatal-opening .fatal-o-turn { width: 0; height: 0; will-change: transform; }
+.fatal-opening :is(.fatal-o-blade, .fatal-o-trail) { will-change: opacity; opacity: 0; }
+.fatal-opening .fatal-o-line { left: 50%; top: 50%; width: 130vmax; height: 7px; will-change: transform; clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); background: linear-gradient(#c8142e, #fff 38% 62%, #c8142e); transform: scale(0); }
+.fatal-opening .fatal-o-flash { opacity: 0; background: radial-gradient(ellipse 62% 58% at 50% 48%, rgb(255 226 220 / 82%), rgb(226 30 58 / 46%) 34%, rgb(120 4 24 / 20%) 66%, transparent); }

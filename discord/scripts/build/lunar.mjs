@@ -5,7 +5,7 @@ import { createRequire } from "module";
 import { join, relative, resolve } from "path";
 
 const esbuild = createRequire(import.meta.url)(process.env.ESBUILD ?? "esbuild");
-export const VERSION = "13.0.1";
+export const VERSION = "13.0.2";
 /** The Vencord version Fatal started from */
 const hash = "6955774";
 const NAME = /definePlugin\(\{\s*(["'])?name\1:\s*(["'`])(.+?)\2/;
@@ -88,7 +88,7 @@ const [, renderer] = await Promise.all([
     esbuild.build({ ...node, entryPoints: ["src/preload.ts"], outfile: "dist/preload.js" })
 ]);
 writeFileSync("dist/CREDITS.txt", readFileSync("scripts/build/CREDITS.txt"));
-writeFileSync("dist/opening.mp4", readFileSync("scripts/build/opening.mp4"));
+for (const n of ["letters", "tee", "katana"]) writeFileSync(`dist/opening-${n}.webp`, readFileSync(`scripts/build/opening-${n}.webp`));
 // The small previews. Without them the theme list shows colors
 if (existsSync("scripts/build/thumbs.bin")) writeFileSync("dist/thumbs.bin", readFileSync("scripts/build/thumbs.bin"));
 writeFileSync("dist/icon.ico", readFileSync("scripts/build/icon.ico"));

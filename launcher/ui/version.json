@@ -1,9 +1,11 @@
 {
-  "version": "13.0.1",
-  "discord": "13.0.1",
-  "shown": "1.0.1",
+  "version": "13.0.2",
+  "discord": "13.0.2",
+  "shown": "1.0.2",
   "notes": [
-    "New plugin: Keep Music Playing. Discord doesn't pause your Spotify while you talk or share your screen in a call. It's off until you turn it on under Plugins, and needs a restart"
+    "New opening: two real sword slashes, the name falls together, the katana lands as the T, and a last cut opens Discord",
+    "The opening no longer stutters while Discord loads, and it's sharp on every screen size",
+    "New logo with the lettering and the carved, blood red metal from the app's icon",
+    "New katana on the home button, in the logo and in the launcher"
   ]
 }
-

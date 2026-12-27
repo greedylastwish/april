@@ -13,7 +13,7 @@ import { SWORD } from "@utils/fatalArt";
 
 const HOME = '[data-list-item-id="guildsnav___home"]';
 /** Where the hand holds it and how long it is from there, in the picture's own 150 px, and which way the blade points at rest */
-const GRIP = [119, 20], REACH = 167, ART = 150, REST = 130.6;
+const GRIP = [111.2, 25.8], REACH = 153, ART = 150, REST = 128.7;
 const SIZE = 210, LENGTH = 1240;
 
 /** Time, hand x and y from the middle, turn, size, and how it gets there */
@@ -21,13 +21,13 @@ type Key = [t: number, x: number, y: number, turn: number, size: number, ease: (
 const out = (k: number) => 1 - (1 - k) ** 3, both = (k: number) => k < 0.5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2, soft = (k: number) => k * k * (3 - 2 * k);
 const back = (k: number) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
 const KEYS: Key[] = [
-    [0, 13.5, -16.9, 0, 1, soft],
+    [0, 11.1, -15.1, 0, 1, soft],
     [180, 9, 9, 140, 1.1, out],        // raised over the shoulder
     [250, 11, 12, 158, 1.14, soft],    // held
     [345, -7, -3, -96, 1.34, both],    // the cut
     [400, -8, -3, -104, 1.34, out],    // it bites
     [640, 0, 0, -372, 1.24, both],     // all the way round
-    [840, 13.5, -16.9, -360, 1, back]  // home
+    [840, 11.1, -15.1, -360, 1, back]  // home
 ];
 function pose(t: number) {
     const i = KEYS.findIndex(k => k[0] >= t);
@@ -130,7 +130,7 @@ export function paint(c: CanvasRenderingContext2D, t: number, unit: number, bits
 
     // Light runs down the blade once it's home
     if (t > 800 && t < 1080) {
-        const k = (t - 800) / 280, a = REST * PI / 180, from = 24, r = (from + (REACH - from) * k) * unit, x = 13.5 + Math.cos(a) * r, y = -16.9 + Math.sin(a) * r, s = 13 * Math.sin(k * PI);
+        const k = (t - 800) / 280, a = REST * PI / 180, from = 24, r = (from + (REACH - from) * k) * unit, x = 11.1 + Math.cos(a) * r, y = -15.1 + Math.sin(a) * r, s = 13 * Math.sin(k * PI);
         c.globalCompositeOperation = "lighter";
         c.fillStyle = "#fff";
         c.beginPath();

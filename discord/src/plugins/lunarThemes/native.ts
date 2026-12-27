@@ -173,9 +173,9 @@ export async function readBackground(_: IpcMainInvokeEvent, name: string) {
 }
 
 declare const __dirname: string;
-/** The opening, which comes with Fatal and sits next to its code */
+/** The pictures the opening is made of, which come with Fatal and sit next to its code */
 export async function readOpening() {
-    return readFile(join(__dirname, "opening.mp4")).catch(() => null);
+    return Promise.all(["letters", "tee", "katana"].map(n => readFile(join(__dirname, `opening-${n}.webp`)))).catch(() => null);
 }
 
 /** Small previews of every theme's background, all in one file next to Fatal's code: a length, a list of where each one is, then the pictures */
