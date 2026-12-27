@@ -1,13 +1,12 @@
 {
-  "version": "13.0.3",
-  "discord": "13.0.3",
-  "shown": "1.0.3",
+  "version": "13.0.4",
+  "discord": "13.0.4",
+  "shown": "1.0.4",
   "notes": [
-    "Over 2,700 new themes, and an anime can have more than 10 now",
-    "About 90 more anime, manga and manhwa, like Gleipnir, Fist of the North Star, Hikaru no Go, Food Wars, Nura and Return of the Mount Hua Sect",
-    "New arcs and seasons, like Infinity Castle, Thousand-Year Blood War, Boruto and Dragon Ball Daima",
-    "New hip-hop, music, sports and car themes",
-    "Themes are named after who's in them, instead of names like \"Scene in Blue\"",
-    "Make a theme from your own picture: it picks matching colors, and you give it a name"
+    "About 1,250 more themes, picked from Pinterest searches, the home feed and similar pins",
+    "28 more series, like Gantz, Btooom!, Lookism, Eleceed, Monster, 20th Century Boys, Inuyashiki and Legend of the Northern Blade",
+    "Gleipnir now has over 30 themes, and the other short series got a lot more too",
+    "Manga panels for Berserk, Vagabond, Vinland Saga, One Punch Man, Jujutsu Kaisen and more",
+    "New dark art: katanas, samurai and gothic ink"
   ]
 }
