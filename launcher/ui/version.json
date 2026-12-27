@@ -1,7 +1,8 @@
 {
-  "version": "12.18.2",
-  "discord": "9.17.2",
+  "version": "12.18.3",
+  "discord": "9.17.3",
   "notes": [
-    "The profile beside a DM looks the same as the one you get by clicking someone, so white stays white there too"
+    "The sword on the home button stays there after its animation",
+    "Header trims, glowing folders, moving edges and other small details that went missing in 12.18 are back"
   ]
 }

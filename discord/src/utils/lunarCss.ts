@@ -174,6 +174,8 @@ function selector(text: string) {
     const loose = text.includes("[data-lunar") || text.includes("[class*=");
     const exact = ready || known.size > 400;
     const swapped = text
+        // Building Fatal shortens ::before to :before. Everything after this looks for the long one
+        .replace(/(?<!:):(before|after|first-letter|first-line)\b/g, "::$1")
         .replace(FLAG, (all, a, b, c) => flags.has(a ?? b ?? c) ? all : OFF)
         .replace(TOKEN, (all, a, b, c) => exact ? classFor(a ?? b ?? c) : all);
     return split(swapped).map(prune).filter(s => s !== undefined).flatMap(s => expand(s)).map(s => loose ? outside(s) : s).join(",");
