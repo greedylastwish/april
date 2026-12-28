@@ -1,13 +1,8 @@
 {
-  "version": "13.0.11",
-  "discord": "13.0.11",
-  "shown": "1.0.11",
+  "version": "13.0.12",
+  "discord": "13.0.12",
+  "shown": "1.0.12",
   "notes": [
-    "Personalize is sorted anew: 31 plain categories under short headings, each with only what its name says",
-    "Transparency, Startup, Privacy, Hide things, Per server, Day and night, Undo history and more have their own place now",
-    "Messages, Message box, Servers, Channels, People and Pictures each hold everything about that part, plugins included",
-    "Themes has separate pages for Versions, Background and Effects",
-    "Plugins are in 15 categories instead of 9, such as Links, Privacy, Shortcuts and Saving things",
-    "Tools are grouped too"
+    "Fixed: a plugin's settings, and anything else opened from Fatal, could open behind Fatal's own window"
   ]
 }

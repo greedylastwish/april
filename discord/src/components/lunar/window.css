@@ -23,7 +23,7 @@
 .fatal-window > .fatal-close { all: unset; position: absolute !important; top: 20px; right: 26px; z-index: 9; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border-radius: calc(8px * var(--lunar-k, 1)); color: var(--text-default); background: color-mix(in srgb, var(--t-back, #000) 55%, transparent); cursor: pointer; } .fatal-close:hover { background: color-mix(in srgb, var(--lunar-a, #fff) 22%, transparent); }
 .fatal-close kbd { all: unset; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .fatal-tool-in { box-sizing: border-box; max-width: 640px; max-height: none !important; padding: 20px; border-radius: var(--lu-box); background: var(--lu-fill); }
-.lunar-peeking.fatal-window { visibility: hidden; }
+.fatal-window[data-under] { z-index: auto; opacity: 0.2; animation: none; } .fatal-window[data-under="hidden"], .lunar-peeking.fatal-window { visibility: hidden; }
 @media (max-width: 900px) { .fatal-window { grid-template-columns: 60px minmax(0, 1fr); } .fatal-side { padding-inline: 8px; } .fatal-side :is(button span, h2, small, .fatal-logo) { display: none; } .fatal-side button { justify-content: center; } .fatal-window .lunar-head { padding-left: 18px; } .fatal-in .lunar-page > :not(.lunar-head), .fatal-in > .fatal-tool-out { padding-inline: 18px; } }
 @media (prefers-reduced-motion: reduce) { .fatal-window { animation: none; } }
 html[data-lunar]:not(#_):not(#_) .fatal-window > .fatal-close { background: color-mix(in srgb, var(--t-back, #000) 82%, transparent) !important; }

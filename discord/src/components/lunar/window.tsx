@@ -53,6 +53,56 @@ function Tools() {
     );
 }
 
+const DIALOGS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], .vc-settings-modal-content';
+/**
+ * Keeps Fatal's window under anything opened from it, like a plugin's settings. Discord decides the order of its own windows,
+ * so this looks at what's really on top instead of trusting a number. Returns how to stop
+ */
+function stayUnder(box: HTMLElement) {
+    // What was open before Fatal belongs under it
+    const old = new Set(document.querySelectorAll(DIALOGS));
+    let frame = 0, until = 0, above: Element | undefined, wait: ReturnType<typeof setInterval> | undefined;
+    const others = () => [...document.querySelectorAll(DIALOGS)].filter(d => !old.has(d) && !box.contains(d) && !d.contains(box));
+    const covers = (d: Element) => {
+        const at = d.getBoundingClientRect();
+        if (at.width < 40 || at.height < 40) return false;
+        const x = Math.min(Math.max(at.left + at.width / 2, 1), innerWidth - 1), y = Math.min(Math.max(at.top + at.height / 2, 1), innerHeight - 1);
+        return box.contains(document.elementFromPoint(x, y));
+    };
+    const back = () => {
+        if (above?.isConnected) return;
+        above = others().at(-1);
+        if (above) return;
+        clearInterval(wait);
+        wait = undefined;
+        delete box.dataset.under;
+    };
+    const look = () => {
+        frame = 0;
+        const top = others().at(-1);
+        if (top && covers(top)) {
+            box.dataset.under = "order";
+            // Still in the way, so it steps aside until that one closes
+            if (covers(top)) box.dataset.under = "hidden";
+            above = top;
+            wait ??= setInterval(back, 100);
+        }
+        if (performance.now() < until) frame = requestAnimationFrame(look);
+    };
+    const soon = () => {
+        until = performance.now() + 1500;
+        frame ||= requestAnimationFrame(look);
+    };
+    document.addEventListener("click", soon, true);
+    document.addEventListener("keydown", soon, true);
+    return () => {
+        cancelAnimationFrame(frame);
+        clearInterval(wait);
+        document.removeEventListener("click", soon, true);
+        document.removeEventListener("keydown", soon, true);
+    };
+}
+
 function Window({ shut }: { shut(): void; }) {
     const [, again] = useReducer((n: number) => n + 1, 0);
     const box = useRef<HTMLDivElement>(null), main = useRef<HTMLElement>(null);
@@ -64,6 +114,7 @@ function Window({ shut }: { shut(): void; }) {
         dockListeners.add(again);
         setFlag("settings-open", true);
         setFlag("fatal-open", true);
+        const free = box.current ? stayUnder(box.current) : undefined;
         // Focusing makes the browser work out the whole page on the spot, so that waits until the window is on screen
         const focus = setTimeout(() => { if (!box.current?.contains(document.activeElement)) box.current?.focus({ preventScroll: true }); }, 60);
         const key = (e: KeyboardEvent) => {
@@ -77,6 +128,7 @@ function Window({ shut }: { shut(): void; }) {
         };
         document.addEventListener("keydown", key);
         return () => {
+            free?.();
             clearTimeout(focus);
             clearTimeout(check);
             close = undefined;
