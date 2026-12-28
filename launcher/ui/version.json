@@ -1,8 +1,9 @@
 {
-  "version": "13.0.12",
-  "discord": "13.0.12",
-  "shown": "1.0.12",
+  "version": "13.0.13",
+  "discord": "13.0.13",
+  "shown": "1.0.13",
   "notes": [
-    "Fixed: a plugin's settings, and anything else opened from Fatal, could open behind Fatal's own window"
+    "Discord now always stays awake in the background, so sounds and notifications keep coming while you're in a game or another app",
+    "Fatal no longer clears memory while you're in another app, which could make Discord freeze when you came back"
   ]
 }

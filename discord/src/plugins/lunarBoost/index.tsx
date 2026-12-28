@@ -221,12 +221,6 @@ const settings = definePluginSettings({
         type: OptionType.COMPONENT,
         component: Usage
     },
-    sleepInBackground: {
-        type: OptionType.BOOLEAN,
-        description: "Slow Discord down while it's minimized or covered. Never happens during a call",
-        default: true,
-        restartNeeded: true
-    },
     lowMemory: {
         type: OptionType.BOOLEAN,
         description: "Low memory mode: loads smaller copies of images in chat",
@@ -241,7 +235,7 @@ const settings = definePluginSettings({
     },
     freeMemory: {
         type: OptionType.BOOLEAN,
-        description: "Clean up memory in quiet moments: after starting, whenever Discord goes over 1 GB, and while it's hidden. Never during a call",
+        description: "Clean up memory in quiet moments: after starting and whenever Discord goes over 1 GB, only while you're in Discord. Never during a call",
         default: true
     },
     pauseAnimations: {
@@ -316,15 +310,11 @@ function trimMessages() {
     for (const id of removable) ChannelMessages.clear(id);
 }
 
+/** Nothing heavy happens here: clearing memory from the background made Discord load everything again when you came back */
 function free() {
-    if (!document.hidden || SelectedChannelStore.getVoiceChannelId()) return;
-
+    if (!document.hidden || !settings.store.trimMessages || SelectedChannelStore.getVoiceChannelId()) return;
     try {
-        if (settings.store.trimMessages) trimMessages();
-        if (settings.store.freeMemory) {
-            VencordNative.memory.clearCache();
-            Native.freeMemory().catch(e => logger.warn("Could not collect memory", e));
-        }
+        trimMessages();
     } catch (e) {
         logger.error("Could not free memory", e);
     }
@@ -345,7 +335,7 @@ async function tidy() {
     const now = performance.now();
     if (speedTimer && now - startedAt > 90_000 && now - touched > 4000 && !document.hidden) void lookAt(hasFlag("fatal-open") ? "fatal" : hasFlag("settings-open") ? "settings" : "chat");
     if (speedTimer && now - touched > 6000) lookDeeper("memory");
-    if (!settings.store.freeMemory || document.hidden || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
+    if (!settings.store.freeMemory || !document.hasFocus() || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
     const fresh = now - startedAt < 180_000;
     if (tidied && now - tidied < (fresh ? 60_000 : 300_000)) return;
     const before = await Native.getUsage();
@@ -391,29 +381,15 @@ function watchSpeed() {
     speedTimer = setInterval(measure, 60_000);
 }
 
-function setInCall(channelId: string | null | undefined) {
-    if (settings.store.sleepInBackground)
-        Native.setThrottling(!channelId);
-}
-
 export default definePlugin({
     name: "LunarBoost",
     hidden: true,
     required: true,
-    description: "Makes Discord use less memory and CPU, mostly while it's in the background",
+    description: "Keeps Discord light on memory, and pauses animations while you're in another window",
     tags: ["Utility"],
     authors: [{ name: "Fatal", id: 0n }],
     enabledByDefault: true,
     settings,
-
-    flux: {
-        VOICE_CHANNEL_SELECT({ channelId }: { channelId: string | null; }) {
-            setInCall(channelId);
-        },
-        CONNECTION_OPEN() {
-            setInCall(SelectedChannelStore.getVoiceChannelId());
-        }
-    },
 
     start() {
         style = document.createElement("style");
@@ -426,6 +402,8 @@ export default definePlugin({
         window.addEventListener("blur", updateClasses);
         updateClasses();
         onVisibility();
+        // Wide awake in the background, always. Notifications depend on it
+        Native.setThrottling(false).catch(() => { });
 
         watchSpeed();
         startedAt = performance.now();
@@ -466,6 +444,5 @@ export default definePlugin({
         setFlag("soft", false);
         if (style) dropCss(style);
         style?.remove();
-        Native.setThrottling(false);
     }
 });

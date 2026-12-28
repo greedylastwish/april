@@ -46,7 +46,7 @@ if (!IS_VANILLA) {
     const settings = RendererSettings.store;
 
     patchTrayMenu();
-    const { sleep } = setUpLowPower();
+    setUpLowPower();
 
     // Repatch after host updates on Windows and Linux
     if (process.platform === "win32" || process.platform === "linux") {
@@ -107,7 +107,7 @@ if (!IS_VANILLA) {
                 options.backgroundColor = "#00000000";
             }
 
-            if (sleep) options.webPreferences.backgroundThrottling = true;
+            options.webPreferences.backgroundThrottling = false;
 
             process.env.DISCORD_PRELOAD = original;
 
@@ -143,7 +143,7 @@ if (!IS_VANILLA) {
 
     process.env.DATA_DIR = join(app.getPath("userData"), "..", "Lunar");
 
-    if (!sleep) app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
+    for (const name of ["disable-renderer-backgrounding", "disable-background-timer-throttling", "disable-backgrounding-occluded-windows"]) app.commandLine.appendSwitch(name);
 } else {
     console.log("[Fatal] Running in vanilla mode. Not loading Fatal");
 }

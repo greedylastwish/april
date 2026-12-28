@@ -7,29 +7,17 @@ import { app } from "electron";
 
 import { RendererSettings } from "./settings";
 
-// Discord switches off Chromium's own power saving. Without these switches a
-// hidden window is allowed to slow down again.
-const KEEPS_AWAKE = new Set([
-    "disable-renderer-backgrounding",
-    "disable-background-timer-throttling",
-    "disable-backgrounding-occluded-windows"
-]);
-
 export function setUpLowPower() {
     const boost = RendererSettings.store.plugins?.LunarBoost;
     const enabled = boost?.enabled !== false;
-    const sleep = enabled && boost?.sleepInBackground !== false;
 
-    // Chromium only wakes a page once a minute after five minutes in the
-    // background. That is too slow for Discord's 41 second heartbeat, so that
-    // one stage stays off and the milder once-a-second limit applies.
-    const off = sleep ? ["IntensiveWakeUpThrottling"] : [];
-    if (enabled) off.push("SpareRendererForSitePerProcess");
+    // Discord keeps itself awake in the background, and that has to stay so. Fatal used to let Windows slow it down there, and
+    // next to a game it could stop completely: no sounds, no notifications, and frozen for a while when you came back
+    const off = enabled ? ["SpareRendererForSitePerProcess"] : [];
 
     const { commandLine } = app;
     const original = commandLine.appendSwitch;
     commandLine.appendSwitch = function (name: string, value?: string) {
-        if (sleep && KEEPS_AWAKE.has(name)) return;
         if (name === "disable-features")
             value = [...new Set([...(value ?? "").split(","), ...off])].filter(Boolean).join(",");
         return value === undefined
@@ -48,6 +36,4 @@ export function setUpLowPower() {
         const flags = commandLine.getSwitchValue("js-flags");
         commandLine.appendSwitch("js-flags", `${flags} --optimize-for-size --max-semi-space-size=4`.trim());
     }
-
-    return { sleep };
 }
