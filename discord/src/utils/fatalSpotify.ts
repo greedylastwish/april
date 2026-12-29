@@ -62,7 +62,28 @@ function take(track: any, playing: boolean, at: number) {
     }
     tell("state");
     follow();
+    checkSoon();
 }
+let checks: ReturnType<typeof setTimeout> | undefined, checked = 0;
+/** Discord hears about a song a little late, and doesn't say how late. Asking Spotify itself, and counting half the trip, gives where it really is */
+async function whereIsIt() {
+    clearTimeout(checks);
+    const { song } = now;
+    if (!song || !now.playing || !wanted) return;
+    const asked = Date.now();
+    checked = asked;
+    try {
+        const s = await ask("get", "/me/player"), back = Date.now();
+        if (s?.item && s.is_playing && now.song === song && toSong(s.item)?.id === song.id && back - asked < 3000) {
+            const at = s.progress_ms + (back - asked) / 2;
+            if (Math.abs(at - position()) > 120) { base = at; since = back; follow(); tell("state"); }
+        }
+    } catch { /* What Discord said is close enough */ }
+    clearTimeout(checks);
+    checks = setTimeout(whereIsIt, 30_000);
+}
+/** Soon, but not for every little thing that happens */
+const checkSoon = () => { clearTimeout(checks); checks = setTimeout(whereIsIt, Math.max(700, checked + 5000 - Date.now())); };
 export function onPlayerState(e: any) {
     now.volume = e.volumePercent ?? now.volume;
     now.shuffle = e.fatalShuffle ?? false;
@@ -114,9 +135,9 @@ const known = new Map<string, Lyrics>();
 let wanted = 0, tries = 0;
 /** Lyrics are only looked up while something shows them. Gives back what says you're done */
 export function needLyrics() {
-    if (!wanted++ && now.song) findLyrics();
+    if (!wanted++ && now.song) { findLyrics(); checkSoon(); }
     let done = false;
-    return () => { if (!done) { done = true; if (!--wanted) clearTimeout(timer); } };
+    return () => { if (!done) { done = true; if (!--wanted) { clearTimeout(timer); clearTimeout(checks); } } };
 }
 /** "[01:23.45]words", and some lines carry more than one time */
 export function readLines(text: string): Line[] {
@@ -173,36 +194,6 @@ export const polite = (text: string) => text.replace(ROUGH, w => w[0] + "*".repe
 export const cut = (text: string, most = 128) => text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text;
 /** Words in braces become what they stand for */
 export const fillIn = (text: string, line = "") => text.replace(/\{(line|song|artist|album)\}/g, (_, k) => k === "line" ? line : k === "song" ? now.song?.name ?? "" : k === "artist" ? now.song?.artist ?? "" : now.song?.album ?? "");
-
-/** What to show other people: the line, or notes while nobody sings for a while. Undefined without timed lyrics */
-export const NOTES = "♫ ♪";
-export function shownLine() {
-    const list = lines(), i = now.line;
-    if (!list.length) return;
-    if (list[i]?.text) return list[i].text;
-    if ((list[i + 1]?.at ?? now.song!.duration) - position() > 5000) return NOTES;
-    // A short breath keeps the line before it
-    for (let k = i - 1; k >= 0; k--) if (list[k].text) return list[k].text;
-    return NOTES;
-}
-
-/**
- * Sends lines out to other people without flooding Discord. There's room for one change every so many seconds, and one can be
- * saved up, so a line is on time when the one before it was slow. With no room left, the one that's current by then goes out
- */
-export function pacer(every: () => number, send: () => boolean | void) {
-    let room = 2, last = 0, timer: ReturnType<typeof setTimeout> | undefined;
-    const now = () => Math.min(2, room + (Date.now() - last) / (every() * 1000));
-    const go = () => { timer = undefined; const had = now(); if (send()) { room = had - 1; last = Date.now(); } };
-    return {
-        push() {
-            if (timer) return;
-            const left = Math.max((1 - now()) * every() * 1000, last + 1200 - Date.now());
-            if (left <= 0) go(); else timer = setTimeout(go, left);
-        },
-        stop() { clearTimeout(timer); timer = undefined; }
-    };
-}
 
 /** For buttons: runs it, and says why if Spotify refuses */
 export const attempt = (f: () => Promise<unknown>, done?: string) => f().then(() => done && toast(done, "success"), (e: Error) => toast(e.message, "critical"));

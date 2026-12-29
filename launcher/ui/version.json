@@ -1,11 +1,12 @@
 {
-  "version": "13.0.24",
-  "discord": "13.0.24",
-  "shown": "1.0.24",
+  "version": "13.0.25",
+  "discord": "13.0.25",
+  "shown": "1.0.25",
   "notes": [
-    "Lyrics status: just the line being sung, and notes while nobody sings",
-    "Lyrics activity: Listening to Spotify, the line in bold, then song and artist, album and time",
-    "The lyrics card takes the place of Discord's own Spotify card, so there aren't two. You can turn that off",
-    "Lines come out on time more often"
+    "Lyrics are in time with the song. Your status and your activity change together, right when a line starts, instead of up to 20 seconds late",
+    "Lyrics status keeps going through the whole song. It used to stop after the first line or two",
+    "Lines too quick for Discord show together, like this / and this, so none are left out",
+    "Lyrics in your status aren't saved to your account anymore, so your own status is always safe",
+    "A Timing slider, if you want them sooner or later"
   ]
 }

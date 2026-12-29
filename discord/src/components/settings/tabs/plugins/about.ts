@@ -81,7 +81,7 @@ export const ABOUT: Record<string, About> = {
     DisableCallIdle: a("power", "Calls", "Discord won't take you out of a quiet call.", "No kick after 3 minutes alone|No move to the AFK channel", "Calls"),
     SpotifyPlayer: a("play", "Music", "A Spotify player above your account.", "The cover, the buttons and the volume|Three sizes, and the cover blurred behind it|/song sends a link to what you're hearing", "Above your account", "SpotifyBrowser"),
     SpotifyLyricsActivity: a("pulse", "Music", "The line you're hearing, in your activity.", "With the cover and how far the song is|You choose the words of every row|Can star out swear words", "Your profile", "SpotifyLyricsStatus"),
-    SpotifyLyricsStatus: a("face", "Music", "Your status follows the song, line by line.", "Your own status comes back when the music stops|You set how often it may change|Discord isn't made for this, so it's at your own risk", "Your status", "SpotifyLyricsActivity"),
+    SpotifyLyricsStatus: a("face", "Music", "Your status follows the song, line by line.", "Your own status comes back when the music stops|Right when each line starts|Nothing is saved to your account", "Your status", "SpotifyLyricsActivity"),
     SpotifyBrowser: a("search", "Music", "Search Spotify and your queue without leaving Discord.", "Play what a friend is hearing|Keep songs you like in a list", "Music under Tools", "SpotifyPlayer"),
     SpotifyDiary: a("chart", "Music", "Remembers what you listened to.", "Hours, streaks, top songs and artists|Stays on this computer", "Listening diary under Tools"),
     SpotifyNotices: a("bell", "Music", "A small notice when a new song starts.", "With the cover|Press it to open the song", "The corner of the window"),
