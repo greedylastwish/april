@@ -1,12 +1,10 @@
 {
-  "version": "13.0.25",
-  "discord": "13.0.25",
-  "shown": "1.0.25",
+  "version": "13.0.26",
+  "discord": "13.0.26",
+  "shown": "1.0.26",
   "notes": [
-    "Lyrics are in time with the song. Your status and your activity change together, right when a line starts, instead of up to 20 seconds late",
-    "Lyrics status keeps going through the whole song. It used to stop after the first line or two",
-    "Lines too quick for Discord show together, like this / and this, so none are left out",
-    "Lyrics in your status aren't saved to your account anymore, so your own status is always safe",
-    "A Timing slider, if you want them sooner or later"
+    "Deleted messages in 26 colors: red, gold, silver, bronze, rose gold, rainbow, fire, galaxy and more, or your own hex codes, one color or a blend of up to six",
+    "Eight styles for them: letters, background, marker pen, side bar, glow, crossed out, faded, or only the outline",
+    "Choose if the colors move, how fast, how solid they are, and if there's an outline. It's in the Message Logger plugin, with a preview"
   ]
 }

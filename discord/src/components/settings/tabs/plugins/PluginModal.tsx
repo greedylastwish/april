@@ -87,7 +87,8 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
             </div>
         );
     };
-    const parts = PARTS.map(p => [p, options.filter(([k]) => (PLACES[`${name}.${k}`] ?? PARTS[0]) === p && counts(name, k))] as const).filter(([, l]) => l.length);
+    // Some you open mostly for how things look
+    const parts = (name === "MessageLogger" ? [PARTS[1], PARTS[0], PARTS[2]] : PARTS).map(p => [p, options.filter(([k]) => (PLACES[`${name}.${k}`] ?? PARTS[0]) === p && counts(name, k))] as const).filter(([, l]) => l.length);
     const waiting = options.filter(([k]) => !counts(name, k)).length;
 
     const head = (

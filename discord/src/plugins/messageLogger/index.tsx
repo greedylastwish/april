@@ -21,12 +21,10 @@ import "./messageLogger.css";
 import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { updateMessage } from "@api/MessageUpdater";
 import { definePluginSettings } from "@api/Settings";
-import { disableStyle, enableStyle } from "@api/Styles";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { EyeIcon, HistoryIcon } from "@components/Icons";
 import { Devs, SUPPORT_CATEGORY_ID, VENBOT_USER_ID } from "@utils/constants";
 import { getIntlMessage } from "@utils/discord";
-import { setFlag, setVar } from "@utils/lunarRoot";
 import { Logger } from "@utils/Logger";
 import { classes } from "@utils/misc";
 import definePlugin, { OptionType } from "@utils/types";
@@ -34,10 +32,7 @@ import { Message, MessageAttachment } from "@vencord/discord-types";
 import { findCssClassesLazy } from "@webpack";
 import { AuthenticationStore, ChannelStore, FluxDispatcher, Menu, MessageStore, Parser, SelectedChannelStore, Timestamp, UserStore, useStateFromStores } from "@webpack/common";
 
-import ghostStyle from "./deleteStyleGhost.css?managed";
-import gradientStyle from "./deleteStyleGradient.css?managed";
-import overlayStyle from "./deleteStyleOverlay.css?managed";
-import textStyle from "./deleteStyleText.css?managed";
+import { applyLook, LookEditor } from "./look";
 import { openHistoryModal } from "./HistoryModal";
 
 interface MLMessage extends Message {
@@ -57,27 +52,30 @@ interface MLAttachment extends MessageAttachment {
 
 const MessageClasses = findCssClassesLazy("edited", "communicationDisabled", "isSystemMessage");
 
-const settings = definePluginSettings({
-    deletedLook: {
+export const settings = definePluginSettings({
+    look: { type: OptionType.COMPONENT, component: () => <LookEditor /> },
+    deletedColor: { type: OptionType.STRING, description: "Color of deleted messages", default: "rainbow", hidden: true },
+    customColors: { type: OptionType.STRING, description: "Your own colors for them", default: "", hidden: true },
+    /** Where versions before 1.0.26 kept the color and the style together */
+    deletedLook: { type: OptionType.STRING, description: "", default: "", hidden: true },
+    deletedStyle: {
         type: OptionType.SELECT,
-        description: "How deleted messages look",
+        description: "Where the color goes",
         options: [
-            { label: "Rainbow", value: "rainbow", default: true },
-            { label: "Your theme colors", value: "theme" },
-            { label: "Ghost (faded and crossed out)", value: "ghost" },
-            { label: "Red text", value: "text" },
-            { label: "Red overlay", value: "overlay" }
+            { label: "In the letters", value: "letters", default: true }, { label: "Behind the message", value: "tint" }, { label: "Like a marker pen", value: "marker" }, { label: "A bar on the left", value: "bar" },
+            { label: "Glowing letters", value: "glow" }, { label: "A line through the words", value: "cross" }, { label: "Faded and crossed out", value: "ghost" }, { label: "Only the outline", value: "plain" }
         ],
-        onChange: () => addDeleteStyle()
+        onChange: applyLook
     },
-    rainbowSpeed: {
-        type: OptionType.SLIDER,
-        description: "Seconds for one rainbow or glow cycle",
-        markers: [2, 4, 6, 8, 12],
-        default: 6,
-        stickToMarkers: false,
-        onChange: () => addDeleteStyle()
+    deletedOutline: { type: OptionType.BOOLEAN, description: "An outline around the message, in the same color", default: true, onChange: applyLook },
+    deletedMotion: {
+        type: OptionType.SELECT,
+        description: "For colors that blend, like rainbow and gold",
+        options: [{ label: "Once, then when you point at it", value: "once", default: true }, { label: "All the time", value: "always" }, { label: "Never", value: "never" }],
+        onChange: applyLook
     },
+    rainbowSpeed: { type: OptionType.SLIDER, description: "Seconds for the colors to go around once", markers: [2, 4, 6, 8, 12], default: 6, stickToMarkers: false, onChange: applyLook },
+    deletedFade: { type: OptionType.SLIDER, description: "Lower is more see-through. They're solid while you point at them", markers: [0.3, 0.5, 0.7, 0.85, 1], default: 1, stickToMarkers: false, onChange: applyLook },
     logDeletes: {
         type: OptionType.BOOLEAN,
         description: "Whether to log deleted messages",
@@ -134,18 +132,6 @@ const settings = definePluginSettings({
         multiline: true
     },
 });
-
-function addDeleteStyle() {
-    const { deletedLook, rainbowSpeed } = settings.store;
-    const styles = { rainbow: gradientStyle, theme: gradientStyle, ghost: ghostStyle, text: textStyle, overlay: overlayStyle };
-    const wanted = styles[deletedLook] ?? gradientStyle;
-
-    for (const style of new Set(Object.values(styles))) if (style !== wanted) disableStyle(style);
-    enableStyle(wanted);
-
-    setFlag("deleted-glow", deletedLook === "theme");
-    setVar("--lunar-deleted-speed", `${rainbowSpeed}s`);
-}
 
 const buttonsToRemove = [
     "edit",
@@ -288,7 +274,7 @@ export default definePlugin({
     },
 
     start() {
-        addDeleteStyle();
+        applyLook();
     },
 
     messagePopoverButton: {
