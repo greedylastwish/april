@@ -15,8 +15,9 @@ export const SELECTS: Record<Theme["select"], [string, string]> = {
     invert: ["Inverted", "Your main color with dark or light text on it"], fade: ["Fade", "Color that runs out to the right"], plate: ["Plate", "Raised, with a lit top edge"]
 };
 let theme: Theme | undefined;
-export function markSelection(next: Theme | undefined | null = null) {
-    if (next !== null) theme = next;
+/** With a theme, or with undefined for none. With nothing at all, the last one stays */
+export function markSelection(...next: [Theme | undefined] | []) {
+    if (next.length) theme = next[0];
     const mine = (PlainSettings.plugins.LunarPersonal as any)?.parts?.select;
     const now = theme && (mine && SELECTS[mine as "pill"] ? mine : theme.select);
     for (const name in SELECTS) setFlag(`sel-${name}`, name === now);

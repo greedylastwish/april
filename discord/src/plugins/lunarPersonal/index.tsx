@@ -164,6 +164,13 @@ function apply() {
     const web = [FONTS.some(f => f[0] === headFont && f[2]) && headFont, font && s.fontFrom === "web" && font, FONTS.some(f => f[0] === codeFont && f[2]) && codeFont, ...(running ? fontsIn(s.sections).filter(f => FONTS.some(x => x[0] === f && x[2])) : [])].filter(Boolean) as string[];
     setLink(web.length ? googleUrl([...new Set(web)]) : undefined);
 
+    if (!running) {
+        // Plain Discord keeps its own corners too
+        setFlag("my-round", false);
+        setFlag("my-icons", false);
+        setVar("--lunar-round", null);
+        setVar("--lunar-k", null);
+    }
     if (running) {
         const themed = ":is(.theme-dark, .theme-light, .theme-darker, .theme-midnight)";
         // One id and one attribute more than the theme's own rule, so your choice wins

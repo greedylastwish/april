@@ -1,10 +1,8 @@
 {
-  "version": "13.0.18",
-  "discord": "13.0.18",
-  "shown": "1.0.18",
+  "version": "13.0.19",
+  "discord": "13.0.19",
+  "shown": "1.0.19",
   "notes": [
-    "New startup animation: a blood moon rises behind the name, with smoke, crows, petals and embers",
-    "Two more to choose from, both made from your theme's own picture: Broken glass and Film",
-    "Each startup animation has a preview card"
+    "Discord's plain look is now completely plain. The gradient outlines, rounding, rings on server icons and the startup animation used to stay on. Only plugins keep working, and your own look comes back exactly when you switch"
   ]
 }

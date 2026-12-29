@@ -510,6 +510,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         for (const key of ["stars", "recent"] as const) if (settings.store[key]?.some(id => MOVED[id] ?? standIn(id))) settings.store[key] = [...new Set(settings.store[key].map(id => MOVED[id] ?? standIn(id) ?? id))];
         becomeFatal();
         worn = settings.store.theme as string;
+        setFlag("dress", true);
         setPlain(!!settings.store.plain || SAFE);
         apply();
         // The others start in the same moment, so this waits until they have
@@ -517,7 +518,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         stopColors = onDiscordColors(apply);
         startHistory(here());
         if (!SAFE) startPlaces();
-        if (!SAFE && settings.store.intro && performance.now() < 60_000) playOpen();
+        if (!SAFE && !settings.store.plain && settings.store.intro && performance.now() < 60_000) playOpen();
         SettingsPlugin.customEntries.unshift(entry);
         addPanel({ id: "themes", icon: "palette", name: "Themes", Component: Picker });
     },

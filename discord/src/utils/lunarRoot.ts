@@ -54,6 +54,7 @@ export const isPlain = () => plain;
 export function setPlain(on: boolean) {
     if (plain === on) return;
     plain = on;
+    setFlag("dress", !on);
     plainers.forEach(f => f(on));
 }
 /** Runs when that's switched, and right away if it's on */

@@ -56,8 +56,9 @@
 @keyframes lunar-edge-corners { from, to { background: radial-gradient(circle at 0 0, var(--c1), transparent 34px), radial-gradient(circle at 100% 0, var(--c2), transparent 34px), radial-gradient(circle at 100% 100%, var(--c1), transparent 34px), radial-gradient(circle at 0 100%, var(--c2), transparent 34px); } 50% { background: radial-gradient(circle at 0 0, var(--c1), transparent 90px), radial-gradient(circle at 100% 0, var(--c2), transparent 90px), radial-gradient(circle at 100% 100%, var(--c1), transparent 90px), radial-gradient(circle at 0 100%, var(--c2), transparent 90px); } }
 @keyframes lunar-edge-flicker { from, to, 42%, 48%, 74% { opacity: 1; background: linear-gradient(90deg, var(--c1), var(--c2)); } 45%, 71% { opacity: 0.25; background: linear-gradient(90deg, var(--c1), var(--c2)); } }
 
-li[id^="chat-messages-"], :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row), .lunar-edge { position: relative; }
-:is(li[id^="chat-messages-"]:hover, :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row):hover, .lunar-edge:hover, :is([class*="interactiveSelected_"], [data-list-item-id][aria-selected="true"]:not([data-list-item-id^="guildsnav"]), .lunar-theme[aria-pressed="true"], [data-settings-sidebar-item]:is([aria-selected="true"], [aria-current="true"], [aria-current="page"])), [data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup)::after {
+/* Everything in here is off while Discord is shown plain: that's what "dress" says */
+:where([data-lunar~="dress"]) li[id^="chat-messages-"], :where([data-lunar~="dress"]) :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row), :where([data-lunar~="dress"]) .lunar-edge { position: relative; }
+:where([data-lunar~="dress"]) :is(li[id^="chat-messages-"]:hover, :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row):hover, .lunar-edge:hover, :is([class*="interactiveSelected_"], [data-list-item-id][aria-selected="true"]:not([data-list-item-id^="guildsnav"]), .lunar-theme[aria-pressed="true"], [data-settings-sidebar-item]:is([aria-selected="true"], [aria-current="true"], [aria-current="page"])), [data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -72,18 +73,18 @@ li[id^="chat-messages-"], :is([class*="channel_"] > [class*="interactive_"], [da
     background: linear-gradient(120deg, var(--c1), var(--c2));
     animation: var(--lunar-edge-style, lunar-edge-run) var(--lunar-edge-speed, 3s) linear 1;
 }
-li[id^="chat-messages-"] { border-radius: calc(12px * var(--lunar-k, 1)); }
+:where([data-lunar~="dress"]) li[id^="chat-messages-"] { border-radius: calc(12px * var(--lunar-k, 1)); }
 /* Repeated :hover outranks the shared rule above */
-li[id^="chat-messages-"]:hover:hover:hover:hover::after { inset: 1px 6px; animation-name: var(--lunar-message-edge, var(--lunar-edge-style, lunar-edge-run)); }
-:is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row) { border-radius: calc(10px * var(--lunar-k, 1)); }
+:where([data-lunar~="dress"]) li[id^="chat-messages-"]:hover:hover:hover:hover::after { inset: 1px 6px; animation-name: var(--lunar-message-edge, var(--lunar-edge-style, lunar-edge-run)); }
+:where([data-lunar~="dress"]) :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row) { border-radius: calc(10px * var(--lunar-k, 1)); }
 /* Popups stay open for a while, so their edge is still too */
-:is([data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup):is(*, [a][b][c][d])::after { animation: none; }
+:where([data-lunar~="dress"]) :is([data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup):is(*, [a][b][c][d])::after { animation: none; }
 /* The open item keeps a still edge, so it costs nothing */
-:is([class*="interactiveSelected_"], [data-list-item-id][aria-selected="true"]:not([data-list-item-id^="guildsnav"]), .lunar-theme[aria-pressed="true"], [data-settings-sidebar-item]:is([aria-selected="true"], [aria-current="true"], [aria-current="page"])):not(:hover)::after { animation: none; background: linear-gradient(120deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); opacity: 0.75; }
-li[id^="chat-messages-"] > [class*="message_"]:hover:not([class*="mentioned_"]) { background: transparent !important; }
+:where([data-lunar~="dress"]) :is([class*="interactiveSelected_"], [data-list-item-id][aria-selected="true"]:not([data-list-item-id^="guildsnav"]), .lunar-theme[aria-pressed="true"], [data-settings-sidebar-item]:is([aria-selected="true"], [aria-current="true"], [aria-current="page"])):not(:hover)::after { animation: none; background: linear-gradient(120deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); opacity: 0.75; }
+:where([data-lunar~="dress"]) li[id^="chat-messages-"] > [class*="message_"]:hover:not([class*="mentioned_"]) { background: transparent !important; }
 .messagelogger-deleted:is(*)::after { content: ""; position: absolute; inset: 1px 6px; padding: 2px; border-radius: calc(12px * var(--lunar-k, 1)); pointer-events: none; background: linear-gradient(90deg, #ff5f6d, #ffe66d, #5ef38c, #4fc3ff, #a57bff); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0.7; }
 [data-lunar-box], .lunar-popup { position: relative; }
-@media (prefers-reduced-motion: reduce) { :is(li[id^="chat-messages-"], :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row), .lunar-edge, [data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup)::after { animation-play-state: paused !important; } }
+@media (prefers-reduced-motion: reduce) { :where([data-lunar~="dress"]) :is(li[id^="chat-messages-"], :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row), .lunar-edge, [data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup)::after { animation-play-state: paused !important; } }
 
 /* ---------- Building blocks for Fatal's own pages ---------- */
 /* One set of sizes for every page: big boxes, controls and small things */
@@ -152,14 +153,14 @@ li[id^="chat-messages-"] > [class*="message_"]:hover:not([class*="mentioned_"]) 
 .lunar-toolbar { display: grid; grid-template-columns: 1fr 240px; gap: 12px; margin-bottom: 14px; }
 
 /* ---------- Server icons: a turning ring and a sweep of light across the picture ---------- */
-nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::before, nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.16s; }
-nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::before { inset: -4px; padding: 3px; border-radius: calc(16px * var(--lunar-k, 1)); background: conic-gradient(from var(--lunar-edge), var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8), var(--lunar-c, #f5d0fe), var(--lunar-a, #c7d2fe)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::after { inset: 0; z-index: 1; border-radius: calc(12px * var(--lunar-k, 1)); background: linear-gradient(115deg, transparent 34%, color-mix(in srgb, var(--lunar-a, #c7d2fe) 60%, transparent) 46%, color-mix(in srgb, var(--lunar-b, #818cf8) 60%, transparent) 54%, transparent 66%) 130% 0 / 260% 100% no-repeat; }
-nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"]):hover::before { opacity: 1; animation: lunar-icon-ring 2.6s linear 2; }
-nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"]):hover::after { opacity: 1; animation: lunar-icon-sweep 1.5s ease-in-out 2; }
+:where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::before, :where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::after { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.16s; }
+:where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::before { inset: -4px; padding: 3px; border-radius: calc(16px * var(--lunar-k, 1)); background: conic-gradient(from var(--lunar-edge), var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8), var(--lunar-c, #f5d0fe), var(--lunar-a, #c7d2fe)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"])::after { inset: 0; z-index: 1; border-radius: calc(12px * var(--lunar-k, 1)); background: linear-gradient(115deg, transparent 34%, color-mix(in srgb, var(--lunar-a, #c7d2fe) 60%, transparent) 46%, color-mix(in srgb, var(--lunar-b, #818cf8) 60%, transparent) 54%, transparent 66%) 130% 0 / 260% 100% no-repeat; }
+:where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"]):hover::before { opacity: 1; animation: lunar-icon-ring 2.6s linear 2; }
+:where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:has(> svg[class*="svg_"]):hover::after { opacity: 1; animation: lunar-icon-sweep 1.5s ease-in-out 2; }
 @keyframes lunar-icon-ring { to { --lunar-edge: 360deg; } }
 @keyframes lunar-icon-sweep { from { background-position: 130% 0; } 70%, to { background-position: -40% 0; } }
-@media (prefers-reduced-motion: reduce) { nav[class*="guilds_"] [class*="wrapper_"]:hover::before, nav[class*="guilds_"] [class*="wrapper_"]:hover::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:hover::before, :where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:hover::after { animation: none; } }
 
 /* ---------- Fatal's pages: your background behind them, outlined sections on top ---------- */
 .lunar-page { position: relative; padding: 18px; margin: 0 -18px; border-radius: calc(26px * var(--lunar-k, 1)); color: var(--text-default); background: none; }
