@@ -1,11 +1,9 @@
 {
-  "version": "13.0.31",
-  "discord": "13.0.31",
-  "shown": "1.0.31",
+  "version": "13.0.32",
+  "discord": "13.0.32",
+  "shown": "1.0.32",
   "notes": [
-    "april user text is smaller and sits beside the flower, so it doesn't cover messages",
-    "April Users makes sure Discord really kept your mark, tries other ways if it didn't, and tells you plainly if none worked",
-    "You can check one friend and see why their blossom doesn't show, under Plugins, April Users, Settings",
-    "A clear card asks once if others can see your blossom"
+    "Fixed: the startup could sit on a blue screen while Discord was loading. Nothing covers Discord now until the animation is ready to play, and it always takes itself away",
+    "The startup leaves right after the color has run through the invite"
   ]
 }

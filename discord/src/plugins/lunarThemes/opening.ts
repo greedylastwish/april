@@ -11,9 +11,9 @@ import type { Theme } from "./themes";
 const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof import("./native")>;
 const LONGEST = 26_000;
 /** How long the way out takes */
-const OUT = 900;
+const OUT = 620;
 /** How fast it all plays, and how long the invite stays up once the color has run through it */
-const PACE = 0.72, HOLD = 1000;
+const PACE = 0.8, HOLD = 150;
 const ready = () => !!document.querySelector('nav[class*="guilds"], [class*="sidebarList"], [class*="authBox"]');
 /** The word's picture, where each letter and the blossom that dots the i belong in it (left, top, width, height), in its own pixels */
 const SHEET = [1363, 716], LETTERS = [[25, 252, 342, 289], [316, 247, 372, 443], [671, 239, 272, 307], [931, 249, 173, 290], [1087, 110, 250, 429]], DOT = [1046, 130, 207];
@@ -59,8 +59,8 @@ const surface = (w: number, h: number, draw: (c: Ctx) => void) => { const e = do
  * notes are played, each one lights up a letter of the name as its piano key goes down, and a blossom drifts down and becomes
  * the dot of the i. Then the invite is played in, and once Discord is there a gust carries it all away.
  *
- * It's one picture, drawn anew for every frame, so there is only ever one thing for the graphics card to show. Its clock only
- * runs while frames do: it can't skip ahead while Discord loads, and can't end before you've seen it.
+ * It's one picture, drawn anew for every frame, so there is only ever one thing for the graphics card to show. It isn't put
+ * on the page before Discord has loaded and runs smoothly, so it can never be a screen that hangs in front of it.
  * Click or press any key to skip. If the page ever stops drawing, it takes itself away.
  */
 export function playOpening(_: Theme, settled: () => void = () => { }) {
@@ -70,9 +70,9 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
     el.setAttribute("aria-label", "april");
     canvas.style.cssText = "display:block;width:100%;height:100%";
     el.append(canvas);
-    document.body.append(el);
 
-    let urls: string[] = [], over_ = false, t = 0, before = 0, calm = 0, waited = 0, away = -1, beat = performance.now();
+    let urls: string[] = [], over_ = false, t = 0, before = 0, calm = 0, away = -1, still = 0, shown = 0;
+    const asked = performance.now();
     const gone = () => {
         if (over_) return;
         over_ = true;
@@ -84,10 +84,12 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
         urls.forEach(u => URL.revokeObjectURL(u));
         settled();
     };
-    // Taken away on the spot. Nothing here waits for an animation to end
-    const skip = (e: Event) => { e.stopPropagation(); e.preventDefault(); gone(); };
-    const guard = setInterval(() => { if (document.hidden) beat = performance.now(); else if (performance.now() - beat > 3500) gone(); }, 500);
-    const limit = setTimeout(gone, 45_000);
+    // Taken away on the spot. Nothing here waits for an animation to end, and a click meant for the window itself doesn't count
+    const skip = (e: Event) => { if (!shown || performance.now() - shown < 400) return; e.stopPropagation(); e.preventDefault(); gone(); };
+    // Once it's up: two and a half seconds of a running page without one new frame, and it goes. Time the page itself stood still isn't counted
+    const guard = setInterval(() => { if (shown && !document.hidden && (++still > 5 || performance.now() - shown > 16_000)) gone(); }, 500);
+    // Discord never got ready for it. Then there's no opening this time, and nothing was ever in the way
+    const limit = setTimeout(() => { if (!shown) gone(); }, 40_000);
     addEventListener("keydown", skip, true);
     addEventListener("pointerdown", skip, true);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return gone();
@@ -132,7 +134,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
         type Thrown = ReturnType<typeof throwing>;
         const throwOut = (list: Thrown, x: number, y: number, since: number) => { for (const b of list) { const k = part(since, 0, b.time); if (k > 0 && k < 1) { const f = out(Math.min(1, k / 0.45)); drop(b.kind, x + b.x * f, y + b.y * f + b.down * Math.max(0, k - 0.4) ** 2 * 2.8, b.size, b.turn + k * 5, 0.6 + 0.4 * Math.cos(k * 9 + b.turn), Math.min(1, k * 12) * (1 - k) ** 0.6); } } };
         const puffs = LETTERS.map(() => throwing(7, 4, 5, 2, 9, 1100)), burst = throwing(16, 6, 11, 4, 13, 1900);
-        const gust = Array.from({ length: 34 }, () => ({ y: r01(), rise: -0.26 + r01() * 0.34, at: r01() * 200, time: 520 + r01() * 330, size: (0.8 + r01() * 1.5) * big, turn: 5 + r01() * 9, kind: Math.floor(r01() * 3) }));
+        const gust = Array.from({ length: 34 }, () => ({ y: r01(), rise: -0.26 + r01() * 0.34, at: r01() * 120, time: 360 + r01() * 220, size: (0.8 + r01() * 1.5) * big, turn: 5 + r01() * 9, kind: Math.floor(r01() * 3) }));
 
         const beats = [1980, 2150, 2320, 2490, 2660], hits = [6, 10, 13, 17, 21], lands = 3300, dotX = X(DOT[0]), dotY = Y(DOT[1]), dotW = DOT[2] * one;
         const keyH = H * 0.13, keyW = W / 28;
@@ -144,12 +146,12 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
         const linkX = X(SHEET[0] * 0.496) - at / 2, linkY = Y(SHEET[1]) + size * 0.55;
         const halo = surface(at + size * 3, size * 4, g => { g.font = face; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ff8fd0"; for (const [blur, color] of [[size * 0.35, "#ff8fd0"], [size * 0.9, "#b88cff"]] as const) { g.shadowBlur = blur; g.shadowColor = color; chars.forEach(o => g.fillText(o.ch, size * 1.5 + o.x, size * 2)); } });
         const shades = [[255, 240, 248], [255, 126, 200], [192, 139, 255], [116, 196, 255], [255, 240, 248]];
-        const shownAt = lands + 100 + chars.length * 38 + 520, wavesAt = lands + 900, waved = wavesAt + chars.length * 55 + 884, flower = new Path2D(BLOSSOM);
+        const shownAt = lands + 100 + chars.length * 38 + 520, wavesAt = lands + 900, waved = wavesAt + (chars.length - 1) * 55 + 700, flower = new Path2D(BLOSSOM);
 
         const paint = () => {
             c.setTransform(sharp, 0, 0, sharp, 0, 0);
             c.globalAlpha = 1;
-            const open = part(t, 760, 1250), leaving = away < 0 ? 0 : t - away, stay = 1 - part(leaving, 60, 420);
+            const open = part(t, 760, 1250), leaving = away < 0 ? 0 : t - away, stay = 1 - part(leaving, 0, 300);
             if (open > 0) {
                 const zoom = through(part(t, 760, 6000), [0, 1.3], [0.24, 1.04], [1, 1]) * cover, sw = scene.naturalWidth * zoom, sh = scene.naturalHeight * zoom;
                 c.drawImage(scene, (W - sw) / 2, (H - sh) / 2, sw, sh);
@@ -244,19 +246,24 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
 
             if (away >= 0) {
                 for (const g of gust) { const k = part(leaving, g.at, g.time); if (k > 0 && k < 1) drop(g.kind, (-0.06 + 1.2 * soft(k)) * W, (g.y + g.rise * k) * H, g.size, g.turn * k, 0.7, 1); }
-                el.style.opacity = `${1 - soft(part(leaving, OUT - 330, 330))}`;
+                el.style.opacity = `${1 - soft(part(leaving, OUT - 380, 380))}`;
             }
         };
 
         const frame = (now: number) => {
             if (over_) return;
-            const took = before ? Math.min(100, now - before) : 0;
+            const took = before ? now - before : 0;
             before = now;
-            beat = performance.now();
-            // Discord is busiest in its first seconds. This starts once it runs smoothly, or after five seconds of waiting
-            if (calm < 12 && waited < 5000) { waited += took; calm = took && took < 45 ? calm + 1 : 0; }
-            else t += Math.min(50, took) * PACE;
-            if (away < 0 && t > waved + HOLD * PACE && (ready() || t > waved + 9000)) away = t;
+            still = 0;
+            if (!shown) {
+                // Nothing covers Discord until Discord is there, on screen and running smoothly
+                calm = took && took < 40 && !document.hidden && ready() ? calm + 1 : 0;
+                if (calm < 10 && !(ready() && !document.hidden && performance.now() - asked > 9000 && took < 120)) return void requestAnimationFrame(frame);
+                shown = performance.now();
+                document.body.append(el);
+                el.animate({ opacity: [0, 1] }, { duration: 160 });
+            } else t += Math.min(120, took) * PACE;
+            if (away < 0 && t > waved + HOLD * PACE) away = t;
             if (away >= 0 && t - away > OUT) return gone();
             try { paint(); } catch { return gone(); }
             requestAnimationFrame(frame);
