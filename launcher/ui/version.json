@@ -1,13 +1,8 @@
 {
-  "version": "13.0.36",
-  "discord": "13.0.36",
-  "shown": "1.0.36",
+  "version": "13.0.37",
+  "discord": "13.0.37",
+  "shown": "1.0.37",
   "notes": [
-    "Spotify status and activity: no more skipped lines. Quick lines share a change instead of being left out. You can switch that off",
-    "Lyrics stay on time when a game starts, you go idle or you change the volume, and the next song's lyrics are ready before it begins",
-    "Cursor trails, Click effects, Typing animations, Folder icons, Corners, Outlines and Startup each have their own line in Personalize",
-    "New page: Personalize, Deleted messages, with colors, styles, movement and what's kept",
-    "Pointer is now called Cursor everywhere",
-    "Previews show their effect before you point at them: typing animations, clicks and trails"
+    "The program's icon is the picture of the two of them at every size, also in Windows search and the taskbar"
   ]
 }
