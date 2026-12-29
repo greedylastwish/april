@@ -1,8 +1,9 @@
 {
-  "version": "13.0.39",
-  "discord": "13.0.39",
-  "shown": "1.0.39",
+  "version": "13.0.40",
+  "discord": "13.0.40",
+  "shown": "1.0.40",
   "notes": [
-    "Fixed: your Spotify activity froze at times and then went on. Discord showed you an older copy its server had sent back in place of the live one"
+    "Fixed: your Spotify activity could still freeze on your own profile when the copy from Discord's server looked a little different",
+    "The activity plugin's settings show live what april sends, what you see and what Discord's server has"
   ]
 }

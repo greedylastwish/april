@@ -38,9 +38,9 @@ export default definePlugin({
         },
         {
             // Discord's server sends your activity back a little later, with a date on it, and Discord then shows you that older copy in
-            // place of the live one. Only what you do on another device should come from there
+            // place of the live one. The copy can lack a detail or two, so the kind and the name decide. You only listen to one thing at a time
             find: 'displayName="SelfPresenceStore"',
-            replacement: { match: /\[\.\.\.(\i),\.\.\.(\i)\.filter\((\i)=>\3\.type!==(\i\.\i)\.CUSTOM_STATUS\)\]/, replace: "[...$1,...$2.filter($3=>$3.type!==$4.CUSTOM_STATUS&&!$1.some(o=>o.type===$3.type&&o.application_id===$3.application_id&&o.name===$3.name))]" }
+            replacement: { match: /\[\.\.\.(\i),\.\.\.(\i)\.filter\((\i)=>\3\.type!==(\i\.\i)\.CUSTOM_STATUS\)\]/, replace: "[...$1,...$2.filter($3=>$3.type!==$4.CUSTOM_STATUS&&!$1.some(o=>o.type===$3.type&&(o.name===$3.name||o.type===2)))]" }
         },
         {
             find: ".PLAYER_DEVICES",
