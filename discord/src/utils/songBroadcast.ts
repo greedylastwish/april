@@ -25,8 +25,8 @@ interface Sender {
     /** Milliseconds ahead of the line, because it takes a moment to arrive */
     early(): number;
     join(): boolean;
-    /** Gives back how to send what's new, or nothing if other people see the right thing already */
-    prepare(line: string | undefined): (() => void) | undefined | void;
+    /** Gets what to say as one text, and the lines in it one by one. Gives back how to send what's new, or nothing if other people see the right thing already */
+    prepare(line: string | undefined, words: string[]): (() => void) | undefined | void;
 }
 const senders = new Set<Sender>();
 let sent: number[] = [], real: number[] | undefined, timer: ReturnType<typeof setTimeout> | undefined, stops: (() => void)[] = [];
@@ -98,7 +98,7 @@ function go() {
     timer = undefined;
     if (!senders.size) return;
     const list = moments(), at = position() + lead(), i = Math.max(0, list.findLastIndex(p => p.at <= at + 5)), t = Date.now(), [past, lasts] = spent(t);
-    let text: string | undefined, group = shown;
+    let words: string[] = [], group = shown;
     if (list.length) {
         // Still inside what went out last
         if (!group || group.list !== list || i < group.from || i > group.to) {
@@ -106,10 +106,10 @@ function go() {
             const lost = group?.list === list && i - group.to === 2 && all(s => s.join()).some(Boolean) ? 1 : 0;
             group = { list, from: i - lost, to: planFrom(list, i, past.length >= MOST ? Math.max(at, at - (t - past[past.length - MOST]) + lasts) : at, past.map(x => at - (t - x)), gap(), lasts) };
         }
-        const words = wordsOf(list, group.from, group.to);
-        text = !words.length ? NOTES : cut(all(s => s.join()).some(Boolean) ? words.join(" / ") : words[0]);
+        words = wordsOf(list, group.from, group.to);
+        if (!words.length) words = [NOTES];
     }
-    const ready = all(s => s.prepare(text)).filter(f => !!f);
+    const ready = all(s => s.prepare(words.length ? cut(s.join() ? words.join(" / ") : words[0]) : undefined, words)).filter(f => !!f);
     if (ready.length) {
         // Always at once, even when Discord has no room left: it then holds on to the newest one and sends it as soon as it can.
         // Waiting here instead could mean waiting forever, when something else takes every free place

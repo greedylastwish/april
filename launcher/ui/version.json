@@ -1,9 +1,9 @@
 {
-  "version": "13.0.41",
-  "discord": "13.0.41",
-  "shown": "1.0.41",
+  "version": "13.0.42",
+  "discord": "13.0.42",
+  "shown": "1.0.42",
   "notes": [
-    "Spotify Lyrics Activity: pick what the card shows. The lyrics, song name and artist, or only the song name",
-    "Songs without lyrics drop the lyric line and show the song name, with or without the artist, or no card. Also before the first line and in long breaks"
+    "Spotify Lyrics Activity: when a song is too quick for Discord, two lines go under each other on the card. Before, the second was cut off and looked skipped",
+    "Spotify Lyrics Status: quick lines share a change again, also if that was off. You can switch it off under Quick lines share a change"
   ]
 }

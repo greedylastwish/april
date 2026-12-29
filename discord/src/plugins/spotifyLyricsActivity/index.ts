@@ -22,7 +22,6 @@ const settings = definePluginSettings({
     under: { type: OptionType.SELECT, displayName: "Under your name", description: "What the member list says under your name", options: [{ label: "The first line, so the lyrics", value: 2, default: true }, { label: "The second line", value: 1 }, { label: "The title", value: 0 }], onChange: change },
     pace: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. 1 is as quick as Discord allows, which is five changes in any 20 seconds", markers: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20], default: 1, stickToMarkers: true, onChange: refresh },
     early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 500, stickToMarkers: false, onChange: refresh },
-    share: { type: OptionType.BOOLEAN, displayName: "Quick lines share a change", description: "When a song is quicker than Discord allows, two lines show together, like this / and this. Off leaves the second one out", default: true, onChange: refresh },
     /** What versions before 1.0.41 had in place of "empty" */
     without: { type: OptionType.BOOLEAN, description: "", default: true, hidden: true },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true, onChange: change },
@@ -47,7 +46,7 @@ function hideOwn(on: boolean) {
 }
 let last = "", up = false, began = 0, since = 0, stop: (() => void) | undefined;
 const send = (activity: any) => { up = !!activity; hideOwn(!!activity && settings.store.alone); return FluxDispatcher.dispatch({ type: "LOCAL_ACTIVITY_UPDATE", socketId: "FatalSpotifyLyrics", activity }); };
-function prepare(line: string | undefined) {
+function prepare(line: string | undefined, lines: string[]) {
     const { song, playing, lyrics } = now, s = settings.store;
     // Without lyrics to follow, the card is only the song, the way you picked it
     const plain = s.show !== "lyrics" ? s.show : line === undefined ? s.empty : line === NOTES && s.empty !== "none" ? s.empty : "", gone = () => up ? () => { last = ""; send(null); } : undefined;
@@ -56,8 +55,11 @@ function prepare(line: string | undefined) {
     if (s.show === "lyrics" && lyrics.kind === "loading" && Date.now() - (since ||= Date.now()) < 1500) { setTimeout(refresh, 1500); return; }
     if (lyrics.kind !== "loading") since = 0;
     if (plain === "none") return gone();
+    // Two quick lines in one change: each gets a row of its own, so the second isn't cut off behind the first
+    const both = !plain && lines.length > 1 && s.first.includes("{line}") && !s.second.includes("{line}") ? lines.slice(1).join(" / ") : "";
+    if (both) line = lines[0];
     const put = (text: string) => { const t = fillIn(text, line).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
-    const start = Math.round(Date.now() - position()), name = put(s.title) || "Spotify", details = put(plain === "both" ? "{song} — {artist}" : plain ? "{song}" : s.first), state = plain ? undefined : put(s.second);
+    const start = Math.round(Date.now() - position()), name = put(s.title) || "Spotify", details = put(plain === "both" ? "{song} — {artist}" : plain ? "{song}" : s.first), state = plain ? undefined : both ? cut(s.clean ? polite(both) : both) : put(s.second);
     // With only one line there's no second one to show under your name
     const under = plain && s.under === 1 ? 2 : s.under;
     // The same words again would only use up a change
@@ -66,7 +68,7 @@ function prepare(line: string | undefined) {
     if (key === last && Math.abs(start - began) < 1500) return;
     return () => { last = key; began = start; send({
         application_id: "0", name, details, state, type: 2, flags: 1, status_display_type: under, timestamps: { start, end: start + song.duration },
-        assets: song.cover ? { large_image: `spotify:${song.cover}`, large_text: cut(song.album || song.name) } : undefined,
+        assets: song.cover ? { large_image: `spotify:${song.cover}`, large_text: cut(both ? `${song.name} — ${song.artist}` : song.album || song.name) } : undefined,
         ...s.button && !song.local && { buttons: ["Open on Spotify"], metadata: { button_urls: [songUrl(song)] } }
     }); };
 }
@@ -85,7 +87,7 @@ export default definePlugin({
         if (s.title === "{song}") s.title = "Spotify";
         if (!s.without) { s.empty = "none"; s.without = true; }
         if (s.second === "{song} by {artist}") s.second = "{song} — {artist}";
-        stop = broadcast({ every: () => s.pace, early: () => s.early, join: () => s.share, prepare });
+        stop = broadcast({ every: () => s.pace, early: () => s.early, join: () => true, prepare });
     },
     stop() {
         stop?.();
