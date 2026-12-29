@@ -9,7 +9,7 @@ import { BadgePosition, ProfileBadge } from "@api/Badges";
 import { showNotice } from "@api/Notices";
 import * as DataStore from "@api/DataStore";
 import { definePluginSettings } from "@api/Settings";
-import { SWORD } from "@utils/fatalArt";
+import { APRIL_USER, SWORD } from "@utils/fatalArt";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
 import { ChannelStore, Constants, RelationshipStore, RestAPI, showToast, Tooltip, useEffect, useReducer, UserProfileStore, UserStore } from "@webpack/common";
@@ -152,13 +152,13 @@ async function write(on: boolean) {
 function Blossom({ id, size }: { id: string; size: number; }) {
     const [, again] = useReducer((n: number) => n + 1, 0);
     useEffect(() => { watching.add(again); want(id); return () => void watching.delete(again); }, [id]);
-    return uses(id) ? <Tooltip text={id === me() ? "april user (you)" : "april user"}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
+    return uses(id) ? <Tooltip text={<span className="fatal-april-tip"><img src={APRIL_USER} alt="april user" draggable={false} /></span>}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
 }
 
 const badge: ProfileBadge = {
     id: "april-user",
     position: BadgePosition.START,
-    getBadges: ({ userId }) => uses(userId) ? [{ id: "april-user", key: "april-user", description: "april user", component: () => <Blossom id={userId} size={22} /> }] : []
+    getBadges: ({ userId }) => uses(userId) ? [{ id: "april-user", key: "april-user", description: "april user", component: () => <Blossom id={userId} size={24} /> }] : []
 };
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -181,8 +181,8 @@ export default definePlugin({
     settings,
 
     userProfileBadge: badge,
-    renderMessageDecoration: ({ message }) => settings.store.chat && message?.author ? <Blossom id={message.author.id} size={17} /> : null,
-    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={16} /> : null,
+    renderMessageDecoration: ({ message }) => settings.store.chat && message?.author ? <Blossom id={message.author.id} size={21} /> : null,
+    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={19} /> : null,
 
     flux: {
         USER_PROFILE_FETCH_SUCCESS({ userProfile }: any) {

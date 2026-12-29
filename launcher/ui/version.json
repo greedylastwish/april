@@ -1,12 +1,9 @@
 {
-  "version": "13.0.29",
-  "discord": "13.0.29",
-  "shown": "1.0.29",
+  "version": "13.0.30",
+  "discord": "13.0.30",
+  "shown": "1.0.30",
   "notes": [
-    "April Users finds your friends by itself now. It looks up friends and DMs one at a time and remembers who has a blossom after a restart",
-    "There's a button to look right away, under Plugins, April Users, Settings",
-    "The startup is shorter: color runs through the invite once, it waits a second, and it's done",
-    "Old names are gone from april's window, the launcher and its messages, the changelog, share codes, file names and shortcuts. Codes you shared before still work",
-    "The Eclipse outline is called Dark sun now"
+    "Pointing at someone's blossom says april user in the logo's own lettering, with no box around it",
+    "The blossom next to names is bigger and glows a little"
   ]
 }
