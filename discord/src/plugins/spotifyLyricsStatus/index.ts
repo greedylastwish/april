@@ -5,7 +5,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { getUserSetting } from "@api/UserSettings";
-import { currentLine, cut, fillIn, needLyrics, now, on, pacer, polite } from "@utils/fatalSpotify";
+import { cut, fillIn, needLyrics, NOTES, now, on, pacer, polite, shownLine } from "@utils/fatalSpotify";
 import { SpotifyCheck } from "@utils/spotifyCheck";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
@@ -18,15 +18,15 @@ const Saved = () => UserSettingsActionCreators.PreloadedUserSettingsActionCreato
 
 const settings = definePluginSettings({
     check: { type: OptionType.COMPONENT, displayName: "Is it working?", component: () => SpotifyCheck({}) },
-    text: { type: OptionType.STRING, displayName: "What it says", description: "What your status says. {line}, {song}, {artist} and {album} are filled in", default: "♪ {line}" },
-    every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least this many seconds between changes. A status is saved to your account each time, so slower is safer. Lines that pass sooner are skipped", markers: [3, 4, 5, 6, 8, 10, 15, 20, 30], default: 5, stickToMarkers: true },
+    text: { type: OptionType.STRING, displayName: "What it says", description: "What your status says. {line}, {song}, {artist} and {album} are filled in", default: "{line}" },
+    every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "On average. A few quick lines can still follow each other, and then it waits. A status is saved to your account each time, so slower is safer", markers: [3, 4, 5, 6, 8, 10, 15, 20], default: 4, stickToMarkers: true },
     without: { type: OptionType.SELECT, displayName: "Songs without timed lyrics", description: "Songs without timed lyrics", options: [{ label: "Keep my own status", value: "mine", default: true }, { label: "Show the song's name", value: "song" }] },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true },
     /** Your own status, kept here so it comes back even if Discord closes in the middle of a song */
     mine: { type: OptionType.CUSTOM, default: null as null | { status: Status | null; last: string; }, hidden: true }
 });
 
-let ours = "", said = "", stops: (() => void)[] = [], running = false, paused = "", told = false;
+let ours = "", stops: (() => void)[] = [], running = false, paused = "", told = false;
 const read = () => { try { const c = custom(); return (c ? c.getSetting() : Saved().getCurrentValue().status?.customStatus) || undefined; } catch { return undefined; } };
 /** Every field has to be there: with one missing, Discord can't save it, nor any other setting after it */
 const save = (status?: Status) => void Promise.resolve().then(() => { const c = custom(); return c ? c.updateSetting(status as any) : Saved().updateAsync("status", (s: any) => { s.customStatus = status; }, 0); }).catch(e => {
@@ -46,12 +46,11 @@ function giveBack() {
     return true;
 }
 function update() {
-    const { song, playing, lyrics } = now, s = settings.store, line = currentLine();
+    const { song, playing, lyrics } = now, s = settings.store, said = shownLine();
     if (!running) return;
-    if (line) said = line;
     const timed = lyrics.kind === "synced";
     if (!song || !playing || lyrics.kind === "loading" || !timed && s.without === "mine") return playing && lyrics.kind === "loading" ? undefined : giveBack();
-    if (paused === song.id || timed && !said) return;
+    if (paused === song.id) return;
     const is = read();
     if (ours && is?.text !== ours) {
         // You changed it by hand, so this song leaves it alone
@@ -60,7 +59,7 @@ function update() {
         settings.store.mine = null;
         return;
     }
-    const raw = timed ? fillIn(s.text, said) : `${song.name} by ${song.artist}`, text = cut((s.clean ? polite(raw) : raw).trim());
+    const raw = timed ? said === NOTES ? NOTES : fillIn(s.text, said) : `${song.name} by ${song.artist}`, text = cut((s.clean ? polite(raw) : raw).trim());
     if (!text || text === ours) return;
     if (!s.mine) s.mine = { status: is ? { text: is.text, expiresAtMs: `${is.expiresAtMs ?? "0"}`, emojiId: `${is.emojiId ?? "0"}`, emojiName: is.emojiName ?? "", createdAtMs: `${is.createdAtMs ?? "0"}` } : null, last: text };
     else s.mine = { ...s.mine, last: text };
@@ -85,7 +84,9 @@ export default definePlugin({
     },
     start() {
         running = true;
-        stops = [needLyrics(), on("song", () => { said = ""; }), on(["line", "lyrics", "state"], pace.push)];
+        // How it started out
+        if (settings.store.text === "♪ {line}") settings.store.text = "{line}";
+        stops = [needLyrics(), on(["line", "lyrics", "state"], pace.push)];
         pace.push();
     },
     stop() {
@@ -93,6 +94,6 @@ export default definePlugin({
         stops.forEach(f => f());
         pace.stop();
         giveBack();
-        said = paused = "";
+        paused = "";
     }
 });

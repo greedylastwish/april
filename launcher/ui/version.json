@@ -1,10 +1,11 @@
 {
-  "version": "13.0.23",
-  "discord": "13.0.23",
-  "shown": "1.0.23",
+  "version": "13.0.24",
+  "discord": "13.0.24",
+  "shown": "1.0.24",
   "notes": [
-    "Lyrics really show up now, in your status and your activity. The part that looks them up was missing from the last two updates",
-    "If the lyrics library is slow, Fatal tries again by itself",
-    "The activity shows the song and artist properly when a song has no lyrics"
+    "Lyrics status: just the line being sung, and notes while nobody sings",
+    "Lyrics activity: Listening to Spotify, the line in bold, then song and artist, album and time",
+    "The lyrics card takes the place of Discord's own Spotify card, so there aren't two. You can turn that off",
+    "Lines come out on time more often"
   ]
 }
