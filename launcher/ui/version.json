@@ -1,8 +1,8 @@
 {
-  "version": "13.0.33",
-  "discord": "13.0.33",
-  "shown": "1.0.33",
+  "version": "13.0.34",
+  "discord": "13.0.34",
+  "shown": "1.0.34",
   "notes": [
-    "april user text is a little bigger and sits above the icons next to a name, so it doesn't cover them or the time"
+    "april user text sits lower, in the gap between the message above and the icons next to a name"
   ]
 }
