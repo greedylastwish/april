@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -85,7 +85,7 @@ export default definePlugin({
     description: "Remembers what you listened to, and counts your top songs, artists and hours. It stays on this computer",
     tags: ["Media", "Utility"],
     searchTerms: ["spotify", "history", "recently played", "stats", "wrapped", "top songs", "top artists"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["FatalSpotifyAPI"],
     settings,
     async start() {

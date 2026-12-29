@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -25,8 +25,8 @@ function check() {
 
 export default definePlugin({
     name: "FatalSpotifyAPI",
-    description: "What Fatal's Spotify plugins share: the song you're on, its lyrics and the buttons",
-    authors: [{ name: "Fatal", id: 0n }],
+    description: "What april's Spotify plugins share: the song you're on, its lyrics and the buttons",
+    authors: [{ name: "april", id: 0n }],
 
     patches: [
         {

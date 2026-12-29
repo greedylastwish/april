@@ -23,7 +23,7 @@ func main() {
 	args := os.Args[1:]
 	if len(args) == 0 {
 		if err := l.run(); err != nil {
-			box("Fatal's window couldn't open: " + err.Error())
+			box("april's window couldn't open: " + err.Error())
 		}
 		return
 	}

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -108,8 +108,7 @@ export default definePlugin({
     name: "FocusTimer",
     description: "A timer that switches between focus and breaks. Your pet tells you when it's time",
     tags: ["Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

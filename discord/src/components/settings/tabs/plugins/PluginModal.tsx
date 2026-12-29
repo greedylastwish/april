@@ -1,7 +1,7 @@
 /*
  * Vencord, a modification for Discord's desktop app
  * Copyright (c) 2022 Vendicated and contributors
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -33,7 +33,7 @@ interface PluginModalProps extends RenderModalProps {
     onRestartNeeded(key: string): void;
     /** A setting to show right away */
     find?: string;
-    /** In Fatal's own window, which brings its own frame */
+    /** In april's own window, which brings its own frame */
     inside?: boolean;
 }
 

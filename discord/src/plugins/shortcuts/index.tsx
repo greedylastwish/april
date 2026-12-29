@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -84,9 +84,9 @@ function onKey(e: KeyboardEvent) {
 
 export default definePlugin({
     name: "CustomShortcuts",
-    description: "Your own keyboard shortcuts for anything in Fatal's command menu, such as marking all as read, changing themes or focus mode",
+    description: "Your own keyboard shortcuts for anything in april's command menu, such as marking all as read, changing themes or focus mode",
     tags: ["Shortcuts", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
     start: () => document.addEventListener("keydown", onKey, true),
     stop: () => document.removeEventListener("keydown", onKey, true)

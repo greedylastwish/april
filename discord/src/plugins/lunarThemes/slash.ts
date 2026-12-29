@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -7,160 +7,108 @@ import { onStage } from "@utils/lunarStage";
 import { SWORD } from "@utils/fatalArt";
 
 /*
- * The sword on the home button. Point at it and it's raised, cuts across, whirls all the way round and drops back into
- * place. It's drawn on a small canvas that only exists while it plays, so it costs nothing the rest of the time.
+ * The blossom on the home button. Point at it and it hops up, twirls twice while it lets go of a few petals, and settles back
+ * down. It's drawn on a small canvas that only exists while it plays, so it costs nothing the rest of the time.
  */
 
 const HOME = '[data-list-item-id="guildsnav___home"]';
-/** Where the hand holds it and how long it is from there, in the picture's own 150 px, and which way the blade points at rest */
-const GRIP = [111.2, 25.8], REACH = 153, ART = 150, REST = 128.7;
-const SIZE = 210, LENGTH = 1240;
+const ART = 150, SIZE = 210, LENGTH = 1500, { PI } = Math;
+const PINKS = ["#ffe6f4", "#ffc3e4", "#ffa3d4", "#e3c6ff"];
 
-/** Time, hand x and y from the middle, turn, size, and how it gets there */
-type Key = [t: number, x: number, y: number, turn: number, size: number, ease: (k: number) => number];
-const out = (k: number) => 1 - (1 - k) ** 3, both = (k: number) => k < 0.5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2, soft = (k: number) => k * k * (3 - 2 * k);
-const back = (k: number) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+/** Time, height, turn, width, height of it, and how it gets there */
+type Key = [t: number, y: number, turn: number, wide: number, tall: number, ease: (k: number) => number];
+const out = (k: number) => 1 - (1 - k) ** 3, soft = (k: number) => k * k * (3 - 2 * k), fall = (k: number) => k * k;
 const KEYS: Key[] = [
-    [0, 11.1, -15.1, 0, 1, soft],
-    [180, 9, 9, 140, 1.1, out],        // raised over the shoulder
-    [250, 11, 12, 158, 1.14, soft],    // held
-    [345, -7, -3, -96, 1.34, both],    // the cut
-    [400, -8, -3, -104, 1.34, out],    // it bites
-    [640, 0, 0, -372, 1.24, both],     // all the way round
-    [840, 11.1, -15.1, -360, 1, back]  // home
+    [0, 0, 0, 1, 1, soft],
+    [110, 3, -12, 1.14, 0.84, soft],     // ducks
+    [400, -15, 300, 1.18, 1.18, out],    // up, already turning
+    [620, -11, 610, 1.16, 1.16, soft],   // hangs there
+    [800, 2, 714, 1.16, 0.82, fall],     // lands
+    [930, -4, 723, 0.95, 1.08, out],
+    [1060, 0.6, 718, 1.05, 0.95, soft],
+    [1200, 0, 720, 1, 1, soft]
 ];
 function pose(t: number) {
     const i = KEYS.findIndex(k => k[0] >= t);
-    if (i < 0) return KEYS[KEYS.length - 1].slice(1, 5) as number[];
-    if (!i) return KEYS[0].slice(1, 5) as number[];
+    if (i < 1) return KEYS[i < 0 ? KEYS.length - 1 : 0].slice(1, 5) as number[];
     const a = KEYS[i - 1], b = KEYS[i], k = b[5]((t - a[0]) / (b[0] - a[0]));
     return [1, 2, 3, 4].map(n => (a[n] as number) + ((b[n] as number) - (a[n] as number)) * k);
 }
 
-interface Bit { born: number; life: number; x: number; y: number; vx: number; vy: number; drag: number; fall: number; size: number; hot: number; }
-let art: HTMLImageElement | undefined, glow: HTMLCanvasElement | undefined, busy = false, wanted = () => true;
-
-/** The sword's own shape in soft red, made once */
+interface Bit { born: number; life: number; x: number; y: number; vx: number; vy: number; turn: number; spin: number; size: number; color: string; star: boolean; }
+let art: HTMLImageElement | undefined, busy = false, wanted = () => true;
 function ready() {
     if (art) return;
     art = new Image();
-    art.onload = () => {
-        glow = Object.assign(document.createElement("canvas"), { width: 210, height: 210 });
-        const c = glow.getContext("2d")!;
-        c.shadowColor = "#ff2540";
-        for (const blur of [26, 12]) { c.shadowBlur = blur; c.drawImage(art!, 30, 30); }
-    };
     art.src = SWORD;
 }
 
 export function paint(c: CanvasRenderingContext2D, t: number, unit: number, bits: Bit[]) {
-    const { PI } = Math, mid = SIZE / 2;
+    const mid = SIZE / 2;
     c.save();
     c.clearRect(0, 0, SIZE, SIZE);
     c.translate(mid, mid);
-    // The two hits shake it for a moment
-    for (const hit of [340, 625]) if (t > hit && t < hit + 130) { const k = (1 - (t - hit) / 130) * 3.2; c.translate(Math.sin(t * 0.21) * k, Math.cos(t * 0.17) * k); }
 
-    // Heat gathering behind it, then a flash on each hit
-    const heat = t < 250 ? soft(t / 250) * 0.5 : Math.max(0, 0.5 - (t - 250) / 900), flash = Math.max(0, 1 - Math.abs(t - 345) / 80) * 0.95 + Math.max(0, t > 600 ? 1 - Math.abs(t - 632) / 150 : 0);
-    c.globalCompositeOperation = "lighter";
-    const halo = c.createRadialGradient(0, 0, 2, 0, 0, 52 + flash * 26);
-    halo.addColorStop(0, `rgba(255,70,80,${Math.min(0.75, heat * 0.5 + flash * 0.6)})`);
-    halo.addColorStop(0.45, `rgba(230,20,50,${Math.min(0.4, heat * 0.28 + flash * 0.26)})`);
-    halo.addColorStop(1, "rgba(200,0,40,0)");
+    // A soft light behind it while it's in the air
+    const lit = Math.max(0, Math.sin(Math.min(1, t / 900) * PI));
+    const halo = c.createRadialGradient(0, 0, 4, 0, 0, 50);
+    halo.addColorStop(0, `rgba(255,190,232,${lit * 0.55})`);
+    halo.addColorStop(0.5, `rgba(190,160,255,${lit * 0.26})`);
+    halo.addColorStop(1, "rgba(150,150,255,0)");
     c.fillStyle = halo;
     c.fillRect(-mid, -mid, SIZE, SIZE);
 
-    // The light the edge leaves behind: thin at the hand, bright at the tip, fading with age
-    const lag = t > 400 ? 175 : 105, step = 1.1;
-    const edge = (at: number) => { const [x, y, turn, size] = pose(at), a = (REST + turn) * PI / 180, r = REACH * unit * size; return [x + Math.cos(a) * r * 0.42, y + Math.sin(a) * r * 0.42, x + Math.cos(a) * r * 1.03, y + Math.sin(a) * r * 1.03]; };
-    if (t > 250 && t < 640 + lag) for (let age = 0; age < lag; age += step) {
-        const at = t - age;
-        if (at < 252 || at > 652) continue;
-        const a = edge(at), b = edge(at - step), fast = Math.hypot(a[2] - b[2], a[3] - b[3]) / step;
-        if (fast < 0.12) continue;
-        const k = (1 - age / lag) ** 1.7 * Math.min(1, fast * 1.4);
-        // It starts as a hair and widens into the swing, which is what makes it a crescent
-        const turned = pose(at)[2], swung = at < 372 ? (158 - turned) / 262 : (-104 - turned) / 268;
-        const inner = 0.95 * (1 - age / lag) ** 0.8 * (0.22 + 0.78 * Math.max(0, swung) ** 1.05);
-        const ax = a[2] + (a[0] - a[2]) * inner, ay = a[3] + (a[1] - a[3]) * inner, bx = b[2] + (b[0] - b[2]) * inner, by = b[3] + (b[1] - b[3]) * inner;
-        const fill = c.createLinearGradient(ax, ay, a[2], a[3]);
-        fill.addColorStop(0, "rgba(150,0,30,0)");
-        fill.addColorStop(0.55, `rgba(240,25,55,${k * 0.45})`);
-        fill.addColorStop(0.88, `rgba(255,120,120,${k * 0.85})`);
-        fill.addColorStop(1, `rgba(255,245,240,${k})`);
-        c.fillStyle = fill;
-        c.beginPath(); c.moveTo(ax, ay); c.lineTo(a[2], a[3]); c.lineTo(b[2], b[3]); c.lineTo(bx, by); c.fill();
+    // Where it lands, a ring runs out
+    if (t > 790 && t < 1190) {
+        const k = out((t - 790) / 400);
+        c.strokeStyle = `rgba(255,190,232,${(1 - k) * 0.9})`;
+        c.lineWidth = 2.6 * (1 - k) + 0.3;
+        c.beginPath(); c.arc(0, 0, 22 + k * 34, 0, PI * 2); c.stroke();
     }
 
-    // The cut itself hangs in the air: a white line that opens and closes
-    if (t > 318 && t < 560) {
-        const k = (t - 318) / 242, long = 98 * out(Math.min(1, k * 3)), thick = 3.6 * (1 - k) ** 1.4 * Math.min(1, k * 9);
+    const bit = (b: Bit) => {
+        const age = t - b.born;
+        if (age < 0 || age > b.life) return;
+        const k = age / b.life, slow = (1 - Math.exp(-0.0042 * age)) / 0.0042, x = b.x + b.vx * slow + Math.sin(age / 130 + b.turn) * 2.4 * k, y = b.y + b.vy * slow + 0.00004 * age * age;
         c.save();
-        c.rotate(-0.72);
-        for (const [w, color] of [[3.2, "rgba(255,30,60,.4)"], [1, "#fff"]] as const) {
-            c.fillStyle = color;
-            c.beginPath(); c.moveTo(-long, 0); c.quadraticCurveTo(0, -thick * w, long, 0); c.quadraticCurveTo(0, thick * w, -long, 0); c.fill();
+        c.translate(x, y); c.rotate(b.turn + b.spin * age);
+        c.globalAlpha = Math.min(1, age / 60) * (1 - k) ** 0.7;
+        c.fillStyle = b.color;
+        c.beginPath();
+        if (b.star) for (let i = 0; i < 8; i++) { const w = i * PI / 4, d = b.size * (i % 2 ? 0.28 : 1) * Math.sin(k * PI); c[i ? "lineTo" : "moveTo"](Math.cos(w) * d, Math.sin(w) * d); }
+        else {
+            // A petal with its little notch, seen from the side now and then
+            c.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(age / 170 + b.turn)));
+            const s = b.size;
+            c.moveTo(-s, 0); c.bezierCurveTo(-s * 0.4, -s * 0.85, s * 0.6, -s * 0.8, s, -s * 0.24); c.lineTo(s * 0.76, 0); c.lineTo(s, s * 0.24); c.bezierCurveTo(s * 0.6, s * 0.8, -s * 0.4, s * 0.85, -s, 0);
         }
-        c.restore();
-    }
-
-    // A ring on the way out of the spin
-    if (t > 600 && t < 900) {
-        const k = out((t - 600) / 300);
-        c.strokeStyle = `rgba(255,70,85,${(1 - k) * 0.85})`;
-        c.lineWidth = 3.4 * (1 - k) + 0.3;
-        c.beginPath(); c.arc(0, 0, 26 + k * 52, 0, PI * 2); c.stroke();
-    }
-
-    // The sword, with a few fainter ones behind it when it's moving fast
-    const draw = (at: number, alpha: number) => {
-        const [x, y, turn, size] = pose(at);
-        c.save();
-        c.translate(x, y); c.rotate(turn * PI / 180); c.scale(unit * size, unit * size);
-        const bright = Math.min(1, 0.35 + heat + flash * 0.5) * alpha * (t > 840 ? Math.max(0.35, 1 - (t - 840) / 500) : 1);
-        if (glow) { c.globalCompositeOperation = "lighter"; c.globalAlpha = bright * 0.8; c.drawImage(glow, -GRIP[0] - 30, -GRIP[1] - 30); }
-        c.globalCompositeOperation = "source-over"; c.globalAlpha = alpha;
-        if (art) c.drawImage(art, -GRIP[0], -GRIP[1]);
+        c.fill();
         c.restore();
     };
-    const speed = Math.abs(pose(t)[2] - pose(t - 8)[2]);
-    if (speed > 9) for (let i = 4; i; i--) draw(t - i * 3, 0.1 + (4 - i) * 0.07);
+    bits.forEach((b, i) => { if (i % 3 === 0) bit(b); });
+
+    const draw = (at: number, alpha: number) => {
+        const [y, turn, wide, tall] = pose(at);
+        c.save();
+        c.translate(0, y); c.scale(wide * unit, tall * unit); c.rotate(turn * PI / 180);
+        c.globalAlpha = alpha;
+        if (art) c.drawImage(art, -ART / 2, -ART / 2);
+        c.restore();
+    };
     draw(t, 1);
-
-    // Light runs down the blade once it's home
-    if (t > 800 && t < 1080) {
-        const k = (t - 800) / 280, a = REST * PI / 180, from = 24, r = (from + (REACH - from) * k) * unit, x = 11.1 + Math.cos(a) * r, y = -15.1 + Math.sin(a) * r, s = 13 * Math.sin(k * PI);
-        c.globalCompositeOperation = "lighter";
-        c.fillStyle = "#fff";
-        c.beginPath();
-        for (let i = 0; i < 8; i++) { const w = i * PI / 4 + 0.3, d = i % 2 ? s * 0.13 : i % 4 ? s * 0.5 : s; c[i ? "lineTo" : "moveTo"](x + Math.cos(w) * d, y + Math.sin(w) * d); }
-        c.fill();
-    }
-
-    // Sparks and embers
-    c.globalCompositeOperation = "lighter";
-    c.lineCap = "round";
-    for (const b of bits) {
-        const age = t - b.born;
-        if (age < 0 || age > b.life) continue;
-        const k = age / b.life, slow = (1 - Math.exp(-b.drag * age)) / b.drag, x = b.x + b.vx * slow, y = b.y + b.vy * slow + b.fall * age * age, v = Math.exp(-b.drag * age), tail = b.fall < 0 ? 2 : 26 * v + 2;
-        c.strokeStyle = `hsla(${352 + b.hot * 34 * (1 - k)},100%,${58 + b.hot * 30 * (1 - k)}%,${(1 - k) ** 0.8})`;
-        c.lineWidth = b.size * (1 - k * 0.6);
-        c.beginPath(); c.moveTo(x, y); c.lineTo(x - b.vx * tail, y - (b.vy * v + 2 * b.fall * age) * tail); c.stroke();
-    }
+    bits.forEach((b, i) => { if (i % 3) bit(b); });
     c.restore();
 }
 
 export function sparks(random = Math.random) {
-    const bits: Bit[] = [], add = (born: number, angle: number, speed: number, from: number, life: number, fall = 0.00016, size = 1.6) => bits.push({ born, life, x: Math.cos(angle) * from, y: Math.sin(angle) * from, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, drag: 0.0062, fall, size, hot: random() });
-    const { PI } = Math;
-    // Off the edge as it cuts, mostly the way it's going
-    for (let i = 0; i < 18; i++) add(325 + random() * 30, 0.75 + (random() - 0.5) * 1.5, 0.12 + random() * 0.4, 10 + random() * 16, 300 + random() * 260);
-    // Flung outward by the spin
-    for (let i = 0; i < 22; i++) add(500 + i * 6, -PI / 2 - i / 22 * PI * 2, 0.1 + random() * 0.3, 40, 280 + random() * 320);
-    // And a few embers that take their time
-    for (let i = 0; i < 9; i++) add(620 + random() * 200, -PI / 2 + (random() - 0.5) * 2.4, 0.03 + random() * 0.05, 8 + random() * 22, 420 + random() * 180, -0.00003, 1.9);
+    const bits: Bit[] = [], add = (born: number, angle: number, speed: number, from: number, star = false) => bits.push({
+        born, life: star ? 420 + random() * 260 : 620 + random() * 420, x: Math.cos(angle) * from, y: Math.sin(angle) * from - 8, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        turn: random() * PI * 2, spin: (random() - 0.5) * 0.012, size: star ? 3 + random() * 2.5 : 3.6 + random() * 2.8, color: star ? "#fff6fc" : PINKS[Math.floor(random() * PINKS.length)], star
+    });
+    // Let go one after the other while it turns, then a few more where it lands
+    for (let i = 0; i < 14; i++) add(190 + i * 28, i / 14 * PI * 4, 0.12 + random() * 0.14, 14);
+    for (let i = 0; i < 9; i++) add(800, -PI * (0.05 + 0.9 * i / 8), 0.14 + random() * 0.14, 12);
+    for (let i = 0; i < 7; i++) add(260 + random() * 620, random() * PI * 2, 0.02, 22 + random() * 22, true);
     return bits;
 }
 

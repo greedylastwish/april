@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -11,123 +11,44 @@ import type { Theme } from "./themes";
 const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof import("./native")>;
 const LONGEST = 14_000;
 /** When the last of it has landed, and how long the way out takes */
-const LANDED = 3500, OUT = 900, DARK = 240;
+const LANDED = 5400, OUT = 900;
 const ready = () => !!document.querySelector('nav[class*="guilds"], [class*="sidebarList"], [class*="authBox"]');
-/** The katana's picture: how big it is, where the hand holds it and how far the point is from there */
-const W = 2000, H = 560, GRIP = [300, 300], REACH = 1686;
-/** Where the last cut goes, in percent of the height on the left and on the right */
-const CUT = [61, 39];
+/** The word's picture, where each letter and the blossom that dots the i belong in it (left, top, width, height), in its own pixels */
+const SHEET = [1363, 716], LETTERS = [[25, 252, 342, 289], [316, 247, 372, 443], [671, 239, 272, 307], [931, 249, 173, 290], [1087, 110, 250, 429]], DOT = [1046, 130, 207];
+export const LINK = "discord.gg/ylia";
 
 const box = (name: string, ...inside: Node[]) => { const e = document.createElement("div"); e.className = `fatal-o-${name}`; e.append(...inside); return e; };
-const canvas = (size: number, name: string) => { const e = document.createElement("canvas"); e.width = e.height = size; e.className = `fatal-o-${name}`; return [e, e.getContext("2d")!] as const; };
-
 const random = (seed: number) => () => (seed = seed * 16807 % 2147483647) / 2147483647;
-
-/** What the edge leaves in the air: a crescent of light, white at the very edge, then red, then gone, with streaks in it */
-function crescent() {
-    const size = 1200, r = size / 2, [e, c] = canvas(size, "trail"), r01 = random(11), rings = 170, turn = Math.PI * 2;
-    c.translate(r, r);
-    let streak = 1;
-    for (let i = 0; i < rings; i++) {
-        // k runs from the outside in; the further in, the shorter it is, which is what makes it a crescent
-        const k = i / rings, long = 2.5 * (1 - k ** 1.5) + 0.12, hot = Math.exp(-(((k - 0.03) / 0.045) ** 2)), warm = Math.exp(-(((k - 0.12) / 0.2) ** 2));
-        streak = streak * 0.55 + (0.35 + r01() * 0.95) * 0.45;
-        const [red, green, blue] = [110 + 130 * warm + 15 * hot, 6 + 34 * warm + 196 * hot, 24 + 44 * warm + 176 * hot].map(v => Math.min(255, Math.round(v))), alpha = Math.min(1, (0.12 + 0.8 * warm + hot) * (1 - k) ** 1.2 * streak);
-        const fill = c.createConicGradient(-long, 0, 0), stop = (at: number, a: number, cool = "") => fill.addColorStop(at * long / turn, `rgba(${cool || `${red},${green},${blue}`},${a * alpha})`);
-        // It cools as it ages: white only near the blade, red behind it
-        stop(0, 0, "120,6,26"); stop(0.35, 0.1, "150,8,32"); stop(0.72, 0.45, `${Math.min(red, 214)},${Math.min(green, 34)},${Math.min(blue, 58)}`); stop(0.93, 0.95); stop(1, 1);
-        fill.addColorStop(Math.min(1, long / turn + 0.001), `rgba(${red},${green},${blue},0)`);
-        c.strokeStyle = fill;
-        c.lineWidth = r * 0.5 / rings + 0.9;
-        c.beginPath(); c.arc(0, 0, r * (0.985 - 0.5 * k), -long, 0); c.stroke();
-    }
-    return e;
-}
-const copy = (from: HTMLCanvasElement) => { const [e, c] = canvas(from.width, "trail"); c.drawImage(from, 0, 0); return e; };
-
-/** Blood thrown out by the hit: long drops around, small ones between them */
-function splash() {
-    const size = 900, r = size / 2, [e, c] = canvas(size, "splash");
-    c.translate(r, r);
-    const next = random(7);
-    for (let i = 0; i < 130; i++) {
-        const a = next() * Math.PI * 2, far = (0.24 + next() ** 1.4 * 0.7) * r, wide = (1.6 + next() * 8) * (1.2 - far / r), long = wide * (2 + next() * 11);
-        c.save();
-        c.rotate(a);
-        c.fillStyle = i % 5 ? i % 3 ? "#c01530" : "#7d0a1e" : "#ffd9d4";
-        c.beginPath(); c.moveTo(far - long, 0); c.quadraticCurveTo(far - wide, -wide * 0.55, far, -wide); c.arc(far, 0, wide, -Math.PI / 2, Math.PI / 2); c.quadraticCurveTo(far - wide, wide * 0.55, far - long, 0); c.fill();
-        c.restore();
-    }
-    return e;
-}
-
-/**
- * A moon the color of blood. Its ground is worked out dot by dot from layered noise wrapped onto a ball, lit from the upper
- * left, with small craters pressed in. Half size is plenty: it's drawn once, softened by scaling up, and then only moved
- */
-function moon() {
-    const n = 380, [small, c] = canvas(n, "moon"), next = random(77), R = n * 0.4, half = n / 2, grid = Float32Array.from({ length: 65536 }, next), shot = c.createImageData(n, n), px = shot.data;
-    const at = (x: number, y: number) => {
-        const u = Math.floor(x), v = Math.floor(y), s = x - u, t = y - v, p = s * s * (3 - 2 * s), q = t * t * (3 - 2 * t), g = (i: number, k: number) => grid[(i & 255) + (k & 255) * 256];
-        return (g(u, v) * (1 - p) + g(u + 1, v) * p) * (1 - q) + (g(u, v + 1) * (1 - p) + g(u + 1, v + 1) * p) * q;
-    };
-    const layers = (x: number, y: number, count: number) => { let sum = 0, size = 0.5; for (let i = 0; i < count; i++) { sum += at(x, y) * size; x = x * 2.03 + 17; y = y * 2.03 + 9; size *= 0.52; } return sum; };
-    const pits = Array.from({ length: 70 }, () => { const far = Math.sqrt(next()) * 0.93, turn = next() * 6.283; return [Math.cos(turn) * far, Math.sin(turn) * far, 0.008 + next() ** 4 * 0.06]; });
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const dx = (x - half) / R, dy = (y - half) / R, d = dx * dx + dy * dy, i = (y * n + x) * 4;
-        if (d >= 1) {
-            // Air around it, quickly gone
-            const glow = Math.max(0, 1 - (Math.sqrt(d) - 1) / 0.25);
-            px[i] = 205; px[i + 1] = 20; px[i + 2] = 44; px[i + 3] = glow ** 3 * 105;
-            continue;
-        }
-        const z = Math.sqrt(Math.max(0, 1 - d)), bend = 1 / (0.55 + z * 0.75), u = dx * bend * 2.1 + 20, v = dy * bend * 2.1 + 40;
-        const warp = layers(u + 7, v - 3, 3), seas = Math.min(1, Math.max(0, (layers(u + warp * 1.5, v + warp, 4) - 0.46) * 7)), dust = layers(u * 5, v * 5, 4), fine = layers(u * 17, v * 17, 2);
-        let light = (0.24 + 0.86 * Math.max(0, dx * -0.42 + dy * -0.46 + z * 0.78)) * (0.62 + dust * 0.62 + (fine - 0.38) * 0.3) * (1 - seas * 0.5);
-        for (const [cx, cy, w] of pits) {
-            const ex = dx - cx, ey = dy - cy;
-            if (ex > w * 1.4 || ex < -w * 1.4 || ey > w * 1.4 || ey < -w * 1.4) continue;
-            const far = Math.sqrt(ex * ex + ey * ey) / w;
-            if (far < 1.35) light *= far < 1 ? 1 + (ex + ey) / w * 0.3 - 0.12 : 1 + (1.35 - far) * 0.55;
-        }
-        const edge = Math.min(1, (1 - d) * 60), rim = Math.max(0, d - 0.86) * 1.7;
-        // The last dots melt into the air around it
-        px[i] = Math.min(255, 214 * light + 90 * rim) * edge + 205 * (1 - edge); px[i + 1] = (62 * light ** 1.5 + 12 * rim) * edge + 20 * (1 - edge); px[i + 2] = (62 * light ** 1.25 + 20 * rim) * edge + 44 * (1 - edge); px[i + 3] = 105 + 150 * edge;
-    }
-    c.putImageData(shot, 0, 0);
-    return small;
-}
-/** A long bank of smoke, thicker in some places */
-function smoke(seed: number, color: string) {
-    const e = document.createElement("canvas"), c = (e.width = 1200, e.height = 340, e.getContext("2d")!), next = random(seed);
-    e.className = "fatal-o-smoke";
-    for (let i = 0; i < 230; i++) {
-        // Clumps along a line that rises and falls, thin between them
-        const t = next(), clump = Math.sin(t * 19 + seed) * 0.5 + 0.5, x = 90 + t * 1020, y = 190 + Math.sin(t * 9 + seed) * 42 + (next() - 0.5) * 120 * clump, w = 14 + next() ** 2 * 96 * (0.35 + clump), g = c.createRadialGradient(0, 0, 0, 0, 0, w);
-        g.addColorStop(0, `rgba(${color},${(0.03 + next() * 0.1) * (0.25 + clump)})`); g.addColorStop(1, `rgba(${color},0)`);
-        c.save(); c.translate(x, y); c.scale(1.7, 0.75); c.fillStyle = g; c.fillRect(-w, -w, w * 2, w * 2); c.restore();
-    }
-    return e;
-}
 const svgBox = (name: string, view: string, body: string) => { const e = box(name); e.innerHTML = `<svg viewBox="${view}">${body}</svg>`; return e; };
-const CROW = [`<path d="M50 30C40 10 22 2 2 6 14 10 20 14 24 20 18 19 14 20 10 23 24 24 36 30 46 38Z"/>`, `<path d="M50 30C60 10 78 2 98 6 86 10 80 14 76 20 82 19 86 20 90 23 76 24 64 30 54 38Z"/>`, `<path d="M50 24Q55 24 55 31L54 46 58 56 50 52 42 56 46 46 45 31Q45 24 50 24Z"/>`];
+const go = (e: Element, frames: Keyframe[], duration: number, delay = 0, easing = "linear") => e.animate(frames, { duration, delay, easing, fill: "both" });
+
+/** Five lines of music that rise and fall together, a little beyond both sides of the screen */
+const wave = (x: number) => 26 * Math.sin(x / 210 + 0.4) + 15 * Math.sin(x / 97 + 2);
+const staff = (n: number) => Array.from({ length: 51 }, (_, i) => `${i ? "L" : "M"}${i * 24} ${(130 + n * 19 + wave(i * 24)).toFixed(1)}`).join("");
+const NOTES = [
+    `<path d="M62 8v66"/><ellipse cx="46" cy="76" rx="17" ry="12.500" transform="rotate(-20 46 76)"/><path d="M62 8c3 17 24 19 20 42-1-11-9-17-20-18"/>`,
+    `<path d="M34 18v56M86 8v56M34 18 86 8M34 30 86 20" /><ellipse cx="19" cy="76" rx="16" ry="12" transform="rotate(-20 19 76)"/><ellipse cx="71" cy="66" rx="16" ry="12" transform="rotate(-20 71 66)"/>`,
+    `<path d="M62 8v66"/><ellipse cx="46" cy="76" rx="17" ry="12.500" transform="rotate(-20 46 76)"/>`
+];
+const SWEET = ["#ffb3d3", "#ffe1a8", "#a9c6ff", "#d9b8ff", "#ffc9b8"];
 
 /**
- * The opening: two cuts across a black screen, the name falls together where they crossed, a katana lands as its T. The
- * hit wakes the night behind it: a red moon comes up, crows scatter, petals and embers fly. Once Discord is there the sky
- * goes dark and a last cut opens the screen. Everything moves by transform and opacity alone and is started in one
- * go, so the graphics card carries it by itself and Discord loading at the same time can't make it stutter.
+ * The opening: in the dark one petal comes down, and where it lands a blossom opens onto the two of them under the trees. Five
+ * notes are played, each one lights up a letter of the name as its piano key goes down, and a
+ * blossom drifts down and becomes the dot of the i.
+ * Once Discord is there, a gust of petals carries it all away. Everything moves by transform and opacity alone and is started in
+ * one go, so the graphics card carries it by itself and Discord loading at the same time can't make it stutter.
  * Click or press Escape to skip
  */
 export function playOpening(_: Theme) {
     document.querySelector(".fatal-opening")?.remove();
     const el = document.createElement("div");
-    el.className = "fatal-opening";
-    el.setAttribute("aria-label", "Fatal");
+    el.className = "fatal-opening fatal-o-spring";
+    el.setAttribute("aria-label", "april");
     document.body.append(el);
 
     const began = performance.now();
-    let leaving = false, landed = Infinity, urls: string[] = [], last = () => { }, halves: HTMLElement[] = [];
+    let leaving = false, landed = Infinity, urls: string[] = [], last: (() => void) | undefined;
     const gone = () => { el.remove(); urls.forEach(u => URL.revokeObjectURL(u)); };
     const leave = (skipped: boolean) => {
         if (leaving) return;
@@ -135,7 +56,7 @@ export function playOpening(_: Theme) {
         clearInterval(timer);
         document.removeEventListener("keydown", key, true);
         el.style.pointerEvents = "none";
-        if (!skipped && halves.length) { last(); return void setTimeout(gone, DARK + OUT + 60); }
+        if (!skipped && last) { last(); return void setTimeout(gone, OUT + 60); }
         el.animate({ opacity: [1, 0] }, { duration: skipped ? 220 : 500, fill: "forwards" });
         setTimeout(gone, skipped ? 240 : 520);
     };
@@ -158,101 +79,102 @@ export function playOpening(_: Theme) {
         if (!data) return plain();
         urls = data.map(d => URL.createObjectURL(new Blob([d as BlobPart], { type: "image/webp" })));
         const art = (i: number, name: string) => { const e = new Image(); e.src = urls[i]; e.className = `fatal-o-${name}`; e.draggable = false; return e; };
+        const r01 = random(23), soft = "cubic-bezier(.22,1,.36,1)";
+        const pc = (v: number, of: number) => `${v / of * 100}%`;
 
-        const tag = () => { const e = box("tag"); e.textContent = "discord.gg/murdered"; return e; };
-        const top = art(0, "a"), low = art(0, "b"), tee = art(1, "t"), link = tag(), glow = box("glow"), [ring, ink] = [box("ring"), splash()];
-        const word = box("word", glow, ink, ring, top, low, tee, link), live = box("live", word);
-
-        // One swing: the sword and what it leaves behind turn together around the hand
-        const arcs = crescent();
-        const swing = (x: number, y: number, size: number, flip = false) => {
-            const blade = art(2, "blade"), arc = copy(arcs), turn = box("turn", arc, blade), r = REACH / W * size;
-            blade.style.cssText = `width:${size}vmax;left:${-GRIP[0] / W * size}vmax;top:${-GRIP[1] / W * size}vmax`;
-            arc.style.cssText = `width:${r * 2}vmax;height:${r * 2}vmax;left:${-r}vmax;top:${-r}vmax`;
-            const hand = box("hand", turn);
-            hand.style.cssText = `left:${x}%;top:${y}%;${flip ? "scale:-1 1" : ""}`;
-            return { hand, turn, blade, arc };
-        };
-        const one = swing(16, 104, 62), two = swing(86, 100, 62, true), end = swing(-6, 74, 92);
-        const line = (name = "") => box(`line ${name}`);
-        const cuts = [line(), line()], lastCut = line("fatal-o-last"), flash = box("flash");
-        await Promise.all([top, low, tee, one.blade, two.blade, end.blade].map(i => i.decode()));
+        const scene = art(6, "view"), veil = box("veil"), dot = art(5, "dot"), link = box("tag"), ring = box("ring"), glow = box("glow");
+        const chars = [...LINK].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
+        link.append(...chars);
+        dot.style.cssText = `left:${pc(DOT[0] - DOT[2] / 2, SHEET[0])};top:${pc(DOT[1] - DOT[2] / 2, SHEET[1])};width:${pc(DOT[2], SHEET[0])}`;
+        ring.style.cssText = `left:${pc(DOT[0], SHEET[0])};top:${pc(DOT[1], SHEET[1])}`;
+        const letters = LETTERS.map(([x, y, w, h], i) => { const e = art(i, "letter"); e.style.cssText = `left:${pc(x, SHEET[0])};top:${pc(y, SHEET[1])};width:${pc(w, SHEET[0])};height:${pc(h, SHEET[1])}`; return e; });
+        const notes = LETTERS.map(([x, y, w, h], i) => { const e = svgBox("note", "0 0 100 96", NOTES[i % 3]); e.style.cssText = `left:${pc(x + w / 2 - 75, SHEET[0])};top:${pc(y + h * 0.36 - 72, SHEET[1])};width:${pc(150, SHEET[0])};color:${SWEET[i]}`; return e; });
+        const pops = LETTERS.map(([x, y, w, h], i) => { const e = box("pop"); e.style.cssText = `left:${pc(x + w / 2, SHEET[0])};top:${pc(y + h * 0.4, SHEET[1])};border-color:${SWEET[i]}`; return e; });
+        const petal = (name: string, least = 0.8, more = 1.5) => { const e = box("bloom", box("leaf")), w = least + r01() * more; (e.firstChild as HTMLElement).style.cssText = `width:${w}vmax;height:${w * 0.78}vmax`; e.classList.add(`fatal-o-${name}`); return e; };
+        const puffs = LETTERS.map((_, i) => Array.from({ length: 7 }, () => { const e = petal("puff", 0.6, 0.9); e.style.left = pops[i].style.left; e.style.top = pops[i].style.top; return e; }));
+        const burst = Array.from({ length: 16 }, () => { const e = petal("puff"); e.style.left = ring.style.left; e.style.top = ring.style.top; return e; });
+        const hold = box("hold", glow, ...pops, ...letters, ...notes, ...puffs.flat(), ring, dot, ...burst, link);
+        // Each line is its own layer, so they can come in one after the other
+        const threads = [0, 1, 2, 3, 4].map(n => svgBox("staff", "0 0 1200 300", `<path d="${staff(n)}"/>`));
+        const band = box("band", ...threads);
+        const keys = box("keys", ...Array.from({ length: 28 }, (_, i) => { const e = box("key"); e.style.zIndex = `${28 - i}`; if (![2, 6].includes(i % 7) && i < 27) e.append(box("black")); return e; }));
+        const falling = Array.from({ length: 24 }, () => { const e = petal("fall"); e.style.left = `${r01() * 112}%`; return e; });
+        // The dark is a sheet with a hole in it the shape of a blossom. It turns and grows until it's past the edges
+        const dark = svgBox("dark", "-367 -367 734 734", `<path fill-rule="evenodd" d="M-1000000-1000000H1000000V1000000H-1000000ZM-8.2 -11.3C-20.0 -27.5 -21.1 -45.3 -5.5 -44.7L0.0 -38.0L5.5 -44.7C21.1 -45.3 20.0 -27.5 8.2 -11.3C20.0 -27.5 36.6 -34.1 40.8 -19.0L36.1 -11.7L44.2 -8.6C49.6 6.1 32.3 10.5 13.3 4.3C32.3 10.5 43.7 24.2 30.7 32.9L22.3 30.7L21.8 39.4C9.5 49.1 0.0 34.0 0.0 14.0C0.0 34.0 -9.5 49.1 -21.8 39.4L-22.3 30.7L-30.7 32.9C-43.7 24.2 -32.3 10.5 -13.3 4.3C-32.3 10.5 -49.6 6.1 -44.2 -8.6L-36.1 -11.7L-40.8 -19.0C-36.6 -34.1 -20.0 -27.5 -8.2 -11.3Z"/>`), hole = dark.querySelector("path") as unknown as HTMLElement, first = petal("first", 1.5, 0), ripple = box("ripple");
+        await Promise.all([scene, dot, ...letters].map(i => i.decode()));
         if (leaving) return;
-        // The last cut splits these two. They wait underneath, already drawn
-        halves = ["up", "down"].map(n => { const w = box("word", art(0, "all"), art(1, "t"), tag()); const e = box(`half fatal-o-${n}`, w); e.style.clipPath = n === "up" ? `polygon(0 0,100% 0,100% ${CUT[1]}%,0 ${CUT[0]}%)` : `polygon(0 ${CUT[0]}%,100% ${CUT[1]}%,100% 100%,0 100%)`; return e; });
-        halves.forEach(h => { h.style.opacity = "0.001"; }); // not quite nothing, so they do get drawn ahead of time
-        const night = box("night"), front = box("front"), far = smoke(5, "150,14,40"), near = smoke(9, "18,4,10"), disc = moon(), r01 = random(31);
-        const crows = Array.from({ length: 13 }, () => { const e = svgBox("crow", "0 0 100 60", `<g class="fatal-o-w1">${CROW[0]}</g><g class="fatal-o-w2">${CROW[1]}</g>${CROW[2]}`); e.style.cssText = `width:${3.6 + r01() * 4.6}vmax;left:${44 + r01() * 12}%;top:${44 + r01() * 12}%`; return e; });
-        const petals = Array.from({ length: 30 }, () => { const e = box("petal"), w = 0.7 + r01() * 1.3; e.style.cssText = `width:${w}vmax;height:${w * 0.8}vmax;left:${r01() * 110}%;top:${-10 + r01() * 90}%`; return e; });
-        const embers = Array.from({ length: 26 }, () => { const e = box("ember"), w = 2 + r01() * 4; e.style.cssText = `width:${w}px;height:${w}px;left:${8 + r01() * 84}%;top:${72 + r01() * 34}%`; return e; });
-        night.append(disc, far, ...crows);
-        front.append(near, ...embers, ...petals);
-        el.append(...halves, night, live, front, cuts[0], cuts[1], one.hand, two.hand, flash);
+        // Nothing behind the dark shows until the dark itself has surely been painted
+        const world = box("world", scene, veil, band, keys, ...falling, hold);
+        el.append(world, dark, ripple, first);
+        world.animate([{ visibility: "hidden" }, { visibility: "hidden" }], 520);
 
-        const go = (e: Element, frames: Keyframe[], duration: number, delay = 0, easing = "linear") => e.animate(frames, { duration, delay, easing, fill: "both" });
-        const cut = (s: typeof one, at: number, from: number, to: number, ms: number) => {
-            go(s.turn, [{ transform: `rotate(${from - 9}deg)`, easing: "cubic-bezier(.3,0,.6,1)" }, { transform: `rotate(${from}deg)`, offset: 0.24, easing: "cubic-bezier(.62,.02,.18,1)" }, { transform: `rotate(${to}deg)`, offset: 0.8, easing: "ease-out" }, { transform: `rotate(${to + 5}deg)` }], ms, at);
-            go(s.blade, [{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.74 }, { opacity: 0 }], ms, at);
-            go(s.arc, [{ opacity: 0 }, { opacity: 0, offset: 0.32 }, { opacity: 1, offset: 0.52 }, { opacity: 0.85, offset: 0.68 }, { opacity: 0 }], ms * 1.12, at);
-        };
-        const open = (e: Element, deg: number, at: number, ms: number) => {
-            const p = `translate(-50%,-50%) rotate(${deg}deg)`;
-            go(e, [{ transform: `${p} translateX(-60%) scale(0,1)`, opacity: 1, easing: "cubic-bezier(.2,.8,.2,1)" }, { transform: `${p} translateX(0) scale(1,1)`, opacity: 1, offset: 0.3, easing: "ease-in" }, { transform: `${p} translateX(6%) scale(1,0)`, opacity: 1 }], ms, at);
-        };
-        cut(one, 120, -168, 12, 620);
-        open(cuts[0], 23, 450, 760);
-        cut(two, 520, -168, 12, 620);
-        open(cuts[1], -23, 850, 620);
-        go(flash, [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], 420, 1000);
+        // One petal, down through the dark
+        go(first, [{ transform: "translate(16vmax,-34vmax) rotate(-160deg)", opacity: 0, easing: "ease-in-out" }, { opacity: 1, offset: 0.14 }, { transform: "translate(-9vmax,-17vmax) rotate(20deg)", opacity: 1, offset: 0.5, easing: "ease-in-out" }, { transform: "translate(0,0) rotate(200deg)", opacity: 1, offset: 0.94 }, { transform: "translate(0,0) rotate(200deg) scale(.4)", opacity: 0 }], 820);
+        go(ripple, [{ transform: "scale(.1)", opacity: 0 }, { opacity: 0.8, offset: 0.06 }, { transform: "scale(1)", opacity: 0 }], 700, 740, "cubic-bezier(.1,.7,.2,1)");
+        // It touches the ground, and spring opens
+        go(hole, [{ transform: "scale(.004) rotate(-90deg)", easing: "cubic-bezier(.2,.9,.4,1.2)" }, { transform: "scale(3.4) rotate(-14deg)", offset: 0.42, easing: "cubic-bezier(.65,0,.8,.45)" }, { transform: "scale(52) rotate(50deg)" }], 1250, 760);
+        go(dark, [{ opacity: 1 }, { opacity: 1, offset: 0.96 }, { opacity: 0 }], 1300, 760);
+        go(scene, [{ transform: "scale(1.3)" }, { transform: "scale(1.04)", offset: 0.22, easing: "ease-out" }, { transform: "scale(1)" }], 9000, 760, "cubic-bezier(.2,.7,.2,1)");
+        go(veil, [{ opacity: 0 }, { opacity: 1 }], 800, 1500, "ease-in-out");
+        threads.forEach((e, n) => {
+            go(e, [{ transform: `translateY(${(n - 2) * 34}%) scaleY(.1)`, opacity: 0 }, { transform: "none", opacity: 1 }], 760, 1480 + n * 60, "cubic-bezier(.3,1.5,.5,1)");
+            e.animate([{ transform: "translateY(-1.6%)" }, { transform: "translateY(1.6%)" }], { duration: 1900 + n * 160, delay: 2300, iterations: 8, direction: "alternate", easing: "ease-in-out", composite: "add" });
+        });
+        [...keys.children].forEach((k, i) => go(k, [{ transform: "translateY(112%)" }, { transform: "none" }], 460, 1380 + Math.abs(i - 13.5) * 22, "cubic-bezier(.3,1.35,.5,1)"));
 
-        // The name, in two pieces that slide together along the cut
-        const snap = "cubic-bezier(.16,1,.3,1)";
-        go(top, [{ transform: "translate(-13%,5.6%)", opacity: 0 }, { transform: "translate(-9%,3.9%)", opacity: 1, offset: 0.12, easing: snap }, { transform: "none", opacity: 1 }], 640, 1010);
-        go(low, [{ transform: "translate(13%,-5.6%)", opacity: 0 }, { transform: "translate(9%,-3.9%)", opacity: 1, offset: 0.12, easing: snap }, { transform: "none", opacity: 1 }], 640, 1010);
-        // Its T comes down like a sword into the ground, and everything feels it
-        go(tee, [{ transform: "translateY(-150%)", opacity: 1, easing: "cubic-bezier(.7,0,1,.7)" }, { transform: "translateY(2.4%)", opacity: 1, offset: 0.62, easing: "ease-out" }, { transform: "translateY(-.8%)", opacity: 1, offset: 0.8 }, { transform: "none", opacity: 1 }], 420, 1330);
-        const hit = 1590;
-        go(live, [[0, 0], [-0.5, 1.1], [0.45, -0.7], [-0.3, 0.45], [0.18, -0.25], [0, 0]].map(([x, y]) => ({ transform: `translate(${x}vmin,${y}vmin)` })), 330, hit);
-        go(ink, [{ transform: "translate(-50%,-50%) scale(.12)", opacity: 0, easing: "cubic-bezier(.08,.8,.2,1)" }, { opacity: 1, offset: 0.02 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.55 }, { transform: "translate(-50%,-47%) scale(1.03)", opacity: 0 }], 900, hit);
-        go(ring, [{ transform: "translate(-50%,-50%) scale(.05)", opacity: 0 }, { opacity: 0.9, offset: 0.04 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 620, hit, "cubic-bezier(.1,.7,.2,1)");
-        go(glow, [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], 1100, hit);
-        go(link, [{ transform: "translate(-50%,40%)", opacity: 0 }, { transform: "translate(-50%,0)", opacity: 1 }], 620, hit + 330, snap);
-        // The night wakes up with the hit
-        go(disc, [{ transform: "translate(-50%,34%) scale(.82)", opacity: 0, easing: "cubic-bezier(.12,.7,.2,1)" }, { opacity: 1, offset: 0.3 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }], 1700, hit - 60);
-        go(far, [{ transform: "translate(-58%,-50%)", opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: "translate(-42%,-50%)", opacity: 1 }], 12000, hit);
-        go(near, [{ transform: "translate(-42%,-50%)", opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: "translate(-60%,-50%)", opacity: 1 }], 12000, hit);
-        crows.forEach((e, i) => {
-            const a = (i / crows.length + r01() * 0.1) * Math.PI * 2, far = 46 + r01() * 30, x = Math.cos(a) * far, y = Math.sin(a) * far * 0.62 - 9;
-            go(e, [{ transform: `translate(-50%,-50%) scale(.2) rotate(${x > 0 ? -18 : 18}deg)`, opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.8 }, { transform: `translate(-50%,-50%) translate(${x}vmax,${y}vmax) scale(1) rotate(${x > 0 ? 14 : -14}deg)`, opacity: 0 }], 1900 + r01() * 900, hit + 20 + r01() * 160, "cubic-bezier(.16,.6,.5,1)");
-            [...e.querySelectorAll("g")].forEach((w, n) => w.animate([{ transform: "scaleY(1)" }, { transform: `scaleY(-.7) rotate(${n ? 12 : -12}deg)` }], { duration: 120 + r01() * 50, iterations: 24, direction: "alternate", easing: "ease-in-out", delay: hit }));
+        const beats = [1980, 2150, 2320, 2490, 2660], hits = [6, 10, 13, 17, 21];
+        beats.forEach((at, i) => {
+            // The note drops onto the lines and lights up its letter, which never moves
+            go(notes[i], [{ transform: "translateY(-170%) rotate(-18deg) scale(.7)", opacity: 0, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, offset: 0.25 }, { transform: "translateY(10%) scale(1.2,.72)", opacity: 1, offset: 0.78 }, { transform: "translateY(0) scale(.5,1.5)", opacity: 0 }], 330, at - 250);
+            go(letters[i], [{ opacity: 0 }, { opacity: 1 }], 300, at, "ease-out");
+            go(pops[i], [{ transform: "translate(-50%,-50%) scale(.1)", opacity: 0 }, { opacity: 0.9, offset: 0.06 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 520, at, "cubic-bezier(.1,.7,.2,1)");
+            puffs[i].forEach((e, n) => {
+                const a = n / 7 * 6.283 + r01(), far = 4 + r01() * 5, x = Math.cos(a) * far, y = Math.sin(a) * far * 0.8 - 2;
+                go(e, [{ transform: "scale(.2)", opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(${x}vmax,${y}vmax) rotate(${220 * r01()}deg)`, opacity: 1, offset: 0.45, easing: "ease-in" }, { transform: `translate(${x * 1.3}vmax,${y + 9}vmax) rotate(${300 + 200 * r01()}deg)`, opacity: 0 }], 1100 + r01() * 400, at, "cubic-bezier(.12,.8,.3,1)");
+            });
+            const k = keys.children[hits[i]], lit = box("lit");
+            lit.style.background = `linear-gradient(transparent, ${SWEET[i]})`;
+            k.append(lit);
+            k.animate([{ transform: "none" }, { transform: "translateY(4%) scaleY(.97)", offset: 0.3 }, { transform: "none" }], { duration: 300, delay: at, easing: "ease-out" });
+            go(lit, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], 620, at);
         });
-        // Petals hang in the air until the second cut throws them
-        petals.forEach(e => {
-            const gust = 30 + r01() * 60, drop = 10 + r01() * 34, spin = 200 + r01() * 700, start = `translate(26vmax,-8vmax) rotate(0deg) rotateX(20deg)`;
-            go(e, [{ transform: start, opacity: 0 }, { opacity: 1, offset: 0.08 }, { transform: `translate(${-gust * 0.5}vmax,${drop * 0.35}vmax) rotate(${-spin * 0.6}deg) rotateX(${spin}deg)`, opacity: 1, offset: 0.42, easing: "cubic-bezier(.2,.5,.5,1)" }, { opacity: 0.9, offset: 0.86 }, { transform: `translate(${-gust}vmax,${drop + 14}vmax) rotate(${-spin}deg) rotateX(${spin * 1.8}deg)`, opacity: 0 }], 4200 + r01() * 2600, 640 + r01() * 700, "cubic-bezier(.1,.7,.4,1)");
+
+        const lands = 3300;
+        // The blossom comes down from side to side, as petals do, and settles
+        go(dot, [
+            { transform: "translate(210%,-330%) rotate(-250deg) scale(.7)", opacity: 0, easing: "ease-in-out" }, { transform: "translate(-90%,-215%) rotate(-150deg) scale(.85)", opacity: 1, offset: 0.36, easing: "ease-in-out" },
+            { transform: "translate(70%,-95%) rotate(-55deg) scale(.95)", opacity: 1, offset: 0.7, easing: "ease-in" }, { transform: "translate(0,6%) rotate(8deg) scale(1.1,.9)", opacity: 1, offset: 0.9, easing: "ease-out" }, { transform: "none", opacity: 1 }
+        ], 1450, lands - 1300);
+        go(ring, [{ transform: "translate(-50%,-50%) scale(.15)", opacity: 0 }, { opacity: 0.9, offset: 0.05 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 800, lands, "cubic-bezier(.1,.7,.2,1)");
+        go(glow, [{ opacity: 0 }, { opacity: 1 }], 1100, 2100, "ease-in-out");
+        burst.forEach((e, i) => {
+            const a = i / burst.length * 6.283 + r01() * 0.4, far = 6 + r01() * 11, x = Math.cos(a) * far, y = Math.sin(a) * far * 0.8 - 4;
+            go(e, [{ transform: "scale(.2)", opacity: 0 }, { opacity: 1, offset: 0.08 }, { transform: `translate(${x}vmax,${y}vmax) rotate(${200 * r01()}deg)`, opacity: 1, offset: 0.42, easing: "ease-in" }, { transform: `translate(${x * 1.35}vmax,${y + 13}vmax) rotate(${360 + 300 * r01()}deg)`, opacity: 0 }], 1900 + r01() * 700, lands, "cubic-bezier(.12,.8,.3,1)");
         });
-        embers.forEach(e => {
-            const up = 30 + r01() * 50, side = (r01() - 0.5) * 16;
-            e.animate([{ transform: "translate(0,0)", opacity: 0 }, { opacity: 1, offset: 0.12 }, { transform: `translate(${side}vmax,${-up * 0.55}vh)`, opacity: 0.9, offset: 0.55 }, { transform: `translate(${-side * 0.6}vmax,${-up}vh) scale(.3)`, opacity: 0 }], { duration: 2200 + r01() * 2600, delay: hit + r01() * 1500, iterations: 4, fill: "backwards" });
+        // The invite is played in like the name was, letter by letter. After that color and a small wave keep running through it
+        go(link, [{ opacity: 0 }, { opacity: 1 }], 1, lands + 80);
+        chars.forEach((e, i) => {
+            const at = lands + 100 + i * 38, wave = lands + 1050 + i * 55;
+            go(e, [{ transform: "translateY(90%) scale(.2) rotate(-24deg)", opacity: 0, easing: "cubic-bezier(.2,.9,.3,1)" }, { transform: "translateY(-34%) scale(1.2) rotate(6deg)", opacity: 1, offset: 0.5, easing: "ease-in-out" }, { transform: "translateY(6%) scale(.96)", opacity: 1, offset: 0.78, easing: "ease-in-out" }, { transform: "none", opacity: 1 }], 520, at);
+            e.animate([{ transform: "none" }, { transform: "translateY(-24%) scale(1.1)", offset: 0.14 }, { transform: "none", offset: 0.3 }, { transform: "none" }], { duration: 1700, delay: wave, iterations: 10, easing: "ease-in-out", composite: "add" });
+            e.animate([{ color: "#fff0f8" }, { color: "#ff7ec8", offset: 0.12 }, { color: "#c08bff", offset: 0.24 }, { color: "#74c4ff", offset: 0.36 }, { color: "#fff0f8", offset: 0.52 }, { color: "#fff0f8" }], { duration: 1700, delay: wave, iterations: 10 });
+        });
+        falling.forEach(e => {
+            const time = 5200 + r01() * 5200, side = 8 + r01() * 14, late = -r01() * time * 0.9;
+            e.animate([{ transform: "translate(0,-8vh)" }, { transform: `translate(${-side * 1.6}vmax,112vh)` }], { duration: time, delay: late, iterations: 4 });
+            e.firstElementChild!.animate([{ transform: "rotate(0) rotateX(20deg)" }, { transform: `rotate(${160 + r01() * 260}deg) rotateX(200deg)` }], { duration: time * 0.6, delay: late, iterations: 7, direction: "alternate", easing: "ease-in-out" });
         });
         landed = performance.now() + LANDED;
 
         last = () => {
-            // The night goes out first. Then the two halves, which look exactly like what's left, take over unseen
-            for (const e of [night, front]) go(e, [{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], DARK, 0, "ease-in");
-            setTimeout(open2, DARK);
-        };
-        const open2 = () => {
-            night.remove(); front.remove();
-            halves.forEach(h => { h.style.opacity = "1"; });
-            live.remove(); cuts.forEach(c => c.remove()); one.hand.remove(); two.hand.remove();
-            el.style.background = "none";
-            el.append(lastCut, end.hand);
-            cut(end, 0, -118, 26, 520);
-            open(lastCut, Math.atan2((CUT[1] - CUT[0]) / 100 * innerHeight, innerWidth) * 180 / Math.PI, 190, 400);
-            const away = "cubic-bezier(.72,0,.2,1)";
-            go(halves[0], [{ transform: "none" }, { transform: "translateY(-64%)" }], OUT - 330, 330, away);
-            go(halves[1], [{ transform: "none" }, { transform: "translateY(64%)" }], OUT - 330, 330, away);
+            // A gust from the left takes the petals, and the name goes up with them
+            const gust = Array.from({ length: 34 }, () => { const e = petal("gust"); e.style.cssText = `left:-6%;top:${r01() * 100}%`; return e; });
+            el.append(...gust);
+            gust.forEach(e => go(e, [{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${116 + r01() * 20}vw,${-26 + r01() * 34}vh) rotate(${400 + r01() * 500}deg)` }], 520 + r01() * 330, r01() * 200, "cubic-bezier(.4,.1,.6,1)"));
+            // The name lets go where it is
+            [...letters, dot].forEach((e, i) => go(e, [{ opacity: 1 }, { opacity: 0 }], 360, 60 + i * 35, "ease-in"));
+            go(link, [{ opacity: 1 }, { opacity: 0 }], 200);
+            go(el, [{ opacity: 1 }, { opacity: 0 }], OUT - 330, 330, "ease-in-out");
         };
     }).catch(plain);
 }
@@ -262,7 +184,7 @@ function curtain(holds: number, build: (el: HTMLElement, go: (e: Element, frames
     document.querySelector(".fatal-opening")?.remove();
     const el = document.createElement("div"), began = performance.now();
     el.className = "fatal-opening";
-    el.setAttribute("aria-label", "Fatal");
+    el.setAttribute("aria-label", "april");
     document.body.append(el);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return; }
     const out = build(el, (e, frames, duration, delay = 0, easing = "linear") => e.animate(frames, { duration, delay, easing, fill: "both" }));

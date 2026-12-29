@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -143,7 +143,7 @@ export default definePlugin({
     required: true,
     description: "Your own gradient and eleven moving edges, plus small touches you can switch off one by one",
     tags: ["Appearance", "Customisation"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     enabledByDefault: true,
     settings,
 

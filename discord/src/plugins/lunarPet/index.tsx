@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -420,8 +420,7 @@ export default definePlugin({
     name: "LunarPet",
     description: "Thirty pets that live on your message box. Pet, feed, throw and play fetch with them, dress them up and raise their level",
     tags: ["Fun", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     flux: {

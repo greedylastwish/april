@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -174,10 +174,10 @@ export function IconsPage({ s, find }: { s: any; find?: string; }) {
         <>
             {PACKS[pack] && <IconColors s={s} pack={pack} />}
             <div className="lunar-group">
-                <header><h2>Icons</h2><p>For calls, the message box, your account and the top bar. Every pack has its own drawings, and you can change every color once you pick one. The row below shows a button resting, pointed at, switched on and unavailable. Discord has to be in English, because Fatal finds the buttons by name.</p></header>
+                <header><h2>Icons</h2><p>For calls, the message box, your account and the top bar. Every pack has its own drawings, and you can change every color once you pick one. The row below shows a button resting, pointed at, switched on and unavailable. Discord has to be in English, because april finds the buttons by name.</p></header>
                 <Tiles
                     label="Icon pack" size="large" value={pack} set={v => { s.iconPack = v; }} find={find}
-                    list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about, by]]) => ({ id, name, about: by === "Fatal" ? about : `${about}. By ${by}`, preview: <IconArt id={id} paint={paint} move={s.iconMove ?? ""} /> }))]}
+                    list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about, by]]) => ({ id, name, about: by === "april" ? about : `${about}. By ${by}`, preview: <IconArt id={id} paint={paint} move={s.iconMove ?? ""} /> }))]}
                 />
             </div>
             <OwnIcons />

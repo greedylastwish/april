@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -36,7 +36,9 @@ import { IconPaint, iconsCss, realPack, partsCss } from "./parts";
 import { CHARM_SETS, charmUrl } from "@utils/art/charms";
 import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
-import { iconMenus, startIcons, stopIcons } from "./ownIcons";
+import { Folders, foldersCss } from "./folders";
+import { iconMenus, onIcons, startIcons, stopIcons } from "./ownIcons";
+import { Paints, paintsCss } from "./paints";
 import { SAFE } from "@utils/fatalSafe";
 import { historyKeys } from "./manage";
 import { PersonalTab } from "./studio";
@@ -65,6 +67,9 @@ const settings = definePluginSettings({
     parts: { type: OptionType.CUSTOM, default: {} as Record<string, string>, onChange: change },
     /** One part of Discord at a time: what it is filled with, its edge, shadow, corners and letters */
     sections: { type: OptionType.CUSTOM, default: {} as Styles, onChange: change },
+    /** One color at a time, from Personalize, Color anything */
+    paints: { type: OptionType.CUSTOM, default: {} as Paints, onChange: change },
+    folders: { type: OptionType.CUSTOM, default: {} as Folders, onChange: change },
     iconPack: text("Icon pack. Empty keeps Discord's", ""),
     /** Colors of your own for each pack, and under "all" the glow when switched on and the line when muted */
     iconPaint: { type: OptionType.CUSTOM, default: {} as IconPaint, onChange: change },
@@ -80,8 +85,8 @@ const settings = definePluginSettings({
     bubbleGap: number("Room between message boxes, in pixels. -1 is the usual", -1),
     clock: toggle("Clock in the title bar"),
     seconds: toggle("Seconds on that clock"),
-    calm: toggle("Stop all of Fatal's animations"),
-    pace: number("How long Fatal's own menus and pages take to open, in percent. 0 is at once", 100),
+    calm: toggle("Stop all of april's animations"),
+    pace: number("How long april's own menus and pages take to open, in percent. 0 is at once", 100),
     quiet: toggle("Fade buttons in the message box until you point at it"),
     avatarFrame: text("Frame around profile pictures in chat", "none"),
     cursorFill: text("Color of the pointer. Empty uses its own", ""),
@@ -113,7 +118,7 @@ let style: HTMLStyleElement | undefined;
 let link: HTMLLinkElement | undefined;
 let clock: HTMLElement | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
-let running = false;
+let running = false, quietIcons: (() => void) | undefined;
 
 const googleUrl = (names: string[]) => `https://fonts.googleapis.com/css?family=${names.map(n => `${encodeURIComponent(n).replace(/%20/g, "+")}:400,500,600,700`).join("%7C")}&display=swap`;
 
@@ -208,7 +213,7 @@ function apply() {
         }
         if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
-        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack, s.iconPaint, s.iconMove), ...sectionsCss(s.sections, accents()), ...motionCss(s));
+        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack, s.iconPaint, s.iconMove), ...sectionsCss(s.sections, accents()), ...motionCss(s), ...paintsCss(s.paints), ...foldersCss(s.folders));
         if (s.quiet) css.push('[class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.25; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; }');
     }
     setCss(style, css.join("\n"));
@@ -303,12 +308,12 @@ const back = () => document.body.classList.remove("lunar-away");
 // ---------- Sharing a look ----------
 function copyLook(groups?: string[]) {
     copyToClipboard(lookCode(groups ? only(lookNow(), groups) : lookNow()));
-    showToast({ text: "Copied. Send it to a friend who uses Fatal", variant: "success" });
+    showToast({ text: "Copied. Send it to a friend who uses april", variant: "success" });
 }
 function useLook(code: string, groups?: string[]) {
     const all = readLook(code), look = all && groups ? only(all, groups) : all;
     if (!look) {
-        showToast({ text: "That isn't a Fatal look. Copy the whole code and try again", variant: "critical" });
+        showToast({ text: "That isn't a april look. Copy the whole code and try again", variant: "critical" });
         return false;
     }
     withUndo("Using a shared look", () => wear(look));
@@ -361,7 +366,7 @@ export default definePlugin({
     required: true,
     description: "Layouts, icons, fonts, profile pictures, pointers and small details, each with a preview, and codes to share your whole look",
     tags: ["Appearance", "Customisation"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     enabledByDefault: true,
     startAt: StartAt.DOMContentLoaded,
     settings,
@@ -383,7 +388,8 @@ export default definePlugin({
         document.addEventListener("pointerdown", burst, { passive: true });
         window.addEventListener("lunar-colors", apply);
         document.addEventListener("keydown", historyKeys, true);
-        if (!SAFE) startIcons();
+        if (!SAFE) void startIcons().then(change);
+        quietIcons = onIcons(change);
         window.addEventListener("blur", away);
         window.addEventListener("focus", back);
         SettingsPlugin.customEntries.unshift(entry);
@@ -397,6 +403,7 @@ export default definePlugin({
         document.removeEventListener("pointerdown", burst);
         window.removeEventListener("lunar-colors", apply);
         document.removeEventListener("keydown", historyKeys, true);
+        quietIcons?.();
         stopIcons();
         window.removeEventListener("blur", away);
         window.removeEventListener("focus", back);

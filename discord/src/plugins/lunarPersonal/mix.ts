@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -18,6 +18,9 @@ import { TYPING } from "@plugins/typingAnimations";
 import { CLICKS, FONTS, PAIRS, PIC_FRAMES, POINTERS, SHAPES } from "./choices";
 import { MOVES } from "./motion";
 import { PACKS } from "./parts";
+import { isRetired, offered } from "./retired";
+
+const ids = (label: string, list: Record<string, any>) => offered(label, list).map(x => x[0]);
 
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const maybe = (chance: number) => Math.random() < chance;
@@ -31,12 +34,12 @@ const MIX: Record<string, (pool: string) => Record<string, any>> = {
     },
     background: () => ({ LunarThemes: { overlay: maybe(0.6) ? pick(Object.keys(OVERLAYS).filter(o => !["none", "letterbox", "holo"].includes(o))) : "none", overlayAlpha: 30 + Math.floor(Math.random() * 40), wallTone: "none" } }),
     colors: () => ({ LunarThemes: { tint: pick(Object.keys(TINTS).filter(t => t !== "light")), swap: Math.floor(Math.random() * 3), lineColors: "", boxColors: "", textColor: "", quietColor: "", linkColor: "" }, LunarLook: { colors: "theme" } }),
-    fonts: () => { const p = pick(PAIRS); return maybe(0.7) ? { LunarPersonal: { fontFrom: "web", headFont: p[1], font: p[2] }, TypingAnimations: { effect: pick(TYPING).value, enabled: true } } : { LunarPersonal: { font: pick(FONTS.filter(f => f[2]))[0], fontFrom: "web", headFont: "" }, TypingAnimations: { enabled: false } }; },
-    shape: () => ({ LunarThemes: { layout: pick(["theme", "islands", "glass", "outline", "paper", "neon", "velvet", "gilded", "crystal", "chrome"]), frame: pick(Object.keys(FRAMES)) }, LunarPersonal: { round: pick([-1, 0, 6, 12, 18, 26]), bubble: pick(["", "card", "text", "none"]) } }),
-    icons: () => ({ LunarPersonal: { iconPack: pick(["", ...Object.keys(PACKS)]), avatar: pick(Object.keys(SHAPES)), avatarFrame: maybe(0.4) ? pick(Object.keys(PIC_FRAMES)) : "none" } }),
-    pointer: () => ({ LunarPersonal: { cursor: pick(Object.keys(POINTERS)), cursorFill: "", cursorEdge: "", click: pick(Object.keys(CLICKS)) }, CursorTrails: { shape: pick(TRAILS as { value: string; }[]).value, enabled: maybe(0.6) } }),
-    motion: () => ({ LunarPersonal: { ...pick(Object.values(MOVES))[1] } }),
-    decor: () => ({ LunarThemes: { drift: pick(["none", "few", "few", "lots"]) }, SeasonalDecor: { corner: pick(["none", ...Object.keys(CORNERS)]), kind: "none", enabled: true } })
+    fonts: () => { const p = pick(PAIRS); return maybe(0.7) ? { LunarPersonal: { fontFrom: "web", headFont: p[1], font: p[2] }, TypingAnimations: { effect: pick(TYPING.filter(t => !isRetired("Typing animation", t.value))).value, enabled: true } } : { LunarPersonal: { font: pick(FONTS.filter(f => f[2]))[0], fontFrom: "web", headFont: "" }, TypingAnimations: { enabled: false } }; },
+    shape: () => ({ LunarThemes: { layout: pick(["theme", "islands", "glass", "outline", "paper", "neon", "velvet", "gilded", "crystal", "chrome"]), frame: pick(ids("Outline", FRAMES)) }, LunarPersonal: { round: pick([-1, 0, 6, 12, 18, 26]), bubble: pick(["", "card", "text", "none"]) } }),
+    icons: () => ({ LunarPersonal: { iconPack: pick(["", ...Object.keys(PACKS)]), avatar: pick(Object.keys(SHAPES)), avatarFrame: maybe(0.4) ? pick(ids("Picture frame", PIC_FRAMES)) : "none" } }),
+    pointer: () => ({ LunarPersonal: { cursor: pick(ids("Pointer", POINTERS)), cursorFill: "", cursorEdge: "", click: pick(ids("Click effect", CLICKS)) }, CursorTrails: { shape: pick((TRAILS as { value: string; }[]).filter(t => !isRetired("Trail", t.value))).value, enabled: maybe(0.6) } }),
+    motion: () => ({ LunarPersonal: { ...MOVES[pick(ids("Sets", MOVES))][1] } }),
+    decor: () => ({ LunarThemes: { drift: pick(["none", "few", "few", "lots"]) }, SeasonalDecor: { corner: pick(["none", ...ids("Corner ornaments", CORNERS)]), kind: "none", enabled: true } })
 };
 export const MIXABLE = Object.keys(MIX);
 export function mix(groups: string[], pool: string) {

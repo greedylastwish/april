@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -84,7 +84,7 @@ export default definePlugin({
     name: "MyBadges",
     description: "Badges of your own on your profile, from shapes or your pictures. Only you see them",
     tags: ["Appearance", "Fun"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["BadgeAPI"],
     settings,
 

@@ -155,12 +155,12 @@ func (l *launcher) fetchUpdate() error {
 			return err
 		}
 		if u = l.newer(); u == nil {
-			return errors.New("You already have the newest Fatal")
+			return errors.New("You already have the newest april")
 		}
 		if u.Needs > engine {
-			return errors.New("This one is too big a change for your Fatal.exe. Download it again from GitHub, just this once")
+			return errors.New("This one is too big a change for your april. Download it again from GitHub, just this once")
 		}
-		l.say("Downloading Fatal %s", u.Version)
+		l.say("Downloading april %s", u.Version)
 		if b, err = fetch(base.ResolveReference(&url.URL{Path: u.File}).String(), 200<<20); err != nil {
 			return err
 		}

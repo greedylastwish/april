@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -11,7 +11,7 @@ export function setUpLowPower() {
     const boost = RendererSettings.store.plugins?.LunarBoost;
     const enabled = boost?.enabled !== false;
 
-    // Discord keeps itself awake in the background, and that has to stay so. Fatal used to let Windows slow it down there, and
+    // Discord keeps itself awake in the background, and that has to stay so. april used to let Windows slow it down there, and
     // next to a game it could stop completely: no sounds, no notifications, and frozen for a while when you came back
     const off = enabled ? ["SpareRendererForSitePerProcess"] : [];
 

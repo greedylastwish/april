@@ -21,7 +21,7 @@ export function NotificationSection() {
         <section className={Margins.top16}>
             <Heading className={Margins.bottom8}>Notifications</Heading>
             <Paragraph className={Margins.bottom8}>
-                Settings for Notifications sent by Fatal.
+                Settings for Notifications sent by april.
                 This does NOT include Discord notifications (messages, etc)
             </Paragraph>
             <Flex>
@@ -63,14 +63,14 @@ function NotificationSettings() {
             <Paragraph className={Margins.bottom8}>
                 Some plugins may show you notifications. These come in two styles:
                 <ul>
-                    <li><strong>Fatal notifications</strong>: These are in-app notifications</li>
+                    <li><strong>april notifications</strong>: These are in-app notifications</li>
                     <li><strong>Desktop Notifications</strong>: Native Desktop notifications (like when you get a ping)</li>
                 </ul>
             </Paragraph>
             <Picker label="Notification Style" options={[
                     { label: "Only use Desktop notifications when Discord is not focused", value: "not-focused" },
                     { label: "Always use Desktop notifications", value: "always" },
-                    { label: "Always use Fatal notifications", value: "never" },
+                    { label: "Always use april notifications", value: "never" },
                 ]} value={settings.useNative} set={v => settings.useNative = v} />
 
             <Heading className={Margins.top16 + " " + Margins.bottom8}>Notification Position</Heading>

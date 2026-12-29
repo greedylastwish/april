@@ -73,7 +73,7 @@ interface SettingsLayoutBuilder {
 const settings = definePluginSettings({
     includeLunarInfoWhenCopying: {
         type: OptionType.BOOLEAN,
-        description: "Also copy Fatal info (Fatal, Electron, Chromium) when clicking the version info in the bottom left area of the Settings page",
+        description: "Also copy april info (april, Electron, Chromium) when clicking the version info in the bottom left area of the Settings page",
         default: true
     }
 });
@@ -139,18 +139,18 @@ export default definePlugin({
         });
     },
 
-    /** Fatal has a window of its own, so Discord's settings stay Discord's. Only if its button couldn't be put in the server list does it show up here */
+    /** april has a window of its own, so Discord's settings stay Discord's. Only if its button couldn't be put in the server list does it show up here */
     buildLayout(originalLayoutBuilder: SettingsLayoutBuilder) {
         const layout = originalLayoutBuilder.buildLayout();
         if (originalLayoutBuilder.key === "$Root") settingsComing();
         if (originalLayoutBuilder.key !== "$Root" || !Array.isArray(layout) || hasButton() || layout.some(s => s?.key === "vencord_section")) return layout;
-        layout.splice(2, 0, { key: "vencord_section", type: LayoutTypes.SECTION, useTitle: () => "Fatal", buildLayout: () => this.entries().map(this.buildEntry) });
+        layout.splice(2, 0, { key: "vencord_section", type: LayoutTypes.SECTION, useTitle: () => "april", buildLayout: () => this.entries().map(this.buildEntry) });
         return layout;
     },
 
     entries(): EntryOptions[] {
         return [
-            { key: "vencord_main", title: "Home", panelTitle: "Fatal", Component: VencordTab, Icon: MainSettingsIcon },
+            { key: "vencord_main", title: "Home", panelTitle: "april", Component: VencordTab, Icon: MainSettingsIcon },
             { key: "vencord_plugins", title: "Plugins", Component: PluginsTab, Icon: PluginsIcon },
             { key: "vencord_themes", title: "Custom CSS", Component: ThemesTab, Icon: PaintbrushIcon },
             { key: "vencord_backup_restore", title: "Backup", Component: BackupAndRestoreTab, Icon: BackupRestoreIcon },
@@ -192,7 +192,7 @@ export default definePlugin({
     getInfoRows() {
         const { electronVersion, chromiumVersion, additionalInfo } = this;
 
-        const rows = [`Fatal ${shownVersion(VERSION)}`];
+        const rows = [`april ${shownVersion(VERSION)}`];
 
         if (electronVersion) rows.push(`Electron ${electronVersion}`);
         if (chromiumVersion) rows.push(`Chromium ${chromiumVersion}`);

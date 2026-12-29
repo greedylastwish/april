@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -47,7 +47,7 @@ export function check(t: any, id = freshId()): Theme | undefined {
     if (!Array.isArray(t.accent) || !Array.isArray(t.surface)) return;
     return {
         ...base, id: /^own[a-z\d]{1,30}$/.test(id) ? id : freshId(), group: "Made by me",
-        name: word(t.name, "My theme", 40), mark: motifName(String(t.mark ?? t.emoji ?? "")) ?? "katana", blurb: word(t.blurb, "Made by you", 240),
+        name: word(t.name, "My theme", 40), mark: motifName(String(t.mark ?? t.emoji ?? "")) ?? "blossom", blurb: word(t.blurb, "Made by you", 240),
         accent: three(t.accent, base.accent), surface: three(t.surface, base.surface),
         text: readColor(String(t.text)) ?? base.text, muted: readColor(String(t.muted)) ?? base.muted, light: t.light === true || undefined,
         layout: one(t.layout, SHAPES, "islands"), select: one(t.select, SELECTS, "pill"), trim: one(t.trim, TRIMS, "none"), pattern: one(t.pattern, PATTERNS, "plain"),

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -171,7 +171,7 @@ export const settings = definePluginSettings({
     opening: {
         type: OptionType.SELECT,
         description: "Which animation plays when Discord opens",
-        options: [{ label: "The Fatal cut", value: "fatal", default: true }, { label: "Broken glass", value: "glass" }, { label: "Film", value: "film" }, { label: "The theme's emblem", value: "theme" }]
+        options: [{ label: "Under the stars", value: "fatal", default: true }, { label: "Broken glass", value: "glass" }, { label: "Film", value: "film" }, { label: "The theme's emblem", value: "theme" }]
     }
 });
 
@@ -325,12 +325,12 @@ function becomeFatal() {
     s.renamed = true;
     const had = (PlainSettings.plugins.LunarThemes as any)?.theme;
     if (!had || had === "fatal") return;
-    saveLooks([{ id: `look${Date.now().toString(36)}`, name: "Before Fatal", at: Date.now(), star: true, values: lookNow() }, ...looks()]);
+    saveLooks([{ id: `look${Date.now().toString(36)}`, name: "Before april", at: Date.now(), star: true, values: lookNow() }, ...looks()]);
     wear({
         LunarThemes: { theme: "fatal", backdrop: "own", layout: "theme", trim: true, fonts: true, frame: "flow", lineColors: "", boxColors: "", textColor: "", quietColor: "", linkColor: "", clear: 76, dim: 0 },
         LunarLook: { colors: "theme", edge: "theme", messageEdge: "theme" },
-        LunarPersonal: { font: "", corners: "sharp", iconPack: "gothic", cursor: "slim", click: "slash" },
-        CursorTrails: { shape: "flame" }, TypingAnimations: { effect: "ink" }, SeasonalDecor: { kind: "none", corner: "none" }
+        LunarPersonal: { font: "", corners: "soft", iconPack: "", cursor: "", click: "petals" },
+        CursorTrails: { shape: "petal" }, TypingAnimations: { effect: "petals" }, SeasonalDecor: { kind: "none", corner: "none" }
     });
     s.opening = "fatal";
 }
@@ -432,7 +432,7 @@ export default definePlugin({
     required: true,
     description: `Thousands of themes, each with its own colors, panel shape, typeface and way of marking what's open, and an editor for your own`,
     tags: ["Appearance", "Customisation"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     enabledByDefault: true,
     startAt: StartAt.DOMContentLoaded,
     settings,

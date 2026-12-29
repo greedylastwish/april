@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -90,7 +90,7 @@ export default definePlugin({
     description: "A Spotify player above your account, with the cover and all the buttons",
     tags: ["Media", "Activity"],
     searchTerms: ["spotify", "music", "song", "controls", "mini player", "skip", "pause"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["FatalSpotifyAPI", "CommandsAPI"],
     settings,
     patches: [{

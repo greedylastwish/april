@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -44,7 +44,7 @@ export default definePlugin({
     name: "NightLight",
     description: "Makes Discord warmer and dimmer at night, so it's easier on your eyes. Off until you turn it on",
     tags: ["Utility", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

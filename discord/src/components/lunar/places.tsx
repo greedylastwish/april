@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { LunarIcon } from "./icons";
 import { openFatal } from "./window";
 
-/** Somewhere in Fatal's settings: a page, a part of it, and the exact setting there */
+/** Somewhere in april's settings: a page, a part of it, and the exact setting there */
 export interface Place { page: string; section?: string; find?: string; text?: string; }
 
 let waiting: Place | undefined;

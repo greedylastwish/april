@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -57,7 +57,7 @@ const branch = (x: number, y: number, turn: number, long: number, w: number, r: 
 };
 
 const SCENES = {
-    // Fatal's own: a red sun cut in two, behind bare branches and barbed wire
+    // april's own: a red sun cut in two, behind bare branches and barbed wire
     wire: (a, b, c, back) => {
         // The two halves of the sun slide apart along the cut
         const cut = "M780 640 1480 130", half = (side: number) => `<clipPath id="h${side}"><path d="${side ? "M780 640 1480 130V900H780Z" : "M780 640 1480 130V0H780Z"}"/></clipPath><g transform="translate(${side ? 20 : -20} ${side ? -14 : 14}) translate(${side ? 9 : -9} ${side ? 12 : -12})"><g clip-path="url(#h${side})"><circle cx="1130" cy="385" r="235" fill="url(#sun)"/></g></g>`;

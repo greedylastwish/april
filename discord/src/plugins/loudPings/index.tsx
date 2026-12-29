@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -136,8 +136,7 @@ export default definePlugin({
     hidden: true,
     description: "Makes pings, unread channels and unread servers hard to miss. Muted ones stay quiet, and you choose the colors",
     tags: ["Notifications", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

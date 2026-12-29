@@ -126,7 +126,7 @@ func (d discord) install() error {
 
 func (d discord) uninstall() error {
 	if d.state() != "lunar" {
-		return errors.New("Fatal isn't installed in Discord")
+		return errors.New("april isn't installed in Discord")
 	}
 	if b, err := os.ReadFile(d.prev()); err == nil {
 		if err := replace(d.app(), b); err != nil {

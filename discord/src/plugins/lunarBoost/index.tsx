@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -387,7 +387,7 @@ export default definePlugin({
     required: true,
     description: "Keeps Discord light on memory, and pauses animations while you're in another window",
     tags: ["Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     enabledByDefault: true,
     settings,
 

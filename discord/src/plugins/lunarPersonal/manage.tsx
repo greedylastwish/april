@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -126,7 +126,7 @@ function MixPage() {
 interface Piece { id: string; name: string; groups: string[]; values: any; }
 interface Setup { id: string; name: string; at: number; look: any; on: string[]; }
 const freshId = () => Date.now().toString(36);
-/** Everything a person can switch. Fatal's own insides stay on */
+/** Everything a person can switch. april's own insides stay on */
 const switchable = () => Object.values(plugins).filter(p => !p.required && !p.hidden && !p.name.endsWith("API") && !Object.values(plugins).some(o => o.required && o.dependencies?.includes(p.name)));
 export function useSetup(s: Setup) {
     let restart = false;

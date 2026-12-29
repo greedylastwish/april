@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,11 +8,13 @@ import "./tiles.css";
 import { showIn } from "@utils/lunarScroll";
 import { useEffect, useRef, useState } from "@webpack/common";
 
+import { isRetired } from "./retired";
+
 export interface Tile { id: string; name: string; about?: string; preview?: any; group?: string; style?: any; }
 
 /** One set of choices, each with a preview of what it really does. Works like radio buttons: arrow keys move between them */
-export function Tiles({ label, list, value, set, size = "medium", find }: { label: string; list: Tile[]; value: string; set(id: string): void; size?: "small" | "medium" | "large"; find?: string; }) {
-    const box = useRef<HTMLDivElement>(null);
+export function Tiles({ label, list: all, value, set, size = "medium", find }: { label: string; list: Tile[]; value: string; set(id: string): void; size?: "small" | "medium" | "large"; find?: string; }) {
+    const box = useRef<HTMLDivElement>(null), list = all.filter(t => t.id === value || t.id === find || !isRetired(label, t.id));
     // Search in Personalize brings you here, to the exact one
     useEffect(() => {
         if (find) showIn(box.current?.querySelector(`[data-id="${CSS.escape(find)}"]`), "center");
@@ -24,7 +26,7 @@ export function Tiles({ label, list, value, set, size = "medium", find }: { labe
             const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
             if (!by) return;
             e.preventDefault();
-            const all = [...box.current!.querySelectorAll<HTMLElement>("[role=radio]")], next = all[(all.indexOf(document.activeElement as HTMLElement) + by + all.length) % all.length];
+            const every = [...box.current!.querySelectorAll<HTMLElement>("[role=radio]")], next = every[(every.indexOf(document.activeElement as HTMLElement) + by + every.length) % every.length];
             next?.focus();
         }}>
             {kinds.map(kind => (

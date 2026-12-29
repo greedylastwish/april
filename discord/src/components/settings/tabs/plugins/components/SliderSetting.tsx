@@ -38,7 +38,7 @@ export function SliderSetting({ setting, pluginSettings, definedSettings, id, on
         }
     }
 
-    // The same slider as everywhere else in Fatal. With fixed stops it moves from one to the next
+    // The same slider as everywhere else in april. With fixed stops it moves from one to the next
     const { markers } = setting, sticks = setting.stickToMarkers ?? true, least = markers[0], most = markers[markers.length - 1];
     const near = markers.reduce((a, m, i) => Math.abs(m - def!) < Math.abs(markers[a] - def!) ? i : a, 0);
     const step = most - least >= 20 && markers.every(Number.isInteger) ? 1 : (most - least) / 100 < 0.05 ? 0.01 : 0.05;

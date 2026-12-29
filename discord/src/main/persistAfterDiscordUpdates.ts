@@ -57,12 +57,12 @@ function patchLatest() {
 
         if (!existsSync(oldVencordAsar) || !existsSync(newAppAsar) || existsSync(newAppAsarBackup)) return;
 
-        console.info(`[Fatal] Detected Host Update (${currentVersion} -> ${latestVersion}). Repatching...`);
+        console.info(`[april] Detected Host Update (${currentVersion} -> ${latestVersion}). Repatching...`);
 
         renameSync(newAppAsar, newAppAsarBackup);
         copyFileSync(oldVencordAsar, newAppAsar);
     } catch (err) {
-        console.error("[Fatal] Failed to repatch latest host update", err);
+        console.error("[april] Failed to repatch latest host update", err);
     }
 }
 

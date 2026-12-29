@@ -1,5 +1,5 @@
 /*
- * Upscaling networks from Anime4K v3.2, turned into data by Fatal's build.
+ * Upscaling networks from Anime4K v3.2, turned into data by april's build.
  * https://github.com/bloc97/Anime4K
  * Copyright (c) 2019-2021 bloc97
  * SPDX-License-Identifier: MIT

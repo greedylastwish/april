@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,8 +8,8 @@ import { findByPropsLazy } from "@webpack";
 import { showToast, useEffect, useReducer } from "@webpack/common";
 
 /*
- * What every Spotify plugin of Fatal's stands on. It uses the Spotify account linked to Discord, through Discord's own
- * connection, so Fatal never sees a password. Nothing here runs unless one of those plugins is on
+ * What every Spotify plugin of april's stands on. It uses the Spotify account linked to Discord, through Discord's own
+ * connection, so april never sees a password. Nothing here runs unless one of those plugins is on
  */
 export interface Song { id: string; name: string; artist: string; artists: { id: string; name: string; }[]; album: string; albumId: string; cover: string; duration: number; local: boolean; }
 export interface Line { at: number; text: string; }

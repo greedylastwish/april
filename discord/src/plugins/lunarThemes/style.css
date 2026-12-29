@@ -143,11 +143,11 @@ html[data-lunar~="ui-chrome"]:not(#_) .lunar-button-main { color: #14161c; backg
 /* The moon in the server list stands on its own */
 .lunar-tile.lunar-dock-tile, .lunar-tile.lunar-dock-tile:is(:hover, :focus-visible) { background: none; box-shadow: none; }
 .lunar-tile.lunar-dock-tile::before { display: none; }
-.lunar-dock-tile img { transition: transform 0.18s ease-out, filter 0.2s; }
-.lunar-dock-tile:hover img { transform: scale(1.08); filter: drop-shadow(0 0 6px var(--lunar-a, #e0233f)); }
+.lunar-dock-tile .fatal-logo { transition: transform 0.18s ease-out, filter 0.2s; }
+.lunar-dock-tile:hover .fatal-logo { transform: scale(1.08); filter: drop-shadow(0 0 6px var(--lunar-a, #ff9fdc)); }
 
 /* ---------- Home button ---------- */
-/* The home button is the Fatal sword. slash.ts plays the swing on a canvas of its own, and the still one steps aside meanwhile */
+/* The home button is the april blossom. slash.ts plays its twirl on a canvas of its own, and the still one steps aside meanwhile */
 .lunar-slash { position: fixed; z-index: 1000; pointer-events: none; }
 html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home"][data-lunar-slash] [class*="childWrapper_"]::before { opacity: 0; transition: none; }
 html[data-lunar~="ui-home"]:not(#_):not(#_):not(#_) [data-list-item-id="guildsnav___home"], html[data-lunar~="ui-home"]:not(#_):not(#_):not(#_) [data-list-item-id="guildsnav___home"] [class*="childWrapper_"] { background: none !important; border-color: transparent !important; box-shadow: none !important; outline-color: transparent; }
@@ -155,8 +155,8 @@ html[data-lunar~="ui-home"]:not(#_):not(#_):not(#_) [data-list-item-id="guildsna
 /* The swing reaches past the icon's own square, so nothing around it may cut it off */
 html[data-lunar~="ui-home"]:not(#_):not(#_) nav[class*="guilds_"] :is(:is(svg, foreignObject):has([data-list-item-id="guildsnav___home"]), [data-list-item-id="guildsnav___home"] :is(svg, foreignObject):has([class*="childWrapper_"])) { overflow: visible !important; mask: none !important; }
 [data-lunar~="ui-home"] [data-list-item-id="guildsnav___home"] [class*="childWrapper_"] svg { visibility: hidden !important; }
-html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home"] [class*="childWrapper_"]::before { content: "" !important; position: absolute; inset: 1px; background: var(--lunar-sword) center / contain no-repeat; filter: drop-shadow(0 0 3px rgb(255 40 66 / 55%)); transform-origin: 78% 22%; transition: filter 0.2s; }
-html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home"]:hover [class*="childWrapper_"]::before { filter: drop-shadow(0 0 4px rgb(255 40 66 / 80%)); }
+html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home"] [class*="childWrapper_"]::before { content: "" !important; position: absolute; inset: 1px; background: var(--lunar-sword) center / contain no-repeat; filter: drop-shadow(0 0 3px rgb(255 150 214 / 55%)); transition: filter 0.2s; }
+html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home"]:hover [class*="childWrapper_"]::before { filter: drop-shadow(0 0 4px rgb(255 150 214 / 80%)); }
 
 /* ---------- Floating things. Only transform and opacity move, so the graphics card does the work ---------- */
 /* Behind the panels, so nothing drifts across your messages */

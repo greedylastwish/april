@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -142,8 +142,7 @@ export default definePlugin({
     name: "YourStats",
     description: "Counts your own messages, words, reactions and call time, with a chart. Kept on your PC",
     tags: ["Utility", "Fun"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
 
     flux: {
         MESSAGE_CREATE({ message, optimistic }: any) {

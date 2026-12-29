@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -30,7 +30,7 @@ function go(id: string) {
 }
 function jump(i: number) {
     const id = spots[i];
-    if (!id || !go(id)) showToast({ text: id ? "You can't see that chat anymore" : `Nothing on ${i + 1} yet. Set it from the Fatal logo in your server list`, variant: "critical" });
+    if (!id || !go(id)) showToast({ text: id ? "You can't see that chat anymore" : `Nothing on ${i + 1} yet. Set it from the april logo in your server list`, variant: "critical" });
 }
 
 // ---------- The last chats you opened ----------
@@ -117,7 +117,7 @@ export default definePlugin({
     name: "QuickJump",
     description: "Find any chat, see the last ones you opened, and put nine on Ctrl+Alt+1 to 9",
     tags: ["Shortcuts", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
 
     flux: { CHANNEL_SELECT({ channelId }: any) { visited(channelId); } },
 

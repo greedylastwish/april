@@ -1,10 +1,10 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /*
- * The drawing tools behind Fatal's frames, corners, pointers and charms. Two ideas carry most of it: a line is a shape that
+ * The drawing tools behind april's frames, corners, pointers and charms. Two ideas carry most of it: a line is a shape that
  * swells and tapers like an engraver's cut, and every material has a light side, a body and a dark side
  */
 export type Pt = [x: number, y: number];

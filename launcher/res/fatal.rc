@@ -8,10 +8,10 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "Fatal"
+   VALUE "FileDescription", "april"
    VALUE "FileVersion", "12.12.1"
-   VALUE "ProductName", "Fatal"
-   VALUE "OriginalFilename", "Fatal.exe"
+   VALUE "ProductName", "april"
+   VALUE "OriginalFilename", "April.exe"
   END
  END
  BLOCK "VarFileInfo"

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -174,7 +174,7 @@ export const PARTS: Record<string, Part> = {
         ]
     },
     notes: {
-        title: "Pop-up notices", about: "The ones Fatal shows inside Discord", page: "Details", looks: [
+        title: "Pop-up notices", about: "The ones april shows inside Discord", page: "Details", looks: [
             ["slim", "Slim", "One line high", '.vc-notification-root { min-height: 0 !important; width: 280px !important; } .vc-notification { padding: 8px 12px !important; } .vc-notification-icon { width: 24px !important; height: 24px !important; }'],
             ["glow", "Outlined", "A line in your main color", ".vc-notification-root { border-radius: 14px !important; box-shadow: inset 0 0 0 1.5px var(--lunar-a), 0 12px 30px rgb(0 0 0 / 40%) !important; }"]
         ]
@@ -183,7 +183,7 @@ export const PARTS: Record<string, Part> = {
         title: "Loading animation", about: "While a page or picture loads", page: "Details", looks: [
             ["ring", "Ring", "A turning line in your color", load("width: 34px; height: 34px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--lunar-a) 25%, transparent); border-top-color: var(--lunar-a); animation: fatal-turn 0.8s linear infinite;")],
             ["dots", "Dots", "Three that light up in turn", load("width: 46px; height: 10px; background: radial-gradient(circle at 5px, var(--lunar-a) 5px, transparent 5.5px) 0 0 / 18px 10px; animation: fatal-dots 1.1s steps(1) infinite;")],
-            ["blade", "Blade", "The sword, turning", load("width: 44px; height: 44px; background: var(--lunar-a); -webkit-mask: var(--lunar-sword) center / contain no-repeat; animation: fatal-turn 1.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;")],
+            ["blade", "Blossom", "A cherry blossom, turning", load("width: 44px; height: 44px; background: var(--lunar-a); -webkit-mask: var(--lunar-sword) center / contain no-repeat; animation: fatal-turn 1.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;")],
             ["bar", "Bar", "A line that runs across", load("width: 90px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--lunar-a), transparent) 0 0 / 200% 100%; animation: fatal-run 1.1s linear infinite;")],
             ["pulse", "Pulse", "A square that breathes", load("width: 22px; height: 22px; background: var(--lunar-a); rotate: 45deg; animation: fatal-breathe 1s ease-in-out infinite alternate;")]
         ]
@@ -247,7 +247,7 @@ for (const [id, more] of Object.entries(MORE_LOOKS)) PARTS[id].looks.push(...mor
 // While an element has a scrollbar color or width of its own, the browser ignores every other way to draw it
 for (const look of PARTS.scroll.looks) if (look[0] !== "none") look[3] = `:is(html, html *) { scrollbar-width: auto !important; scrollbar-color: auto !important; } ${look[3].replace(/(^|[ },])(:hover)?::-webkit/g, "$1:is(#_#_, *)$2::-webkit")}`;
 /**
- * The same rules, for the small copies in Fatal's own pages. They only reach into the copy they're meant for. Those copies
+ * The same rules, for the small copies in april's own pages. They only reach into the copy they're meant for. Those copies
  * say data-id and data-role instead of id and role, so your text size and everything else you've changed leaves them alone
  */
 export const sampleCss = (css: string, where: string) => {
@@ -306,7 +306,7 @@ export const PACKS: Record<string, [name: string, about: string, by: string]> = 
     crimson: ["Vampire", "Black, with a red edge that drips", "Phosphor Icons"],
     arcade: ["Arcade", "Pixels on a screen whose colors don't line up", "Pixelarticons by Gerrit Halfmann"],
     metal: ["Oxygen", "Painted, with light and depth, from the KDE desktop", "the KDE Oxygen team"],
-    glass: ["Stained glass", "Leaded panes, a different window for every button", "Fatal"]
+    glass: ["Stained glass", "Leaded panes, a different window for every button", "april"]
 };
 /** Packs that were the same drawing in another line, and the one that took their place */
 const MERGED: Record<string, string> = { emoji: "geometric", solid: "geometric", bold: "geometric", regular: "outline", stencil: "line", inline: "line", sketch: "line", duo: "gradient", ink: "gothic", antique: "gothic" };

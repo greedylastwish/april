@@ -48,7 +48,7 @@ export async function importSettings(data: string) {
         await VencordNative.settings.set(parsed.settings);
         await VencordNative.quickCss.set(parsed.quickCss);
     } else
-        throw new Error("Invalid Settings. Is this a Fatal settings file?");
+        throw new Error("Invalid Settings. Is this a april settings file?");
 }
 
 export async function exportSettings({ minify }: { minify?: boolean; } = {}) {
@@ -73,7 +73,7 @@ export async function uploadSettingsBackup(showToast = true): Promise<void> {
     if (IS_DISCORD_DESKTOP) {
         const [file] = await DiscordNative.fileManager.openFiles({
             filters: [
-                { name: "Fatal settings backup", extensions: ["json"] },
+                { name: "april settings backup", extensions: ["json"] },
                 { name: "all", extensions: ["*"] }
             ]
         });

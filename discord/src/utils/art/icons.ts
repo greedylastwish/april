@@ -1,12 +1,12 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { at, C, oval, P, PALS, poly, Pt, ringOf, round, S, mix } from "./kit";
 
 /*
- * The icon pack drawn for Fatal: leaded glass. All the others are by the designers named in
+ * The icon pack drawn for april: leaded glass. All the others are by the designers named in
  * parts.ts. The order is the same as LINES there: mute, deafen, settings, inbox, pins, threads, bell, members, call, video,
  * invite, emoji, gif, sticker, help, hang up, share, sounds
  */

@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -21,7 +21,7 @@ const settings = definePluginSettings({
     },
     skipPeople: { type: OptionType.STRING, description: "People to skip, as IDs with commas between them", default: "" },
     skipPlaces: { type: OptionType.STRING, description: "Channels and servers to skip, as IDs with commas between them", default: "" },
-    color: { type: OptionType.SELECT, description: "Color of the notification", options: [{ label: "Your theme's", value: "", default: true }, { label: "Red", value: "#e0233f" }, { label: "Orange", value: "#f2762e" }, { label: "Yellow", value: "#e8b423" }, { label: "Green", value: "#3fae5f" }, { label: "Blue", value: "#4d7df2" }, { label: "Purple", value: "#9a5cf0" }, { label: "Pink", value: "#e05aa8" }] },
+    color: { type: OptionType.SELECT, description: "Color of the notification", options: [{ label: "Your theme's", value: "", default: true }, { label: "Red", value: "#ff9fdc" }, { label: "Orange", value: "#f2762e" }, { label: "Yellow", value: "#e8b423" }, { label: "Green", value: "#3fae5f" }, { label: "Blue", value: "#4d7df2" }, { label: "Purple", value: "#9a5cf0" }, { label: "Pink", value: "#e05aa8" }] },
     stay: { type: OptionType.BOOLEAN, description: "Keep the notification until you close it", default: false },
     ignoreBots: {
         type: OptionType.BOOLEAN,
@@ -38,7 +38,7 @@ export default definePlugin({
     name: "KeywordAlerts",
     description: "Notifies you when a message contains one of your words",
     tags: ["Notifications", "Chat"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     flux: {

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -102,8 +102,7 @@ export default definePlugin({
     name: "Reminders",
     description: "Right-click a message and choose Remind me, or write your own in the dock. Missed ones show when Discord next opens",
     tags: ["Utility", "Chat"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
 
     contextMenus: { message: messageMenu },
 

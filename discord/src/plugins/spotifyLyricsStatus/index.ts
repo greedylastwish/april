@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -18,7 +18,7 @@ const settings = definePluginSettings({
     text: { type: OptionType.STRING, displayName: "What it says", description: "What your status says. {line}, {song}, {artist} and {album} are filled in", default: "{line}" },
     every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. Discord doesn't pass them on any faster than about one every 4 seconds", markers: [4, 5, 6, 8, 10, 15, 20], default: 4, stickToMarkers: true, onChange: refresh },
     early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 250, stickToMarkers: false, onChange: refresh },
-    join: { type: OptionType.BOOLEAN, displayName: "Join quick lines", description: "Lines too quick for Discord show together, like this / and this. Off leaves the quick ones out", default: true, onChange: refresh },
+    together: { type: OptionType.BOOLEAN, displayName: "Join quick lines", description: "Lines too quick for Discord show together, like this / and this. Off leaves the quick ones out", default: false, onChange: refresh },
     without: { type: OptionType.SELECT, displayName: "Songs without timed lyrics", description: "Songs without timed lyrics", options: [{ label: "Keep my own status", value: "mine", default: true }, { label: "Show the song's name", value: "song" }] },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true },
     /** Where versions before 1.0.26 kept your own status while a song played */
@@ -83,7 +83,7 @@ export default definePlugin({
     description: "Your status follows the song, line by line, and your own comes back when the music stops",
     tags: ["Activity", "Media"],
     searchTerms: ["spotify", "lyrics", "custom status", "rotating status", "animated status"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["FatalSpotifyAPI", "UserSettingsAPI"],
     settings,
     flux: {
@@ -99,7 +99,7 @@ export default definePlugin({
         const s = settings.store;
         // How it started out
         if (s.text === "♪ {line}") s.text = "{line}";
-        stop = broadcast({ every: () => s.every, early: () => s.early, join: () => s.join, prepare });
+        stop = broadcast({ every: () => s.every, early: () => s.early, join: () => s.together, prepare });
     },
     stop() {
         stop?.();

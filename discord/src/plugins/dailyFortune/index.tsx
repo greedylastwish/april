@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -82,8 +82,7 @@ export default definePlugin({
     name: "DailyFortune",
     description: `Fortune cookies in the dock. ${FORTUNES.length} fortunes, and none repeats until you've seen them all`,
     tags: ["Fun"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
 
     start() {
         addPanel({ id: "fortune", icon: "ticket", name: "Fortune", Component: FortunePanel });

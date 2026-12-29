@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -69,7 +69,7 @@ export default definePlugin({
     description: "Search Spotify, see what's next, play what a friend is hearing, and keep songs you like, all under Tools",
     tags: ["Media", "Friends"],
     searchTerms: ["spotify", "search song", "queue", "add to queue", "friends listening", "saved songs", "favourites"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["FatalSpotifyAPI"],
     start: () => addPanel({ id: "music", icon: "search", name: "Music", Component: Browser }),
     stop: () => removePanel("music")

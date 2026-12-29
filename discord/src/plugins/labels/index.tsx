@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -128,7 +128,7 @@ export default definePlugin({
     name: "Labels",
     description: "Your own labels for messages and people, and words that light up in chats. Only you see them",
     tags: ["Chat", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
     contextMenus: { message: messageMenu, "user-context": userMenu },
 

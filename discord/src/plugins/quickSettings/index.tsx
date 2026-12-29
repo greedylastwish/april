@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -76,7 +76,7 @@ export default definePlugin({
     name: "QuickSettings",
     description: "The settings you change most, in the dock: dimming, text size, calm mode and more. You choose which",
     tags: ["Shortcuts", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
     start: () => addPanel({ id: "quicksettings", icon: "sliders", name: "Quick settings", Component: Panel }),
     stop: () => removePanel("quicksettings")

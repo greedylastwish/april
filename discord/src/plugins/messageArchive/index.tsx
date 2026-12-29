@@ -1,8 +1,9 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { LogIcon } from "@components/Icons";
 import SettingsPlugin from "@plugins/_core/settings";
@@ -169,7 +170,7 @@ function rebuild({ id, channelId, author, authorId, avatar, text, raw, images }:
 
 /** Runs before Discord sees a page of messages, and adds the deleted ones that belong between them */
 function putBack(action: any) {
-    if (action.type !== "LOAD_MESSAGES_SUCCESS" || !active || !settings.store.inChat) return false;
+    if (action.type !== "LOAD_MESSAGES_SUCCESS" || !active || !settings.store.inChat || !isPluginEnabled("MessageLogger")) return false;
     // Its messages are still being read, which takes a moment the first time a chat is opened. This page comes back right after
     if (!kept.isReady(action.channelId) && !waited.has(action)) {
         waited.add(action);
@@ -202,7 +203,7 @@ let active = false, listening = false;
 
 const entry = {
     key: "lunar_archive",
-    title: "Message Archive",
+    title: "Message History",
     Component: ArchiveTab,
     Icon: LogIcon
 };
@@ -211,9 +212,7 @@ export default definePlugin({
     name: "MessageArchive",
     description: "Keeps deleted and edited messages for good, with images. They stay in the chat after a restart, and you can search them",
     tags: ["Chat", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
-    dependencies: ["MessageLogger"],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     flux: {

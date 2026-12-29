@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -11,7 +11,7 @@ import definePlugin, { OptionType } from "@utils/types";
 import { Menu, useEffect, useReducer, UserStore } from "@webpack/common";
 
 const svg = (w: number, h: number, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)}")`;
-const A = "var(--lunar-a, #e0233f)", B = "var(--lunar-b, #8d8d96)";
+const A = "var(--lunar-a, #ff9fdc)", B = "var(--lunar-b, #8d8d96)";
 /** A mark in all four corners, from one drawing for the top left. The color comes from behind it */
 const corners = (size: number, body: string, two = false) => { const at = ([[0, "0 0"], [90, "100% 0"], [180, "100% 100%"], [270, "0 100%"]] as const).filter((_, i) => !two || i % 2 === 0).map(([r, p]) => `${svg(size, size, `<g transform="rotate(${r} ${size / 2} ${size / 2})">${body}</g>`)} ${p} / ${size}px ${size}px no-repeat`).join(", "); return `background: linear-gradient(120deg, ${A}, ${B}); -webkit-mask: ${at};`; };
 /** What the message gets, and what is drawn over it. Nothing here moves */
@@ -64,7 +64,7 @@ export default definePlugin({
     name: "MessageFrames",
     description: "Frames around single messages, or around yours, pings, replies and bots",
     tags: ["Chat", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
     contextMenus: { message: menu },
 

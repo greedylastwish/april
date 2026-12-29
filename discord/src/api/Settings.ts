@@ -133,7 +133,10 @@ const DefaultSettings: Settings = {
 };
 
 const settings = !IS_REPORTER ? VencordNative.settings.get() : {} as Settings;
+// Someone new: Discord looks the way it comes until they pick a theme. Anyone who has used april before has their own choice saved
+const firstTime = !IS_REPORTER && !(settings as any).plugins?.LunarThemes;
 mergeDefaults(settings, DefaultSettings);
+if (firstTime) (settings.plugins as any).LunarThemes = { enabled: true, plain: true, renamed: true };
 
 export const SettingsStore = new SettingsStoreClass(settings, {
     readOnly: true,
@@ -147,7 +150,7 @@ export const SettingsStore = new SettingsStoreClass(settings, {
 
         if (path === "plugins" && key in plugins)
             return target[key] = {
-                enabled: IS_REPORTER || plugins[key].required || (plugins[key].enabledByDefault && (settings as any).lunarStart !== "off") || false
+                enabled: IS_REPORTER || plugins[key].required || plugins[key].enabledByDefault || false
             };
 
         // Since the property is not set, check if this is a plugin's setting and if so, try to resolve

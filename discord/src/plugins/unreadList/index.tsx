@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -64,7 +64,7 @@ export default definePlugin({
     name: "UnreadList",
     description: "Every unread chat in one list, with pings first. Open one or mark it as read without visiting it",
     tags: ["Utility", "Chat"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     start: () => addPanel({ id: "unread", icon: "inbox", name: "Unread", Component: Panel }),
     stop: () => removePanel("unread")
 });

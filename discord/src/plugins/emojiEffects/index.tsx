@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -77,7 +77,7 @@ export default definePlugin({
     name: "EmojiEffects",
     description: "Makes emoji in messages move, and lets words of your choice set off a burst of shapes",
     tags: ["Chat", "Fun"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
     flux: {
         MESSAGE_CREATE({ message, optimistic, channelId }: any) {

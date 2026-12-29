@@ -54,7 +54,9 @@ export const cl = classNameFactory("vc-plugins-");
 export const logger = new Logger("PluginSettings", "#a6d189");
 
 /** BetterFolders is easier to read as Better Folders */
-export const readableName = (name: string) => name.replace(/^Lunar(?=[A-Z])/, "Fatal").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z](?!s(?![a-z]))[a-z])/g, "$1 $2");
+/** Two whose own names say little */
+const KNOWN_AS: Record<string, string> = { MessageLogger: "Deleted Messages", MessageArchive: "Message History" };
+export const readableName = (name: string) => KNOWN_AS[name] ?? name.replace(/^Lunar(?=[A-Z])/, "april").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z](?!s(?![a-z]))[a-z])/g, "$1 $2");
 
 function RestartCard() {
     return (
@@ -137,7 +139,7 @@ function PluginSettings() {
 
         if (isRequired) {
             const tooltipText = p.required || !depMap[p.name]
-                ? "Fatal needs this one to work."
+                ? "april needs this one to work."
                 : makeDependencyList(depMap[p.name]?.filter(d => settings.plugins[d].enabled));
 
             requiredPlugins.push(
@@ -202,7 +204,7 @@ function PluginSettings() {
                     {!plugins.length && !inside.length && !requiredPlugins.length && <p className="lunar-empty">{search ? `Nothing for “${search}”. Try one word, such as emoji, calls or links.` : "Nothing here yet."}</p>}
                     {more}
                     {!search && !area && show === "All" && <UIElementsButton />}
-                    {!!requiredPlugins.length && !area && <Fold title="Always on" about={`${requiredPlugins.length} plugins Fatal or another plugin needs`} icon="gear" open={!!search && !plugins.length}><div className="fp-grid">{requiredPlugins}</div></Fold>}
+                    {!!requiredPlugins.length && !area && <Fold title="Always on" about={`${requiredPlugins.length} plugins april or another plugin needs`} icon="gear" open={!!search && !plugins.length}><div className="fp-grid">{requiredPlugins}</div></Fold>}
             </div>
         </SettingsTab >
     );

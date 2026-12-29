@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -7,7 +7,7 @@ import { MORE } from "./more.data";
 
 /*
  * There are thousands of these, and most of the time you only wear one. So they stay one piece of text, and only turn into
- * themes while the Themes page is open. Closing Fatal lets go of them again.
+ * themes while the Themes page is open. Closing april lets go of them again.
  */
 
 let open: Map<string, string> | undefined;

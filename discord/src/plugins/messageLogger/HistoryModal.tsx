@@ -42,7 +42,7 @@ export function HistoryModal({ modalProps, message }: { modalProps: RenderModalP
             <div className="lunar-history">
                 {message.firstEditTimestamp.getTime() !== message.timestamp.getTime() && (
                     <div className="lunar-history-item">
-                        <div className="lunar-history-label">Original · not saved, because it was edited before Fatal saw it</div>
+                        <div className="lunar-history-label">Original · not saved, because it was edited before april saw it</div>
                     </div>
                 )}
 

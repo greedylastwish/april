@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -18,7 +18,7 @@ let observer: MutationObserver | undefined;
 let waiting = false;
 
 /**
- * Things that come and go while you use Discord. They're kept apart from the choices: most of Fatal's rules depend on
+ * Things that come and go while you use Discord. They're kept apart from the choices: most of april's rules depend on
  * data-lunar, so changing it makes the browser work out the whole page again, and these would do that all the time
  */
 const MOMENTS = new Set(["settings-open", "fatal-open", "peeking"]);
@@ -49,7 +49,7 @@ export const hasFlag = (name: string) => flags.has(name) || now.has(name);
 
 let plain = false;
 const plainers = new Set<(on: boolean) => void>();
-/** Whether Discord is shown the way it comes, without any of Fatal's styling */
+/** Whether Discord is shown the way it comes, without any of april's styling */
 export const isPlain = () => plain;
 export function setPlain(on: boolean) {
     if (plain === on) return;

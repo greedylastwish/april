@@ -1,0 +1,1 @@
+.fatal-april-user { display: inline-grid; place-items: center; width: var(--s); height: var(--s); margin-inline: 3px; vertical-align: -0.2em; flex: none; } .fatal-april-user img { width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); } .fatal-april-user:hover img { transform: rotate(72deg) scale(1.12); }

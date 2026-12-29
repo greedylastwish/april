@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -19,13 +19,13 @@ const settings = definePluginSettings({
     scrollbars: toggle("Accent colored scrollbars"),
     appIcon: {
         type: OptionType.BOOLEAN,
-        description: "Use the Fatal icon for Discord in the taskbar",
+        description: "Use the april icon for Discord in the taskbar",
         default: true,
         restartNeeded: true
     },
     report: {
         type: OptionType.BOOLEAN,
-        description: "Save a layout report next to Fatal's settings, to help fix styling. It lists the names of page elements, never messages, usernames or IDs, and is never sent anywhere",
+        description: "Save a layout report next to april's settings, to help fix styling. It lists the names of page elements, never messages, usernames or IDs, and is never sent anywhere",
         default: false
     }
 });
@@ -104,9 +104,9 @@ export default definePlugin({
     name: "LunarTheme",
     hidden: true,
     required: true,
-    description: "Rounder menus, images and reactions, themed scrollbars and Fatal's taskbar icon",
+    description: "Rounder menus, images and reactions, themed scrollbars and april's taskbar icon",
     tags: ["Appearance", "Customisation"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     enabledByDefault: true,
     settings,
 

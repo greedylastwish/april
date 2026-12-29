@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -139,7 +139,7 @@ function online(name: string) {
     if (!s) known.set(name, s = { id: `file:${name}`, name, type: "image/jpeg", link });
     return s;
 }
-/** Small copies for the previews. The ones for Fatal's own themes come ready-made in one file, and are read a screenful at a time */
+/** Small copies for the previews. The ones for april's own themes come ready-made in one file, and are read a screenful at a time */
 const thumbs = new Map<string, string | null>();
 const packed = new Set<string>();
 const wanted = new Set<string>();
@@ -676,7 +676,7 @@ export function WallPicker({ store, theme }: { store: WallSettings; theme: Theme
             {mine && !theme.id.startsWith("own") && (
                 <>
                     <h3>Make it a theme</h3>
-                    <div>Fatal takes the colors from your picture. It goes under My themes and shows up in the library.</div>
+                    <div>april takes the colors from your picture. It goes under My themes and shows up in the library.</div>
                     <div className="lunar-wall-link">
                         <input className="lunar-input" aria-label="Name for the theme" placeholder="Name it, like your favorite artist or player" maxLength={40} value={name} disabled={busy} onChange={e => setName(e.currentTarget.value)} />
                         <button className="lunar-button lunar-button-main" disabled={!name.trim() || busy} onClick={async () => { setBusy(true); await makeTheme(name.trim(), mine, theme, store as any); setBusy(false); setName(""); }}>{busy ? "Making it…" : "Make a theme"}</button>

@@ -1,11 +1,11 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 import { IpcMainInvokeEvent } from "electron";
 
-const AGENT = "Fatal for Discord (https://github.com/greedylastwish/fatal)";
+const AGENT = "april for Discord (https://github.com/greedylastwish/fatal)";
 interface Found { syncedLyrics?: string; plainLyrics?: string; instrumental?: boolean; duration: number; }
 
 async function ask(path: string, query: Record<string, string>): Promise<any> {

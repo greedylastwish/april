@@ -4,7 +4,7 @@
  */
 
 /** Made by a script. Each theme: type, series, genre, colors measured from the picture, whether it moves, dark or light, and words for the search */
-export const TAGGED = `fatal|Original art||Dark|red black|moving|dark|gothic
+export const TAGGED = `fatal|Anime|Your Lie in April|Romance|pink purple blue|still|dark|violin piano couple collage music
 spiderlilies|Anime|Tokyo Ghoul|Horror|red white|still|dark|flowers lilies spider-lilies
 starryeyes|Anime|Oshi no Ko|Drama|purple|moving|dark|stars
 fireworksfortwo|Anime|My Dress-Up Darling|Romance|orange brown|moving|dark|fireworks couple cinematic

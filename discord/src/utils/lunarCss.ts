@@ -1,10 +1,10 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /*
- * Fatal's stylesheets are written with loose selectors like [class*="sidebarList_"], because Discord renames its
+ * april's stylesheets are written with loose selectors like [class*="sidebarList_"], because Discord renames its
  * classes with every update. The browser has to try those against every element on the page, which makes scrolling and
  * hovering slow. So before a stylesheet is used, this swaps them for the exact class names Discord has right now and
  * leaves out every rule that belongs to something that's switched off.
@@ -174,7 +174,7 @@ function selector(text: string) {
     const loose = text.includes("[data-lunar") || text.includes("[class*=");
     const exact = ready || known.size > 400;
     const swapped = text
-        // Building Fatal shortens ::before to :before. Everything after this looks for the long one
+        // Building april shortens ::before to :before. Everything after this looks for the long one
         .replace(/(?<!:):(before|after|first-letter|first-line)\b/g, "::$1")
         .replace(FLAG, (all, a, b, c) => flags.has(a ?? b ?? c) ? all : OFF)
         .replace(TOKEN, (all, a, b, c) => exact ? classFor(a ?? b ?? c) : all);
@@ -253,7 +253,7 @@ function rewrite() {
     keepNames();
 }
 
-/** The names Fatal's rules turned out to need, kept for as long as Discord stays the same version */
+/** The names april's rules turned out to need, kept for as long as Discord stays the same version */
 const KEPT = "FatalNames";
 // Discord hides this from pages soon after it starts, so it's taken now. The launcher reads this file without a page at all
 const store = typeof window === "undefined" ? undefined : window.localStorage;
@@ -293,7 +293,7 @@ function learn(css: string) {
         const c = name.replace(/\\(.)/g, "$1");
         if (c === "_off" || c === "_" || known.has(c)) continue;
         known.add(c);
-        // Something Fatal styles has just turned up
+        // Something april styles has just turned up
         for (const token of names.keys()) if (token.startsWith(" ") ? c.startsWith(token.trim()) : c.includes(token)) {
             names.delete(token);
             more = true;

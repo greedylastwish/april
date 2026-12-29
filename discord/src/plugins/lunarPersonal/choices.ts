@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -195,15 +195,15 @@ export function piecesOf(values: Record<string, Values>, keep: string[]) {
 }
 /** Which looks go together */
 export const LOOK_KINDS: Record<string, string[]> = {
-    Gothic: ["Fatal", "Only Roses", "Opera Ghost", "Mist Wood", "The Last Duel", "Black Gilt"],
+    Gothic: ["Only Roses", "Opera Ghost", "Mist Wood", "The Last Duel", "Black Gilt"],
     Night: ["Moon Tree", "Star Chart", "Falling Stars", "Green Night", "Night In", "Rainy Side Street", "Wide Screen"],
     Japan: ["The Last Duel", "Wisteria", "Shrine Visit", "Infrared Gate", "Violet Street", "Snowed In", "Woodblock"],
     Neon: ["The Red Train", "Endless Neon", "Sakura Line", "Cold Steel"],
-    Playful: ["The Blue Playroom", "The Bunny Factory", "Bottom of the Sea", "The Black Cat", "Sakura Line"],
+    Playful: ["april", "The Blue Playroom", "The Bunny Factory", "Bottom of the Sea", "The Black Cat", "Sakura Line"],
     Quiet: ["Ash Lilies", "Snowed In", "Rainy Side Street", "The Night Stand", "Morning Paper", "Clear Glass", "Lightest"]
 };
 /** Whole looks: name, what it's like, theme, font, corners, picture shape, picture frame, pointer, click, outline, trail, typing, decoration, icons, panel style and layout parts */
-const LOOKS = `Fatal|Coal black, bone white, one red and a sword|fatal||sharp|rounded|none|slim|slash|flow|flame|ink|none|gothic|theme|
+const LOOKS = `april|Pink and sky blue, falling petals and round letters|fatal||soft|circle|none|classic|petals|flow|petal|petals|floral|line|theme|select:pill
 Only Roses|Red on black, thorns and a broad pen|redroses|Almendra|sharp|circle|laurel|thorn|roses|breathe|petal|ink|thorns|gothic|gilded|input:line,headers:rule,dividers:double
 Mist Wood|Old gates, fog and one quiet light|mistwood|Marcellus|sharp|circle|points|needle|bolts|flicker|smoke|ink|gothic|gothic|outline|select:bracket,headers:caps,badges:outline
 Opera Ghost|Velvet and candlelight|crimsoncitadel|Cinzel|sharp|circle|double|quill|bats|breathe|smoke|rise|vintage|ink|velvet|headers:caps,dividers:fade

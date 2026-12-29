@@ -17,7 +17,7 @@ var process = map[string]string{"discord": "Discord.exe", "spotify": "Spotify.ex
 
 func box(text string) {
 	t, _ := syscall.UTF16PtrFromString(text)
-	c, _ := syscall.UTF16PtrFromString("Fatal")
+	c, _ := syscall.UTF16PtrFromString("april")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x40)
 }
 
@@ -172,7 +172,7 @@ func (l *launcher) shortcut(app string) error {
 			return err
 		}
 	}
-	title, icon := "Discord (Fatal)", filepath.Join(l.discordRoot, "app.ico")
+	title, icon := "Discord (april)", filepath.Join(l.discordRoot, "app.ico")
 	// Values go in through the environment, so nothing needs quoting.
 	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-Command",
 		`$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($env:LUNAR_TITLE+'.lnk')));`+

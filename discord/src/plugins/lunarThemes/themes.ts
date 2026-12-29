@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -9,7 +9,7 @@ import { allRows, isLater, isMoving, isOpen, onClose, rowOf } from "./later";
 import { SOURCES } from "./sources.data";
 import type { Scene } from "./scenes";
 
-export type Group = "Fatal" | "Made by me" | "Dark" | "Crimson" | "Melancholic" | "Fantasy" | "Celestial" | "Dreamy" | "Cinematic" | "Cyberpunk" | "Winter" | "Scenery" | "Animals" | "Cute" | "Abstract" | "Minimal";
+export type Group = "april" | "Made by me" | "Dark" | "Crimson" | "Melancholic" | "Fantasy" | "Celestial" | "Dreamy" | "Cinematic" | "Cyberpunk" | "Winter" | "Scenery" | "Animals" | "Cute" | "Abstract" | "Minimal";
 export interface Theme {
     id: string;
     name: string;
@@ -69,8 +69,8 @@ export const HUMANIST = "'Candara','Segoe UI',sans-serif";
 export const CLASSIC = "'Tahoma','Verdana',sans-serif";
 
 export const THEMES: Theme[] = [
-    // Fatal
-    t("fatal", "Fatal", "katana", "Fatal", "The house theme. A girl on dark water under a broken red moon, with stars, petals and ripples that never stop moving. Coal black, bone white and one arterial red, thorns along the chat and a hard, narrow typeface.", "#e0233f #8c8387 #efe9e4", "#070607 #100e10 #1c191c", "#f3efec", "#a59ea1", "outline", "thorns", "plain", "wire", "", "petal thorn slash", "fall", "glitch", { font: NARROW, picture: "fatalmoon", drawn: true, select: "notch" }),
+    // april
+    t("fatal", "april", "blossom", "april", "The house theme. Kaori with her violin and Kousei at an unseen piano, in front of a wall of their memories. Rose pink on one side, sky blue on the other, violet dusk between them, and soft round letters.", "#ff9fdc #82ccff #dcc6ff", "#0d0a24 #171238 #2b2159", "#f5efff", "#b3a9d8", "glass", "none", "stars", "blossom", "", "petal blossom spark", "fall", "bloom", { font: ROUND, picture: "aprilduet", select: "pill" }),
     // Dark
     // Crimson
     t("spiderlilies", "Rize and Kaneki — Tokyo Ghoul", "lily", "Crimson", "A red spider lily field that runs to the horizon. Faded crimson and dusty violet sit on dark wine, with see-through panels and petals that drift down like the ones in the scene.", "#e2564a #8b6bb1 #f6d9d5", "#170b0b #241313 #3a1f1e", "#f9ebe8", "#b99591", "glass", "none", "plain", "blossom", "wave", "petal dot", "fall", "fall", { font: BOOK, picture: "spiderlilies", select: "underline" }),

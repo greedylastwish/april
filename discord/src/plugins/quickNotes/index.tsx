@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -85,8 +85,7 @@ export default definePlugin({
     name: "QuickNotes",
     description: "Private notes for each chat, plus one for everything else. Kept on your PC",
     tags: ["Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     contextMenus: { message: messageMenu, "user-context": userMenu, "guild-context": guildMenu },
 
     start() {

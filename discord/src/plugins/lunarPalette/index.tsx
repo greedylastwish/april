@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -45,7 +45,7 @@ export interface Command {
 const page = (key: string) => () => openFatal(key);
 
 const COMMANDS: Command[] = [
-    { icon: "gear", name: "Open Fatal", hint: "Themes, plugins and everything else", run: () => openFatal() },
+    { icon: "gear", name: "Open april", hint: "Themes, plugins and everything else", run: () => openFatal() },
     { icon: "check", name: "Mark everything as read", plugin: "ReadAllNotificationsButton", run: readAll },
     {
         icon: "broom", name: "Free memory", plugin: "LunarBoost",
@@ -145,7 +145,7 @@ function Palette({ onClose }: { onClose(): void; }) {
 function openPalette() {
     openModal(props => (
         <ErrorBoundary>
-            <Modal {...props} size="md" title="Fatal">
+            <Modal {...props} size="md" title="april">
                 <Palette onClose={props.onClose} />
             </Modal>
         </ErrorBoundary>
@@ -161,10 +161,9 @@ function onKeyDown(e: KeyboardEvent) {
 
 export default definePlugin({
     name: "LunarPalette",
-    description: "A quick menu for Fatal. Press the shortcut, type a few letters and hit Enter",
+    description: "A quick menu for april. Press the shortcut, type a few letters and hit Enter",
     tags: ["Shortcuts", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

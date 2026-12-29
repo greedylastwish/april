@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -81,7 +81,7 @@ export default definePlugin({
     name: "TimeFormat",
     description: "Write message times your way: 24 hour, with seconds, full dates or how long ago",
     tags: ["Chat", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

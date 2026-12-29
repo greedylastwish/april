@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -128,8 +128,7 @@ export default definePlugin({
     hidden: true,
     description: `Decorations: ${Object.keys(PACKS).length} sets of corner ornaments and ${Object.keys(BORDERS).length} borders that sit behind the chat, and garlands along the top of the window`,
     tags: ["Fun", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

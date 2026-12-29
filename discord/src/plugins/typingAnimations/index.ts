@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -256,8 +256,7 @@ export default definePlugin({
     hidden: true,
     description: `${Object.keys(EFFECTS).length} animations for the letters you type, and seven text cursors that glide from letter to letter`,
     tags: ["Fun", "Chat"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -34,7 +34,7 @@ function toggle(message: any) {
         }, ...list].slice(0, MOST);
     }
     save();
-    showToast({ text: had ? "Bookmark removed" : "Bookmarked. Find it under the Fatal logo in your server list", variant: "success" });
+    showToast({ text: had ? "Bookmark removed" : "Bookmarked. Find it under the april logo in your server list", variant: "success" });
 }
 
 const menu: NavContextMenuPatchCallback = (children, { message }) => {
@@ -75,7 +75,7 @@ function Panel() {
                 </div>
             ))}
             <datalist id="lunar-folders">{folders.map(f => <option key={f} value={f} />)}</datalist>
-            {!!list.length && <div><button className="lunar-chip" onClick={() => saveFile(new File([JSON.stringify(list, null, 2)], "Fatal bookmarks.json", { type: "application/json" }))}>Save them as a file</button></div>}
+            {!!list.length && <div><button className="lunar-chip" onClick={() => saveFile(new File([JSON.stringify(list, null, 2)], "april bookmarks.json", { type: "application/json" }))}>Save them as a file</button></div>}
             {found.length > 60 && <p className="lunar-empty">Showing the newest 60. Search to find older ones.</p>}
         </div>
     );
@@ -85,7 +85,7 @@ export default definePlugin({
     name: "Bookmarks",
     description: "Right-click a message to bookmark it. They're listed in the dock with search, and stay on your PC",
     tags: ["Utility", "Chat"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     contextMenus: { message: menu },
 
     async start() {

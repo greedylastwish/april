@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -78,8 +78,7 @@ export default definePlugin({
     name: "Countdowns",
     description: "Counts down to Christmas, New Year and other days, plus any you add",
     tags: ["Fun", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
 
     async start() {
         own = await DataStore.get<Event[]>(KEY) ?? [];

@@ -1,9 +1,9 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/** Player signs, filled so they read at 16 pixels. The rest of Fatal's icons are lines */
+/** Player signs, filled so they read at 16 pixels. The rest of april's icons are lines */
 const D: Record<string, string> = {
     play: "M7 4.500v15l13-7.500Z", pause: "M6 5h4v14H6ZM14 5h4v14h-4Z", next: "M5 5l10 7-10 7ZM16 5h3v14h-3Z", back: "M19 5 9 12l10 7ZM5 5h3v14H5Z",
     shuffle: "M16 4l5 4-5 4V9.200h-1.300c-1 0-1.700.5-2.300 1.400l-3.200 4.800c-1 1.500-2.400 2.400-4.200 2.400H3v-2.400h2c1 0 1.700-.5 2.300-1.400l3.200-4.800c1-1.500 2.400-2.400 4.200-2.400H16ZM3 6.800h2c1.800 0 3.200.9 4.200 2.400l.3.500-1.500 2.200-.8-1.300C6.700 9.700 6 9.200 5 9.200H3ZM16 12.500l5 4-5 4v-2.700h-1.300c-1.800 0-3.200-.9-4.200-2.400l-.2-.3 1.500-2.200.7 1.100c.6.9 1.200 1.400 2.200 1.400H16Z",

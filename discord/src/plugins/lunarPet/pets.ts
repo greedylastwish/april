@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -99,7 +99,7 @@ ${pet.beak ? '<path fill="#ff9f43" d="M43 65q7-4 14 0-7 9-14 0Z"/>' : '<path d="
 <g class="lunar-hat">${HATS[hat]?.[1] ?? ""}</g></g></svg>`;
 }
 
-/** Small drawings on a 24 by 24 grid. Where there's a shape in Fatal's own set, it's that one in a color */
+/** Small drawings on a 24 by 24 grid. Where there's a shape in april's own set, it's that one in a color */
 const drawn = (name: string, color: string) => `<path fill="${color}" fill-rule="evenodd" d="${MOTIFS[name]}"/>`;
 const THINGS: Record<string, string> = {
     carrot: '<path fill="#fb923c" d="M9 8c4-2 8 2 6 6L5 22c-1 1-2.5 0-2-1.5Z"/><path d="M14 9c0-4 2-6 4-7M15 9c3-1 5-3 7-4M15 9c1-3 3-4 5-6" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>',

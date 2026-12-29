@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -173,12 +173,12 @@ export async function readBackground(_: IpcMainInvokeEvent, name: string) {
 }
 
 declare const __dirname: string;
-/** The pictures the opening is made of, which come with Fatal and sit next to its code */
+/** The pictures the opening is made of, which come with april and sit next to its code */
 export async function readOpening() {
-    return Promise.all(["letters", "tee", "katana"].map(n => readFile(join(__dirname, `opening-${n}.webp`)))).catch(() => null);
+    return Promise.all(["0", "1", "2", "3", "4", "blossom", "scene"].map(n => readFile(join(__dirname, `opening-${n}.webp`)))).catch(() => null);
 }
 
-/** Small previews of every theme's background, all in one file next to Fatal's code: a length, a list of where each one is, then the pictures */
+/** Small previews of every theme's background, all in one file next to april's code: a length, a list of where each one is, then the pictures */
 let previews: Promise<{ file: FileHandle; list: Record<string, [number, number]>; from: number; } | null> | undefined;
 const openPreviews = () => previews ??= (async () => {
     const file = await open(join(__dirname, "thumbs.bin"));

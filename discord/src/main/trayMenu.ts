@@ -41,7 +41,7 @@ function openAboutWindow() {
 
     const aboutParams = aboutHtml
         .replaceAll("{{VERSION}}", shownVersion(VERSION))
-        .replace("{{LOGO}}", `<img src="${LOGO}" width="330" alt="Fatal">`);
+        .replace("{{LOGO}}", `<img src="${LOGO}" width="330" alt="april">`);
     const base64Html = Buffer.from(aboutParams).toString("base64");
     aboutWindow.loadURL(`data:text/html;base64,${base64Html}`);
     aboutWindow.on("closed", () => {
@@ -54,10 +54,10 @@ function createVencordMenuItems(): MenuItemConstructorOptions[] {
         { type: "separator" },
         {
             id: "vencord",
-            label: "Fatal",
+            label: "april",
             submenu: [
                 {
-                    label: "About Fatal",
+                    label: "About april",
                     click: () => openAboutWindow()
                 },
                 { type: "separator" },

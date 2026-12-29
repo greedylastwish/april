@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -40,7 +40,7 @@ export const SECTIONS: Record<string, { name: string; about: string; icon: strin
     members: { name: "Member list", about: "On the right in servers", icon: "person", at: '[class*="membersWrap_"]', hide: true },
     account: { name: "Your account box", about: "Your name, microphone and headphones, bottom left", icon: "headphones", at: 'section[class*="panels_"]' },
     title: { name: "Title bar", about: "The thin strip at the very top", icon: "window", at: "[data-window-chrome]" },
-    settings: { name: "Settings", about: "Discord's settings and Fatal's own page", icon: "gear", at: ":is([data-lunar-settings], .fatal-window)" },
+    settings: { name: "Settings", about: "Discord's settings and april's own page", icon: "gear", at: ":is([data-lunar-settings], .fatal-window)" },
     settingsMenu: { name: "Settings menu", about: "The list of pages on the left of the settings", icon: "sliders", at: ':is(.fatal-side, [data-lunar-settings] [class*="sidebar_"])' },
     results: { name: "Search results", about: "The panel on the right after a search", icon: "search", at: '[class*="searchResultsWrap_"]' },
 
@@ -84,8 +84,8 @@ export const SECTIONS: Record<string, { name: string; about: string; icon: strin
     choices: { area: 4, name: "Lines in menus", about: "Each choice", icon: "sliders", at: '[role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])' },
     windows: { area: 4, name: "Small windows", about: "Questions and boxes that open on top. Profiles stay as they are", icon: "window", at: '[role="dialog"]:not(.fatal-window, [data-lunar-settings], .custom-user-profile-theme, :has(.custom-user-profile-theme))' },
     tips: { area: 4, name: "Tooltips", about: "Little labels when you point at things", icon: "info", at: '[class*="tooltip_"][class*="tooltipPrimary_"]' },
-    notices: { area: 4, name: "Pop-up notices", about: "The ones Fatal shows", icon: "bell", at: ".vc-notification-root" },
-    buttons: { area: 4, name: "Main buttons", about: "Filled ones, in Discord and Fatal", icon: "target", at: ':is(button[class*="lookFilled_"], .lunar-button-main)' },
+    notices: { area: 4, name: "Pop-up notices", about: "The ones april shows", icon: "bell", at: ".vc-notification-root" },
+    buttons: { area: 4, name: "Main buttons", about: "Filled ones, in Discord and april", icon: "target", at: ':is(button[class*="lookFilled_"], .lunar-button-main)' },
     fields: { area: 4, name: "Text fields", about: "Boxes you type in, apart from the message box", icon: "note", at: ':is(input[class*="input"], .lunar-input)' },
     emoji: { area: 4, name: "Emoji, GIF and sticker picker", about: "Opens above the message box", icon: "star", at: '[id="emoji-picker-tab-panel"], [id="gif-picker-tab-panel"], [id="sticker-picker-tab-panel"]' },
     suggest: { area: 4, name: "Suggestions", about: "While you type @, # or :", icon: "sparkle", at: '[class*="autocomplete_"]' },

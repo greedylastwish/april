@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -7,6 +7,7 @@ import type { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import * as DataStore from "@api/DataStore";
 import { managedStyleRootNode } from "@api/Styles";
 import { LunarIcon } from "@components/lunar/icons";
+import { jump } from "@components/lunar/places";
 import { dropCss, setCss } from "@utils/lunarCss";
 import { isPlain, whenPlain } from "@utils/lunarRoot";
 import { chooseFile, saveFile } from "@utils/web";
@@ -33,10 +34,13 @@ const urlOf = (key: string) => {
     urls.set(key, [picture, url]);
     return url;
 };
+/** For the folder page: a picture of yours as CSS, and word when one changes */
+export const iconUrl = (key: string) => kept[key] ? `url("${urlOf(key)}")` : "";
+export const onIcons = (f: () => void) => { watching.add(f); return () => void watching.delete(f); };
 /** Only ids and numbers reach the CSS */
 const right = (key: string) => /^(b:\d{1,2}|[gfc]:\d{1,25})$/.test(key);
 export function ownIconsCss() {
-    return Object.keys(kept).filter(right).map(key => {
+    return Object.keys(kept).filter(right).filter(key => key[0] !== "f").map(key => {
         const [kind, id] = key.split(":"), url = `url("${urlOf(key)}")`;
         if (kind === "b") {
             if (!LINES[+id]) return "";
@@ -107,7 +111,8 @@ export async function setIcon(key: string, file: Blob, name = "") {
     } catch { showToast({ text: "That picture didn't open. PNG, JPG, WebP, GIF and SVG work", variant: "critical" }); }
 }
 export const dropIcon = (key: string) => { const { [key]: _, ...rest } = kept; return changed(rest); };
-const ask = async (key: string, name: string) => { const file = await chooseFile(ONE); if (file) await setIcon(key, file, name); };
+const ask = async (key: string, name: string) => { const file = await chooseFile(ONE); if (file) await setIcon(key, file, name); return !!file; };
+export const askIcon = ask;
 
 // ---------- Sets, as one file ----------
 const read = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = no; r.readAsDataURL(b); });
@@ -115,7 +120,7 @@ async function saveSet() {
     const icons: Record<string, any> = {};
     // Servers and channels are only yours, so a set holds the buttons
     for (const [k, i] of Object.entries(kept)) if (k[0] === "b") icons[k] = { tint: !!i.tint, picture: await read(i.picture) };
-    saveFile(new File([JSON.stringify({ fatalIcons: 1, icons })], "Fatal icons.json", { type: "application/json" }));
+    saveFile(new File([JSON.stringify({ fatalIcons: 1, icons })], "april icons.json", { type: "application/json" }));
 }
 async function openSet() {
     const file = await chooseFile(".json");
@@ -132,7 +137,7 @@ async function openSet() {
         if (!n) throw 0;
         await changed(next);
         showToast({ text: `Added ${n} ${n === 1 ? "icon" : "icons"}`, variant: "success" });
-    } catch { showToast({ text: "That isn't a set of Fatal icons", variant: "critical" }); }
+    } catch { showToast({ text: "That isn't a set of april icons", variant: "critical" }); }
 }
 /** Many pictures at once, matched by their file names, such as mute.png */
 async function many() {
@@ -159,7 +164,7 @@ const place = (key: string) => {
 export function OwnIcons() {
     const [, again] = useReducer((n: number) => n + 1, 0);
     useEffect(() => { watching.add(again); return () => void watching.delete(again); }, []);
-    const others = Object.keys(kept).filter(k => k[0] !== "b"), any = Object.keys(kept).some(k => k[0] === "b");
+    const others = Object.keys(kept).filter(k => !"bf".includes(k[0])), any = Object.keys(kept).some(k => k[0] === "b");
     return (
         <>
             <section className="lunar-group" aria-label="Your own icons">
@@ -181,7 +186,7 @@ export function OwnIcons() {
                 </div>
             </section>
             <section className="lunar-group" aria-label="Servers, folders and channels">
-                <header><h3>Servers, folders and channels</h3><p>Right-click one and choose Change its icon for me. Only you see it.</p></header>
+                <header><h3>Servers and channels</h3><p>Right-click one and choose Change its icon for me. Folders have a page of their own under Servers. Only you see it.</p></header>
                 {!others.length && <p className="lunar-quiet">None yet.</p>}
                 {others.map(k => <div key={k} className="fatal-place"><div><img src={urlOf(k)} alt="" /><span><b>{place(k)}</b><small>{{ g: "Server", f: "Folder", c: "Channel" }[k[0]]}</small></span><button className="lunar-mini" onClick={() => ask(k, kept[k].name)}>Change</button><button className="lunar-mini" onClick={() => dropIcon(k)}>Remove</button></div></div>)}
             </section>
@@ -195,7 +200,7 @@ const items = (key: string, name: string) => [
 ];
 export const iconMenus: Record<string, NavContextMenuPatchCallback> = {
     "guild-context": (children, props: any) => {
-        if (props.folderId != null) children.push(...items(`f:${props.folderId}`, props.folderName ?? "Folder"));
+        if (props.folderId != null) children.push(<Menu.MenuItem id="fatal-folder-look" key="fatal-folder-look" label="Folder icon and color" action={() => jump({ page: "lunar_personal", section: "Folder icons", find: `${props.folderId}` })} />);
         else if (props.guild) children.push(...items(`g:${props.guild.id}`, props.guild.name));
     },
     "channel-context": (children, { channel }: any) => { if (channel?.guild_id && channel.type !== 4) children.push(...items(`c:${channel.id}`, channel.name)); }

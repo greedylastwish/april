@@ -126,7 +126,7 @@ export function LocalThemesTab() {
         <Flex flexDirection="column" gap="1em">
             <Card>
                 <Heading className={Margins.bottom8}>Your own CSS and theme files</Heading>
-                <Paragraph>Write CSS in the editor, or put .css theme files in the folder and switch them on below. They sit on top of your Fatal theme.</Paragraph>
+                <Paragraph>Write CSS in the editor, or put .css theme files in the folder and switch them on below. They sit on top of your april theme.</Paragraph>
                 <Paragraph>Pictures and fonts in them only load from GitHub, GitLab, Codeberg, Imgur, Discord and Google Fonts. Discord blocks the rest for safety.</Paragraph>
             </Card>
 

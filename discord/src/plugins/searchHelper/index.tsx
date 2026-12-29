@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -51,7 +51,7 @@ export default definePlugin({
     name: "SearchHelper",
     description: "Builds Discord searches from simple boxes: who, where, when and what's attached. Saves the ones you use often",
     tags: ["Utility", "Chat"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
     start: () => addPanel({ id: "search", icon: "search", name: "Search helper", Component: Panel }),
     stop: () => removePanel("search")

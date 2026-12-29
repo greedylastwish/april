@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -14,7 +14,7 @@ const a = (icon: string, area: Area, what: string, does: string, where: string, 
 /** What each plugin does, in plain words. The page and the search both read these */
 export const ABOUT: Record<string, About> = {
     // ---------- Messages ----------
-    MessageArchive: a("archive", "Saving things", "Keeps deleted and edited messages for good, on this PC only.", "Deleted messages stay in their chat after a restart|Saves their pictures|A timeline you can search|Nothing is ever uploaded", "In chats, and on the Archive page", "MessageLogger"),
+    MessageArchive: a("archive", "Saving things", "Keeps deleted and edited messages for good, on this PC only.", "With Deleted Messages on, they stay in their chat after a restart|Saves their pictures|A timeline you can search|Nothing is ever uploaded", "In chats, and on the Archive page", "MessageLogger"),
     MessageLogger: a("note", "Messages", "Leaves deleted messages in the chat and shows what an edited one said before.", "26 colors for deleted messages, or your own hex codes, in 8 styles|Earlier versions of edited messages|Can skip bots, yourself, people, channels or servers", "In chats", "MessageArchive"),
     Bookmarks: a("bookmark", "Saving things", "Keeps messages you want to find again.", "Right-click a message to bookmark it|Search through them|Jump back to the message", "Message menu, and Bookmarks under Tools", "Reminders"),
     Labels: a("ticket", "Saving things", "Your own labels for messages and people, and words that light up.", "Right-click a message or a person and pick a label|Make your own, each with a color|Messages with your words stand out|Only you see any of it", "Message and person menus, and Labels under Tools", "Bookmarks,KeywordAlerts"),
@@ -63,6 +63,7 @@ export const ABOUT: Record<string, About> = {
     PermissionsViewer: a("shield", "Servers", "Shows who may do what.", "Allowed, denied and not set, each in its own color|Search and filter|For servers, channels and people", "Right-click a server, channel or person", "ShowHiddenChannels"),
     // ---------- People ----------
     EditUsers: a("brush", "People", "Changes how someone looks, for you only.", "Another name, picture, banner or color|They never know, and nobody else sees it", "Right-click a person"),
+    AprilUsers: a("sparkle", "People", "A blossom on the profiles and names of people who use april too.", "On profiles, next to names in chats and in the member list|Someone's blossom shows once you have opened their profile|You decide if others see yours. It adds a few invisible letters to your About Me|No list of people, nothing is sent anywhere", "Profiles, chats and the member list", "MyBadges"),
     MyBadges: a("shield", "People", "Badges of your own on your profile.", "Shapes in any color, or your own pictures|Seven kinds of backing|Beside your name in chats, if you like|Only you see them", "Your profile, and My badges under Tools", "EditUsers"),
     ShowMeYourName: a("type", "People", "Usernames beside nicknames, or no nicknames at all.", "Pick the order|Friends' nicknames too", "Names in chats"),
     PlatformIndicators: a("window", "People", "Shows whether someone's on a computer, a phone or the web.", "Member list, chats and profiles, each on its own switch|Filled, lines, letters or circles, in any size", "Beside names"),
@@ -170,7 +171,7 @@ export const COLLECTIONS: [name: string, icon: string, about: string, plugins: s
     ["Keyboard only", "type", "Get everywhere without the mouse", ["LunarPalette", "QuickReply", "QuickJump", "CustomShortcuts"]]
 ];
 
-/** What Fatal adds to Discord, and the plugin it belongs to. Ctrl and right-click on one opens its settings */
+/** What april adds to Discord, and the plugin it belongs to. Ctrl and right-click on one opens its settings */
 export const TOUCHED: [selector: string, plugin: string][] = [
     [".vc-typing-indicator", "TypingIndicator"], [".vc-membercount-widget", "MemberCount"], [".lunar-server", "MemberCount"], [".vc-callTimer-timer", "CallTimer"], [".messagelogger-deleted, .messagelogger-edited", "MessageLogger"],
     [".lunar-pet", "LunarPet"], [".vc-who-reacted", "WhoReacted"], [".vc-charCounter-counter", "CharacterCounter"], [".vc-platform-indicator", "PlatformIndicators"], [".vc-uvs-speaker, .vc-uvs-voice-channel", "UserVoiceShow"], [".vc-smyn-suffix", "ShowMeYourName"]

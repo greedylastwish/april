@@ -1,4 +1,4 @@
-/* ---------- The top of every Fatal page: where you can go, where you are, and a search for the rest ---------- */
+/* ---------- The top of every april page: where you can go, where you are, and a search for the rest ---------- */
 .lunar-head { position: relative; z-index: 5; margin-bottom: 18px; }
 .lunar-head-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 8px 10px; border-radius: var(--lu-box); background: var(--lu-fill); }
 .lunar-nav { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; } .lunar-nav .fatal-logo { margin: 0 8px 0 2px; }

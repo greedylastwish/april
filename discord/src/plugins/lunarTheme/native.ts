@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,7 +8,7 @@ import { IpcMainInvokeEvent } from "electron";
 import { writeFile } from "fs/promises";
 import { join } from "path";
 
-/** The newest Fatal on GitHub. Asked once when Home opens, and nothing about you goes with it */
+/** The newest april on GitHub. Asked once when Home opens, and nothing about you goes with it */
 export async function newest(): Promise<{ version: string; notes: string[]; } | null> {
     try {
         const r = await fetch("https://github.com/greedylastwish/fatal/releases/latest/download/update.json", { signal: AbortSignal.timeout(8000) });

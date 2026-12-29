@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -20,6 +20,7 @@ import { finds } from "@utils/lunarSearch";
 import { sceneOf } from "./mini";
 import { LivePreview } from "./preview";
 import { Fold } from "@components/lunar/places";
+import { offered } from "./retired";
 
 /** The style that was copied last, to put on another part */
 let copied: Style | undefined;
@@ -88,7 +89,7 @@ export function SectionsPage({ styles, set, find }: { styles: Styles; set(v: Sty
                     {!!s.line && s.line !== "none" && <>{range("lineWidth", "Thickness", 1, 8, 2, " px")}{s.line === "gradient" ? <GradientEditor key={`l${id}`} colors={(s.lineColor ?? two.join(",")).split(",").map(c => c.trim())} set={c => put({ lineColor: c.join(", ") })} reset={() => put({ lineColor: undefined })} /> : color("lineColor", "Edge color", two[0])}</>}
                     {range("round", "Corners", 0, 40, 18, " px")}
                     <h4>Marks in the corners</h4>
-                    {chips(CORNERS, s.corner ?? "", "corner", "")}
+                    {chips(Object.fromEntries(offered("Corner ornaments", CORNERS as any, s.corner)) as any, s.corner ?? "", "corner", "")}
                     {!!s.corner && color("cornerColor", "Their color", two[0])}
                 </Fold>
                 <Fold key={`c${id}`} title="Shadow and light" icon="lamp" about="Around it, below it or inside">
@@ -120,10 +121,10 @@ export function SectionsPage({ styles, set, find }: { styles: Styles; set(v: Sty
                 </Fold>
                 <Fold key={`f${id}`} title="Movement" icon="sparkle" about="When it appears, and when you point at it">
                     <b className="lunar-label">When it appears</b>
-                    {chips(names(ENTER), s.enter ?? "", "enter", "")}
+                    {chips(names(Object.fromEntries(offered("Appearing", ENTER, s.enter)) as any), s.enter ?? "", "enter", "")}
                     {!!s.enter && range("enterTime", "How long it takes", 60, 900, 220, " ms", 20)}
                     {!isBig(id) && <><b className="lunar-label">When you point at it</b>
-                        {chips(names(HOVER), s.hover ?? "", "hover", "")}
+                        {chips(names(Object.fromEntries(offered("Pointing", HOVER, s.hover)) as any), s.hover ?? "", "hover", "")}
                         {!!s.hover && range("hoverForce", "How strong", 20, 250, 100, "%", 10)}</>}
                 </Fold>
             </div>

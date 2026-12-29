@@ -1,10 +1,11 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /** Settings by a name that says what they do. The line under it still explains the rest */
 const NAMES: Record<string, string> = {
+    "AprilUsers.share": "Let others see that I use april", "AprilUsers.chat": "Next to names in chats", "AprilUsers.members": "In the member list",
     "AlwaysTrust.domain": "Open links without asking", "AlwaysTrust.file": "Save files without asking", "AmbientSounds.volume": "Volume", "AutoDNDWhilePlaying.statusToSet": "Status while playing",
     "BetterFolders.sidebar": "Folders in their own strip", "BetterFolders.sidebarAnim": "Slide it open", "BetterFolders.closeAllFolders": "Close folders when you leave them", "BetterFolders.closeAllHomeButton": "Close folders from the home button", "BetterFolders.closeOthers": "One folder open at a time", "BetterFolders.closeServerFolder": "Close a folder once you pick a server", "BetterFolders.forceOpen": "Open the folder of the server you're in", "BetterFolders.keepIcons": "Keep the icons in the main list", "BetterFolders.showFolderIcon": "Folder icon in the strip",
     "BetterRoleContext.roleIconFileFormat": "Type of picture", "BlurNSFW.blurAmount": "How blurry", "BlurNSFW.ignoredChannels": "Channels to leave clear", "CallTimer.format": "How time is written", "CallTimer.seconds": "Seconds", "CallTimer.place": "Where it goes", "CallTimer.look": "How it looks", "CallTimer.showInHoverCard": "Other people's time",

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -21,7 +21,7 @@ const ways: (() => Entry[])[] = [() => listTools().filter(p => p.Component).map(
 /** Every page brings its own settings, so the search can't fall behind the pages */
 export const addEntries = (list: () => Entry[]) => void ways.push(list);
 
-const words = (name: string) => name.replace(/^Lunar(?=[A-Z])/, "Fatal").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z](?!s(?![a-z]))[a-z])/g, "$1 $2");
+const words = (name: string) => name.replace(/^Lunar(?=[A-Z])/, "april").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z](?!s(?![a-z]))[a-z])/g, "$1 $2");
 function pluginEntries(): Entry[] {
     const list: Entry[] = [];
     for (const p of Object.values(allPlugins)) {
@@ -56,13 +56,13 @@ export function search(query: string, most = 40) {
         const id = `${e[0]}|${e[2]}`;
         if (!score || seen.has(id)) continue;
         seen.add(id);
-        // Fatal's own settings come before plugins, and shorter names before longer ones
+        // april's own settings come before plugins, and shorter names before longer ones
         scored.push([score * 10 - (e[2].startsWith("Plugins") ? 8 : 0) - (e[2] === "Themes" ? 4 : 0) - e[0].length / 20, e]);
     }
     return scored.sort((a, b) => b[0] - a[0]).slice(0, most).map(s => s[1]);
 }
 
-/** Search over every setting Fatal has. Arrow keys and Enter work too */
+/** Search over every setting april has. Arrow keys and Enter work too */
 export function Finder() {
     const [text, setText] = useState(""), [query, setQuery] = useState(""), [at, setAt] = useState(0), [open, setOpen] = useState(false);
     const box = useRef<HTMLDivElement>(null);

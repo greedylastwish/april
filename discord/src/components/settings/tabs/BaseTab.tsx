@@ -40,7 +40,7 @@ export const PAGES: [name: string, key: string, icon: string, about: string][] =
     ["Themes", "lunar_themes", "palette", "Backgrounds and colors for all of Discord"],
     ["Personalize", "lunar_personal", "brush", "Fonts, corners, icons, pointers and small details"],
     ["Plugins", "vencord_plugins", "puzzle", "Extra features you can switch on and off"],
-    ["Archive", "lunar_archive", "archive", "Deleted and edited messages Fatal kept"],
+    ["Archive", "lunar_archive", "archive", "Deleted and edited messages april kept"],
     ["Stats", "lunar_stats", "chart", "How much you've talked, and streaks"],
     ["Custom CSS", "vencord_themes", "code", "Themes and code from elsewhere"],
     ["Backup", "vencord_backup_restore", "undo", "Save all your settings to a file, or bring them back"]

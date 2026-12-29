@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -13,7 +13,7 @@ function hex(h: number, s: number, v: number) {
     return `#${f(5)}${f(3)}${f(1)}`;
 }
 
-/** The colors for a theme, taken from the pixels of a small copy of its picture. The same way the themes that come with Fatal got theirs */
+/** The colors for a theme, taken from the pixels of a small copy of its picture. The same way the themes that come with april got theirs */
 export function colorsFrom(data: Uint8ClampedArray): Colors {
     const BINS = 36, seen = new Float64Array(BINS), px: [h: number, s: number, v: number, weight: number][] = [];
     let total = 0, bright = 0, vivid = 0;

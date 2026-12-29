@@ -1,4 +1,4 @@
-/* Shared by every Fatal plugin */
+/* Shared by every april plugin */
 .lunar-tile {
     all: unset;
     box-sizing: border-box;
@@ -33,7 +33,7 @@
 .lunar-tile:active { transform: scale(0.94); }
 
 
-/* Rows inside Fatal's own popups */
+/* Rows inside april's own popups */
 .lunar-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: calc(10px * var(--lunar-k, 1)); cursor: pointer; transition: background 0.12s, transform 0.12s; }
 .lunar-row:focus-visible { outline: 2px solid var(--lunar-a, #c7d2fe); }
 
@@ -86,7 +86,7 @@
 [data-lunar-box], .lunar-popup { position: relative; }
 @media (prefers-reduced-motion: reduce) { :where([data-lunar~="dress"]) :is(li[id^="chat-messages-"], :is([class*="channel_"] > [class*="interactive_"], [data-list-item-id^="channels___"], [data-list-item-id^="members-"], [class*="peopleListItem_"], [data-settings-sidebar-item], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], .lunar-row), .lunar-edge, [data-lunar-box], [class*="tooltipPrimary_"], [role="tooltip"], [role="menu"], .lunar-popup)::after { animation-play-state: paused !important; } }
 
-/* ---------- Building blocks for Fatal's own pages ---------- */
+/* ---------- Building blocks for april's own pages ---------- */
 /* One set of sizes for every page: big boxes, controls and small things */
 :root { --lu-box: 14px; --lu-ctl: 9px; --lu-line: color-mix(in srgb, var(--lunar-a, #c7d2fe) 20%, transparent); --lu-fill: color-mix(in srgb, var(--t-back, #0b0b10) 60%, transparent); --lu-ease: calc(0.13s * var(--lu-pace, 1)) ease-out; }
 .lunar-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; padding: 24px; margin-bottom: 16px; border-radius: var(--lu-box); color: var(--lunar-on, #101114); background: linear-gradient(120deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); }
@@ -118,7 +118,7 @@
 
 /* ---------- Dock ---------- */
 .lunar-dock-tile { height: 44px; }
-.lunar-dock-tile img { max-width: none; margin: 0 -6px; filter: brightness(1.15); }
+.lunar-dock-tile { overflow: visible; } .lunar-dock-tile img { max-width: none; } .lunar-dock-tile .fatal-logo { margin: 0 -6px; }
 .lunar-dock { width: 340px; }
 .lunar-dock-head { display: flex; align-items: center; gap: 12px; min-height: 48px; box-sizing: border-box; padding: 10px 16px; border-bottom: 1px solid var(--lu-line); font-weight: 600; }
 .lunar-dock-head button { all: unset; width: 28px; height: 28px; border-radius: calc(8px * var(--lunar-k, 1)); line-height: 28px; text-align: center; cursor: pointer; font-size: 17px; }
@@ -162,7 +162,7 @@
 @keyframes lunar-icon-sweep { from { background-position: 130% 0; } 70%, to { background-position: -40% 0; } }
 @media (prefers-reduced-motion: reduce) { :where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:hover::before, :where([data-lunar~="dress"]) nav[class*="guilds_"] [class*="wrapper_"]:hover::after { animation: none; } }
 
-/* ---------- Fatal's pages: your background behind them, outlined sections on top ---------- */
+/* ---------- april's pages: your background behind them, outlined sections on top ---------- */
 .lunar-page { position: relative; padding: 18px; margin: 0 -18px; border-radius: calc(26px * var(--lunar-k, 1)); color: var(--text-default); background: none; }
 .vc-settings-tab :is(.lunar-group, .lunar-link, .vc-addon-card, .vc-card, .lunar-archive-entry, .lunar-stats-cards > div, .lunar-archive-stats > div, .lunar-stats-chart, .lunar-boost, .vc-settings-switches, .lunar-theme) { background: var(--lu-fill) !important; box-shadow: none; }
 .vc-settings-tab .lunar-theme[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--lunar-a), 0 0 0 4px var(--lunar-b); }

@@ -6,7 +6,7 @@ import { createRequire } from "module";
 import { join, relative, resolve } from "path";
 
 const esbuild = createRequire(import.meta.url)(process.env.ESBUILD ?? "esbuild");
-export const VERSION = "13.0.26";
+export const VERSION = "13.0.27";
 const hash = execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
 const NAME = /definePlugin\(\{\s*(["'])?name\1:\s*(["'`])(.+?)\2/;
 const entry = p => ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].map(e => p + e).find(f => /\.tsx?$/.test(f) && existsSync(f));
@@ -92,7 +92,7 @@ const [, renderer] = await Promise.all([
     esbuild.build({ ...node, entryPoints: ["src/preload.ts"], outfile: "dist/preload.js" })
 ]);
 writeFileSync("dist/CREDITS.txt", readFileSync("scripts/build/CREDITS.txt"));
-for (const n of ["letters", "tee", "katana"]) writeFileSync(`dist/opening-${n}.webp`, readFileSync(`scripts/build/opening-${n}.webp`));
+for (const n of ["0", "1", "2", "3", "4", "blossom", "scene"]) writeFileSync(`dist/opening-${n}.webp`, readFileSync(`scripts/build/opening-${n}.webp`));
 writeFileSync("dist/thumbs.bin", readFileSync("scripts/build/thumbs.bin"));
 writeFileSync("dist/icon.ico", readFileSync("scripts/build/icon.ico"));
 writeFileSync("dist/LICENSE.txt", readFileSync("LICENSE"));

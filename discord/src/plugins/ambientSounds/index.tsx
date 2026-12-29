@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -110,8 +110,7 @@ export default definePlugin({
     name: "AmbientSounds",
     description: "Rain, ocean, fireplace and more to relax to. Mix them however you like",
     tags: ["Fun", "Utility"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

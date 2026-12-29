@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -64,7 +64,7 @@ export default definePlugin({
     description: "Your theme takes on the colors of the album cover while a song plays. Your own colors come back afterwards",
     tags: ["Appearance", "Media"],
     searchTerms: ["spotify", "album art", "cover", "accent", "gradient", "adaptive theme"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["FatalSpotifyAPI"],
     settings,
     start() { running = true; stop = on(["song", "state"], update); void update(); },

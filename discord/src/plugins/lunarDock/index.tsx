@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -73,9 +73,9 @@ const DockTile = ErrorBoundary.wrap(() => {
             renderPopout={() => <Dock close={() => setShow(false)} />}
         >
             {() => (
-                <Tooltip text="Fatal. Right-click for quick tools" position="right" shouldShow={!show}>
+                <Tooltip text="april. Right-click for quick tools" position="right" shouldShow={!show}>
                     {props => (
-                        <button {...props} ref={ref} className="lunar-tile lunar-dock-tile" aria-label="Open Fatal" onClick={() => { setShow(false); isOpen() ? shutFatal() : openFatal(); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setShow(v => !v); }}>
+                        <button {...props} ref={ref} className="lunar-tile lunar-dock-tile" aria-label="Open april" onClick={() => { setShow(false); isOpen() ? shutFatal() : openFatal(); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setShow(v => !v); }}>
                             <FatalLogo height={26} />
                         </button>
                     )}
@@ -99,16 +99,16 @@ export default definePlugin({
     name: "LunarDock",
     hidden: true,
     required: true,
-    description: "Fatal's button in your server list. Click for everything, right-click for quick tools",
+    description: "april's button in your server list. Click for everything, right-click for quick tools",
     tags: ["Utility", "Shortcuts"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["ServerListAPI"],
     enabledByDefault: true,
 
     start() {
         document.addEventListener("contextmenu", onMenu, true);
         addServerListElement(ServerListRenderPosition.Above, DockTile);
-        addPanel({ id: "settings", icon: "gear", name: "Open Fatal", open: () => openFatal() });
+        addPanel({ id: "settings", icon: "gear", name: "Open april", open: () => openFatal() });
     },
 
     stop() {

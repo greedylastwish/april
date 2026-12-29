@@ -109,7 +109,9 @@ export function PluginCard({ plugin, disabled = false, onRestartNeeded, onMouseE
                 <i />
                 {!!about?.does.length && <button aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</button>}
                 <button className="fp-star" aria-label={`${store.isFavorite ? "Remove from" : "Add to"} favorites: ${readableName(name)}`} aria-pressed={!!store.isFavorite} onClick={() => { store.isFavorite = !store.isFavorite; }}><LunarIcon name="star" size={16} /></button>
-                <button onClick={() => openPluginModal(plugin, onRestartNeeded, all ? "" : undefined)} aria-label={`Settings of ${readableName(name)}`}><LunarIcon name={all ? "gear" : "info"} size={17} /></button>
+                {all
+                    ? <button className="fp-gear" onClick={() => openPluginModal(plugin, onRestartNeeded, "")} aria-label={`Settings of ${readableName(name)}`}><LunarIcon name="gear" size={16} />Settings</button>
+                    : <button onClick={() => openPluginModal(plugin, onRestartNeeded)} aria-label={`About ${readableName(name)}`} title="About"><LunarIcon name="info" size={17} /></button>}
             </footer>
         </article>
     );

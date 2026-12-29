@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -10,7 +10,7 @@ export default definePlugin({
     description: "Stops Discord from pausing your Spotify while you talk or share your screen in a call",
     tags: ["Voice", "Utility"],
     searchTerms: ["spotify", "music", "pause", "auto pause", "screenshare", "stream"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
 
     patches: [
         {

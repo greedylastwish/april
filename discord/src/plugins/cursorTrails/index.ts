@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -314,7 +314,7 @@ export default definePlugin({
     hidden: true,
     description: `${TRAILS.length} trails for your cursor, from one fine line to petals and lightning. You choose the length, size, speed and color`,
     tags: ["Fun", "Appearance"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

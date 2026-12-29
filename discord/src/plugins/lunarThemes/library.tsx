@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -44,7 +44,7 @@ export function choose(store: any, theme: Theme) {
     });
 }
 
-const GROUPS = [["All", "Every mood", ""], ["Made by me", "Made by me", ""], ["Fatal", "Fatal", "The house theme"], ["Dark", "Dark and gothic", ""], ["Crimson", "Crimson", "Blood red"], ["Melancholic", "Melancholic", "Rain, smoke and empty platforms"], ["Fantasy", "Fantasy", ""], ["Celestial", "Celestial", "Moons, stars and space"], ["Dreamy", "Dreamy", ""], ["Cinematic", "Cinematic", ""], ["Cyberpunk", "Cyberpunk", ""], ["Winter", "Winter", ""], ["Scenery", "Scenery", ""], ["Animals", "Animals", ""], ["Cute", "Cute and pastel", ""], ["Abstract", "Abstract", ""], ["Minimal", "Minimal", ""]] as const;
+const GROUPS = [["All", "Every mood", ""], ["Made by me", "Made by me", ""], ["april", "april", "The house theme"], ["Dark", "Dark and gothic", ""], ["Crimson", "Crimson", "Blood red"], ["Melancholic", "Melancholic", "Rain, smoke and empty platforms"], ["Fantasy", "Fantasy", ""], ["Celestial", "Celestial", "Moons, stars and space"], ["Dreamy", "Dreamy", ""], ["Cinematic", "Cinematic", ""], ["Cyberpunk", "Cyberpunk", ""], ["Winter", "Winter", ""], ["Scenery", "Scenery", ""], ["Animals", "Animals", ""], ["Cute", "Cute and pastel", ""], ["Abstract", "Abstract", ""], ["Minimal", "Minimal", ""]] as const;
 const groupName = (id: string) => GROUPS.find(g => g[0] === id)?.[1] ?? id;
 /** "Frieren — Frieren: Beyond Journey's End" is a character and where they're from */
 const split = (name: string) => name.split(" — ") as [string, string?];
@@ -188,7 +188,7 @@ function Library({ store, edit, start }: { store: any; edit(t: Theme): void; sta
     return (
         <>
             <div className="lunar-wear" role="radiogroup" aria-label="How Discord looks">
-                {([[false, "Fatal", "Your theme and everything in Personalize"], [true, "Discord's own look", "Plain Discord. Your theme and settings are kept"]] as const).map(([v, title, about]) => (
+                {([[false, "april", "Your theme and everything in Personalize"], [true, "Discord's own look", "Plain Discord. Your theme and settings are kept"]] as const).map(([v, title, about]) => (
                     <button key={title} role="radio" aria-checked={!!store.plain === v} onClick={() => { store.plain = v; }}><b>{title}</b><small>{about}</small></button>
                 ))}
             </div>
@@ -321,7 +321,7 @@ function Editor({ start, store, done }: { start: Theme; store: any; done(saved?:
 }
 
 // ---------- Your own themes and looks ----------
-const download = (name: string, text: string) => saveFile(new File([text], `${name.replace(/[^\w -]/g, "").trim() || "Fatal"}.json`, { type: "application/json" }));
+const download = (name: string, text: string) => saveFile(new File([text], `${name.replace(/[^\w -]/g, "").trim() || "april"}.json`, { type: "application/json" }));
 
 function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
     usePictures();
@@ -341,7 +341,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
             return setCode("");
         }
         const values = readLook(text);
-        if (!values) return showToast({ text: "That isn't a Fatal theme or look. Copy the whole code and try again", variant: "critical" });
+        if (!values) return showToast({ text: "That isn't a april theme or look. Copy the whole code and try again", variant: "critical" });
         saveLooks([{ id: id(), name: newName("From a friend"), at: Date.now(), values }, ...looks()]);
         showToast({ text: "Added the look. It isn't on until you press Use", variant: "success" });
         setCode("");
@@ -367,7 +367,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
                                     <button className="lunar-mini" disabled={!diff.length} aria-expanded={compare === l.id} onClick={() => setCompare(compare === l.id ? "" : l.id)}>Compare</button>
                                     <button className="lunar-mini" disabled={!diff.length} onClick={() => { const before = kept; change(l.id, { values: lookNow(), at: Date.now() }); setGone({ name: `the old version of ${l.name}`, back: () => saveLooks(before) }); }}>Save changes to it</button>
                                     <button className="lunar-mini" onClick={() => saveLooks([{ ...l, id: id(), name: newName(`${l.name} copy`), star: false }, ...kept])}>Duplicate</button>
-                                    <button className="lunar-mini" onClick={() => { copyToClipboard(lookCode(l.values)); showToast({ text: "Copied. Anyone with Fatal can use it", variant: "success" }); }}>Copy code</button>
+                                    <button className="lunar-mini" onClick={() => { copyToClipboard(lookCode(l.values)); showToast({ text: "Copied. Anyone with april can use it", variant: "success" }); }}>Copy code</button>
                                     <button className="lunar-mini" onClick={() => { const before = kept; saveLooks(kept.filter(x => x.id !== l.id)); setGone({ name: l.name, back: () => saveLooks(before) }); }}>Delete</button>
                                 </div>
                                 {compare === l.id && !!diff.length && <table className="lunar-diff"><thead><tr><th>What</th><th>Now</th><th>{l.name}</th></tr></thead><tbody>{diff.map(([what, a, b], i) => <tr key={i}><td>{what}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table>}
@@ -389,7 +389,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
                                 <button className="lunar-mini" disabled={store.theme === t.id} onClick={() => choose(store, t)}>Use</button>
                                 <button className="lunar-mini" onClick={() => edit(t)}>Edit</button>
                                 <button className="lunar-mini" onClick={() => put(copyOf(t))}>Duplicate</button>
-                                <button className="lunar-mini" onClick={() => { copyToClipboard(codeFor(t)); showToast({ text: "Copied. Anyone with Fatal can add it", variant: "success" }); }}>Copy code</button>
+                                <button className="lunar-mini" onClick={() => { copyToClipboard(codeFor(t)); showToast({ text: "Copied. Anyone with april can add it", variant: "success" }); }}>Copy code</button>
                                 <button className="lunar-mini" onClick={() => { const { id, group, ...rest } = t; download(t.name, JSON.stringify(rest, null, 2)); }}>Save as file</button>
                                 <button className="lunar-mini" onClick={() => { const was = store.theme; remove(t.id); setGone({ name: t.name, back: () => { put(t); if (was === t.id) store.theme = was; } }); }}>Delete</button>
                             </div>
@@ -419,7 +419,7 @@ addEntries(() => [
     ["Save how it looks now", "Keeps everything as a look you can come back to", "Themes, My themes", { page: "lunar_themes", section: "mine", text: "My looks" }, "export preset"],
     ["My own background", "A picture, GIF or video of yours behind Discord", "Themes, Background", { page: "lunar_themes", section: "background" }, "wallpaper upload dim blur make theme from picture person artist player rapper singer colors"],
     opt("Theme fonts", "Most themes bring a font", "versions"),
-    ["Discord's own look", "Turns off all of Fatal's styling and keeps your settings", "Themes", { page: "lunar_themes", section: "library", text: "Discord's own look" }, "default base plain vanilla normal original off reset"],
+    ["Discord's own look", "Turns off all of april's styling and keeps your settings", "Themes", { page: "lunar_themes", section: "library", text: "Discord's own look" }, "default base plain vanilla normal original off reset"],
     opt("Floating things", "Petals, stars and such drifting by. Fewer is lighter", "effects", "particles performance animation"), opt("What floats by", "Bats, roses, swords, feathers and more", "effects", "particles"),
     opt("Versions of this theme", "Muted, vivid, pastel, darker, light and more", "versions", "variation variant black white light dark mono hue shift palette"), opt("Position and zoom", "Which part of the picture you see", "background", "focal point crop center parallax move"), opt("Tone", "Black and white, old photo, noir and more", "background", "grey sepia color picture"),
     opt("Overlays", "Film grain, light rays, scan lines and more", "effects", "vignette vhs layer texture"), opt("Moving effects", "Rain, snow, fog, embers and more", "effects", "storm weather particles"),

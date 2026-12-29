@@ -1,5 +1,5 @@
 /*
- * Fatal for Desktop, a fork of Vencord
+ * april for Desktop, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -42,8 +42,7 @@ export default definePlugin({
     name: "FocusMode",
     description: "Hides the server, channel and member lists so only the chat is left",
     tags: ["Appearance", "Shortcuts"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     settings,
 
     start() {

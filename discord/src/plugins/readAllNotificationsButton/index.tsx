@@ -1,6 +1,6 @@
 /*
  * Vencord, a modification for Discord's desktop app
- * Changed for Fatal: DMs, a shortcut and a result message
+ * Changed for april: DMs, a shortcut and a result message
  * Copyright (c) 2022 Vendicated and contributors
  *
  * This program is free software: you can redistribute it and/or modify
@@ -110,7 +110,6 @@ export default definePlugin({
     tags: ["Notifications", "Shortcuts"],
     authors: [Devs.kemo],
     dependencies: ["ServerListAPI"],
-    enabledByDefault: true,
     settings,
 
     renderReadAllButton: ErrorBoundary.wrap(ReadAllButton, { noop: true }),

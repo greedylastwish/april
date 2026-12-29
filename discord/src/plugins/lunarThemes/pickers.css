@@ -1,5 +1,5 @@
 /* ---------- Sticker, GIF and emoji pickers ---------- */
-/* Starting this animation is how Fatal knows a picker was opened, without watching the whole page */
+/* Starting this animation is how april knows a picker was opened, without watching the whole page */
 [data-lunar~="ui"] :is(#sticker-picker-tab-panel, #gif-picker-tab-panel, #emoji-picker-tab-panel) { animation: fatal-picker 1ms; }
 @keyframes fatal-picker { from { outline-color: transparent; } }
 

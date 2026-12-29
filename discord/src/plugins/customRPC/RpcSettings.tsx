@@ -250,7 +250,7 @@ export function RPCSettings() {
                     <Paragraph>Words in braces fill themselves in: {"{time} {date} {day} {servers} {friends} {name}"}.</Paragraph>
                     <div className="lunar-chips" style={{ margin: 0 }}>
                         <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; add({ ...rest, label: `${profile.label} copy` }); }}>Duplicate</button>
-                        <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; copyToClipboard(`FATALRPC:${btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}`); showToast({ text: "Copied. Anyone with Fatal can add it", variant: "success" }); }}>Copy as a code</button>
+                        <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; copyToClipboard(`FATALRPC:${btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}`); showToast({ text: "Copied. Anyone with april can add it", variant: "success" }); }}>Copy as a code</button>
                     </div>
                     <Button variant="dangerSecondary" onClick={() => deleteProfile(profile)}>
                         Delete profile

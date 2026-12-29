@@ -52,7 +52,7 @@ func musicOriginal() (string, error) {
 			return p, nil
 		}
 	}
-	return "", errors.New("Spotify's own files couldn't be found. Install Spotify again from spotify.com over the top. You stay signed in, and Fatal is gone from it")
+	return "", errors.New("Spotify's own files couldn't be found. Install Spotify again from spotify.com over the top. You stay signed in, and april is gone from it")
 }
 
 func retry(f func() error) (err error) {

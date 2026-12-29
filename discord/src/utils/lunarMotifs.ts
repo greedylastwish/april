@@ -1,10 +1,10 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /**
- * Every small shape Fatal draws: what floats by, trails, clicks, typing effects, decorations and theme marks.
+ * Every small shape april draws: what floats by, trails, clicks, typing effects, decorations and theme marks.
  * They share one 24 by 24 grid with 2 units of space around, and are filled, so they weigh the same next to each other
  */
 export const MOTIFS: Record<string, string> = {

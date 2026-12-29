@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -27,7 +27,7 @@ export default definePlugin({
     description: "A small notice with the cover when a new song starts. Press it to open the song",
     tags: ["Media", "Notifications"],
     searchTerms: ["spotify", "song notification", "now playing", "new song"],
-    authors: [{ name: "Fatal", id: 0n }],
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["FatalSpotifyAPI"],
     settings,
     start() { last = now.song?.id ?? ""; stop = on(["song", "state"], said); },

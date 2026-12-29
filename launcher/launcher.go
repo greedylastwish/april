@@ -254,11 +254,11 @@ func (l *launcher) health() []object {
 	add("Discord", "Discord", err == nil, "Regular Discord is installed", "Regular Discord isn't installed")
 	if err == nil {
 		st := d.state()
-		why := map[string]string{"clean": "Discord is set to start without Fatal. Press Repair", "broken": "Discord's files look damaged. Reinstall it", "ember": "Ember is still installed. Press Repair to replace it"}[st]
+		why := map[string]string{"clean": "Discord is set to start without april. Press Repair", "broken": "Discord's files look damaged. Reinstall it", "ember": "Ember is still installed. Press Repair to replace it"}[st]
 		if why == "" {
 			why = "Another client mod is loaded. Press Repair to replace it"
 		}
-		add("Discord", "Fatal's loader", st == "lunar", "Discord is set to start Fatal", why)
+		add("Discord", "april's loader", st == "lunar", "Discord is set to start april", why)
 		same := true
 		ours, _ := fs.ReadDir(files(), "dist")
 		for _, f := range ours {
@@ -269,7 +269,7 @@ func (l *launcher) health() []object {
 			}
 			same = same && err == nil && bytes.Equal(a, b)
 		}
-		add("Discord", "Fatal's files", same, "All of them match version "+files().discord, "Some are missing or from another version")
+		add("Discord", "april's files", same, "All of them match version "+files().discord, "Some are missing or from another version")
 		if st == "lunar" {
 			add("Discord", "Discord's own copy", exists(d.orig()), "The original is kept safe, so uninstalling works", "The original is missing. Reinstall Discord to fix it")
 		}
@@ -281,7 +281,7 @@ func (l *launcher) health() []object {
 	os.MkdirAll(l.data, 0o755)
 	err = os.WriteFile(test, nil, 0o644)
 	os.Remove(test)
-	add("Fatal", "Saving", err == nil, "Fatal can save in its folder", "Fatal can't write to its folder")
+	add("april", "Saving", err == nil, "april can save in its folder", "april can't write to its folder")
 	return list
 }
 
@@ -315,7 +315,7 @@ func (l *launcher) installDiscord() error {
 	if err != nil {
 		return err
 	}
-	l.say("Installing Fatal %s in Discord", files().discord)
+	l.say("Installing april %s in Discord", files().discord)
 	tidy()
 	if l.installed() != "" {
 		if name, err := l.backup(); err == nil {
@@ -354,7 +354,7 @@ func (l *launcher) uninstallDiscord() error {
 	if err != nil {
 		return err
 	}
-	l.say("Uninstalling Fatal from Discord")
+	l.say("Uninstalling april from Discord")
 	return d.uninstall()
 }
 
@@ -375,19 +375,19 @@ func (l *launcher) do(name string, r request) (string, error) {
 	switch name {
 	case "install":
 		if have := l.installed(); have != "" && compare(have, files().discord) > 0 {
-			return "", fmt.Errorf("Your launcher is outdated. Fatal %s is installed in Discord and this launcher only has %s", have, files().discord)
+			return "", fmt.Errorf("Your launcher is outdated. april %s is installed in Discord and this launcher only has %s", have, files().discord)
 		}
-		return "Fatal is installed in Discord", l.quietly("discord", true, l.installDiscord)
+		return "april is installed in Discord", l.quietly("discord", true, l.installDiscord)
 	case "uninstall":
-		return "Fatal is out of Discord. Everything you saved is still here", l.quietly("discord", false, l.uninstallDiscord)
+		return "april is out of Discord. Everything you saved is still here", l.quietly("discord", false, l.uninstallDiscord)
 	case "music":
 		return "Spotify is back to normal", l.quietly("spotify", false, func() error {
-			l.say("Taking Fatal out of Spotify")
+			l.say("Taking april out of Spotify")
 			return musicRestore()
 		})
 	case "restart", "stop":
 		if r.App != "discord" {
-			return "", errors.New("Not something Fatal can do")
+			return "", errors.New("Not something april can do")
 		}
 		title := strings.ToUpper(r.App[:1]) + r.App[1:]
 		if name == "restart" {
@@ -414,7 +414,7 @@ func (l *launcher) do(name string, r request) (string, error) {
 	case "open":
 		dir := map[string]string{"data": l.data, "backgrounds": filepath.Join(l.data, "backgrounds"), "backups": filepath.Join(l.data, "backups")}[r.What]
 		if dir == "" {
-			return "", errors.New("Not something Fatal can do")
+			return "", errors.New("Not something april can do")
 		}
 		os.MkdirAll(dir, 0o755)
 		return "", shell(dir)
@@ -434,15 +434,15 @@ func (l *launcher) do(name string, r request) (string, error) {
 		return "", l.prefer("look", r.Name)
 	case "shortcut":
 		if r.App != "discord" {
-			return "", errors.New("Not something Fatal can do")
+			return "", errors.New("Not something april can do")
 		}
-		return "Added to your desktop. Open it from there and Fatal survives updates", l.shortcut(r.App)
+		return "Added to your desktop. Open it from there and april survives updates", l.shortcut(r.App)
 	case "pack":
 		dir, err := l.makePack()
 		if err != nil {
 			return "", err
 		}
-		return "Ready. Send your friend that zip along with Fatal.exe", shell(dir)
+		return "Ready. Send your friend that zip along with april", shell(dir)
 	case "upload":
 		if strings.EqualFold(filepath.Ext(r.Name), ".zip") {
 			return l.uploadPack(r.file)
@@ -455,11 +455,11 @@ func (l *launcher) do(name string, r request) (string, error) {
 		if u := l.newer(); u != nil {
 			return "Version " + u.Version + " is out", nil
 		}
-		return "You have the newest Fatal", nil
+		return "You have the newest april", nil
 	case "update":
-		return "Fatal is up to date", l.fetchUpdate()
+		return "april is up to date", l.fetchUpdate()
 	}
-	return "", errors.New("Not something Fatal can do")
+	return "", errors.New("Not something april can do")
 }
 
 // apply saves choices, and restarts Discord if it was open.
@@ -512,6 +512,7 @@ func (l *launcher) change(theme string, own bool, plugins map[string]bool, tune 
 	} else {
 		// New here: everything starts off.
 		set["lunarStart"], set["lunarVersion"] = "off", "6.0"
+		set["plugins"] = object{"LunarThemes": object{"enabled": true, "plain": true, "renamed": true}}
 	}
 	sub := func(o object, k string) object {
 		v, ok := o[k].(object)
@@ -582,7 +583,7 @@ func (l *launcher) backup() (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	at := "Fatal " + time.Now().Format("2006-01-02 15-04-05")
+	at := "april " + time.Now().Format("2006-01-02 15-04-05")
 	name := at + ".zip"
 	for i := 2; exists(filepath.Join(dir, name)); i++ {
 		name = fmt.Sprintf("%s (%d).zip", at, i)
@@ -601,7 +602,7 @@ func (l *launcher) backup() (string, error) {
 
 const mostBackups = 30
 
-var ownBackup = regexp.MustCompile(`^Fatal \d{4}-\d\d-\d\d \d\d-\d\d-\d\d(?: \(\d+\))?\.zip$`)
+var ownBackup = regexp.MustCompile(`^(?:Fatal|april) \d{4}-\d\d-\d\d \d\d-\d\d-\d\d(?: \(\d+\))?\.zip$`)
 
 // spare is how much the downloaded theme backgrounds take that aren't in use, and removes them if asked.
 // Discord gets one again when its theme is picked. Pictures someone added themselves are never counted.
@@ -797,12 +798,12 @@ func (l *launcher) run() error {
 	l.load()
 	l.key, l.host = newKey(), ln.Addr().String()
 	l.left = time.Now().Add(25 * time.Second) // time for the window to open
-	l.say("Fatal %s is ready", files().version)
+	l.say("april %s is ready", files().version)
 	if musicLeft() && !running("spotify") {
 		if err := musicRestore(); err != nil {
 			l.say("Spotify couldn't be put back: %v", err)
 		} else {
-			l.say("Fatal is out of Spotify, which is back to normal")
+			l.say("april is out of Spotify, which is back to normal")
 		}
 	}
 	go func() {
@@ -815,7 +816,7 @@ func (l *launcher) run() error {
 			pause = 30 * time.Minute
 			if u := l.newer(); u != nil && u.Version != told {
 				told = u.Version
-				l.say("Your launcher is outdated. Fatal %s is out", u.Version)
+				l.say("Your launcher is outdated. april %s is out", u.Version)
 			}
 		}
 	}()
@@ -853,7 +854,7 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if c, err := r.Cookie("lunar"); err != nil || c.Value != l.key {
-		http.Error(w, "Open Fatal again to use this window.", http.StatusForbidden)
+		http.Error(w, "Open april again to use this window.", http.StatusForbidden)
 		return
 	}
 	reply := func(v any) {
@@ -870,10 +871,8 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch p := r.URL.Path; {
 	case p == "/":
 		page("index.html", "text/html; charset=utf-8")
-	case p == "/fatal.mp4":
-		b := files().file("ui/pictures/fatalmoon.mp4")
-		head.Set("Content-Type", "video/mp4")
-		http.ServeContent(w, r, "fatal.mp4", time.Time{}, bytes.NewReader(b))
+	case p == "/scene.webp":
+		page("scene.webp", "image/webp")
 	case p == "/catalog":
 		page("discord.json", "application/json")
 	case p == "/state":
@@ -921,7 +920,7 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if name == "upload" {
 			q.Name, q.file = r.URL.Query().Get("name"), r.Body
 		} else if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&q); err != nil {
-			reply(object{"error": "Not something Fatal can do"})
+			reply(object{"error": "Not something april can do"})
 			return
 		}
 		text, err := l.do(name, q)

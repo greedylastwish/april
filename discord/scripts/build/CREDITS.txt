@@ -1,11 +1,28 @@
-Fatal is a modified version of Vencord, changed in December 2026.
+april is a modified version of Vencord, changed in December 2026.
 
 Vencord: Copyright (c) 2022-2026 Vendicated and contributors
 https://github.com/Vendicated/Vencord (commit 6955774)
 
 Both are free software under the GNU General Public License, version 3 or
-later. See LICENSE.txt. They come with no warranty. Fatal is not affiliated
+later. See LICENSE.txt. They come with no warranty. april is not affiliated
 with Vencord or Discord.
 
 Backgrounds are sharpened with Anime4K, Copyright (c) 2019-2021 bloc97,
 under the MIT License. https://github.com/bloc97/Anime4K
+
+Icon packs. The symbols are by the people below. The coins, stars, moons and the like around them were drawn for april
+  Hairline, Outline, Bronze, Stars, Cutecore, Garden, Beasts, Bones, Vampire: Phosphor Icons, MIT, https://phosphoricons.com
+  Geometric, Silver, Samurai, Gothic: Ionicons, MIT, https://ionic.io/ionicons
+  Theme gradient, Gold, Bakery, Deep sea, Night sky: Material Icons by Google, Apache 2.0, https://fonts.google.com/icons
+  Blocky, Arcade: Pixelarticons by Gerrit Halfmann, MIT, https://pixelarticons.com
+  App tiles: Iconoir by Luca Burgio, MIT, https://iconoir.com
+  Animated: Lucide, ISC, https://lucide.dev
+  Two colors: Solar by 480 Design, CC BY 4.0, https://github.com/480-Design/Solar-Icon-Set
+  Oxygen: the KDE Oxygen team, LGPL 3, https://invent.kde.org/frameworks/oxygen-icons. Made smaller
+Pointers "From the Open Cursor Library"
+  Given to the public domain on https://www.rw-designer.com by the people named on each card
+
+Song lyrics are looked up in LRCLIB (https://lrclib.net), a free community library. april doesn't keep or ship any lyrics.
+
+The letters of the april logo are drawn from Leckerli One by Gesine Todt, SIL Open Font License 1.1, https://fonts.google.com/specimen/Leckerli+One
+Your Lie in April and its characters belong to Naoshi Arakawa, Kodansha and A-1 Pictures. april is a fan project and has nothing to do with them.

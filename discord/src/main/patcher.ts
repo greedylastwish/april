@@ -25,7 +25,7 @@ import { RendererSettings } from "./settings";
 import { patchTrayMenu } from "./trayMenu";
 import { IS_VANILLA } from "./utils/constants";
 
-console.log("[Fatal] Starting up...");
+console.log("[april] Starting up...");
 
 // Our injector file at app/index.js
 const injectorPath = require.main!.filename;
@@ -145,8 +145,8 @@ if (!IS_VANILLA) {
 
     for (const name of ["disable-renderer-backgrounding", "disable-background-timer-throttling", "disable-backgrounding-occluded-windows"]) app.commandLine.appendSwitch(name);
 } else {
-    console.log("[Fatal] Running in vanilla mode. Not loading Fatal");
+    console.log("[april] Running in vanilla mode. Not loading april");
 }
 
-console.log("[Fatal] Loading original Discord app.asar");
+console.log("[april] Loading original Discord app.asar");
 require(require.main!.filename);

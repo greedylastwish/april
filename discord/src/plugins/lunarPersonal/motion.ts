@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -81,10 +81,10 @@ export const MOVES: Record<string, [about: string, values: Record<string, string
 };
 
 const root = "html:not(#_)";
-/** Menus, small windows and big ones. Fatal's own window, which holds the whole page, only fades */
+/** Menus, small windows and big ones. april's own window, which holds the whole page, only fades */
 const POPS = `${root} :is([role="menu"], [class*="tooltip_"], .lunar-select-menu, .vc-notification-root)`, DIALOGS = `${root} [role="dialog"]:not(.fatal-window, [data-lunar-settings])`;
 export const TARGETS: Record<string, [name: string, about: string, at: string]> = {
-    hoverButtons: ["Buttons", "Everywhere in Discord and Fatal", `${root} :is(button[class*="lookFilled_"], .lunar-button, .lunar-chip, [class*="toolbar_"] :is(button, [role="button"]), [class*="channelTextArea_"] :is(button, [role="button"]))`],
+    hoverButtons: ["Buttons", "Everywhere in Discord and april", `${root} :is(button[class*="lookFilled_"], .lunar-button, .lunar-chip, [class*="toolbar_"] :is(button, [role="button"]), [class*="channelTextArea_"] :is(button, [role="button"]))`],
     hoverRows: ["Channels, chats and members", "Each line in the lists", `${root} :is([class*="channel_"] > [class*="interactive_"], [class*="link_"]:has(> [class*="linkTop_"]), [data-list-item-id^="members-"])`],
     hoverServers: ["Server icons", "On the left", `${root} nav[class*="guilds_"] [class*="listItem_"] [data-list-item-id^="guildsnav___"]`],
     hoverMessages: ["Messages", "In chat", `${root} li[id^="chat-messages-"] > [class*="message_"]`]

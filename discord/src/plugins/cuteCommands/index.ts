@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -25,8 +25,7 @@ export default definePlugin({
     name: "CuteCommands",
     description: "Slash commands for affection: /hug, /pat, /boop, /love, /cheer, /sleepy, /cry, /hide, /kitty and /bunny",
     tags: ["Fun", "Commands"],
-    authors: [{ name: "Fatal", id: 0n }],
-    enabledByDefault: true,
+    authors: [{ name: "april", id: 0n }],
     dependencies: ["CommandsAPI"],
 
     commands: Object.entries(FACES).map(([name, [description, faces]]) => ({

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -19,7 +19,7 @@ function readSettings(dir: string) {
     }
 }
 
-/** Tidies settings saved by older versions of Fatal */
+/** Tidies settings saved by older versions of april */
 export function migrate() {
     try {
         const settings = JSON.parse(readFileSync(SETTINGS_FILE, "utf-8"));
@@ -84,7 +84,7 @@ export function migrate() {
         }
         if (changed) writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 4));
     } catch (e) {
-        console.error("[Fatal] Could not update settings", e);
+        console.error("[april] Could not update settings", e);
     }
 }
 
@@ -127,6 +127,6 @@ export function importFromVencord() {
         ])
             if (existsSync(from)) cpSync(from, to, { recursive: true });
     } catch (e) {
-        console.error("[Fatal] Could not import earlier settings", e);
+        console.error("[april] Could not import earlier settings", e);
     }
 }

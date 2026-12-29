@@ -11,7 +11,7 @@ import (
 )
 
 // The backgrounds are too big to fit inside the launcher, so friends get them as one zip next to it.
-const packName = "Fatal backgrounds.zip"
+const packName = "april backgrounds.zip"
 
 // themePictures names the backgrounds that belong to Fatal's own themes, so a pack never has anything personal in it.
 func themePictures() map[string]bool {
@@ -131,7 +131,11 @@ func (l *launcher) nearbyPack() {
 	if err != nil {
 		return
 	}
-	if p := filepath.Join(filepath.Dir(me), packName); exists(p) {
+	for _, name := range []string{packName, "Fatal backgrounds.zip"} {
+		p := filepath.Join(filepath.Dir(me), name)
+		if !exists(p) {
+			continue
+		}
 		if n, err := l.takePack(p); err != nil {
 			l.say("The background pack didn't open: %v", err)
 		} else if n > 0 {

@@ -1,5 +1,5 @@
 /*
- * Fatal, a fork of Vencord
+ * april, a fork of Vencord
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -18,7 +18,7 @@ import { LunarIcon } from "./icons";
 import { FatalLogo } from "./logo";
 
 /*
- * Everything of Fatal's lives in this one window. Nothing of it sits in Discord's own settings.
+ * Everything of april's lives in this one window. Nothing of it sits in Discord's own settings.
  */
 
 export interface FatalPage { name: string; key: string; icon: string; about: string; }
@@ -36,9 +36,9 @@ const watching = new Set<() => void>();
 export const isOpen = () => !!close;
 export const shutFatal = () => close?.();
 
-/** What's open on top of the page, inside Fatal's own window. Discord's order of windows has no say in it */
+/** What's open on top of the page, inside april's own window. Discord's order of windows has no say in it */
 let sheets: { id: number; name: string; Show: (shut: () => void) => ReactNode; }[] = [], lastSheet = 0;
-/** Opens it in Fatal's window. False if that isn't open, so it needs one of Discord's */
+/** Opens it in april's window. False if that isn't open, so it needs one of Discord's */
 export function openSheet(name: string, Show: (shut: () => void) => ReactNode) {
     if (!close) return false;
     sheets = [...sheets, { id: ++lastSheet, name, Show }];
@@ -85,11 +85,11 @@ function Tools() {
 
 const DIALOGS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], .vc-settings-modal-content';
 /**
- * Keeps Fatal's window under anything opened from it, like a plugin's settings. Discord decides the order of its own windows,
+ * Keeps april's window under anything opened from it, like a plugin's settings. Discord decides the order of its own windows,
  * so this looks at what's really on top instead of trusting a number. Returns how to stop
  */
 function stayUnder(box: HTMLElement) {
-    // What was open before Fatal belongs under it
+    // What was open before april belongs under it
     const old = new Set(document.querySelectorAll(DIALOGS));
     let frame = 0, until = 0, above: Element | undefined, wait: ReturnType<typeof setInterval> | undefined;
     const others = () => [...document.querySelectorAll(DIALOGS)].filter(d => !old.has(d) && !box.contains(d) && !d.contains(box));
@@ -186,26 +186,26 @@ function Window({ shut }: { shut(): void; }) {
     );
 
     return (
-        <div ref={box} className="fatal-window" role="dialog" aria-modal="true" aria-label="Fatal" tabIndex={-1} data-lunar-settings="" onContextMenu={e => e.stopPropagation()}>
-            <nav className="fatal-side" aria-label="Fatal">
+        <div ref={box} className="fatal-window" role="dialog" aria-modal="true" aria-label="april" tabIndex={-1} data-lunar-settings="" onContextMenu={e => e.stopPropagation()}>
+            <nav className="fatal-side" aria-label="april">
                 <FatalLogo height={46} />
                 {pages.filter(p => !TUCKED.includes(p.key) && find(p.key)).map(p => button(p.key, p.name, p.icon, () => openFatal(p.key)))}
                 {button("tools", "Tools", "wand", () => openFatal("tools"))}
-                <small>Fatal {shownVersion(VERSION)}</small>
+                <small>april {shownVersion(VERSION)}</small>
             </nav>
             <main ref={main} className="fatal-main">
                 <div className="fatal-in">
-                    {(tool || all) && <div className="lunar-head"><div className="lunar-head-top"><header>{tool && <button className="lunar-back" aria-label="Back to Tools" title="Back to Tools" onClick={() => openFatal("tools")}><LunarIcon name="back" size={20} /></button>}<div><h1>{tool?.name ?? "Tools"}</h1><p>{tool ? TOOLS[tool.id] : "Everything extra Fatal has, in one place"}</p></div></header><Finder /></div></div>}
+                    {(tool || all) && <div className="lunar-head"><div className="lunar-head-top"><header>{tool && <button className="lunar-back" aria-label="Back to Tools" title="Back to Tools" onClick={() => openFatal("tools")}><LunarIcon name="back" size={20} /></button>}<div><h1>{tool?.name ?? "Tools"}</h1><p>{tool ? TOOLS[tool.id] : "Everything extra april has, in one place"}</p></div></header><Finder /></div></div>}
                     {Page && <ErrorBoundary key={page} message="This page didn't load">{tool || all ? <div className="fatal-tool-out"><div className="fatal-tool-in lunar-dock-body"><Page /></div></div> : <Page />}</ErrorBoundary>}
                 </div>
             </main>
-            <button className="fatal-close" aria-label="Close Fatal" onClick={shut}><LunarIcon name="close" size={20} /><kbd>Esc</kbd></button>
+            <button className="fatal-close" aria-label="Close april" onClick={shut}><LunarIcon name="close" size={20} /><kbd>Esc</kbd></button>
             {sheets.map(s => <Sheet key={s.id} {...s} />)}
         </div>
     );
 }
 
-/** If Discord ever changes its windows, Fatal still opens in one of its own */
+/** If Discord ever changes its windows, april still opens in one of its own */
 function alone() {
     const host = document.createElement("div");
     host.className = "fatal-alone theme-dark";
@@ -219,7 +219,7 @@ export function openFatal(to = "vencord_main") {
     sheets = [];
     if (close) return watching.forEach(w => w());
     try {
-        openModal(props => <ErrorBoundary message="Fatal's window didn't open"><Window shut={props.onClose} /></ErrorBoundary>);
+        openModal(props => <ErrorBoundary message="april's window didn't open"><Window shut={props.onClose} /></ErrorBoundary>);
     } catch {
         return alone();
     }
