@@ -1,9 +1,8 @@
 {
-  "version": "13.0.32",
-  "discord": "13.0.32",
-  "shown": "1.0.32",
+  "version": "13.0.33",
+  "discord": "13.0.33",
+  "shown": "1.0.33",
   "notes": [
-    "Fixed: the startup could sit on a blue screen while Discord was loading. Nothing covers Discord now until the animation is ready to play, and it always takes itself away",
-    "The startup leaves right after the color has run through the invite"
+    "april user text is a little bigger and sits above the icons next to a name, so it doesn't cover them or the time"
   ]
 }
