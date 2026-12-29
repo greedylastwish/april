@@ -6,7 +6,7 @@ import { createRequire } from "module";
 import { join, relative, resolve } from "path";
 
 const esbuild = createRequire(import.meta.url)(process.env.ESBUILD ?? "esbuild");
-export const VERSION = "13.0.40";
+export const VERSION = "13.0.41";
 const hash = execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
 const NAME = /definePlugin\(\{\s*(["'])?name\1:\s*(["'`])(.+?)\2/;
 const entry = p => ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].map(e => p + e).find(f => /\.tsx?$/.test(f) && existsSync(f));

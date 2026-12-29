@@ -45,6 +45,8 @@ export interface Part { at: number; text: string; }
 /** The song as moments worth showing. A breath between two lines keeps the line, and only a real break gets the notes */
 export function momentsOf(list: { at: number; text: string; }[], end: number): Part[] {
     const out: Part[] = [];
+    // Times without a single word are no lyrics
+    if (!list.some(l => l.text)) return out;
     if (!list.length || list[0].at >= 1500 || !list[0].text) out.push({ at: 0, text: NOTES });
     list.forEach(({ at, text }, i) => {
         if (text) out.push({ at, text });

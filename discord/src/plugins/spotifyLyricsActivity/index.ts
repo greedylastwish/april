@@ -5,7 +5,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { cut, fillIn, now, polite, position, songUrl } from "@utils/fatalSpotify";
-import { broadcast, refresh } from "@utils/songBroadcast";
+import { broadcast, NOTES, refresh } from "@utils/songBroadcast";
 import { SpotifyCheck } from "@utils/spotifyCheck";
 import definePlugin, { OptionType } from "@utils/types";
 import { findStoreLazy } from "@webpack";
@@ -14,6 +14,8 @@ import { FluxDispatcher } from "@webpack/common";
 const change = () => { last = ""; refresh(); };
 const settings = definePluginSettings({
     check: { type: OptionType.COMPONENT, displayName: "Is it working?", component: () => SpotifyCheck({ activity: true }) },
+    show: { type: OptionType.SELECT, displayName: "What it shows", description: "On the card, and under your name", options: [{ label: "The lyrics, line by line", value: "lyrics", default: true }, { label: "Song name and artist", value: "both" }, { label: "Only the song name", value: "song" }], onChange: change },
+    empty: { type: OptionType.SELECT, displayName: "Songs without lyrics", description: "Also shown before the first line and in long breaks", options: [{ label: "Song name and artist", value: "both", default: true }, { label: "Only the song name", value: "song" }, { label: "No card", value: "none" }], onChange: change },
     title: { type: OptionType.STRING, displayName: "Title", description: "After \"Listening to\". {song}, {artist} and {album} are filled in", default: "Spotify", onChange: change },
     first: { type: OptionType.STRING, displayName: "First line", description: "First line. {line} is what's being sung", default: "{line}", onChange: change },
     second: { type: OptionType.STRING, displayName: "Second line", description: "Second line", default: "{song} — {artist}", onChange: change },
@@ -21,7 +23,8 @@ const settings = definePluginSettings({
     pace: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. 1 is as quick as Discord allows, which is five changes in any 20 seconds", markers: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20], default: 1, stickToMarkers: true, onChange: refresh },
     early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 500, stickToMarkers: false, onChange: refresh },
     share: { type: OptionType.BOOLEAN, displayName: "Quick lines share a change", description: "When a song is quicker than Discord allows, two lines show together, like this / and this. Off leaves the second one out", default: true, onChange: refresh },
-    without: { type: OptionType.BOOLEAN, displayName: "Songs without timed lyrics", description: "Also show songs that have no timed lyrics, with the song's name in place of the line", default: true, onChange: change },
+    /** What versions before 1.0.41 had in place of "empty" */
+    without: { type: OptionType.BOOLEAN, description: "", default: true, hidden: true },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true, onChange: change },
     alone: { type: OptionType.BOOLEAN, displayName: "Only this card", description: "Hide Discord's own Spotify card while this one shows. Friends can't use Listen Along then", default: true, onChange: change },
     button: { type: OptionType.BOOLEAN, displayName: "Open on Spotify button", description: "A button that opens the song. Only other people see it", default: true, onChange: change }
@@ -42,25 +45,27 @@ function hideOwn(on: boolean) {
         }
     } catch { /* Then both show */ }
 }
-let last = "", began = 0, since = 0, stop: (() => void) | undefined;
-const send = (activity: any) => { hideOwn(!!activity && settings.store.alone); return FluxDispatcher.dispatch({ type: "LOCAL_ACTIVITY_UPDATE", socketId: "FatalSpotifyLyrics", activity }); };
+let last = "", up = false, began = 0, since = 0, stop: (() => void) | undefined;
+const send = (activity: any) => { up = !!activity; hideOwn(!!activity && settings.store.alone); return FluxDispatcher.dispatch({ type: "LOCAL_ACTIVITY_UPDATE", socketId: "FatalSpotifyLyrics", activity }); };
 function prepare(line: string | undefined) {
     const { song, playing, lyrics } = now, s = settings.store;
-    if (!song || !playing || line === undefined && !s.without) {
-        if (!last) return;
-        return () => { last = ""; send(null); };
-    }
+    // Without lyrics to follow, the card is only the song, the way you picked it
+    const plain = s.show !== "lyrics" ? s.show : line === undefined ? s.empty : line === NOTES && s.empty !== "none" ? s.empty : "", gone = () => up ? () => { last = ""; send(null); } : undefined;
+    if (!song || !playing) return gone();
     // Lyrics are nearly always there within a second, so the card starts with them
-    if (lyrics.kind === "loading" && Date.now() - (since ||= Date.now()) < 1500) { setTimeout(refresh, 1500); return; }
+    if (s.show === "lyrics" && lyrics.kind === "loading" && Date.now() - (since ||= Date.now()) < 1500) { setTimeout(refresh, 1500); return; }
     if (lyrics.kind !== "loading") since = 0;
-    const words = line ?? song.name, put = (text: string) => { const t = fillIn(text, words).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
-    const start = Math.round(Date.now() - position()), details = put(s.first), second = put(s.second), state = line === undefined && details === song.name && second?.startsWith(song.name) ? put("{artist}") : second, name = put(s.title) || "Spotify";
+    if (plain === "none") return gone();
+    const put = (text: string) => { const t = fillIn(text, line).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
+    const start = Math.round(Date.now() - position()), name = put(s.title) || "Spotify", details = put(plain === "both" ? "{song} — {artist}" : plain ? "{song}" : s.first), state = plain ? undefined : put(s.second);
+    // With only one line there's no second one to show under your name
+    const under = plain && s.under === 1 ? 2 : s.under;
     // The same words again would only use up a change
-    const key = [name, details, state, song.id, `${s.button}${s.under}`].join("\n");
+    const key = [name, details, state, song.id, `${s.button}${under}`].join("\n");
     // Half a second off isn't worth a change, but a jump in the song is
     if (key === last && Math.abs(start - began) < 1500) return;
     return () => { last = key; began = start; send({
-        application_id: "0", name, details, state, type: 2, flags: 1, status_display_type: s.under, timestamps: { start, end: start + song.duration },
+        application_id: "0", name, details, state, type: 2, flags: 1, status_display_type: under, timestamps: { start, end: start + song.duration },
         assets: song.cover ? { large_image: `spotify:${song.cover}`, large_text: cut(song.album || song.name) } : undefined,
         ...s.button && !song.local && { buttons: ["Open on Spotify"], metadata: { button_urls: [songUrl(song)] } }
     }); };
@@ -78,12 +83,13 @@ export default definePlugin({
         // How it started out
         const s = settings.store;
         if (s.title === "{song}") s.title = "Spotify";
+        if (!s.without) { s.empty = "none"; s.without = true; }
         if (s.second === "{song} by {artist}") s.second = "{song} — {artist}";
         stop = broadcast({ every: () => s.pace, early: () => s.early, join: () => s.share, prepare });
     },
     stop() {
         stop?.();
-        if (last) send(null);
+        if (up) send(null);
         last = "";
     }
 });

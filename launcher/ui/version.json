@@ -1,9 +1,9 @@
 {
-  "version": "13.0.40",
-  "discord": "13.0.40",
-  "shown": "1.0.40",
+  "version": "13.0.41",
+  "discord": "13.0.41",
+  "shown": "1.0.41",
   "notes": [
-    "Fixed: your Spotify activity could still freeze on your own profile when the copy from Discord's server looked a little different",
-    "The activity plugin's settings show live what april sends, what you see and what Discord's server has"
+    "Spotify Lyrics Activity: pick what the card shows. The lyrics, song name and artist, or only the song name",
+    "Songs without lyrics drop the lyric line and show the song name, with or without the artist, or no card. Also before the first line and in long breaks"
   ]
 }
