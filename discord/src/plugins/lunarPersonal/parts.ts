@@ -106,9 +106,9 @@ export const PARTS: Record<string, Part> = {
     },
     dividers: {
         title: "Day dividers", about: "The line with the date between messages", page: "Details", looks: [
-            ["fade", "Fade", "Strong in the middle, gone at the ends", `${DAY} { border-top-color: transparent !important; background: linear-gradient(90deg, transparent, var(--lunar-a), transparent) 0 0 / 100% 1px no-repeat; }`],
+            ["fade", "Fade", "Strong in the middle, gone at the ends", `${DAY} { position: relative; border-top-color: transparent !important; } ${DAY}::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--lunar-a) 35% 65%, transparent); } ${DAY} span { position: relative; }`],
             ["double", "Double", "Two fine rules", `${DAY} { border-top: 3px double var(--lunar-a) !important; }`],
-            ["dots", "Dotted", "A row of small dots", `${DAY} { border-top: 0 !important; background: radial-gradient(circle at 4px 2px, var(--lunar-a) 1.2px, transparent 1.6px) 0 -1px / 9px 4px repeat-x; }`],
+            ["dots", "Dotted", "A row of small dots", `${DAY} { position: relative; border-top-color: transparent !important; } ${DAY}::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: radial-gradient(circle at 4px 2px, var(--lunar-a) 1.2px, transparent 1.6px) 0 0 / 9px 4px repeat-x; } ${DAY} span { position: relative; }`],
             ["none", "Date only", "No line at all", `${DAY} { border-top-color: transparent !important; }`]
         ]
     },
@@ -246,10 +246,13 @@ export const PARTS: Record<string, Part> = {
 for (const [id, more] of Object.entries(MORE_LOOKS)) PARTS[id].looks.push(...more);
 // While an element has a scrollbar color or width of its own, the browser ignores every other way to draw it
 for (const look of PARTS.scroll.looks) if (look[0] !== "none") look[3] = `:is(html, html *) { scrollbar-width: auto !important; scrollbar-color: auto !important; } ${look[3].replace(/(^|[ },])(:hover)?::-webkit/g, "$1:is(#_#_, *)$2::-webkit")}`;
-/** The same rules, for the small copies in Fatal's own pages. They only reach into the copy they're meant for */
+/**
+ * The same rules, for the small copies in Fatal's own pages. They only reach into the copy they're meant for. Those copies
+ * say data-id and data-role instead of id and role, so your text size and everything else you've changed leaves them alone
+ */
 export const sampleCss = (css: string, where: string) => {
     const frames: string[] = [], own = css.replace(/@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, k => { frames.push(k); return ""; });
-    return `${frames.join("\n")} @scope (${where}) { ${own.replace(/#app-mount |:not\(button \*\)/g, "").replace(":is(html, html *)", "*").replace(/html(?=:not\(#_\))/g, ":scope").replace(/\[role=/g, "[data-role=")} }`;
+    return `${frames.join("\n")} @scope (${where}) { ${own.replace(/#app-mount |:not\(button \*\)/g, "").replace(":is(html, html *)", "*").replace(/html(?=:not\(#_\))/g, ":scope").replace(/\[(role|id|data-list-item-id)(?=[\^~*$|]?=)/g, (_, name) => `[data-${name === "data-list-item-id" ? "item" : name}`)} }`;
 };
 
 export const partsCss = (chosen: Record<string, string> = {}) => Object.entries(chosen).map(([part, look]) => PARTS[part]?.looks.find(l => l[0] === look)?.[3] ?? "").filter(Boolean);

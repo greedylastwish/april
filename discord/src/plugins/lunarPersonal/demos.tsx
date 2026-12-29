@@ -12,7 +12,7 @@ import { pictureUrl } from "@plugins/lunarThemes/wall";
 import { charmUrl } from "@utils/art/charms";
 import { mix } from "@utils/art/kit";
 import { accents } from "@utils/lunarRoot";
-import { useState } from "@webpack/common";
+import { useLayoutEffect, useRef, useState } from "@webpack/common";
 
 import { OwnIcons } from "./ownIcons";
 import { ICON_MOVES, iconColors, IconPaint, iconStyle, LINES, PACKS, PARTS, realPack, sampleCss } from "./parts";
@@ -22,19 +22,26 @@ const charm = (id: string) => charmUrl(id).slice(5, -2);
 const PICTURE = () => pictureUrl("lilypond", { ...Settings.plugins.LunarThemes, backdrop: "own" } as any);
 const Who = ({ n = 0 }: { n?: number; }) => <i className="avatar_d ld-face" style={{ filter: `hue-rotate(${n * 95}deg)` }} />;
 /** One message, built like Discord's, so the real rules for messages fit it */
-const Said = ({ who = "mira", n = 0, on = "", children }: { who?: string; n?: number; on?: string; children: any; }) => (
-    <li id={`chat-messages-ld-${who}`} className="ld-said"><div className={`message_d ${on}`}><div className="contents_d"><Who n={n} /><b>{who}</b><div id="message-content-ld">{children}</div></div></div></li>
+const Said = ({ who = "mira", n = 0, on = "", over, children }: { who?: string; n?: number; on?: string; over?: boolean; children: any; }) => (
+    <li data-id={`chat-messages-ld-${who}`} className={`ld-said ${over ? "ld-over" : ""}`}><div className={`message_d ${on}`}><div className="contents_d"><Who n={n} /><b>{who}</b><div data-id="message-content-ld">{children}</div></div></div></li>
 );
+const SERVERS = ["lilypond", "gojohand", "letterwriter", "luffyv", "frieren", "zoro"];
+/** A server icon, built like Discord's: a picture or letters inside a drawing */
+const Server = ({ n, letter }: { n: number; letter?: string; }) => {
+    const picture = letter ? undefined : pictureUrl(SERVERS[n], { ...Settings.plugins.LunarThemes, backdrop: "own" } as any);
+    return <div className="listItem_d"><div className="wrapper_d ld-icon"><svg className="svg_d" width="40" height="40" viewBox="0 0 40 40"><foreignObject x="0" y="0" width="40" height="40">{picture ? <img src={picture} alt="" /> : <div className="childWrapper_d">{letter ?? SERVERS[n][0].toUpperCase()}</div>}</foreignObject></svg></div></div>;
+};
 const rows = (list: string[], body: (name: string, i: number) => any) => list.map((x, i) => <div key={i} className="ld-row">{body(x, i)}</div>);
 /** Each part of Discord, small. The class names are the ones the looks in parts.ts and looks.ts go by */
 const SAMPLES: Record<string, () => any> = {
-    servers: () => <nav className="guilds_d ld-servers">{["M", "K", "L", "S", "R"].map((x, i) => <div key={x} className="listItem_d"><i style={{ filter: `hue-rotate(${i * 60}deg)` }}>{x}</i></div>)}</nav>,
-    icons: () => <nav className="guilds_d ld-servers">{["M", "K", "L"].map((x, i) => <div key={x} className="listItem_d"><i className="wrapper_d" style={{ filter: `hue-rotate(${i * 70}deg)` }}>{x}</i></div>)}</nav>,
-    channels: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div className={`link_d${i === 1 ? " interactiveSelected_d" : ""}`} data-on={i === 1 || undefined}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
-    hover: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div className={`link_d${i === 1 ? " ld-over" : ""}`}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
-    headers: () => <div className="ld-list"><div data-list-item-id="channels___1" aria-expanded="true" className="ld-cat"><div className="name_d">Text channels</div></div><p># general</p><p># pictures</p><div data-list-item-id="channels___2" aria-expanded="true" className="ld-cat"><div className="name_d">Voice channels</div></div></div>,
-    members: () => <div className="membersWrap_d ld-members">{["mira", "sam", "kex"].map((x, i) => <div key={x} data-list-item-id={`members-ld-${i}`}><Who n={i} /><span>{x}<small className="subText_d">{["Playing Roblox", "Idle", "Listening"][i]}</small></span></div>)}</div>,
-    messages: () => <ol className="ld-chat"><Said>hey, you up?</Said><Said who="sam" n={1}>always</Said></ol>,
+    // The real place: down the left side, next to the channels. What doesn't fit runs out at the bottom, as in Discord
+    servers: () => <div className="ld-side"><nav className="guilds_d ld-rail">{SERVERS.map((x, i) => <Server key={x} n={i} />)}</nav><div className="ld-beside"><b>My server</b>{["welcome", "general", "pictures", "music"].map((x, i) => <p key={x} data-on={i === 1 || undefined}># {x}</p>)}</div></div>,
+    icons: () => <nav className="guilds_d ld-servers"><Server n={0} /><Server n={1} letter="KX" /><Server n={2} /></nav>,
+    channels: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div data-item={`channels___${i}`} className={`link_d${i === 1 ? " interactiveSelected_d" : ""}`} data-on={i === 1 || undefined}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
+    hover: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div data-item={`channels___${i}`} className={`link_d${i === 1 ? " ld-over" : ""}`}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
+    headers: () => <div className="ld-list"><div data-item="channels___1" aria-expanded="true" className="ld-cat"><div className="name_d">Text channels</div></div><p># general</p><p># pictures</p><div data-item="channels___2" aria-expanded="true" className="ld-cat"><div className="name_d">Voice channels</div></div></div>,
+    members: () => <div className="membersWrap_d ld-members">{["mira", "sam", "kex"].map((x, i) => <div key={x} data-item={`members-ld-${i}`}><Who n={i} /><span>{x}<small className="subText_d">{["Playing Roblox", "Idle", "Listening"][i]}</small></span></div>)}</div>,
+    messages: () => <ol className="ld-chat"><Said>hey, you up?</Said><Said who="sam" n={1} over>always</Said></ol>,
     groups: () => <ol className="ld-chat"><Said on="groupStart_d">hey, you up?</Said><Said who="sam" n={1} on="groupStart_d">always</Said></ol>,
     pings: () => <ol className="ld-chat"><Said>who's next?</Said><Said who="sam" n={1} on="mentioned_d"><span className="mention">@you</span> it's your turn</Said></ol>,
     mentions: () => <ol className="ld-chat"><Said>ask <span className="mention ld-at">@sam</span> in <span className="mention ld-at">#general</span></Said></ol>,
@@ -42,7 +49,7 @@ const SAMPLES: Record<string, () => any> = {
     media: () => <ol className="ld-chat"><Said>look at this<div className="imageWrapper_d ld-shot"><img src={PICTURE()} alt="" /></div></Said></ol>,
     emoji: () => <ol className="ld-chat"><Said>good night <img className="emoji ld-emoji" src={charm("moonface")} alt="" /></Said><Said who="sam" n={1}><img className="emoji jumboable ld-emoji" src={charm("raven")} alt="" /></Said></ol>,
     dividers: () => <div className="chatContent_d ld-lines"><p>good night</p><div className="ld-day" data-role="separator"><span>December 28</span></div><p>morning!</p></div>,
-    fresh: () => <div className="ld-lines"><p>see you soon</p><div className="ld-new" id="---new-messages-bar"><span>NEW</span></div><p>I'm back</p></div>,
+    fresh: () => <div className="ld-lines"><p>see you soon</p><div className="ld-new" data-id="---new-messages-bar"><span>NEW</span></div><p>I'm back</p></div>,
     input: () => <div className="ld-mid"><div className="channelTextArea_d ld-box">Message #general<LunarIcon name="face" size={16} /></div></div>,
     badges: () => <div className="ld-mid"><span className="ld-server">M<b className="numberBadge_d ld-badge">3</b></span><span className="ld-server" style={{ filter: "hue-rotate(80deg)" }}>K<b className="numberBadge_d ld-badge">12</b></span></div>,
     window: () => <div className="ld-mid"><div className="winButtons_d ld-win">{["M3 8h10", "M3.5 3.5h9v9h-9z", "m4 4 8 8M12 4l-8 8"].map(d => <div key={d} className="winButton_d"><svg width="16" height="16"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></div>)}</div></div>,
@@ -52,20 +59,45 @@ const SAMPLES: Record<string, () => any> = {
     status: () => <div className="ld-mid ld-stat">{["#23a55a", "#f0b232", "#f23f43"].map((c, i) => <svg key={c} className="mask_d" width="40" height="40" viewBox="0 0 40 40"><circle cx="19" cy="19" r="17" fill={`hsl(${i * 90 + 340} 45% 45%)`} /><rect x="25" y="25" width="12" height="12" rx="6" fill={c} style={{ color: c }} mask="url(#ld-status)" /></svg>)}</div>,
     notes: () => <div className="ld-mid"><div className="vc-notification-root ld-note"><div className="vc-notification"><LunarIcon name="bell" size={20} /><span><b>Reminder</b><small>Drink some water</small></span></div></div></div>,
     loading: () => <div className="ld-mid"><span className="spinner_d ld-spin"><i /><i /></span></div>,
-    picks: () => <div className="ld-mid ld-picks">{["M", "K", "L"].map((x, i) => <i key={x} style={{ filter: `hue-rotate(${i * 70}deg)` }}>{x}</i>)}</div>,
+    picks: () => <nav className="guilds_d ld-servers"><Server n={3} /><Server n={1} letter="KX" /><Server n={4} /></nav>,
     profiles: () => <div className="ld-mid"><div className="custom-user-profile-theme ld-card"><u /><div className="body_d"><Who /><b className="usernameRow_d">mira</b><small className="tags_d">she/her</small></div></div></div>,
-    motion: () => <div className="ld-moves"><div className="sidebarList_d"><ul><li>welcome</li><li>general</li><li>pictures</li></ul></div><div className="ld-menu" data-role="menu"><div data-role="menuitem">Reply</div><div data-role="menuitem">Copy</div></div><ol><li id="chat-messages-ld-m"><div className="message_d">hey!</div></li></ol></div>
+    motion: () => <div className="ld-moves"><div className="sidebarList_d"><ul><li>welcome</li><li>general</li><li>pictures</li></ul></div><div className="ld-menu" data-role="menu"><div data-role="menuitem">Reply</div><div data-role="menuitem">Copy</div></div><ol><li data-id="chat-messages-ld-m"><div className="message_d">hey!</div></li></ol></div>
 };
-/** Marks a rule for a small copy: pointing at the row that's already shown as pointed at */
-const shown = (css: string) => css.replace(/([^\s,{}]*(?:\([^)]*\))*):hover(?=[^{}]*\{)/g, (all, x) => `${x}:is(:hover, .ld-over)`);
+/** Pointing anywhere at a card shows what a look does when you point at that part. For rows and messages, one is always shown that way */
+const shown = (css: string, part: string) => css.replace(/:hover(?=[^{}]*\{)/g, part === "hover" || part === "messages" ? ":is(:hover, .ld-over)" : ":is(:hover, button:hover *)");
 
 /** What a choice really does, on a small copy of that part. It runs the same CSS Discord gets, so it can't be wrong about it */
 function Demo({ part, look }: { part: string; look: string; }) {
     if (part === "arrange" || part === "gaps") return <Wire part={part} look={look} />;
     if (part === "select") return <div className="lunar-demo lunar-demo-select" aria-hidden="true"><div className="sel-s" data-select={look || undefined} style={{ "--so": "var(--lunar-a)", "--son": "var(--lu-on)", padding: 0, display: "contents" } as any}>{["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>)}</div></div>;
     // Movement only shows if it starts again now and then
-    const [turn, setTurn] = useState(0);
-    return <div key={turn} className={`ld ldx-${part}`} data-demo={`${part}-${look}`} aria-hidden="true" onPointerEnter={part === "motion" ? () => setTurn(turn + 1) : undefined}>{SAMPLES[part]?.()}</div>;
+    const [turn, setTurn] = useState(0), box = useFit(`${turn}`);
+    return <div key={turn} ref={box} className={`ld ldx-${part}`} data-demo={`${part}-${look}`} aria-hidden="true" onPointerEnter={part === "motion" ? () => setTurn(turn + 1) : undefined}>{SAMPLES[part]?.()}</div>;
+}
+/** Makes what's inside smaller until all of it fits. Fonts and pictures change its size once they're there, so then it looks again */
+function useFit(again: string) {
+    const ref = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const box = ref.current, inner = box?.firstElementChild as HTMLElement | null;
+        if (!box || !inner) return;
+        let gone = false;
+        const fit = () => {
+            if (gone) return;
+            let size = 1;
+            inner.style.zoom = "";
+            for (let i = 0; i < 4; i++) {
+                const need = Math.max(box.scrollWidth / box.clientWidth, box.scrollHeight / box.clientHeight);
+                if (!(need > 1.005)) break;
+                size *= Math.max(0.5, 0.98 / need);
+                inner.style.zoom = `${size}`;
+            }
+        };
+        fit();
+        document.fonts?.ready.then(fit);
+        for (const img of box.querySelectorAll("img")) if (!img.complete) img.addEventListener("load", fit, { once: true });
+        return () => { gone = true; };
+    }, [again]);
+    return ref;
 }
 /** The whole window as blocks: servers, channels, chat, message box and members, where this layout puts them */
 const WIRES: Record<string, string> = {
@@ -85,7 +117,7 @@ export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: R
     return (
         <>
             {used && <div><button className="lunar-mini" onClick={() => set(Object.fromEntries(Object.entries(chosen).filter(([k]) => !ids.includes(k))))}>Put these back to normal</button></div>}
-            <style>{list.map(([id, { looks }]) => looks.map(l => l[3] && id !== "arrange" && id !== "gaps" ? shown(sampleCss(l[3], `[data-demo="${id}-${l[0]}"]`)) : "").join("\n")).join("\n")}</style>
+            <style>{list.map(([id, { looks }]) => looks.map(l => l[3] && id !== "arrange" && id !== "gaps" ? shown(sampleCss(l[3], `[data-demo="${id}-${l[0]}"]`), id) : "").join("\n")).join("\n")}</style>
             {list.map(([id, { title, about, looks }]) => (
                 <section key={id} className="lunar-group" aria-label={title}>
                     <header><h3>{title}</h3><p>{about}</p></header>

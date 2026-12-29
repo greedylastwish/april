@@ -1,8 +1,12 @@
 {
-  "version": "13.0.19",
-  "discord": "13.0.19",
-  "shown": "1.0.19",
+  "version": "13.0.20",
+  "discord": "13.0.20",
+  "shown": "1.0.20",
   "notes": [
-    "Discord's plain look is now completely plain. The gradient outlines, rounding, rings on server icons and the startup animation used to stay on. Only plugins keep working, and your own look comes back exactly when you switch"
+    "Previews always fit their box now, whatever font or text size you use",
+    "Server size previews show the real server list next to the channels, so you can see how big the icons are and how many fit",
+    "Server shape previews show their shape. Every preview was compared with Normal to be sure it shows a difference",
+    "Pointing at a card plays what the setting does when you point at things",
+    "Fixed: the Fade, Dotted, Thick and Wave date lines didn't show, \"Breathing\" pings didn't move, and \"Blocks\" channels were nearly invisible"
   ]
 }

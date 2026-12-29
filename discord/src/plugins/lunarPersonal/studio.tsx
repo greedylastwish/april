@@ -163,7 +163,7 @@ function use(plugin: string, setting: string, value: string, off = "none") {
     else if (p && !on && p.started) stopPlugin(p);
 }
 
-const MoveArt = ({ values }: { values: Record<string, any>; }) => { const h = HOVER[values.hoverButtons]?.[2](values.force / 100) ?? ""; return <div className="fatal-move" style={Object.fromEntries(h.split("; ").filter(r => /^(translate|scale|rotate|--)/.test(r)).map(r => { const at = r.indexOf(":"); return [`--m-${r.slice(0, at).replace("--", "")}`, r.slice(at + 1).trim()]; })) as any}><span>{ENTER[values.enter][0]}</span></div>; };
+const MoveArt = ({ values }: { values: Record<string, any>; }) => { const h = HOVER[values.hoverButtons]?.[2](values.force / 100) ?? ""; return <div className="fatal-move" style={Object.fromEntries(h.split("; ").filter(r => /^(translate|scale|rotate|--)/.test(r)).map(r => { const at = r.indexOf(":"); return [`--m-${r.slice(0, at).replace("--", "")}`, r.slice(at + 1).trim()]; })) as any}><span>{values.enter ? ENTER[values.enter][0] : "Normal"}</span></div>; };
 function EnterDemo({ way, time }: { way: string; time: number; }) {
     const ref = useRef<HTMLDivElement>(null), [n, again] = useState(0);
     useEffect(() => { const [, , from, ease] = ENTER[way] ?? ENTER[""]; if (from) ref.current?.animate([Object.fromEntries(from.split("; ").map(r => { const at = r.indexOf(":"); return [r.slice(0, at).replace(/-(\w)/g, (_, c) => c.toUpperCase()), r.slice(at + 1).trim()]; })), {}], { duration: time, easing: ease ?? "cubic-bezier(0.2, 0.9, 0.3, 1)" }); }, [way, time, n]);
