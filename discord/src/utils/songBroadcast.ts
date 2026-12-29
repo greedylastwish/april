@@ -102,15 +102,15 @@ function go() {
         if (!group || group.list !== list || i < group.from || i > group.to) {
             // One that couldn't go out in time still gets in, together with this one
             const lost = group?.list === list && i - group.to === 2 && all(s => s.join()).some(Boolean) ? 1 : 0;
-            group = { list, from: i - lost, to: planFrom(list, i, at, past.map(x => at - (t - x)), gap(), lasts) };
+            group = { list, from: i - lost, to: planFrom(list, i, past.length >= MOST ? Math.max(at, at - (t - past[past.length - MOST]) + lasts) : at, past.map(x => at - (t - x)), gap(), lasts) };
         }
         const words = wordsOf(list, group.from, group.to);
         text = !words.length ? NOTES : cut(all(s => s.join()).some(Boolean) ? words.join(" / ") : words[0]);
     }
     const ready = all(s => s.prepare(text)).filter(f => !!f);
     if (ready.length) {
-        // Better a moment later by itself than waiting in Discord's line, where it would hold up what comes after
-        if (past.length >= MOST) { timer = setTimeout(go, Math.max(15, past[past.length - MOST] + lasts - t + 5)); return; }
+        // Always at once, even when Discord has no room left: it then holds on to the newest one and sends it as soon as it can.
+        // Waiting here instead could mean waiting forever, when something else takes every free place
         sent.push(t);
         const send = () => ready.forEach(f => f());
         let batched: ((f: () => void) => void) | undefined;

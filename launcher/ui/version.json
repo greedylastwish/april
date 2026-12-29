@@ -1,8 +1,9 @@
 {
-  "version": "13.0.37",
-  "discord": "13.0.37",
-  "shown": "1.0.37",
+  "version": "13.0.38",
+  "discord": "13.0.38",
+  "shown": "1.0.38",
   "notes": [
-    "The program's icon is the picture of the two of them at every size, also in Windows search and the taskbar"
+    "Fixed: Spotify lyrics could freeze on one line or jump back. An old answer from Spotify about where the song is no longer counts",
+    "A new line goes out the moment it's due, also when Discord is busy with other changes"
   ]
 }

@@ -52,10 +52,11 @@ function take(track: any, playing: boolean, at: number) {
     // The same song playing on, and what Discord heard is only a little older than what's known here: that isn't a jump
     const old = !other && playing && now.playing && sure === song?.id && (at || 0) - position() < 150 && (at || 0) - position() > -3500;
     now.playing = playing && !!song;
-    if (!old) { base = at || 0; since = Date.now(); if (other) sure = ""; }
+    if (!old) { base = at || 0; since = Date.now(); heard = undefined; behind = 0; if (other) sure = ""; }
     if (other) {
         now.line = -1;
         tries = readings = behind = 0;
+        heard = undefined;
         now.lyrics = { kind: "none" };
         tell("song");
         if (wanted) findLyrics();
@@ -66,9 +67,12 @@ function take(track: any, playing: boolean, at: number) {
     checkSoon();
 }
 let checks: ReturnType<typeof setTimeout> | undefined, checked = 0, readings = 0, behind = 0, sure = "", nextFor = "";
+/** The last answer, to tell a clock that runs from one that stands still */
+let heard: { p: number; t: number; } | undefined;
 /**
- * Discord hears about a song a little late, and doesn't say how late. Asking Spotify itself, and counting half the trip, gives where it
- * really is. An answer can be old but never early, so one that's further along is right at once, and one that's behind has to say so twice
+ * Discord hears about a song a little late, and doesn't say how late, so Spotify itself is asked. Its answer can be old: for some players
+ * it's where the song was when something last changed, and stays there. It's never early, though. So an answer that's further along
+ * is right, and one that's behind only counts once two in a row have moved on with the clock
  */
 async function whereIsIt() {
     clearTimeout(checks);
@@ -84,10 +88,15 @@ async function whereIsIt() {
             // The next one started and Discord hasn't said so yet
             if (is !== song.id && s.is_playing && song.duration - position() < 1500) take(s.item, true, at);
             else if (is === song.id && s.is_playing) {
-                const off = at - position();
-                if (off > 60 || off < -4000 || off < -150 && behind && Math.abs(off - behind) < 400) { base = at; since = back; behind = 0; follow(); tell("state"); }
-                else if (off < -150) { behind = off; soon = 1200; }
-                else behind = 0;
+                const p = s.progress_ms, gone = heard ? asked - heard.t : 0, runs = !!heard && Math.abs(p - heard.p - gone) < 400, stuck = !!heard && gone > 900 && p - heard.p < gone * 0.5;
+                heard = { p, t: asked };
+                // Standing still, but it says since when. That gives the same place, unless this PC's clock is off
+                const since2 = stuck && s.timestamp > 0 ? p + back - s.timestamp : 0, off = at - position(), off2 = since2 - position();
+                const move = (to: number) => { base = to; since = back; behind = 0; follow(); tell("state"); };
+                if (off > 60) move(at);
+                else if (since2 && off2 > 60 && off2 < 2500) move(since2);
+                else if (runs && off < -150) { if (behind && Math.abs(off - behind) < 400) move(at); else { behind = off; soon = 1200; } }
+                else { behind = 0; if (!stuck && off < -150 && readings < 6) soon = 1200; }
                 sure = song.id;
             }
         }
