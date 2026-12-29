@@ -6,6 +6,7 @@
 import * as DataStore from "@api/DataStore";
 import { overlayCss, TONES } from "./overlay";
 import { Range } from "@components/lunar/colors";
+import { isResting, onRest } from "@utils/lunarRest";
 import { hasFlag, setVar } from "@utils/lunarRoot";
 import { PluginNative } from "@utils/types";
 import { chooseFile } from "@utils/web";
@@ -531,6 +532,7 @@ async function standIn(s: Saved, id: number) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
+let stopRest: (() => void) | undefined;
 /** Draws the background behind everything. Call with no theme to take it away */
 export async function drawWall(theme: Theme | undefined, store: WallSettings) {
     const id = ++turn;
@@ -542,8 +544,8 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
         wall?.remove();
         wall = undefined;
         setVar("--lunar-wall-url", null);
-        window.removeEventListener("blur", pause);
-        window.removeEventListener("focus", resume);
+        stopRest?.();
+        stopRest = undefined;
         return;
     }
     if (store.backdrop === "own") await load().catch(() => []);
@@ -555,8 +557,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
         wall = document.createElement("div");
         wall.className = "lunar-wall";
         // Nothing moves while you're in another window
-        window.addEventListener("blur", pause);
-        window.addEventListener("focus", resume);
+        stopRest ??= onRest(resting => resting ? pause() : resume());
     }
     if (!wall.isConnected) document.body.append(wall);
     wall.style.setProperty("--dim", `${store.dim / 100}`);
@@ -594,7 +595,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
                     art.removeAttribute("src");
                     art.load();
                 }, 1500);
-                if (document.hasFocus()) sharp.resume();
+                if (!isResting()) sharp.resume();
             });
     } else if (store.backdrop === "moving" || store.backdrop === "still" || theme.drawn && ["own", "aurora"].includes(store.backdrop)) {
         const art = document.createElement("div");
@@ -609,7 +610,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
     wall.append(shade);
     dressed = "";
     tuneWall(store);
-    if (!document.hasFocus()) pause();
+    if (isResting()) pause();
 
 }
 

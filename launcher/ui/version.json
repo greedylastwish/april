@@ -1,9 +1,9 @@
 {
-  "version": "13.0.42",
-  "discord": "13.0.42",
-  "shown": "1.0.42",
+  "version": "13.0.43",
+  "discord": "13.0.43",
+  "shown": "1.0.43",
   "notes": [
-    "Spotify Lyrics Activity: when a song is too quick for Discord, two lines go under each other on the card. Before, the second was cut off and looked skipped",
-    "Spotify Lyrics Status: quick lines share a change again, also if that was off. You can switch it off under Quick lines share a change"
+    "Watching a screenshare: tabbing out and back no longer switches april's animations and background off and on, which could make the stream glitch. They hold still the whole time you watch",
+    "Streams are drawn together with the rest of the window, which avoids flickering and black pictures on some graphics drivers when you tab"
   ]
 }

@@ -143,7 +143,9 @@ if (!IS_VANILLA) {
 
     process.env.DATA_DIR = join(app.getPath("userData"), "..", "Lunar");
 
-    for (const name of ["disable-renderer-backgrounding", "disable-background-timer-throttling", "disable-backgrounding-occluded-windows"]) app.commandLine.appendSwitch(name);
+    // The last one: streams are drawn with the rest of the window, not handed to the screen separately. Windows switches that at every tab
+    // out of a game, and on some graphics drivers the picture flickers or goes black then
+    for (const name of ["disable-renderer-backgrounding", "disable-background-timer-throttling", "disable-backgrounding-occluded-windows", "disable-direct-composition-video-overlays"]) app.commandLine.appendSwitch(name);
 } else {
     console.log("[april] Running in vanilla mode. Not loading april");
 }

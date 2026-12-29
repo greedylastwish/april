@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { isResting, isWatching, onRest } from "@utils/lunarRest";
 import { readableName } from "@utils/pluginName";
 import "./style.css";
 
@@ -268,12 +269,17 @@ let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
 let repeatTimer: ReturnType<typeof setInterval> | undefined;
 let style: HTMLStyleElement | undefined;
 
-let paused: Animation[] = [];
+let paused: Animation[] = [], stopRest: (() => void) | undefined;
 let awayTimer: ReturnType<typeof setInterval> | undefined;
 
+const ours = (a: Animation) => /^(lunar|fatal|april|lp-)/.test((a as CSSAnimation).animationName ?? "") || !!((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest?.(':is([class*="lunar-"], [class*="fatal-"]):not(html, body)');
 /** Stops whatever is moving right now. Typing dots, new messages and so on keep starting while you're in a game */
 function freeze() {
+    // While you watch a stream Discord's own keep going, as you're looking at them. Only april's hold still
+    const mine = isWatching();
+    if (mine) paused = paused.filter(a => { if (ours(a)) return true; if (a.playState === "paused") a.play(); return false; });
     for (const a of document.getAnimations()) {
+        if (mine && !ours(a)) continue;
         // Short ones finish by themselves, and something may be waiting for them to
         if (a.playState !== "running" || a.effect?.getComputedTiming().iterations !== Infinity) continue;
         a.pause();
@@ -283,7 +289,7 @@ function freeze() {
 
 function updateClasses() {
     // Pausing the animations directly avoids restyling the whole page every time you switch windows
-    const pause = settings.store.pauseAnimations && !document.hasFocus();
+    const pause = settings.store.pauseAnimations && isResting();
     if (pause && !awayTimer) {
         freeze();
         awayTimer = setInterval(freeze, 4000);
@@ -399,8 +405,7 @@ export default definePlugin({
         document.head.append(style);
 
         document.addEventListener("visibilitychange", onVisibility);
-        window.addEventListener("focus", updateClasses);
-        window.addEventListener("blur", updateClasses);
+        stopRest = onRest(updateClasses);
         updateClasses();
         onVisibility();
         // Wide awake in the background, always. Notifications depend on it
@@ -435,8 +440,7 @@ export default definePlugin({
         clearInterval(awayTimer);
         awayTimer = undefined;
         document.removeEventListener("visibilitychange", onVisibility);
-        window.removeEventListener("focus", updateClasses);
-        window.removeEventListener("blur", updateClasses);
+        stopRest?.();
         clearTimeout(hiddenTimer);
         clearInterval(repeatTimer);
         paused.forEach(a => a.play());

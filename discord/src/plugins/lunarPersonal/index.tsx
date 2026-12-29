@@ -10,6 +10,7 @@ import { definePluginSettings, Settings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
 import { currentTheme } from "@plugins/lunarThemes";
 import { withUndo } from "@plugins/lunarThemes/undo";
+import { isResting, onRest } from "@utils/lunarRest";
 import { setCss } from "@utils/lunarCss";
 import { onStage } from "@utils/lunarStage";
 import { ColorField, GradientEditor } from "@components/lunar/colors";
@@ -302,8 +303,9 @@ function burst(e: PointerEvent) {
     if (e.button !== 0 && e.button !== 2 || s.calm || s.noCursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     burstAt(e.clientX, e.clientY, e.button === 2 ? s.clickRight : s.click);
 }
-const away = () => document.body.classList.add("lunar-away");
-const back = () => document.body.classList.remove("lunar-away");
+/** Blurring the chat while you're away is about where you are. Everything else that uses this only wants to hold still */
+const away = () => document.body.classList.toggle("lunar-away", settings.store.extras?.blurchat ? !document.hasFocus() : isResting());
+let stopRest: (() => void) | undefined;
 
 // ---------- Sharing a look ----------
 function copyLook(groups?: string[]) {
@@ -390,8 +392,8 @@ export default definePlugin({
         document.addEventListener("keydown", historyKeys, true);
         if (!SAFE) void startIcons().then(change);
         quietIcons = onIcons(change);
-        window.addEventListener("blur", away);
-        window.addEventListener("focus", back);
+        stopRest = onRest(away);
+        for (const e of ["blur", "focus"]) window.addEventListener(e, away);
         SettingsPlugin.customEntries.unshift(entry);
         addPanel({ id: "personal", icon: "brush", name: "Personalize", open: () => openFatal("lunar_personal") });
     },
@@ -405,9 +407,9 @@ export default definePlugin({
         document.removeEventListener("keydown", historyKeys, true);
         quietIcons?.();
         stopIcons();
-        window.removeEventListener("blur", away);
-        window.removeEventListener("focus", back);
-        back();
+        stopRest?.();
+        for (const e of ["blur", "focus"]) window.removeEventListener(e, away);
+        document.body.classList.remove("lunar-away");
         removePanel("personal");
         removeFromArray(SettingsPlugin.customEntries, e => e.key === entry.key);
     }
