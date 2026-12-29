@@ -1,14 +1,12 @@
 {
-  "version": "13.0.21",
-  "discord": "13.0.21",
-  "shown": "1.0.21",
+  "version": "13.0.22",
+  "discord": "13.0.22",
+  "shown": "1.0.22",
   "notes": [
-    "Seven Spotify plugins, all off until you switch them on, in the new Music category. They use the Spotify account linked in Discord's Connections",
-    "Spotify Lyrics Activity shows the line you're hearing as your Discord activity, with the cover and how far the song is",
-    "Spotify Lyrics Status turns your custom status into the lyrics, line by line, and gives your own status back afterwards",
-    "Spotify Player puts a player above your account, and /song sends a link to what you're hearing",
-    "Spotify Browser searches Spotify, shows your queue and plays what a friend is hearing",
-    "Spotify Diary counts your hours, top songs and artists, only on this computer",
-    "Spotify Notices tells you when a new song starts, and Spotify Colors gives your theme the colors of the album cover"
+    "Spotify Lyrics Status works now. Discord wants one more detail in a status, and without it nothing was saved",
+    "Songs from some of Spotify's own playlists no longer go missing",
+    "Both lyrics plugins have a checklist in their settings that shows what's missing when nothing appears",
+    "Plugin settings open inside Fatal's window, so they can't end up behind it anymore",
+    "The Spotify plugins are under New, and New fills itself in with every update"
   ]
 }

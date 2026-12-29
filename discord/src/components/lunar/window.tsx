@@ -11,7 +11,7 @@ import { DockPanel, listeners as dockListeners, listPanels, listTools, TOOL_GROU
 import { closeRows } from "@plugins/lunarThemes/later";
 import { setFlag } from "@utils/lunarRoot";
 import { createRoot, openModal, useEffect, useReducer, useRef } from "@webpack/common";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import { Finder } from "./finder";
 import { LunarIcon } from "./icons";
@@ -35,6 +35,36 @@ let check: ReturnType<typeof setTimeout> | undefined;
 const watching = new Set<() => void>();
 export const isOpen = () => !!close;
 export const shutFatal = () => close?.();
+
+/** What's open on top of the page, inside Fatal's own window. Discord's order of windows has no say in it */
+let sheets: { id: number; name: string; Show: (shut: () => void) => ReactNode; }[] = [], lastSheet = 0;
+/** Opens it in Fatal's window. False if that isn't open, so it needs one of Discord's */
+export function openSheet(name: string, Show: (shut: () => void) => ReactNode) {
+    if (!close) return false;
+    sheets = [...sheets, { id: ++lastSheet, name, Show }];
+    watching.forEach(w => w());
+    return true;
+}
+function shutSheet(id = sheets.at(-1)?.id) {
+    sheets = sheets.filter(s => s.id !== id);
+    watching.forEach(w => w());
+}
+function Sheet({ id, name, Show }: (typeof sheets)[number]) {
+    const box = useRef<HTMLDivElement>(null), shut = () => shutSheet(id);
+    useEffect(() => {
+        const before = document.activeElement as HTMLElement | null;
+        box.current?.focus({ preventScroll: true });
+        return () => before?.focus?.({ preventScroll: true });
+    }, []);
+    return (
+        <div className="fatal-over" onMouseDown={e => { if (e.target === e.currentTarget) shut(); }}>
+            <div ref={box} className="fatal-sheet" role="dialog" aria-modal="true" aria-label={name} tabIndex={-1}>
+                <ErrorBoundary message="This didn't load">{Show(shut)}</ErrorBoundary>
+                <button className="fatal-sheet-close" aria-label="Close" onClick={shut}><LunarIcon name="close" size={20} /></button>
+            </div>
+        </div>
+    );
+}
 
 /** Pages you don't need every day. They're on the Tools page, and search finds them */
 const TUCKED = ["lunar_archive", "lunar_stats", "vencord_themes", "vencord_backup_restore"];
@@ -87,16 +117,18 @@ function stayUnder(box: HTMLElement) {
             above = top;
             wait ??= setInterval(back, 100);
         }
-        if (performance.now() < until) frame = requestAnimationFrame(look);
+        if (performance.now() < until) frame = requestAnimationFrame(() => { frame = window.setTimeout(look, 60); });
     };
     const soon = () => {
-        until = performance.now() + 1500;
+        until = performance.now() + 4000;
         frame ||= requestAnimationFrame(look);
     };
     document.addEventListener("click", soon, true);
     document.addEventListener("keydown", soon, true);
     return () => {
         cancelAnimationFrame(frame);
+        clearTimeout(frame);
+        until = 0;
         clearInterval(wait);
         document.removeEventListener("click", soon, true);
         document.removeEventListener("keydown", soon, true);
@@ -120,11 +152,12 @@ function Window({ shut }: { shut(): void; }) {
         const key = (e: KeyboardEvent) => {
             if (e.key !== "Escape" || e.defaultPrevented) return;
             // A menu, a dropdown or another window on top closes first
-            const top = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].at(-1);
+            const top = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter(d => !box.current?.contains(d) || d === box.current).at(-1);
             if (box.current?.querySelector('[role="menu"], [role="listbox"]') || top && top !== box.current && !top.contains(box.current)) return;
             e.preventDefault();
             e.stopPropagation();
-            shut();
+            if (sheets.length) shutSheet();
+            else shut();
         };
         document.addEventListener("keydown", key);
         return () => {
@@ -132,6 +165,7 @@ function Window({ shut }: { shut(): void; }) {
             clearTimeout(focus);
             clearTimeout(check);
             close = undefined;
+            sheets = [];
             // The long list of themes isn't needed until next time
             setTimeout(() => { if (!close) closeRows(); }, 1200);
             watching.delete(again);
@@ -166,6 +200,7 @@ function Window({ shut }: { shut(): void; }) {
                 </div>
             </main>
             <button className="fatal-close" aria-label="Close Fatal" onClick={shut}><LunarIcon name="close" size={20} /><kbd>Esc</kbd></button>
+            {sheets.map(s => <Sheet key={s.id} {...s} />)}
         </div>
     );
 }
@@ -181,6 +216,7 @@ function alone() {
 
 export function openFatal(to = "vencord_main") {
     page = to;
+    sheets = [];
     if (close) return watching.forEach(w => w());
     try {
         openModal(props => <ErrorBoundary message="Fatal's window didn't open"><Window shut={props.onClose} /></ErrorBoundary>);

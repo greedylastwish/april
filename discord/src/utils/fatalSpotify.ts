@@ -13,7 +13,7 @@ import { showToast, useEffect, useReducer } from "@webpack/common";
  */
 export interface Song { id: string; name: string; artist: string; artists: { id: string; name: string; }[]; album: string; albumId: string; cover: string; duration: number; local: boolean; }
 export interface Line { at: number; text: string; }
-type Lyrics = { kind: "none" | "loading" | "failed" | "instrumental"; } | { kind: "plain"; text: string; } | { kind: "synced"; lines: Line[]; };
+type Lyrics = { kind: "none" | "loading" | "instrumental"; } | { kind: "failed"; why?: string; } | { kind: "plain"; text: string; } | { kind: "synced"; lines: Line[]; };
 export type Repeat = "off" | "track" | "context";
 
 export const now = { song: undefined as Song | undefined, playing: false, volume: 50, shuffle: false, repeat: "off" as Repeat, device: undefined as string | undefined, lyrics: { kind: "none" } as Lyrics, line: -1 };
@@ -136,9 +136,10 @@ export async function findLyrics(again = false) {
     const had = known.get(song.id);
     if (had && !again) return set(had);
     set({ kind: "loading" });
-    const got: any = await Native.getLyrics(song.name, song.artists[0]?.name ?? "", song.album, Math.round(song.duration / 1000)).catch(() => ({ error: "" }));
+    // The part that looks them up lives outside the window, so after an update it's only there once Discord has fully restarted
+    const got: any = !Native?.getLyrics ? { error: "restart" } : await Native.getLyrics(song.name, song.artists[0]?.name ?? "", song.album, Math.round(song.duration / 1000)).catch(() => ({ error: "" }));
     const lines = got?.synced ? readLines(got.synced) : [];
-    const result: Lyrics = got && "error" in got ? { kind: "failed" } : lines.length ? { kind: "synced", lines } : got?.plain ? { kind: "plain", text: got.plain } : { kind: got?.instrumental ? "instrumental" : "none" };
+    const result: Lyrics = got && "error" in got ? { kind: "failed", why: got.error } : lines.length ? { kind: "synced", lines } : got?.plain ? { kind: "plain", text: got.plain } : { kind: got?.instrumental ? "instrumental" : "none" };
     if (result.kind !== "failed") {
         known.set(song.id, result);
         if (known.size > 40) known.delete(known.keys().next().value!);

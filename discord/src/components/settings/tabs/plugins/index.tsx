@@ -43,6 +43,7 @@ import Plugins from "~plugins";
 
 import { findings } from "./clashes";
 import { ABOUT, Area, AREA_ICON, AREAS, COLLECTIONS, UPDATED } from "./about";
+import { FRESH_PLUGINS } from "./fresh.data";
 import { PluginCard, switchPlugin } from "./PluginCard";
 import { openPluginModal } from "./PluginModal";
 import { titleOf } from "./names";
@@ -64,8 +65,8 @@ function RestartCard() {
     );
 }
 
-/** Added in the last couple of versions */
-export const NEW_PLUGINS = new Set(["EmojiEffects", "MessageFrames", "MyBadges"]);
+/** What the last release that brought plugins added. The release script fills it in */
+export const NEW_PLUGINS = new Set(FRESH_PLUGINS.split(" "));
 
 type Show = "All" | "On" | "Off" | "Favorites" | "Changed" | "New" | "Updated";
 const SHOWS: Show[] = ["All", "On", "Off", "Favorites", "Changed", "New", "Updated"];

@@ -15,10 +15,10 @@ import definePlugin, { OptionType } from "@utils/types";
 import { useEffect, useRef, useState } from "@webpack/common";
 
 const settings = definePluginSettings({
-    size: { type: OptionType.SELECT, description: "How big it is", options: [{ label: "Small: one row", value: "small" }, { label: "Normal", value: "normal", default: true }, { label: "Big cover", value: "big" }] },
-    back: { type: OptionType.SELECT, description: "What's behind it", options: [{ label: "The cover, blurred", value: "cover", default: true }, { label: "Your theme's colors", value: "theme" }, { label: "Nothing", value: "none" }] },
-    extras: { type: OptionType.BOOLEAN, description: "Show shuffle, repeat, volume and the heart", default: true },
-    hide: { type: OptionType.SELECT, description: "While paused", options: [{ label: "Stay", value: 0 }, { label: "Go away after a minute", value: 1, default: true }, { label: "Go away after 5 minutes", value: 5 }, { label: "Go away at once", value: -1 }] }
+    size: { type: OptionType.SELECT, displayName: "Size", description: "How big it is", options: [{ label: "Small: one row", value: "small" }, { label: "Normal", value: "normal", default: true }, { label: "Big cover", value: "big" }] },
+    back: { type: OptionType.SELECT, displayName: "Background", description: "What's behind it", options: [{ label: "The cover, blurred", value: "cover", default: true }, { label: "Your theme's colors", value: "theme" }, { label: "Nothing", value: "none" }] },
+    extras: { type: OptionType.BOOLEAN, displayName: "Extra buttons", description: "Show shuffle, repeat, volume and the heart", default: true },
+    hide: { type: OptionType.SELECT, displayName: "While paused", description: "While paused", options: [{ label: "Stay", value: 0 }, { label: "Go away after a minute", value: 1, default: true }, { label: "Go away after 5 minutes", value: 5 }, { label: "Go away at once", value: -1 }] }
 });
 const open = (url: string) => VencordNative.native.openExternal(url);
 

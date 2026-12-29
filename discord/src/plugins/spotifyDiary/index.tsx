@@ -14,7 +14,7 @@ import definePlugin, { OptionType } from "@utils/types";
 import { useEffect, useReducer, useState } from "@webpack/common";
 
 const settings = definePluginSettings({
-    recent: { type: OptionType.SELECT, description: "How many recent songs it remembers. The numbers always count everything", options: [{ label: "100", value: 100 }, { label: "300", value: 300, default: true }, { label: "None", value: 0 }] }
+    recent: { type: OptionType.SELECT, displayName: "Recent songs to remember", description: "How many recent songs it remembers. The numbers always count everything", options: [{ label: "100", value: 100 }, { label: "300", value: 300, default: true }, { label: "None", value: 0 }] }
 });
 interface Count { n: number; ms: number; }
 interface Diary { recent: (Kept & { at: number; })[]; songs: Record<string, Kept & Count>; artists: Record<string, Count>; days: Record<string, number>; }

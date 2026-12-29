@@ -10,6 +10,9 @@ import { showToast, UserStore } from "@webpack/common";
 
 const Accounts = findStoreLazy("ConnectedAccountsStore");
 let timer: ReturnType<typeof setTimeout> | undefined;
+let tries: ReturnType<typeof setTimeout>[] = [];
+/** Discord takes a moment to reach Spotify, so it asks a few times what's on */
+const again = () => { tries.forEach(clearTimeout); tries = [3, 10, 30].map(s => setTimeout(wakeUp, s * 1000)); };
 /** Everything here runs on the Spotify account in Discord's own Connections, so without one nothing would happen */
 function check() {
     clearTimeout(timer);
@@ -37,12 +40,16 @@ export default definePlugin({
         },
         {
             find: 'repeat:"off"!==',
-            // Discord only passes on whether something repeats, and nothing about shuffle
-            replacement: { match: /repeat:"off"!==(\i),/, replace: "fatalShuffle:arguments[2]?.shuffle_state??false,fatalRepeat:$1,$&" }
+            replacement: [
+                // Discord only passes on whether something repeats, and nothing about shuffle
+                { match: /repeat:"off"!==(\i),/, replace: "fatalShuffle:arguments[2]?.shuffle_state??false,fatalRepeat:$1,$&" },
+                // Spotify keeps some playlists to itself. Discord then drops the whole song, and not only the playlist's name
+                { match: /(404===\i\.status\)return null;)throw \i/, replace: "$1return null" }
+            ]
         }
     ],
 
-    flux: { SPOTIFY_PLAYER_STATE: onPlayerState, SPOTIFY_SET_DEVICES: onDevices, CONNECTION_OPEN: check },
-    start() { void wakeUp(); check(); },
-    stop() { clearTimeout(timer); }
+    flux: { SPOTIFY_PLAYER_STATE: onPlayerState, SPOTIFY_SET_DEVICES: onDevices, CONNECTION_OPEN() { check(); again(); } },
+    start() { void wakeUp(); check(); again(); },
+    stop() { clearTimeout(timer); tries.forEach(clearTimeout); }
 });

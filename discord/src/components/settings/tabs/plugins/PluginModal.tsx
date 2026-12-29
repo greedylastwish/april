@@ -11,6 +11,7 @@ import { isPluginEnabled, plugins, startPlugin } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { LunarIcon } from "@components/lunar/icons";
+import { openSheet } from "@components/lunar/window";
 import { debounce } from "@shared/debounce";
 import { copyToClipboard } from "@utils/clipboard";
 import { OptionType, Plugin } from "@utils/types";
@@ -32,13 +33,15 @@ interface PluginModalProps extends RenderModalProps {
     onRestartNeeded(key: string): void;
     /** A setting to show right away */
     find?: string;
+    /** In Fatal's own window, which brings its own frame */
+    inside?: boolean;
 }
 
 /** "Whether to log deleted messages" is easier to read as "Log deleted messages" */
 const clearer = (text = "") => { const t = text.replace(/^(?:Whether (?:or not )?(?:to )?(?:the )?|Enable |Option to )/i, "").replace(/\.$/, ""); return t && t[0].toUpperCase() + t.slice(1); };
 const PARTS = ["How it works", "Look", "Advanced"];
 
-export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState, find }: PluginModalProps) {
+export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState, find, inside }: PluginModalProps) {
     const { name, settings } = plugin, about = ABOUT[name];
     const all = useSettings([`plugins.${name}.*`, "plugins.QuickSettings.*"]).plugins, mine = all[name];
     const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState(""), [version, setVersion] = useState(""), [, again] = useState(0);
@@ -87,18 +90,14 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     const parts = PARTS.map(p => [p, options.filter(([k]) => (PLACES[`${name}.${k}`] ?? PARTS[0]) === p && counts(name, k))] as const).filter(([, l]) => l.length);
     const waiting = options.filter(([k]) => !counts(name, k)).length;
 
-    return (
-        <Modal
-            transitionState={transitionState} onClose={onClose} size="lg"
-            title={
+    const head = (
                 <div className="fp-head">
                     <span className="fp-icon"><LunarIcon name={about?.icon ?? "puzzle"} size={24} /></span>
                     <div><h3>{readableName(name)}</h3><small>{about?.what ?? plugin.description}</small></div>
                     <button className="fp-star" aria-label={mine.isFavorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={!!mine.isFavorite} onClick={() => { mine.isFavorite = !mine.isFavorite; }}><LunarIcon name="star" size={18} /></button>
                     <PluginSwitch plugin={plugin} onRestartNeeded={(_, key) => onRestartNeeded(key)} />
                 </div>
-            }
-        >
+    ), content = (
             <div ref={body} className="fp-body vc-settings-modal-content">
                 <div className="lunar-tabs" role="tablist" aria-label={readableName(name)}>
                     {["About", "Settings"].map(t => <button key={t} role="tab" aria-selected={t === tab} onClick={() => setTab(t)}>{t}{t === "Settings" && !!options.length && <small> {options.length}</small>}</button>)}
@@ -139,10 +138,12 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                     </div>
                 )}
             </div>
-        </Modal>
     );
+    return inside ? <><header className="fatal-sheet-head">{head}</header><div className="fatal-sheet-body">{content}</div></> : <Modal transitionState={transitionState} onClose={onClose} size="lg" title={head}>{content}</Modal>;
 }
 
 export function openPluginModal(plugin: Plugin, onRestartNeeded?: (pluginName: string, key: string) => void, find?: string) {
+    const restart = (key: string) => onRestartNeeded?.(plugin.name, key);
+    if (openSheet(readableName(plugin.name), shut => <PluginModal inside plugin={plugin} find={find} onClose={shut} transitionState={1 as any} onRestartNeeded={restart} />)) return;
     openModal(modalProps => <PluginModal {...modalProps} plugin={plugin} find={find} onRestartNeeded={key => onRestartNeeded?.(plugin.name, key)} />);
 }

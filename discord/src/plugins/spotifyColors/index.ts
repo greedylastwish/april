@@ -10,8 +10,8 @@ import definePlugin, { OptionType, type PluginNative } from "@utils/types";
 
 const Native = VencordNative.pluginHelpers.FatalSpotifyAPI as PluginNative<typeof import("../_api/fatalSpotify/native")>;
 const settings = definePluginSettings({
-    paused: { type: OptionType.BOOLEAN, description: "Go back to your theme's own colors while the music is paused", default: true, onChange: () => { last = ""; update(); } },
-    soft: { type: OptionType.SELECT, description: "How strong the colors are", options: [{ label: "As on the cover", value: 1, default: true }, { label: "Softer", value: 0.6 }, { label: "Stronger", value: 1.35 }], onChange: () => { last = ""; found.clear(); update(); } }
+    paused: { type: OptionType.BOOLEAN, displayName: "Own colors while paused", description: "Go back to your theme's own colors while the music is paused", default: true, onChange: () => { last = ""; update(); } },
+    soft: { type: OptionType.SELECT, displayName: "Strength", description: "How strong the colors are", options: [{ label: "As on the cover", value: 1, default: true }, { label: "Softer", value: 0.6 }, { label: "Stronger", value: 1.35 }], onChange: () => { last = ""; found.clear(); update(); } }
 });
 const found = new Map<string, string[]>();
 

@@ -9,7 +9,7 @@ import { coverUrl, now, on, songUrl } from "@utils/fatalSpotify";
 import definePlugin, { OptionType } from "@utils/types";
 
 const settings = definePluginSettings({
-    when: { type: OptionType.SELECT, description: "When to show them", options: [{ label: "Always", value: "always", default: true }, { label: "Only while Discord is in front", value: "front" }, { label: "Only while I'm in something else", value: "away" }] }
+    when: { type: OptionType.SELECT, displayName: "When to show them", description: "When to show them", options: [{ label: "Always", value: "always", default: true }, { label: "Only while Discord is in front", value: "front" }, { label: "Only while I'm in something else", value: "away" }] }
 });
 let stop: (() => void) | undefined, last = "", timer: ReturnType<typeof setTimeout> | undefined;
 function said() {

@@ -5,19 +5,21 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { currentLine, cut, fillIn, needLyrics, now, on, pacer, polite, position, songUrl } from "@utils/fatalSpotify";
+import { SpotifyCheck } from "@utils/spotifyCheck";
 import definePlugin, { OptionType } from "@utils/types";
 import { FluxDispatcher } from "@webpack/common";
 
 const change = () => { last = ""; update(); };
 const settings = definePluginSettings({
-    title: { type: OptionType.STRING, description: "After \"Listening to\". {song}, {artist} and {album} are filled in", default: "{song}", onChange: change },
-    first: { type: OptionType.STRING, description: "First line. {line} is what's being sung", default: "{line}", onChange: change },
-    second: { type: OptionType.STRING, description: "Second line", default: "{song} by {artist}", onChange: change },
-    under: { type: OptionType.SELECT, description: "What the member list says under your name", options: [{ label: "The first line, so the lyrics", value: 2, default: true }, { label: "The second line", value: 1 }, { label: "The title", value: 0 }], onChange: change },
-    every: { type: OptionType.SLIDER, description: "At least this many seconds between changes. Discord only takes about five every 20 seconds, so faster than 5 can get lines dropped", markers: [4, 5, 6, 8, 10, 15, 20], default: 5, stickToMarkers: true },
-    without: { type: OptionType.BOOLEAN, description: "Also show songs that have no timed lyrics, with the album in place of the line", default: true, onChange: change },
-    clean: { type: OptionType.BOOLEAN, description: "Star out swear words", default: true, onChange: change },
-    button: { type: OptionType.BOOLEAN, description: "A button that opens the song. Only other people see it", default: true, onChange: change }
+    check: { type: OptionType.COMPONENT, displayName: "Is it working?", component: () => SpotifyCheck({ activity: true }) },
+    title: { type: OptionType.STRING, displayName: "Title", description: "After \"Listening to\". {song}, {artist} and {album} are filled in", default: "{song}", onChange: change },
+    first: { type: OptionType.STRING, displayName: "First line", description: "First line. {line} is what's being sung", default: "{line}", onChange: change },
+    second: { type: OptionType.STRING, displayName: "Second line", description: "Second line", default: "{song} by {artist}", onChange: change },
+    under: { type: OptionType.SELECT, displayName: "Under your name", description: "What the member list says under your name", options: [{ label: "The first line, so the lyrics", value: 2, default: true }, { label: "The second line", value: 1 }, { label: "The title", value: 0 }], onChange: change },
+    every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least this many seconds between changes. Discord only takes about five every 20 seconds, so faster than 5 can get lines dropped", markers: [4, 5, 6, 8, 10, 15, 20], default: 5, stickToMarkers: true },
+    without: { type: OptionType.BOOLEAN, displayName: "Songs without timed lyrics", description: "Also show songs that have no timed lyrics, with the album in place of the line", default: true, onChange: change },
+    clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true, onChange: change },
+    button: { type: OptionType.BOOLEAN, displayName: "Open on Spotify button", description: "A button that opens the song. Only other people see it", default: true, onChange: change }
 });
 
 let last = "", said = "", stops: (() => void)[] = [], running = false;
@@ -27,7 +29,7 @@ function update() {
     if (!running) return;
     if (line) said = line;
     const timed = lyrics.kind === "synced";
-    if (!song || !playing || !timed && (!s.without || lyrics.kind === "loading")) {
+    if (!song || !playing || !timed && !s.without) {
         if (last) { last = ""; send(null); return true; }
         return;
     }
