@@ -78,7 +78,7 @@
 
 
 /* ---------- Clear panels: nothing but the outline between you and the background ---------- */
-html[data-lunar~="ui-clear"]:not(#_) :is([class*="sidebarList_"], [class*="page_"][data-collapsed]), html[data-lunar~="ui-clear"]:not(#_) :is([class*="sidebarList_"], [class*="page_"][data-collapsed]) :is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background):not(.custom-user-profile-theme) {
+html[data-lunar~="ui-clear"]:not(#_) :is([class*="sidebarList_"], [class*="page_"][data-collapsed]), html[data-lunar~="ui-clear"]:not(#_) :is([class*="sidebarList_"], [class*="page_"][data-collapsed]) :is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background):not(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed, .custom-user-profile-theme *, .user-profile-sidebar *, .user-profile-popout *, .user-profile-modal-v2 *, .user-profile-embed *) {
     --background-base-lowest: transparent !important; --background-base-lower: transparent !important; --background-base-low: transparent !important;
     --background-surface-high: transparent !important; --background-surface-higher: transparent !important; --background-surface-highest: transparent !important;
     --background-gradient-lowest: transparent !important; --background-gradient-lower: transparent !important; --background-gradient-low: transparent !important; --background-gradient-higher: transparent !important; --background-gradient-highest: transparent !important;
@@ -241,7 +241,7 @@ html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home
 [data-lunar-now~="settings-open"] :is(.lunar-pet, .lunar-frame) { visibility: hidden !important; }
 [data-lunar-now~="settings-open"] [data-lunar-settings] .lunar-frame { visibility: visible !important; }
 [data-lunar-now~="settings-open"] [class*="backdrop_"] { background: transparent !important; backdrop-filter: none !important; }
-html:not(._):not(#_) [data-lunar-settings], html:not(._):not(#_) [data-lunar-settings] :is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background):not(.custom-user-profile-theme) {
+html:not(._):not(#_) [data-lunar-settings], html:not(._):not(#_) [data-lunar-settings] :is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background):not(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed, .custom-user-profile-theme *, .user-profile-sidebar *, .user-profile-popout *, .user-profile-modal-v2 *, .user-profile-embed *) {
     --t-line: color-mix(in srgb, var(--lunar-line-a, var(--lunar-a)) 62%, transparent); --t-box: color-mix(in srgb, var(--t-back) 40%, transparent);
     --background-base-lowest: transparent !important; --background-base-lower: transparent !important; --background-base-low: transparent !important; --background-surface-high: transparent !important; --modal-background: transparent !important; --modal-footer-background: var(--t-box) !important;
     --background-gradient-lowest: transparent !important; --background-gradient-lower: transparent !important; --background-gradient-low: transparent !important; --background-gradient-higher: transparent !important; --background-gradient-highest: transparent !important;

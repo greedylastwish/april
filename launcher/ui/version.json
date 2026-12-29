@@ -1,10 +1,9 @@
 {
-  "version": "13.0.45",
-  "discord": "13.0.45",
-  "shown": "1.0.45",
+  "version": "13.0.46",
+  "discord": "13.0.46",
+  "shown": "1.0.46",
   "notes": [
-    "Takes less memory: the long theme list is only read while the Themes page is open",
-    "The glowing backgrounds and the moving outlines take a lot less memory on your graphics card and look the same",
-    "Starts a little lighter, and switching chats has less to draw"
+    "Profiles of people who haven't picked profile colors show in Discord's normal color again instead of being see-through, beside a DM and when you click someone",
+    "Profiles with colors keep the ones that person picked"
   ]
 }

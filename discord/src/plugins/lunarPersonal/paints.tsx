@@ -7,6 +7,7 @@ import "./paints.css";
 
 import { ColorField } from "@components/lunar/colors";
 import { LunarIcon } from "@components/lunar/icons";
+import { NOT_PROFILE } from "@utils/lunarCss";
 import { useMemo, useState } from "@webpack/common";
 
 /*
@@ -97,7 +98,7 @@ const HEX = /^#[\da-f]{6}$/i;
 const EACH = Object.entries(PAINTS).flatMap(([group, [, list]]) => Object.entries(list).map(([id, x]) => [`${group}.${id}`, x] as const));
 export const PAINT_WORDS = EACH.map(([id, x]) => [x.name, `color hex ${PAINTS[id.split(".")[0]][0]} ${x.about} ${x.words}`, id] as const);
 
-const THEMED = ":is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background):not(.custom-user-profile-theme)";
+const THEMED = `:is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background)${NOT_PROFILE}`;
 export function paintsCss(chosen: Paints = {}) {
     const mine = EACH.filter(([id]) => HEX.test(chosen[id] ?? ""));
     if (!mine.length) return [];

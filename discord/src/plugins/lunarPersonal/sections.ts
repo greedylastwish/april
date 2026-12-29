@@ -82,7 +82,7 @@ export const SECTIONS: Record<string, { name: string; about: string; icon: strin
 
     menus: { area: 4, name: "Right-click menus", about: "And every other menu", icon: "chevron", at: '[role="menu"]' },
     choices: { area: 4, name: "Lines in menus", about: "Each choice", icon: "sliders", at: '[role="menu"] :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])' },
-    windows: { area: 4, name: "Small windows", about: "Questions and boxes that open on top. Profiles stay as they are", icon: "window", at: '[role="dialog"]:not(.fatal-window, [data-lunar-settings], .custom-user-profile-theme, :has(.custom-user-profile-theme))' },
+    windows: { area: 4, name: "Small windows", about: "Questions and boxes that open on top. Profiles stay as they are", icon: "window", at: '[role="dialog"]:not(.fatal-window, [data-lunar-settings], .custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed, :has(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed))' },
     tips: { area: 4, name: "Tooltips", about: "Little labels when you point at things", icon: "info", at: '[class*="tooltip_"][class*="tooltipPrimary_"]' },
     notices: { area: 4, name: "Pop-up notices", about: "The ones april shows", icon: "bell", at: ".vc-notification-root" },
     buttons: { area: 4, name: "Main buttons", about: "Filled ones, in Discord and april", icon: "target", at: ':is(button[class*="lookFilled_"], .lunar-button-main)' },

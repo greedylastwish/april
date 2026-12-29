@@ -138,5 +138,5 @@ export const MORE_LOOKS: Record<string, Look[]> = {
         ["chat", "Messages rise", "New ones come up from below", `${MSG}:last-of-type > [class*="message_"] { animation: fatal-said 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; } @keyframes fatal-said { from { opacity: 0; translate: 0 16px; } } @media (prefers-reduced-motion: reduce) { ${MSG}:last-of-type > [class*="message_"] { animation: none; } }`],
         ["pop", "Messages pop", "New ones jump in", `${MSG}:last-of-type > [class*="message_"] { animation: fatal-pop 0.3s cubic-bezier(0.34, 1.7, 0.5, 1) backwards; transform-origin: 10% 50%; } @keyframes fatal-pop { from { opacity: 0; scale: 0.86; } } @media (prefers-reduced-motion: reduce) { ${MSG}:last-of-type > [class*="message_"] { animation: none; } }`]
     ],
-    profiles: [["wide", "Room to breathe", "More space inside", '.custom-user-profile-theme [class*="body_"] { padding: 20px !important; }']]
+    profiles: [["wide", "Room to breathe", "More space inside", ':is(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed) [class*="body_"] { padding: 20px !important; }']]
 };

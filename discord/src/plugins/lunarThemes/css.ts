@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { discordBrand, discordColors } from "@utils/lunarCss";
+import { discordBrand, discordColors, NOT_PROFILE, PROFILE } from "@utils/lunarCss";
 
 import { scene } from "./scenes";
 import { Theme } from "./themes";
@@ -75,7 +75,7 @@ export function statusColors({ accent: [a, b], muted, light }: Theme): Record<st
     };
 }
 
-const THEMED = ":is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background):not(.custom-user-profile-theme)";
+const THEMED = `:is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background)${NOT_PROFILE}`;
 
 export function themeCss(theme: Theme, { fonts: font, trim: drawTrim, statuses, clear, ink: own }: { fonts: boolean; trim: boolean; statuses: boolean; clear: number; ink: { text?: string; quiet?: string; link?: string; }; }) {
     const { accent: [a, b, c], surface: [back, panel, raised], light, layout } = theme;
@@ -163,19 +163,19 @@ export function themeCss(theme: Theme, { fonts: font, trim: drawTrim, statuses, 
     const tile = pattern(theme);
     const depth = `linear-gradient(160deg, ${soft(light ? 22 : 12)}, transparent 45%, color-mix(in srgb, ${b} ${light ? 24 : 14}%, transparent))`;
     // Discord may be on its light theme under a dark one of ours, or the other way around. Whatever isn't set above comes from the side that fits
-    const side = light ? "light" : "dark", wrong = `.theme-${light ? "dark" : "light"}:not(.custom-user-profile-theme)`;
+    const side = light ? "light" : "dark", wrong = `.theme-${light ? "dark" : "light"}${NOT_PROFILE}`;
     const borrowed = discordColors(side).filter(([k]) => !(k.slice(2) in tokens)).map(([k, v]) => `${k}: ${v};`).join("");
     return `
 ${borrowed && `html[data-lunar]${wrong}, html[data-lunar] ${wrong} { ${borrowed} }`}
 html[data-lunar], html[data-lunar] ${wrong} { color-scheme: ${side} !important; }
-html[data-lunar] :is(input:not([type="color"]), textarea):not(.custom-user-profile-theme *) { color: ${text} !important; caret-color: ${text}; }
+html[data-lunar] :is(input:not([type="color"]), textarea)${NOT_PROFILE} { color: ${text} !important; caret-color: ${text}; }
 html[data-lunar] :is(input, textarea)::placeholder { color: ${muted} !important; opacity: 1; }
 html[data-lunar]${THEMED}, html[data-lunar] ${THEMED} {
 ${Object.entries(tokens).map(([k, v]) => `--${k}: ${v} !important;`).join("\n")}
 }
 /* What a profile would otherwise take over from the page around it */
-html .custom-user-profile-theme.theme-light { color-scheme: light; } html .custom-user-profile-theme:is(.theme-dark, .theme-darker, .theme-midnight) { color-scheme: dark; }
-html .custom-user-profile-theme { text-shadow: none; ${discordBrand().map(([k, v]) => `${k}: ${v} !important;`).join(" ")} }
+html :is(${PROFILE}).theme-light { color-scheme: light; } html :is(${PROFILE}):is(.theme-dark, .theme-darker, .theme-midnight) { color-scheme: dark; }
+html :is(${PROFILE}) { text-shadow: none; ${discordBrand().map(([k, v]) => `${k}: ${v} !important;`).join(" ")} }
 :root {
     --t-chip: color-mix(in srgb, color-mix(in srgb, ${a} ${light ? 26 : 30}%, ${raised}) 90%, transparent); --t-back: ${back}; --t-panel: ${panel}; --t-raised: ${raised}; --t-text: ${text}; --t-solid: ${raised}; --t-muted: ${muted}; ${own.quiet ? `--t-quiet: ${muted};` : ""} --t-veil: ${veil(10)};
     --t-alpha: ${clear >= 0 ? 100 - clear : theme.picture ? (light ? 72 : 62) : { glass: 58, crystal: 62, velvet: 84, paper: 86 }[layout as string] ?? (light ? 76 : 74)}%;

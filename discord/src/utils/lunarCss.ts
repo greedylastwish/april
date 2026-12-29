@@ -155,9 +155,13 @@ function classFor(token: string) {
  * every rule for Discord's things, where it weighs nothing and is only looked at once the rest already fits. Rules for
  * plugins' own parts, and the few that name profiles on purpose, are left as they are.
  */
-const PROFILE = ".custom-user-profile-theme", OUTSIDE = `:where(:not(${PROFILE}, ${PROFILE} *))`;
+/** Every kind of profile. Only one whose owner picked colors has the first class, the rest have just one of the others */
+export const PROFILE = ".custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed";
+/** Goes after a selector, to leave out profiles and all that's in them */
+export const NOT_PROFILE = `:not(${PROFILE}, ${PROFILE.split(", ").map(c => `${c} *`).join(", ")})`;
+const OUTSIDE = `:where(${NOT_PROFILE})`;
 function outside(s: string) {
-    if (/\.vc-/.test(s) || s.replace(/:not\([^)]*custom-user-profile-theme[^)]*\)/g, "").includes(PROFILE)) return s;
+    if (/\.vc-/.test(s) || /user-profile-/.test(s.replace(/:not\([^)]*user-profile-[^)]*\)/g, ""))) return s;
     let depth = 0, at = s.length;
     for (let i = 0; i < s.length; i++) {
         if (s[i] === "(" || s[i] === "[") depth++;

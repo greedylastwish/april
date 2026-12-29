@@ -85,8 +85,8 @@ export const PARTS: Record<string, Part> = {
     },
     profiles: {
         title: "Profiles", about: "The card when you click someone", page: "Layout", looks: [
-            ["quiet", "Quiet", "No profile effects or picture decorations", '[class*="profileEffects_"], .custom-user-profile-theme [class*="avatarDecoration"] { display: none !important; }'],
-            ["center", "Centered", "Name and details in the middle", '.custom-user-profile-theme :is([class*="body_"], [class*="usernameRow_"], [class*="tags_"]) { text-align: center; justify-content: center; }']
+            ["quiet", "Quiet", "No profile effects or picture decorations", '[class*="profileEffects_"], :is(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed) [class*="avatarDecoration"] { display: none !important; }'],
+            ["center", "Centered", "Name and details in the middle", ':is(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed) :is([class*="body_"], [class*="usernameRow_"], [class*="tags_"]) { text-align: center; justify-content: center; }']
         ]
     },
     // ---------- Details ----------
