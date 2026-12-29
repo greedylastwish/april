@@ -18,9 +18,9 @@ const settings = definePluginSettings({
     first: { type: OptionType.STRING, displayName: "First line", description: "First line. {line} is what's being sung", default: "{line}", onChange: change },
     second: { type: OptionType.STRING, displayName: "Second line", description: "Second line", default: "{song} — {artist}", onChange: change },
     under: { type: OptionType.SELECT, displayName: "Under your name", description: "What the member list says under your name", options: [{ label: "The first line, so the lyrics", value: 2, default: true }, { label: "The second line", value: 1 }, { label: "The title", value: 0 }], onChange: change },
-    every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. Discord doesn't pass them on any faster than about one every 4 seconds", markers: [4, 5, 6, 8, 10, 15, 20], default: 4, stickToMarkers: true, onChange: refresh },
-    early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 250, stickToMarkers: false, onChange: refresh },
-    together: { type: OptionType.BOOLEAN, displayName: "Join quick lines", description: "Lines too quick for Discord show together, like this / and this. Off leaves the quick ones out", default: false, onChange: refresh },
+    pace: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. 1 is as quick as Discord allows, which is five changes in any 20 seconds", markers: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20], default: 1, stickToMarkers: true, onChange: refresh },
+    early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 500, stickToMarkers: false, onChange: refresh },
+    share: { type: OptionType.BOOLEAN, displayName: "Quick lines share a change", description: "When a song is quicker than Discord allows, two lines show together, like this / and this. Off leaves the second one out", default: true, onChange: refresh },
     without: { type: OptionType.BOOLEAN, displayName: "Songs without timed lyrics", description: "Also show songs that have no timed lyrics, with the song's name in place of the line", default: true, onChange: change },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true, onChange: change },
     alone: { type: OptionType.BOOLEAN, displayName: "Only this card", description: "Hide Discord's own Spotify card while this one shows. Friends can't use Listen Along then", default: true, onChange: change },
@@ -79,7 +79,7 @@ export default definePlugin({
         const s = settings.store;
         if (s.title === "{song}") s.title = "Spotify";
         if (s.second === "{song} by {artist}") s.second = "{song} — {artist}";
-        stop = broadcast({ every: () => s.every, early: () => s.early, join: () => s.together, prepare });
+        stop = broadcast({ every: () => s.pace, early: () => s.early, join: () => s.share, prepare });
     },
     stop() {
         stop?.();

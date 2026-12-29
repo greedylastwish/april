@@ -128,7 +128,7 @@ export const settings = definePluginSettings({
     overlayAlpha: { type: OptionType.NUMBER, description: "How strong that is, in percent", default: 60, hidden: true, onChange: () => tuneWall(settings.store as any) },
     weather: { type: OptionType.SELECT, description: "A moving effect over the background", hidden: true, options: Object.entries(WEATHER).map(([value, label]) => ({ label, value, default: value === "none" })), onChange: () => tuneWall(settings.store as any) },
     weatherAlpha: { type: OptionType.NUMBER, description: "How strong that is, in percent", default: 70, hidden: true, onChange: () => tuneWall(settings.store as any) },
-    parallax: { type: OptionType.NUMBER, description: "How far the background moves with your pointer, in pixels", default: 0, hidden: true, onChange: () => tuneWall(settings.store as any) },
+    parallax: { type: OptionType.NUMBER, description: "How far the background moves with your cursor, in pixels", default: 0, hidden: true, onChange: () => tuneWall(settings.store as any) },
     floaters: { type: OptionType.SELECT, description: "What floats by", hidden: true, options: Object.entries(FLOATERS).map(([value, [label]]) => ({ label, value, default: value === "theme" })), onChange: () => apply() },
     // ---------- Looks for one place, and by time ----------
     places: { type: OptionType.CUSTOM, default: {} as Record<string, any> },

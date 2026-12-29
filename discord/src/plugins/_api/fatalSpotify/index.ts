@@ -4,6 +4,7 @@
  */
 
 import { onDevices, onPlayerState, wakeUp } from "@utils/fatalSpotify";
+import { seeLimit } from "@utils/songBroadcast";
 import definePlugin from "@utils/types";
 import { findStoreLazy } from "@webpack";
 import { showToast, UserStore } from "@webpack/common";
@@ -30,6 +31,12 @@ export default definePlugin({
 
     patches: [
         {
+            // Discord sends five changes to your status in 20 seconds and holds back the rest. This shows which of the five are used up
+            find: "emitPresenceUpdate(",
+            noWarn: true,
+            replacement: { match: /(\i)\.length<5\?\(\1\.push\((\i)\+2e4\),/, replace: "$1.length<5?($1.push($2+2e4),$self.seeLimit($1)," }
+        },
+        {
             find: ".PLAYER_DEVICES",
             replacement: [
                 // Discord's own way to talk to Spotify can't press "next". The marker makes it easy to find
@@ -49,6 +56,7 @@ export default definePlugin({
         }
     ],
 
+    seeLimit,
     flux: { SPOTIFY_PLAYER_STATE: onPlayerState, SPOTIFY_SET_DEVICES: onDevices, CONNECTION_OPEN() { check(); again(); } },
     start() { void wakeUp(); check(); again(); },
     stop() { clearTimeout(timer); tries.forEach(clearTimeout); }

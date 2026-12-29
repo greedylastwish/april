@@ -53,7 +53,7 @@ export const SECTIONS: Record<string, { name: string; about: string; icon: strin
     pings: { area: 1, name: "Ping numbers", about: "On servers and channels", icon: "bell", at: '[class*="numberBadge"]' },
 
     messages: { area: 2, name: "Messages", about: "The box each message sits in", icon: "inbox", at: `${MSG} > [class*="message_"]` },
-    pointed: { area: 2, name: "The message you point at", about: "While your pointer is on it", icon: "pointer", at: `${MSG}:hover > [class*="message_"]` },
+    pointed: { area: 2, name: "The message you point at", about: "While your cursor is on it", icon: "pointer", at: `${MSG}:hover > [class*="message_"]` },
     pinged: { area: 2, name: "Messages that ping you", about: "The highlighted ones", icon: "bell", at: `${MSG} > [class*="mentioned_"]` },
     days: { area: 2, name: "Day lines", about: "The line with the date between messages", icon: "calendar", at: '[class*="chatContent_"] [role="separator"]:not([id="---new-messages-bar"])' },
     fresh: { area: 2, name: "New messages line", about: "Where you stopped reading", icon: "sparkle", at: '[id="---new-messages-bar"]' },

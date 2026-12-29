@@ -16,9 +16,9 @@ interface Status { text: string; expiresAtMs: string; emojiId: string; emojiName
 const settings = definePluginSettings({
     check: { type: OptionType.COMPONENT, displayName: "Is it working?", component: () => SpotifyCheck({}) },
     text: { type: OptionType.STRING, displayName: "What it says", description: "What your status says. {line}, {song}, {artist} and {album} are filled in", default: "{line}" },
-    every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. Discord doesn't pass them on any faster than about one every 4 seconds", markers: [4, 5, 6, 8, 10, 15, 20], default: 4, stickToMarkers: true, onChange: refresh },
-    early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 250, stickToMarkers: false, onChange: refresh },
-    together: { type: OptionType.BOOLEAN, displayName: "Join quick lines", description: "Lines too quick for Discord show together, like this / and this. Off leaves the quick ones out", default: false, onChange: refresh },
+    pace: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least. 1 is as quick as Discord allows, which is five changes in any 20 seconds", markers: [1, 2, 3, 4, 5, 6, 8, 10, 15, 20], default: 1, stickToMarkers: true, onChange: refresh },
+    early: { type: OptionType.SLIDER, displayName: "Timing", description: "Milliseconds ahead of the song, because a change takes a moment to reach people. Higher is sooner", markers: [-2000, -1000, -500, 0, 250, 500, 1000, 1500, 2000, 3000], default: 500, stickToMarkers: false, onChange: refresh },
+    share: { type: OptionType.BOOLEAN, displayName: "Quick lines share a change", description: "When a song is quicker than Discord allows, two lines show together, like this / and this. Off leaves the second one out", default: true, onChange: refresh },
     without: { type: OptionType.SELECT, displayName: "Songs without timed lyrics", description: "Songs without timed lyrics", options: [{ label: "Keep my own status", value: "mine", default: true }, { label: "Show the song's name", value: "song" }] },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true },
     /** Where versions before 1.0.26 kept your own status while a song played */
@@ -99,7 +99,7 @@ export default definePlugin({
         const s = settings.store;
         // How it started out
         if (s.text === "♪ {line}") s.text = "{line}";
-        stop = broadcast({ every: () => s.every, early: () => s.early, join: () => s.together, prepare });
+        stop = broadcast({ every: () => s.pace, early: () => s.early, join: () => s.share, prepare });
     },
     stop() {
         stop?.();

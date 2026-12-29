@@ -59,7 +59,7 @@ const settings = definePluginSettings({
     round: { type: OptionType.NUMBER, description: "How round corners are in pixels, or -1 for the theme's own", default: -1, hidden: true, onChange: () => apply() },
     chatWidth: number("Widest a message can be, in pixels. 0 for no limit", 0),
     avatar: text("Shape of profile pictures", "circle"),
-    cursor: text("Mouse pointer", "normal"),
+    cursor: text("Mouse cursor", "normal"),
     click: text("What bursts out when you click", "none"),
     codeFont: text("Font for code. Empty leaves it alone", ""),
     letterGap: number("Space between letters of a message, in hundredths of an em", 0),
@@ -89,13 +89,13 @@ const settings = definePluginSettings({
     pace: number("How long april's own menus and pages take to open, in percent. 0 is at once", 100),
     quiet: toggle("Fade buttons in the message box until you point at it"),
     avatarFrame: text("Frame around profile pictures in chat", "none"),
-    cursorFill: text("Color of the pointer. Empty uses its own", ""),
-    cursorEdge: text("Color of the pointer's outline. Empty is nearly black", ""),
+    cursorFill: text("Color of the cursor. Empty uses its own", ""),
+    cursorEdge: text("Color of the cursor's outline. Empty is nearly black", ""),
     frameTint: text("Colors of the picture frame. Empty keeps its own, theme uses your theme's, or a color of yours", ""),
-    cursorSize: number("Size of the pointer in pixels", 32),
-    follow: text("What follows the pointer", "none"),
+    cursorSize: number("Size of the cursor in pixels", 32),
+    follow: text("What follows the cursor", "none"),
     clickColors: text("Two colors for what bursts out. Empty follows the theme", ""),
-    cursorLight: text("Rim of the pointer over something you can click. Empty follows the theme", ""),
+    cursorLight: text("Rim of the cursor over something you can click. Empty follows the theme", ""),
     clickRight: text("What bursts out on a right-click. Empty is the same as nothing", "none"),
     // ---------- How things come in, and what they do when you point at them ----------
     enter: text("How menus and windows appear. Empty leaves it to Discord", ""),
@@ -107,7 +107,7 @@ const settings = definePluginSettings({
     hoverMessages: text("Messages when you point at them", ""),
     pressed: text("Buttons while you press them", ""),
     force: number("How strong all of that is, in percent", 100),
-    noCursor: toggle("Switch off every pointer effect at once")
+    noCursor: toggle("Switch off every cursor effect at once")
 });
 
 const FILE = "LunarFontFile";
@@ -364,7 +364,7 @@ export default definePlugin({
     name: "LunarPersonal",
     hidden: true,
     required: true,
-    description: "Layouts, icons, fonts, profile pictures, pointers and small details, each with a preview, and codes to share your whole look",
+    description: "Layouts, icons, fonts, profile pictures, cursors and small details, each with a preview, and codes to share your whole look",
     tags: ["Appearance", "Customisation"],
     authors: [{ name: "april", id: 0n }],
     enabledByDefault: true,

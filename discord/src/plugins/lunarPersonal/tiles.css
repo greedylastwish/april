@@ -31,7 +31,7 @@
 .lp-garland { align-self: start; width: 100%; } .lp-garland .lunar-decor { position: relative; mask: none; z-index: 0; }
 .lp-pic { width: 62px; height: 62px; object-fit: cover; border: 0 solid transparent; background: linear-gradient(135deg, var(--lunar-a), var(--lunar-b)) center / cover; } .lp-pics { display: flex; gap: 12px; } .lp-pics .lp-pic { width: 50px; height: 50px; }
 .lp-cursor { display: flex; gap: 14px; } .lp-cursor i { width: 38px; height: 38px; background: center / contain no-repeat; }
-.lp-type { font-size: 15px; color: var(--text-default); } .lp-type span { white-space: pre; }
+.lp-type { position: relative; font-size: 15px; color: var(--text-default); } .lp-type span { white-space: pre; }
 .lp-caret { position: relative; font-size: 17px; line-height: 24px; padding-right: 14px; } .lp-caret .lunar-caret { position: absolute; top: 0; left: auto; right: 2px; height: 24px; }
 .lp-follow { position: relative; width: 100%; height: 100%; } .lp-follow .lunar-follow { position: absolute; left: 38%; top: 44%; } .lp-follow .lunar-follow + .lunar-follow { left: 68%; } .lp-follow span { position: absolute; left: 68%; top: 44%; translate: -50% -50%; padding: 4px 9px; border-radius: calc(6px * var(--lunar-k, 1)); font-size: 12px; background: color-mix(in srgb, var(--text-default, #fff) 14%, transparent); }
 .lp-click { position: relative; width: 100%; height: 100%; }
@@ -98,3 +98,4 @@
 .fatal-pack > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-muted); } .fatal-pack > div .lunar-mini { flex: none; }
 .lunar-tilegrid.fatal-pack > .fatal-star { all: unset; content-visibility: visible; box-sizing: border-box; position: absolute; z-index: 3; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; background: rgb(0 0 0 / 55%); cursor: pointer; opacity: 0; } .lunar-tilegrid.fatal-pack:is(:hover, :focus-within) > .fatal-star, .lunar-tilegrid.fatal-pack > .fatal-star[aria-pressed="true"] { opacity: 1; } .fatal-pack > .fatal-star[aria-pressed="true"] svg { fill: currentColor; }
 .fatal-pack .lp-iconart { zoom: 0.8; }
+.lunar-tile-art:empty::before { content: "None"; font-size: 13px; color: var(--text-muted); }

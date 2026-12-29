@@ -13,7 +13,13 @@ import definePlugin, { OptionType } from "@utils/types";
 interface Caret { x: number; y: number; height: number; font: string; }
 interface Extra { text?: string; tint?: string; delay?: number; longer?: number; ease?: string; style?: string; }
 
-let layer: HTMLElement | undefined;
+let layer: HTMLElement | undefined, frozen = false;
+/** What an effect does a moment later still belongs to the place it started in. In a still it's there at once */
+function later(f: () => void, wait: number) {
+    const mine = layer;
+    if (frozen) return f();
+    setTimeout(() => { const was = layer; layer = mine; f(); layer = was; }, wait);
+}
 const EASE = "cubic-bezier(.3,.1,.5,1)";
 const BOUNCE = "cubic-bezier(.3,1.7,.5,1)";
 const spread = (n: number) => (Math.random() - 0.5) * n;
@@ -85,7 +91,7 @@ const EFFECTS: Record<string, Effect> = {
         letter(at, k, [{ opacity: 0, transform: "scale(3.4) rotate(-9deg)", filter: "blur(2px)" }, { opacity: 1, transform: "scale(.88)", filter: "blur(0)", offset: 0.28, easing: "ease-out" }, { opacity: 1, transform: "none", offset: 0.5 }, { opacity: 0 }], { ease: "cubic-bezier(0.6, 0, 0.9, 0.4)" });
         const delay = settings.store.duration * 0.26;
         spawn(at, "lunar-type-ring", [{ opacity: 0.9, transform: "scale(.5, .2)" }, { opacity: 0, transform: "scale(2.3, .75)" }], { delay, longer: 0.7, style: `margin-top:${at.height * 0.4}px` });
-        setTimeout(() => burst({ ...at, y: at.y + at.height * 0.35 }, 3, 26, { up: 3, fall: 5 }), delay);
+        later(() => burst({ ...at, y: at.y + at.height * 0.35 }, 3, 26, { up: 3, fall: 5 }), delay);
         box.animate([{ transform: "none" }, { transform: "translateY(2px)" }, { transform: "translateY(-0.5px)" }, { transform: "none" }], { duration: 150, delay });
     }],
     key: ["Keycap: a key pops up and presses", (at, k) => spawn(at, "lunar-type-key", [{ opacity: 0, transform: "translateY(4px) scale(.7)" }, { opacity: 1, transform: "translateY(-34px)", offset: 0.35 }, { opacity: 1, transform: "translateY(-30px) scale(1, .92)", offset: 0.55 }, { opacity: 0, transform: "translateY(-46px)" }], { text: k.toUpperCase(), longer: 1.6, ease: BOUNCE })],
@@ -98,9 +104,9 @@ const EFFECTS: Record<string, Effect> = {
     firework: ["Fireworks: a rocket goes up and bursts", at => {
         const up = 46 + Math.random() * 24;
         spawn(at, "lunar-type-dot", [{ opacity: 1, transform: "translateY(0)" }, { opacity: 1, transform: `translateY(${-up}px)` }], { longer: 0.6 });
-        setTimeout(() => burst({ ...at, y: at.y - up }, 12, 40), settings.store.duration * 0.55);
+        later(() => burst({ ...at, y: at.y - up }, 12, 40), settings.store.duration * 0.55);
     }],
-    streak: ["Shooting star: a streak along the line", at => { spawn(at, "lunar-type-streak", [{ opacity: 0, transform: "translate(-110px, -20px) rotate(10deg) scaleX(.2)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.4 }, { opacity: 0, transform: "translate(26px, 5px) rotate(10deg) scaleX(.1)" }], { ease: "cubic-bezier(0.4, 0, 0.6, 1)" }); spawn(at, "lunar-type-glyph", [{ opacity: 0, transform: "translate(-110px, -20px) scale(.4)" }, { opacity: 1, transform: "rotate(180deg) scale(.95)", offset: 0.4 }, { opacity: 0, transform: "translate(26px, 5px) rotate(300deg) scale(.2)" }], { text: "star", tint: "#fff0b8", ease: "cubic-bezier(0.4, 0, 0.6, 1)" }); setTimeout(() => burst(at, 5, 20), settings.store.duration * 0.38); }],
+    streak: ["Shooting star: a streak along the line", at => { spawn(at, "lunar-type-streak", [{ opacity: 0, transform: "translate(-110px, -20px) rotate(10deg) scaleX(.2)" }, { opacity: 1, transform: "rotate(10deg)", offset: 0.4 }, { opacity: 0, transform: "translate(26px, 5px) rotate(10deg) scaleX(.1)" }], { ease: "cubic-bezier(0.4, 0, 0.6, 1)" }); spawn(at, "lunar-type-glyph", [{ opacity: 0, transform: "translate(-110px, -20px) scale(.4)" }, { opacity: 1, transform: "rotate(180deg) scale(.95)", offset: 0.4 }, { opacity: 0, transform: "translate(26px, 5px) rotate(300deg) scale(.2)" }], { text: "star", tint: "#fff0b8", ease: "cubic-bezier(0.4, 0, 0.6, 1)" }); later(() => burst(at, 5, 20), settings.store.duration * 0.38); }],
     blots: ["Ink blots: they spread and dry up", at => { for (let i = 0; i < 4; i++) { const place = `translate(${spread(28)}px, ${Math.random() * at.height * 0.6}px)`; spawn(at, "lunar-type-blot", [{ opacity: 0.75, transform: `${place} scale(.1)` }, { opacity: 0.6, transform: `${place} scale(1)`, offset: 0.4 }, { opacity: 0, transform: `${place} scale(1.5)` }], { longer: 1.6 }); } }],
     hearts: ["Hearts: they float up from every letter", at => { for (let i = 0; i < 3; i++) { const dx = spread(34), sway = 7 * (i % 2 ? 1 : -1), big = 0.5 + Math.random() * 0.5; spawn(at, "lunar-type-glyph", [{ opacity: 0, transform: "scale(.1)" }, { opacity: 1, transform: `translate(${dx * 0.5 + sway}px, -14px) scale(${big}) rotate(${sway}deg)`, offset: 0.3 }, { opacity: 1, transform: `translate(${dx - sway}px, -32px) scale(${big}) rotate(${-sway}deg)`, offset: 0.7 }, { opacity: 0, transform: `translate(${dx + sway}px, -48px) scale(${big * 0.8}) rotate(${sway}deg)` }], { text: "heart", delay: i * 70, longer: 1.9, ease: "linear" }); } }],
     petals: ["Petals: blossom petals drift down", at => { for (let i = 0; i < 4; i++) { const dx = spread(56), side = Math.random() > 0.5 ? 1 : -1, big = 0.45 + Math.random() * 0.45; spawn(at, "lunar-type-glyph", [{ opacity: 0, transform: "translateY(-6px) scale(.1)" }, { opacity: 1, transform: `translate(${dx * 0.7}px, ${-20 - Math.random() * 12}px) rotate(${side * 60}deg) scale(${big})`, offset: 0.25 }, { opacity: 1, transform: `translate(${dx + side * 9}px, -6px) rotate3d(1, .6, .4, ${side * 170}deg) scale(${big})`, offset: 0.62 }, { opacity: 0, transform: `translate(${dx - side * 5}px, 20px) rotate3d(1, .6, .4, ${side * 300}deg) scale(${big})` }], { text: "petal", longer: 2.2, ease: "ease-in-out", delay: i * 40 }); } }],
@@ -119,7 +125,7 @@ const EFFECTS: Record<string, Effect> = {
     }],
     bloom: ["Bloom: a blossom opens behind each letter", at => {
         spawn(at, "lunar-type-glyph", [{ opacity: 0, transform: "rotate(-90deg) scale(.1)" }, { opacity: 0.95, transform: "rotate(8deg) scale(1.3)", offset: 0.35 }, { opacity: 0.35, transform: "rotate(14deg) scale(1.3)", offset: 0.65 }, { opacity: 0, transform: "rotate(24deg) scale(1.5)" }], { text: "blossom", longer: 1.7, ease: "cubic-bezier(0.2, 0.9, 0.3, 1)", style: "z-index:-1" });
-        setTimeout(() => burst(at, 2, 30, { glyphs: ["petal"], up: 4, spin: 200, fall: 26 }), settings.store.duration * 0.6);
+        later(() => burst(at, 2, 30, { glyphs: ["petal"], up: 4, spin: 200, fall: 26 }), settings.store.duration * 0.6);
     }],
 };
 let hue = 0;
@@ -205,6 +211,34 @@ function caret() {
 }
 let running = false;
 
+/** A preview at rest: the word, with its last letters caught in the middle of the effect */
+export function stillType(host: HTMLElement, effect: string, word = "say it") {
+    const box = host.querySelector<HTMLElement>("span")!, stage = document.createElement("div"), was = layer;
+    box.textContent = word;
+    stage.className = "lunar-type lunar-type-still";
+    host.append(stage);
+    const from = host.getBoundingClientRect(), text = box.firstChild!, font = getComputedStyle(box).font;
+    // The window may be shown at another size, and the stage is measured before that
+    const zoom = from.width / (host.offsetWidth || from.width) || 1;
+    layer = stage;
+    frozen = true;
+    for (const i of [word.length - 4, word.length - 2, word.length - 1]) {
+        const range = document.createRange();
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        const { right, top, height } = range.getBoundingClientRect(), before = stage.childElementCount;
+        (EFFECTS[effect] ?? EFFECTS.fade)[1]({ x: (right - from.left) / zoom, y: (top - from.top) / zoom, height: height / zoom, font }, word[i], box);
+        const late = i === word.length - 1 ? 0.3 : i === word.length - 2 ? 0.42 : 0.55;
+        [...stage.children].slice(before).forEach(el => el.getAnimations().forEach(a => { a.pause(); const t = a.effect!.getComputedTiming(); a.currentTime = (t.delay ?? 0) * 0.5 + (t.duration as number) * (el.className === "lunar-type-key" ? late * 0.3 : late); }));
+    }
+    box.getAnimations().forEach(a => a.cancel());
+    frozen = false;
+    layer = was;
+    // What flies up needs the room above it
+    const tile = (host.parentElement ?? host).getBoundingClientRect(), high = Math.min(...[...stage.children].map(c => c.getBoundingClientRect().top));
+    host.style.translate = `0 ${Math.max(0, Math.min(26, (tile.top + 5 - high) / zoom)) || 0}px`;
+    return () => { stage.remove(); host.style.translate = ""; };
+}
 /** Types a word in a preview with one effect */
 export function demoType(host: HTMLElement, effect: string, word = "say it") {
     const was = layer, box = host.querySelector<HTMLElement>("span")!;

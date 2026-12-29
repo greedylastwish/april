@@ -38,7 +38,7 @@ export function SettingsTab({ children }: PropsWithChildren) {
 export const PAGES: [name: string, key: string, icon: string, about: string][] = [
     ["Home", "vencord_main", "home", "What's on now, and settings for the app itself"],
     ["Themes", "lunar_themes", "palette", "Backgrounds and colors for all of Discord"],
-    ["Personalize", "lunar_personal", "brush", "Fonts, corners, icons, pointers and small details"],
+    ["Personalize", "lunar_personal", "brush", "Fonts, corners, icons, cursors and small details"],
     ["Plugins", "vencord_plugins", "puzzle", "Extra features you can switch on and off"],
     ["Archive", "lunar_archive", "archive", "Deleted and edited messages april kept"],
     ["Stats", "lunar_stats", "chart", "How much you've talked, and streaks"],

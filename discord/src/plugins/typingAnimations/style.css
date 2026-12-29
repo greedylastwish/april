@@ -25,3 +25,4 @@
 .lunar-blink-smooth::before { animation: lunar-blink 1.15s ease-in-out 9 alternate; } .lunar-blink-blink::before { animation: lunar-blink 0.55s steps(1) 18 alternate; } .lunar-blink-expand::before { animation: lunar-blink-expand 0.62s ease-in-out 16 alternate; }
 @keyframes lunar-blink { from { opacity: 1; } to { opacity: 0.04; } } @keyframes lunar-blink-expand { from { transform: none; } to { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .lunar-caret::before { animation: none !important; } }
+.lunar-type-still { position: absolute; inset: 0; z-index: 1; contain: none; }

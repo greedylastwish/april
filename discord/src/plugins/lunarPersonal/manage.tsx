@@ -153,7 +153,7 @@ function SetupsPage() {
                 <div className="lunar-wall-link"><input className="lunar-input" aria-label="Name of the setup" placeholder="Name it" maxLength={40} value={name} onChange={e => setName(e.currentTarget.value)} /><button className="lunar-button lunar-button-main" disabled={!name.trim()} onClick={() => { keep("setups", [{ id: freshId(), name: name.trim(), ...setupNow() }, ...setups]); setName(""); }}>Save how it is now</button></div>
                 {setups.map(x => line(x.id, x.name, `${byId(x.look?.LunarThemes?.theme).name} · ${x.on.length} plugins · ${new Date(x.at).toLocaleDateString()}`, () => useSetup(x), () => keep("setups", setups.filter(y => y.id !== x.id)), () => keep("setups", setups.map(y => y.id === x.id ? { ...y, ...setupNow() } : y))))}
             </Group>
-            <Group title="Saved pieces" about="Only part of a look, such as your fonts or your pointer, to put on top of any other look.">
+            <Group title="Saved pieces" about="Only part of a look, such as your fonts or your cursor, to put on top of any other look.">
                 <GroupChips label="What to save" on={groups} set={setNow} />
                 <div><button className="lunar-button" disabled={!groups.length} onClick={() => { const base = groups.map(g => GROUPS[g][0]).slice(0, 2).join(" and "); keep("pieces", [{ id: freshId(), name: `${base} ${pieces.length + 1}`, groups, values: only(fullLook(), groups) }, ...pieces]); }}>Save these pieces</button></div>
                 {pieces.map(x => line(x.id, x.name, x.groups.map(g => GROUPS[g]?.[0]).join(", "), () => withUndo(`${x.name} put on`, () => wearFull(x.values)), () => keep("pieces", pieces.filter(y => y.id !== x.id))))}

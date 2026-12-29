@@ -49,12 +49,13 @@ export const toSong = (t: any): Song | undefined => t?.name ? {
 function take(track: any, playing: boolean, at: number) {
     const song = toSong(track), other = song?.id !== now.song?.id;
     now.song = song;
+    // The same song playing on, and what Discord heard is only a little older than what's known here: that isn't a jump
+    const old = !other && playing && now.playing && sure === song?.id && (at || 0) - position() < 150 && (at || 0) - position() > -3500;
     now.playing = playing && !!song;
-    base = at || 0;
-    since = Date.now();
+    if (!old) { base = at || 0; since = Date.now(); if (other) sure = ""; }
     if (other) {
         now.line = -1;
-        tries = 0;
+        tries = readings = behind = 0;
         now.lyrics = { kind: "none" };
         tell("song");
         if (wanted) findLyrics();
@@ -64,26 +65,52 @@ function take(track: any, playing: boolean, at: number) {
     follow();
     checkSoon();
 }
-let checks: ReturnType<typeof setTimeout> | undefined, checked = 0;
-/** Discord hears about a song a little late, and doesn't say how late. Asking Spotify itself, and counting half the trip, gives where it really is */
+let checks: ReturnType<typeof setTimeout> | undefined, checked = 0, readings = 0, behind = 0, sure = "", nextFor = "";
+/**
+ * Discord hears about a song a little late, and doesn't say how late. Asking Spotify itself, and counting half the trip, gives where it
+ * really is. An answer can be old but never early, so one that's further along is right at once, and one that's behind has to say so twice
+ */
 async function whereIsIt() {
     clearTimeout(checks);
     const { song } = now;
     if (!song || !now.playing || !wanted) return;
     const asked = Date.now();
     checked = asked;
+    let soon = 0;
     try {
-        const s = await ask("get", "/me/player"), back = Date.now();
-        if (s?.item && s.is_playing && now.song === song && toSong(s.item)?.id === song.id && back - asked < 3000) {
-            const at = s.progress_ms + (back - asked) / 2;
-            if (Math.abs(at - position()) > 120) { base = at; since = back; follow(); tell("state"); }
+        const s = await ask("get", "/me/player"), back = Date.now(), at = s?.progress_ms + (back - asked) / 2;
+        if (s?.item && now.song === song && back - asked < 3000) {
+            const is = toSong(s.item)?.id;
+            // The next one started and Discord hasn't said so yet
+            if (is !== song.id && s.is_playing && song.duration - position() < 1500) take(s.item, true, at);
+            else if (is === song.id && s.is_playing) {
+                const off = at - position();
+                if (off > 60 || off < -4000 || off < -150 && behind && Math.abs(off - behind) < 400) { base = at; since = back; behind = 0; follow(); tell("state"); }
+                else if (off < -150) { behind = off; soon = 1200; }
+                else behind = 0;
+                sure = song.id;
+            }
         }
     } catch { /* What Discord said is close enough */ }
+    if (now.song !== song) return;
+    void lookAhead();
+    // Often at first, then only now and then, and right when the song should be over
+    const left = song.duration - position();
     clearTimeout(checks);
-    checks = setTimeout(whereIsIt, 30_000);
+    checks = setTimeout(whereIsIt, soon || Math.min([2500, 6000, 12_000][readings++] ?? 25_000, left > 0 ? left + 350 : 2500));
+}
+/** The lyrics of the next song are fetched during this one, so its first lines aren't late */
+async function lookAhead() {
+    const { song } = now;
+    if (!song || nextFor === song.id || position() < 8000) return;
+    nextFor = song.id;
+    try {
+        const next = toSong((await ask("get", "/me/player/queue"))?.queue?.[0]);
+        if (next && !known.has(next.id) && Native?.getLyrics) keepLyrics(next, await Native.getLyrics(next.name, next.artists[0]?.name ?? "", next.album, Math.round(next.duration / 1000)));
+    } catch { /* Then they're looked up when it starts */ }
 }
 /** Soon, but not for every little thing that happens */
-const checkSoon = () => { clearTimeout(checks); checks = setTimeout(whereIsIt, Math.max(700, checked + 5000 - Date.now())); };
+const checkSoon = () => { clearTimeout(checks); checks = setTimeout(whereIsIt, Math.max(350, checked + 1500 - Date.now())); };
 export function onPlayerState(e: any) {
     now.volume = e.volumePercent ?? now.volume;
     now.shuffle = e.fatalShuffle ?? false;
@@ -112,7 +139,7 @@ export async function ask(method: "get" | "put" | "post", path: string, { query,
 const press = (method: "put" | "post", path: string, query: Record<string, string | number> = {}, body?: any) => ask(method, `/me/player${path}`, { query: now.device ? { device_id: now.device, ...query } : query, body });
 export const skip = (back = false) => press("post", back ? "/previous" : "/next");
 export async function play(on: boolean) { await press("put", on ? "/play" : "/pause"); base = position(); since = Date.now(); now.playing = on; tell("state"); follow(); }
-export async function seek(ms: number) { base = ms; since = Date.now(); follow(); tell("state"); await press("put", "/seek", { position_ms: Math.round(ms) }); }
+export async function seek(ms: number) { base = ms; since = Date.now(); behind = 0; follow(); tell("state"); await press("put", "/seek", { position_ms: Math.round(ms) }); }
 export async function setVolume(v: number) { now.volume = v; tell("state"); await press("put", "/volume", { volume_percent: Math.round(v) }); }
 export async function setShuffle(on: boolean) { await press("put", "/shuffle", { state: `${on}` }); now.shuffle = on; tell("state"); }
 export async function setRepeat(r: Repeat) { await press("put", "/repeat", { state: r }); now.repeat = r; tell("state"); }
@@ -151,6 +178,16 @@ export function readLines(text: string): Line[] {
     }
     return lines.sort((a, b) => a.at - b.at);
 }
+/** What the library answered, kept so the same song is instant next time */
+function keepLyrics(song: Song, got: any): Lyrics {
+    const lines = got?.synced ? readLines(got.synced) : [];
+    const result: Lyrics = got && "error" in got ? { kind: "failed", why: got.error } : lines.length ? { kind: "synced", lines } : got?.plain ? { kind: "plain", text: got.plain } : { kind: got?.instrumental ? "instrumental" : "none" };
+    if (result.kind !== "failed") {
+        known.set(song.id, result);
+        if (known.size > 40) known.delete(known.keys().next().value!);
+    }
+    return result;
+}
 export async function findLyrics(again = false) {
     const song = now.song;
     if (!song) return;
@@ -160,12 +197,7 @@ export async function findLyrics(again = false) {
     set({ kind: "loading" });
     // The part that looks them up lives outside the window, so after an update it's only there once Discord has fully restarted
     const got: any = !Native?.getLyrics ? { error: "restart" } : await Native.getLyrics(song.name, song.artists[0]?.name ?? "", song.album, Math.round(song.duration / 1000)).catch(() => ({ error: "" }));
-    const lines = got?.synced ? readLines(got.synced) : [];
-    const result: Lyrics = got && "error" in got ? { kind: "failed", why: got.error } : lines.length ? { kind: "synced", lines } : got?.plain ? { kind: "plain", text: got.plain } : { kind: got?.instrumental ? "instrumental" : "none" };
-    if (result.kind !== "failed") {
-        known.set(song.id, result);
-        if (known.size > 40) known.delete(known.keys().next().value!);
-    }
+    const result = keepLyrics(song, got);
     set(result);
     // The library is free and sometimes slow, so a song gets another try or two
     if (result.kind === "failed" && result.why !== "restart" && tries++ < 2) setTimeout(() => { if (now.song?.id === song.id && now.lyrics.kind === "failed" && wanted) void findLyrics(true); }, 12_000);

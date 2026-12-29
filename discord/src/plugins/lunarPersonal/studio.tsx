@@ -22,6 +22,7 @@ import { jump, usePlace } from "@components/lunar/places";
 import { SettingsTab } from "@components/settings/tabs/BaseTab";
 import { previewTrail, TRAILS } from "@plugins/cursorTrails";
 import { PingOptions } from "@plugins/loudPings";
+import { applyLook, colorsOf, LookEditor } from "@plugins/messageLogger/look";
 import { pair as gradientPair } from "@plugins/lunarLook";
 import { frameElement, FRAMES } from "@plugins/lunarThemes/frames";
 import { GROUPS, isLocked } from "@plugins/lunarThemes/groups";
@@ -31,7 +32,7 @@ import { withUndo } from "@plugins/lunarThemes/undo";
 import { pictureUrl, usePictures } from "@plugins/lunarThemes/wall";
 import { GARLANDS, garland, season } from "@plugins/seasonalDecor";
 import { borderArt, BORDERS, packArt, PACKS as CORNERS, type Paint } from "@plugins/seasonalDecor/packs";
-import { CARETS, demoType, TYPING } from "@plugins/typingAnimations";
+import { CARETS, demoType, stillType, TYPING } from "@plugins/typingAnimations";
 import { accents } from "@utils/lunarRoot";
 import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useRef, useState, UserStore } from "@webpack/common";
@@ -66,12 +67,12 @@ function TrailArt({ shape }: { shape: string; }) {
     return <canvas ref={ref} width={300} height={192} aria-hidden="true" />;
 }
 function TypeArt({ effect }: { effect: string; }) {
-    const ref = useRef<HTMLDivElement>(null), active = useActive(ref);
-    useEffect(() => { if (active && ref.current) return demoType(ref.current, effect); }, [active]);
+    const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref);
+    useEffect(() => { if (seen && ref.current) return active ? demoType(ref.current, effect) : stillType(ref.current, effect); }, [active, seen]);
     return <div ref={ref} className="lp-type"><span>say it</span></div>;
 }
 function ClickArt({ kind }: { kind: string; }) {
-    const ref = useRef<HTMLDivElement>(null), active = useActive(ref);
+    const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref);
     useEffect(() => {
         const box = ref.current;
         if (!active || !box) return;
@@ -80,15 +81,19 @@ function ClickArt({ kind }: { kind: string; }) {
         const timer = setInterval(go, 900);
         return () => clearInterval(timer);
     }, [active]);
-    // Before you point at it, the same burst stopped halfway
+    // Before you point at it, the same burst stopped where it's widest
     useEffect(() => {
         const box = ref.current;
-        if (!box) return;
-        burstAt(box.clientWidth / 2, box.clientHeight / 2 - 4, kind, box, 0.8);
+        if (!box || !seen) return;
+        burstAt(box.clientWidth / 2, box.clientHeight / 2 + 4, kind, box, 1.25);
         const now = [...box.children].flatMap(c => c.getAnimations());
-        now.forEach((a, i) => { a.pause(); a.currentTime = kind === "ring" ? 110 + i * 100 : kind === "pulse" ? 90 : kind === "ticks" ? 60 : 105; });
+        now.forEach((a, i) => { a.pause(); a.currentTime = kind === "ring" ? 110 + i * 100 : kind === "pulse" ? 70 : kind === "ticks" ? 60 : (a.effect!.getComputedTiming().duration as number) * 0.46; });
+        // Some rise and some fall, so what there is goes to the middle
+        const all = [...box.children].map(c => c.getBoundingClientRect()), own = box.getBoundingClientRect(), mid = (Math.min(...all.map(r => r.top)) + Math.max(...all.map(r => r.bottom))) / 2;
+        const off = (own.top + own.height / 2 - mid) / (own.width / (box.offsetWidth || 1) || 1);
+        for (const c of box.children) (c as HTMLElement).style.marginTop = `${off}px`;
         return () => box.replaceChildren();
-    }, []);
+    }, [seen]);
     useEffect(() => { if (active) [...ref.current!.children].forEach(c => c.getAnimations().some(a => a.playState === "paused") && c.remove()); }, [active]);
     return <div ref={ref} className="lp-click" aria-hidden="true" />;
 }
@@ -176,8 +181,8 @@ function EnterDemo({ way, time }: { way: string; time: number; }) {
 // ---------- The menu on the left ----------
 type Sub = [id: string, name: string, about: string, icon: string];
 /**
- * Every category holds one kind of thing, and is called what it is. With more than one part, they fold open one at a time.
- * Something new that fits none of these gets a category of its own
+ * Every line in the menu is one thing, under its own name, so nothing has to be looked for inside something else. Parts only fold
+ * open where they really belong to the same thing. Something new gets a line of its own
  */
 const GROUPED: [heading: string, list: [icon: string, name: string, pages: Sub[]][]][] = [
     ["Whole look", [
@@ -186,8 +191,6 @@ const GROUPED: [heading: string, list: [icon: string, name: string, pages: Sub[]
         ["refresh", "Mix and lock", [["Mix", "Mix and lock", "", "refresh"]]],
         ["archive", "Setups", [["Setups", "Setups", "", "archive"]]],
         ["share", "Share", [["Share", "Share", "", "share"]]],
-        ["home", "Per server", [["Places", "Per server", "", "home"]]],
-        ["moon", "Day and night", [["By time", "Change by itself", "Day and night, or a new look now and then", "moon"], ["Night plugins", "Night light", "Warmer and dimmer at night", "lamp"]]],
         ["undo", "Undo history", [["History", "Undo history", "", "undo"]]]
     ]],
     ["Colors and letters", [
@@ -195,34 +198,49 @@ const GROUPED: [heading: string, list: [icon: string, name: string, pages: Sub[]
         ["brush", "Color anything", [["Paints", "Color anything", "", "brush"]]],
         ["type", "Fonts", [["Typography", "Fonts", "", "type"]]]
     ]],
-    ["Panels", [
-        ["window", "Transparency", [["Transparency", "Transparency", "", "window"]]],
-        ["panel", "Corners and outlines", [["Panel style", "Panel style", "Islands, glass, neon and more", "window"], ["Corners", "Corners", "How round everything is", "panel"], ["Outlines", "Outlines", "The line around the panels", "target"]]],
-        ["sliders", "Layout", [["Layouts", "Layout", "", "sliders"]]],
-        ["brush", "Part by part", [["Parts", "Part by part", "", "brush"]]]
+    ["Cursor", [
+        ["pointer", "Cursor", [["Pointers", "Cursor", "", "pointer"]]],
+        ["sparkle", "Cursor trails", [["Trails", "Cursor trails", "", "sparkle"]]],
+        ["target", "Click effects", [["Clicks", "Click effects", "", "target"]]]
     ]],
     ["Chat", [
-        ["inbox", "Messages", [["Bubbles", "Message bubbles", "The boxes around messages", "inbox"], ["Message looks", "Style and spacing", "Cards, bars, zebra, and room between people", "sliders"], ["Message marks", "Lines, mentions and quotes", "Day lines, new messages, pings and quotes", "note"], ["Reading", "Easier to read", "Shade, times, links and stripes", "search"], ["Message plugins", "More for messages", "Frames, labels, times and small pictures", "puzzle"]]],
+        ["inbox", "Message bubbles", [["Bubbles", "Message bubbles", "", "inbox"]]],
+        ["sliders", "Message style", [["Message looks", "Style and spacing", "Cards, bars, zebra, and room between people", "sliders"], ["Message marks", "Lines, mentions and quotes", "Day lines, new messages, pings and quotes", "note"], ["Reading", "Easier to read", "Shade, times, links and stripes", "search"], ["Message plugins", "Frames, labels and times", "And small pictures next to mentions", "puzzle"]]],
+        ["trash", "Deleted messages", [["Deleted", "Deleted messages", "", "trash"]]],
         ["image", "Pictures and emoji", [["Chat pictures", "Pictures and emoji", "Frames, sizes and shapes", "image"], ["Emoji plugins", "Moving emoji", "Emoji effects and word bursts", "sparkle"]]],
-        ["note", "Message box", [["Box look", "How it looks", "Its shape, glow and buttons", "note"], ["Typing", "Typing animations", "How letters and the text cursor move", "type"], ["Box plugins", "While typing", "Letter counter, and who else is typing", "puzzle"]]]
+        ["note", "Message box", [["Box look", "How it looks", "Its shape, glow and buttons", "note"], ["Box plugins", "While typing", "Letter counter, and who else is typing", "puzzle"]]],
+        ["type", "Typing animations", [["Typing", "Typing animations", "", "type"]]]
     ]],
     ["Lists", [
-        ["compass", "Servers", [["Server looks", "How they look", "Size and shape of the icons", "compass"], ["Folder icons", "Folder icons", "An icon, colors or a picture of yours on each folder", "folder"], ["Server plugins", "More for servers", "Folder strip and counters", "puzzle"]]],
-        ["more", "Channels and DMs", [["Channel looks", "How they look", "Rows, category names and what's open", "more"], ["Channel plugins", "More for channels", "Shows where people are typing", "puzzle"]]],
-        ["person", "People", [["Member looks", "Member list and profiles", "Their layout and status dots", "person"], ["People plugins", "Names and badges", "Role colors, devices, pronouns and more", "puzzle"]]],
+        ["compass", "Servers", [["Server looks", "How they look", "Size and shape of the icons", "compass"], ["Server plugins", "Folder strip and counters", "Above and beside your servers", "puzzle"]]],
+        ["folder", "Folder icons", [["Folder icons", "Folder icons", "", "folder"]]],
+        ["more", "Channels and DMs", [["Channel looks", "How they look", "Rows, category names and what's open", "more"], ["Channel plugins", "Pins, hidden channels and typing", "And where people are typing", "puzzle"]]],
+        ["person", "Member list", [["Member looks", "Member list", "", "person"]]],
+        ["star", "Names and badges", [["People plugins", "Names and badges", "", "star"]]],
         ["face", "Profile pictures", [["Profile pictures", "Profile pictures", "", "face"]]]
     ]],
-    ["Around Discord", [
+    ["Panels and icons", [
         ["star", "Icons", [["Icons", "Icons", "", "star"]]],
+        ["window", "Panel style", [["Panel style", "Panel style", "", "window"]]],
+        ["window", "Transparency", [["Transparency", "Transparency", "", "window"]]],
+        ["panel", "Corners", [["Corners", "Corners", "", "panel"]]],
+        ["target", "Outlines", [["Outlines", "Outlines", "", "target"]]],
         ["sparkle", "Decorations", [["Decorations", "Decorations", "", "sparkle"]]],
-        ["window", "Menus and title bar", [["Window looks", "Menus and title bar", "", "window"]]],
+        ["sliders", "Layout", [["Layouts", "Layout", "", "sliders"]]],
+        ["more", "Menus and hover text", [["Window looks", "Menus and hover text", "", "more"]]],
         ["chevron", "Scrollbars and loading", [["Scrolling", "Scrollbars and loading", "", "chevron"]]],
-        ["bell", "Pings and unread", [["Pings", "Pings and unread", "", "bell"]]]
+        ["bell", "Pings and unread", [["Pings", "Pings and unread", "", "bell"]]],
+        ["brush", "Part by part", [["Parts", "Part by part", "", "brush"]]]
     ]],
-    ["Pointer and movement", [
-        ["pointer", "Pointer", [["Pointers", "Pointer", "Shape, color and size", "pointer"], ["Pointer effects", "Trails and clicks", "What follows the pointer, and what bursts out", "sparkle"]]],
-        ["calm", "Movement", [["Motion", "Speed and sets", "Calm mode, and movement that goes together", "calm"], ["Appearing", "How things appear", "Menus, windows and new messages", "window"], ["Pointing", "When you point at things", "Buttons, rows, servers and messages", "pointer"]]],
-        ["play", "Startup", [["Startup", "Startup", "", "play"]]]
+    ["Movement", [
+        ["play", "Startup", [["Startup", "Startup", "", "play"]]],
+        ["calm", "Speed and calm mode", [["Motion", "Speed and calm mode", "", "calm"]]],
+        ["window", "How things appear", [["Appearing", "How things appear", "", "window"]]],
+        ["pointer", "When you point at things", [["Pointing", "When you point at things", "", "pointer"]]]
+    ]],
+    ["When and where", [
+        ["home", "Per server", [["Places", "Per server", "", "home"]]],
+        ["moon", "Day and night", [["By time", "Change by itself", "Day and night, or a new look now and then", "moon"], ["Night plugins", "Night light", "Warmer and dimmer at night", "lamp"]]]
     ]],
     ["Extras", [
         ["hidden", "Hide things", [["Hide", "Hide things", "", "hidden"]]],
@@ -232,7 +250,7 @@ const GROUPED: [heading: string, list: [icon: string, name: string, pages: Sub[]
 ];
 const MENU = GROUPED.flatMap(g => g[1]);
 /** Names from before, for links that still use them */
-const WAS: Record<string, string> = { Details: "Window looks", Switches: "Hide", Lists: "People plugins" };
+const WAS: Record<string, string> = { Details: "Window looks", Switches: "Hide", Lists: "People plugins", "Cursor effects": "Trails" };
 const homeOf = (section: string) => MENU.find(m => m[2].some(p => p[0] === section)) ?? MENU[0];
 /** Which small looks are on which page */
 const PARTS_ON: Record<string, string[]> = {
@@ -261,16 +279,16 @@ const INDEX = (): Hit[] => [
     ...Object.entries(PARTS).flatMap(([id, p]): Hit[] => [[p.title, p.about, partHome(id), `${id}/`], ...p.looks.filter(l => !isRetired(p.title, l[0])).map(([look, n, about]): Hit => [`${p.title}: ${n}`, about, partHome(id), `${id}/${look}`])]),
     ...PAINT_WORDS.map(([n, w, id]): Hit => [n, w, "Paints", id]), ["Folder icons", "custom folder icon color picture upload background", "Folder icons"],
     ...words(ICONS, "Icons", "icon pack"), ...words(live("Outline", FRAMES), "Outlines", "panel outline border"), ...words(live("Corner ornaments", CORNERS), "Decorations", "corner ornament decoration"), ...words(BORDERS, "Decorations", "border strip trim decoration"), ...words(GARLANDS, "Decorations", "garland hanging decoration"),
-    ...words(SHAPES, "Profile pictures", "avatar picture shape", v => v.name), ...words(live("Picture frame", PIC_FRAMES), "Profile pictures", "avatar picture frame"), ...words(live("Pointer", POINTERS), "Pointers", "cursor pointer mouse", v => v.name),
-    ...TRAILS.filter(t => !isRetired("Trail", t.value)).map((t): Hit => [t.label, "cursor trail pointer mouse", "Pointer effects", t.value]), ...words(live("Click effect", CLICKS), "Pointer effects", "click effect"), ...words(FOLLOW, "Pointer effects", "follows the pointer cursor"),
+    ...words(SHAPES, "Profile pictures", "avatar picture shape", v => v.name), ...words(live("Picture frame", PIC_FRAMES), "Profile pictures", "avatar picture frame"), ...words(live("Cursor", POINTERS), "Pointers", "cursor pointer mouse", v => v.name),
+    ...TRAILS.filter(t => !isRetired("Trail", t.value)).map((t): Hit => [t.label, "cursor trail pointer mouse", "Trails", t.value]), ...words(live("Click effect", CLICKS), "Clicks", "click effect"), ...words(FOLLOW, "Trails", "follows the cursor cursor"),
     ...TYPING.filter(t => !isRetired("Typing animation", t.value)).map((t): Hit => [t.name, "typing animation letters", "Typing", t.value]), ...Object.entries(CARETS).map(([id, n]): Hit => [n, "text cursor caret blinking typing", "Typing", id]), ...FONTS.map(([n, kind]): Hit => [n, `font typeface ${kind}`, "Typography"]),
     ...Object.values(EXTRAS).flatMap(([t, list]) => list.map(([id, n, about]): Hit => [n, `${t} ${about}`, extraHome(id)])),
     ["A look for one server, channel or chat", "per server different theme dm place own look", "Places"], ["Every pack in one place", "packs library all icons cursors pointers trails decorations frames borders browse favorites collection", "Packs"], ["Undo history", "undo redo go back previous versions restore", "History"], ["Your own icons", "custom icon upload svg png picture button server folder channel pack", "Icons"], ["Day and night looks", "schedule automatic time rotate rotation", "By time"], ["Mix me a look", "random randomizer surprise shuffle roulette", "Mix"], ["Lock pieces", "keep protect overwrite", "Mix"], ["Setups", "profiles gaming work plugins preset manager", "Setups"], ["Saved pieces", "components part fonts only", "Setups"],
-    ["How menus appear", "entrance animation popup transition", "Appearing"], ["When you point at buttons", "hover animation effect", "Pointing"], ["Pressing a button", "click press animation", "Pointing"], ["When you right-click", "right click effect burst", "Pointer effects"],
-    ["Clock in the title bar", "time", "Window looks"], ["Quieter message box", "fade buttons", "Box look"], ["Panel style", "shape layout islands glass bubbles neon crystal terminal", "Panel style"], ["Startup animation", "intro opening blossom piano", "Startup"], ["Hide the ads above my name", "quest promotion", "Hide"], ["Matching statuses", "online idle dots theme color", "Member looks"], ["Calm mode", "stop animations motion", "Motion"], ["How fast menus open", "speed animation duration transition", "Motion"], ["New messages slide in", "animation entrance", "Appearing"], ["Server icons lift", "animation hover", "Pointing"], ["Light around what you point at", "hover edge", "Pointing"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all pointer effects", "disable cursor", "Pointer effects"], ["Roundness", "corners radius", "Outlines"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
+    ["How menus appear", "entrance animation popup transition", "Appearing"], ["When you point at buttons", "hover animation effect", "Pointing"], ["Pressing a button", "click press animation", "Pointing"], ["When you right-click", "right click effect burst", "Clicks"],
+    ["Clock in the title bar", "time", "Window looks"], ["Quieter message box", "fade buttons", "Box look"], ["Panel style", "shape layout islands glass bubbles neon crystal terminal", "Panel style"], ["Startup animation", "intro opening blossom piano", "Startup"], ["Hide the ads above my name", "quest promotion", "Hide"], ["Matching statuses", "online idle dots theme color", "Member looks"], ["Calm mode", "stop animations motion", "Motion"], ["How fast menus open", "speed animation duration transition", "Motion"], ["New messages slide in", "animation entrance", "Appearing"], ["Server icons lift", "animation hover", "Pointing"], ["Light around what you point at", "hover edge", "Pointing"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all cursor effects", "disable pointer mouse", "Pointers"], ["Deleted messages", "deleted removed message color rainbow style outline customize log history edited", "Deleted"], ["Color of deleted messages", "deleted rainbow gold hex customize", "Deleted"], ["Roundness", "corners radius", "Corners"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
 ];
 
-const KIND: Record<string, string> = { "icon pack": "A set of icons for calls, the message box and the top bar", "panel outline border": "An animated outline for the panels", "corner ornament decoration": "An ornament in the corners of the chat", "garland hanging decoration": "Hangs along the top of the window", "avatar picture shape": "A shape for profile pictures", "avatar picture frame": "A frame around profile pictures", "cursor pointer mouse": "A mouse pointer", "cursor trail pointer mouse": "A trail behind the pointer", "click effect": "What happens when you click", "follows the pointer cursor": "Follows the pointer around", "typing animation letters": "How letters appear while you type", "text cursor caret blinking typing": "The blinking line in the message box" };
+const KIND: Record<string, string> = { "icon pack": "A set of icons for calls, the message box and the top bar", "panel outline border": "An animated outline for the panels", "corner ornament decoration": "An ornament in the corners of the chat", "garland hanging decoration": "Hangs along the top of the window", "avatar picture shape": "A shape for profile pictures", "avatar picture frame": "A frame around profile pictures", "cursor pointer mouse": "A mouse cursor", "cursor trail pointer mouse": "A trail behind the cursor", "click effect": "What happens when you click", "follows the cursor cursor": "Follows the cursor around", "typing animation letters": "How letters appear while you type", "text cursor caret blinking typing": "The blinking line in the message box" };
 addEntries(() => [
     ...Object.entries(SECTIONS).map(([id, x]): Entry => [`${x.name}: its own look`, "Color, gradient, texture, edge, shadow, corners and font of just that part", "Personalize, Part by part", { page: "lunar_personal", section: "Parts", find: id }, `${x.about} style element texture gradient shadow border font`]),
     ...INDEX().map(([n, w, section, find]): Entry => [n, KIND[w] ?? (w.startsWith("font typeface") ? "A font for all of Discord" : w[0].toUpperCase() + w.slice(1)), `Personalize, ${homeOf(section)[1]}`, { page: "lunar_personal", section, find, text: find ? undefined : n }, w]),
@@ -279,13 +297,13 @@ addEntries(() => [
     ["Message bubbles", "How see-through, round and colored the boxes around messages are", `Personalize, ${homeOf("Bubbles")[1]}`, { page: "lunar_personal", section: "Bubbles" }, "chat bubble color edge round cards box background messages"],
     ["Outline thickness", "The line around the panels", `Personalize, ${homeOf("Outlines")[1]}`, { page: "lunar_personal", section: "Outlines", text: "Thickness" }, "border width"],
     ...Object.entries(PLUGINS_ON).flatMap(([where, list]) => list.filter(n => plugins[n]).map(n => [n, where] as const)).map(([n, where]): Entry => [n.replace(/([a-z])([A-Z])/g, "$1 $2"), plugins[n].description, `Personalize, ${homeOf(where)[1]}`, { page: "lunar_personal", section: where }, "names folders members servers"]),
-    ["Pointer size", "In pixels", `Personalize, ${homeOf("Pointers")[1]}`, { page: "lunar_personal", section: "Pointers", text: "Size" }, "cursor mouse bigger"],
+    ["Cursor size", "In pixels", `Personalize, ${homeOf("Pointers")[1]}`, { page: "lunar_personal", section: "Pointers", text: "Size" }, "cursor pointer mouse bigger"],
     ["Share your look", "Copy everything as a code, or paste a friend's", `Personalize, ${homeOf("Share")[1]}`, { page: "lunar_personal", section: "Share" }, "import export code"]
 ]);
 
 export function PersonalTab() {
     const s = useSettings(["plugins.LunarPersonal.*"]).plugins.LunarPersonal as any;
-    const all = useSettings(["plugins.LunarThemes.*", "plugins.LunarLook.*", "plugins.CursorTrails.*", "plugins.TypingAnimations.*", "plugins.SeasonalDecor.*", "plugins.LoudPings.enabled" as any]).plugins as any;
+    const all = useSettings(["plugins.LunarThemes.*", "plugins.LunarLook.*", "plugins.CursorTrails.*", "plugins.TypingAnimations.*", "plugins.SeasonalDecor.*", "plugins.LoudPings.enabled" as any, "plugins.MessageLogger.*" as any]).plugins as any;
     const { LunarThemes: themes, LunarLook: gradient, CursorTrails: trail, TypingAnimations: typing, SeasonalDecor: decor } = all;
     const [section, setSection] = useState("Whole looks");
     const [find, setFind] = useState<string>();
@@ -351,8 +369,9 @@ const OF: Record<string, Record<string, string[]>> = {
     Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters"] },
 "Panel style": { LunarThemes: ["layout"] }, Corners: { LunarPersonal: ["corners", "round"], LunarTheme: ["menus", "chat"] }, Outlines: { LunarThemes: ["frame", "frameSpeed", "frameWidth"] }, Pointing: { LunarPersonal: ["hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed", "servers"] }, Appearing: { LunarPersonal: ["enter", "enterTime", "enterDelay"], LunarLook: ["entrance"] }, Startup: { LunarThemes: ["intro", "opening"] },
     Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack", "iconPaint", "iconMove"] }, Decorations: { SeasonalDecor: ["corner", "spot", "kind", "border", "borderSize", "themed", "tints", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim"] },
-    "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize"] },
-    "Pointer effects": { LunarPersonal: ["follow", "click", "clickRight", "clickColors", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
+    "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize", "noCursor"] },
+    Trails: { LunarPersonal: ["follow"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }, Clicks: { LunarPersonal: ["click", "clickRight", "clickColors"] },
+    Deleted: { MessageLogger: ["deletedColor", "customColors", "deletedStyle", "deletedOutline", "deletedMotion", "rainbowSpeed", "deletedFade"] },
     Motion: { LunarPersonal: ["calm", "pace"] }
 };
 const usual = (o: any) => o.default ?? o.options?.find((x: any) => x.default)?.value;
@@ -386,9 +405,9 @@ function allPacks({ s, themes, trail, typing, decor }: any): Pack[] {
     const pairs = (o: Record<string, any>) => Object.entries(o).filter(([id]) => id !== "none").map(([id, v]): [string, string, string] => [id, Array.isArray(v) ? v[0] : v.name, (Array.isArray(v) ? typeof v[1] === "string" ? v[1] : "" : v.about) ?? ""]);
     return [
         ...row("Icons", "Icons", "Icon pack", pairs(ICONS), realPack(s.iconPack ?? ""), id => { s.iconPack = id; }, "", id => <IconArt id={id} paint={s.iconPaint ?? {}} move={s.iconMove ?? ""} />),
-        ...row("Pointers", "Pointers", "Pointer", pairs(POINTERS), pointer && Object.keys(POINTERS).find(k => POINTERS[k] === pointer), id => { s.cursor = id; if (id !== "normal") s.noCursor = false; }, "normal", id => <CursorArt p={POINTERS[id]} fill={s.cursorFill || undefined} edge={s.cursorEdge || undefined} size={s.cursorSize || 32} />),
-        ...row("Trails", "Pointer effects", "Trail", TRAILS.map(t => [t.value, t.label, "Follows the pointer"]), runs("CursorTrails", trail) ? trail.shape ?? "sparkle" : "none", id => use("CursorTrails", "shape", id), "none", id => <TrailArt shape={id} />),
-        ...row("Clicks", "Pointer effects", "Click effect", pairs(CLICKS).map(([id, name]) => [id, name, "When you click"]), s.click, id => { s.click = id; }, "none", id => <ClickArt kind={id} />),
+        ...row("Cursors", "Pointers", "Cursor", pairs(POINTERS), pointer && Object.keys(POINTERS).find(k => POINTERS[k] === pointer), id => { s.cursor = id; if (id !== "normal") s.noCursor = false; }, "normal", id => <CursorArt p={POINTERS[id]} fill={s.cursorFill || undefined} edge={s.cursorEdge || undefined} size={s.cursorSize || 32} />),
+        ...row("Trails", "Trails", "Trail", TRAILS.map(t => [t.value, t.label, "Follows the cursor"]), runs("CursorTrails", trail) ? trail.shape ?? "sparkle" : "none", id => use("CursorTrails", "shape", id), "none", id => <TrailArt shape={id} />),
+        ...row("Clicks", "Clicks", "Click effect", pairs(CLICKS).map(([id, name]) => [id, name, "When you click"]), s.click, id => { s.click = id; }, "none", id => <ClickArt kind={id} />),
         ...row("Typing", "Typing", "Typing animation", TYPING.map(t => [t.value, t.name, t.about]), runs("TypingAnimations", typing) && typing.letters !== false ? typing.effect ?? "fade" : "none", id => { if (id === "none" && (typing.caret ?? "none") !== "none") typing.letters = false; else { typing.letters = true; use("TypingAnimations", "effect", id); } }, "none", id => <TypeArt effect={id} />),
         ...row("Corners", "Decorations", "Corner ornaments", pairs(CORNERS), decorOn ? decor.corner ?? "none" : "none", id => id === "none" ? void (decor.corner = id) : use("SeasonalDecor", "corner", id), "none", id => <DecorArt corner={id} paint={art} spot={decor.spot} />),
         ...row("Strips", "Decorations", "Border", pairs(BORDERS), decorOn ? decor.border ?? "none" : "none", id => id === "none" ? void (decor.border = id) : use("SeasonalDecor", "border", id), "none", id => <DecorArt border={id} paint={art} />),
@@ -424,6 +443,27 @@ function PacksPage(props: any) {
     );
 }
 
+/** How deleted messages look, and what's kept of them. The same settings as in the plugin, where people look for them */
+function DeletedPage() {
+    const s = useSettings(["plugins.MessageLogger.*" as any]).plugins.MessageLogger as any, d = plugins.MessageLogger?.settings?.def as any, restart = () => promptToRestart("relaunch"), blends = colorsOf(s.deletedColor ?? "rainbow").length > 1;
+    useEffect(applyLook, []);
+    if (!d) return null;
+    const set = (key: string, v: any) => { s[key] = v; applyLook(); };
+    return <>
+        {!isPluginEnabled("MessageLogger") && <div className="lunar-tip" role="status">Discord removes deleted messages until you turn on Deleted Messages here. What you pick below then applies to them.</div>}
+        <div className="lunar-look-cards">{["MessageLogger", "MessageArchive"].filter(n => plugins[n]).map(n => <PluginCard key={n} plugin={plugins[n]} disabled={false} onRestartNeeded={restart} />)}</div>
+        <Group big title="Deleted messages" about="How a message looks once someone deletes it.">
+            <LookEditor />
+            <label className="lunar-field"><span>Where the color goes</span><Picker label="Where the color goes" options={d.deletedStyle.options} value={s.deletedStyle ?? "letters"} set={v => set("deletedStyle", v)} /></label>
+            <BuiltIn name="MessageLogger" only={["deletedOutline"]} />
+            <Range title="How solid they are" value={s.deletedFade ?? 1} min={0.2} max={1} step={0.05} show={v => `${Math.round(v * 100)}%`} set={v => set("deletedFade", v)} />
+            {blends && <label className="lunar-field"><span>Movement<small>For colors that blend, like rainbow and gold</small></span><Picker label="Movement" options={d.deletedMotion.options} value={s.deletedMotion ?? "once"} set={v => set("deletedMotion", v)} /></label>}
+            {blends && s.deletedMotion !== "never" && <Range title="Seconds for the colors to go around" value={s.rainbowSpeed ?? 6} min={1} max={15} step={1} show={v => `${v} s`} set={v => set("rainbowSpeed", v)} />}
+        </Group>
+        <Group title="What's kept"><BuiltIn name="MessageLogger" only={["logDeletes", "logEdits", "logDeletedAttachments", "inlineEdits", "collapseDeleted", "ignoreBots", "ignoreSelf"]} /></Group>
+    </>;
+}
+
 function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
     const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
     /** Two colors kept as one text, "#aabbcc,#ddeeff" */
@@ -438,7 +478,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     const Manage = MANAGE[section];
     if (Manage) return <Manage />;
     if (section === "Whole looks") return (
-        <Group big title="Whole looks" about="Each one sets the theme, panels, layout, font, icons, picture shape and frame, pointer, outline, trail, typing effect and decorations together. You can undo it, and change any single part afterwards.">
+        <Group big title="Whole looks" about="Each one sets the theme, panels, layout, font, icons, picture shape and frame, cursor, outline, trail, typing effect and decorations together. You can undo it, and change any single part afterwards.">
                 <Chips list={["All", "Favorites", ...Object.keys(LOOK_KINDS)].map(k => [k, k] as const)} value={kind} set={setKind} />
                 <div className="lp-take" role="group" aria-label="What to take from a look"><span>Take</span>{Object.entries(PIECES).map(([id, [name]]) => <button key={id} className="lunar-chip" aria-pressed={keep.includes(id)} onClick={() => setKeep(keep.includes(id) ? keep.filter(k => k !== id) : [...keep, id])}>{keep.includes(id) && <LunarIcon name="check" size={14} />}{name}</button>)}</div>
             <div className="lp-looks">
@@ -466,7 +506,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     );
     if (section === "Packs") return <PacksPage {...{ s, themes, trail, typing, decor, go }} />;
     if (section === "Share") return (<>
-        <Group big title="Share your look" about="Copies your theme, colors, font, packs and pointer as a code. Your own pictures and font files stay with you.">
+        <Group big title="Share your look" about="Copies your theme, colors, font, packs and cursor as a code. Your own pictures and font files stay with you.">
             <div className="lunar-wall-link">
                 <input className="lunar-input" aria-label="Look code" placeholder="Paste a friend's code" value={code} onChange={e => setCode(e.currentTarget.value)} />
                 <button className="lunar-button" disabled={!code.trim() || !share.length} onClick={() => { if (useLook(code, share)) setCode(""); }}>Use it</button>
@@ -641,7 +681,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 {slider(s, "force", "How strong", 20, 250, 10, v => `${v}%`, 100)}
             </Group>
             <Group title="Light when you point at something">
-                <label className="lunar-field"><span>Rows, buttons and menus<small>A light that runs around whatever is under your pointer</small></span><Picker label="Light on rows" options={def("LunarLook", "edge")} value={gradient.edge ?? "theme"} set={v => { gradient.edge = v; }} /></label>
+                <label className="lunar-field"><span>Rows, buttons and menus<small>A light that runs around whatever is under your cursor</small></span><Picker label="Light on rows" options={def("LunarLook", "edge")} value={gradient.edge ?? "theme"} set={v => { gradient.edge = v; }} /></label>
                 {slider(gradient, "edgeSpeed", "Seconds for one lap", 1, 8, 0.5, v => `${v} s`, 3)}
                 <label className="lunar-field"><span>Messages<small>The same, for messages in chat</small></span><Picker label="Light on messages" options={def("LunarLook", "messageEdge")} value={gradient.messageEdge ?? "theme"} set={v => { gradient.messageEdge = v; }} /></label>
             </Group>
@@ -723,29 +763,28 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             </>
         );
     }
-    const off = s.noCursor && <div className="lunar-tip" role="status">All pointer effects are switched off. <button className="lunar-chip" onClick={() => { s.noCursor = false; }}>Turn them back on</button></div>;
+    const off = s.noCursor && <div className="lunar-tip" role="status">All cursor effects are switched off. <button className="lunar-chip" onClick={() => { s.noCursor = false; }}>Turn them back on</button></div>;
     if (section === "Pointers") {
         const now = pointerOf(s.cursor), id = now ? Object.keys(POINTERS).find(k => POINTERS[k] === now[0])! : "normal";
         return (
-            <Group big title="Pointers" about="Normal, over something you can click, and while you press. Point at a card to use that pointer, and press to feel it.">
+            <Group big title="Cursors" about="Normal, over something you can click, and while you press. Point at a card to use that cursor, and press to feel it.">
                 {off}
-                <ColorField label="Color" about={s.cursorFill ? "Painted over any drawn pointer" : "Each pointer's own"} value={s.cursorFill || now?.[1] || now?.[0].fill || "#ffffff"} open={open === "fill"} onOpen={o => setOpen(o ? "fill" : "")} set={v => { s.cursorFill = v; }} reset={() => { s.cursorFill = ""; }} />
+                <ColorField label="Color" about={s.cursorFill ? "Painted over any drawn cursor" : "Each cursor's own"} value={s.cursorFill || now?.[1] || now?.[0].fill || "#ffffff"} open={open === "fill"} onOpen={o => setOpen(o ? "fill" : "")} set={v => { s.cursorFill = v; }} reset={() => { s.cursorFill = ""; }} />
                 <ColorField label="Outline" about="Keep it far from the main color, so you can see it on light and dark" value={s.cursorEdge || "#17181f"} open={open === "edge"} onOpen={o => setOpen(o ? "edge" : "")} set={v => { s.cursorEdge = v; }} reset={() => { s.cursorEdge = ""; }} />
                 <ColorField label="Rim over things you can click" about={s.cursorLight ? "Your own" : "Follows your theme"} value={s.cursorLight || accents()[0]} open={open === "light"} onOpen={o => setOpen(o ? "light" : "")} set={v => { s.cursorLight = v; }} reset={() => { s.cursorLight = ""; }} />
+                    <FormSwitch title="Turn off all cursor effects" description="Cursor, trail, follower and clicks, all at once. The command menu can do this too, with Ctrl+Shift+E" value={!!s.noCursor} hideBorder onChange={v => { s.noCursor = v; }} />
                 {slider(s, "cursorSize", "Size", 20, 64, 2, v => `${v} px`, 32)}
-                <Tiles label="Pointer" value={id} find={find} set={v => { s.cursor = v; if (v !== "normal") s.noCursor = false; }} list={[{ id: "normal", name: "Normal", about: "Windows' own", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(POINTERS).map(([key, p]): Tile => { return { id: key, name: p.name, about: p.about, group: p.kind, preview: <CursorArt p={p} fill={s.cursorFill || undefined} edge={s.cursorEdge || undefined} size={s.cursorSize || 32} /> }; })]} />
+                <Tiles label="Cursor" value={id} find={find} set={v => { s.cursor = v; if (v !== "normal") s.noCursor = false; }} list={[{ id: "normal", name: "Normal", about: "Windows' own", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(POINTERS).map(([key, p]): Tile => { return { id: key, name: p.name, about: p.about, group: p.kind, preview: <CursorArt p={p} fill={s.cursorFill || undefined} edge={s.cursorEdge || undefined} size={s.cursorSize || 32} /> }; })]} />
                 <p className="lunar-quiet">The ones from the Open Cursor Library were made by other people and given to the public domain on rw-designer.com: {[...new Set(Object.values(POINTERS).map(p => p.by).filter(Boolean))].join(", ")}.</p>
             </Group>
         );
     }
-    if (section === "Pointer effects") {
+    if (section === "Trails") {
         const shape = on("CursorTrails", "shape", trail, "sparkle"), own = (trail.color ?? "").match(/#[\da-f]{6}/i)?.[0];
         return (
             <>
-                <Group big title="Pointer effects" about="Nothing runs while your mouse is still, and none of it gets in the way of clicking, dragging or selecting text.">
-                    <FormSwitch title="Turn off all pointer effects" description="Pointer, trail, follower and clicks, all at once. The command menu can do this too, with Ctrl+Shift+E" value={!!s.noCursor} hideBorder onChange={v => { s.noCursor = v; }} />
-                </Group>
-                <Group title="Trail" about="Point at one to see it move.">
+                <Group big title="Cursor trails" about="Point at one to see it move. Nothing runs while your mouse is still.">
+                    {off}
                     <Tiles label="Trail" value={shape} find={find} set={v => use("CursorTrails", "shape", v)} list={[{ id: "none", name: "No trail", preview: null }, ...TRAILS.map(({ label, value }): Tile => ({ id: value, name: label, preview: <TrailArt shape={value} /> }))]} />
                     {shape !== "none" && <>
                         {slider(trail, "length", "Length and fade time", 0.3, 2.5, 0.1, percent)}
@@ -756,16 +795,21 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                         <ColorField label="Color" about={own ? "Your own color" : "Follows your palette"} value={own ?? accents()[0]} open={open === "trail"} onOpen={o => setOpen(o ? "trail" : "")} set={v => { trail.color = v; }} reset={() => { trail.color = ""; }} />
                     </>}
                 </Group>
-                <Group title="Following the pointer"><Tiles label="Follower" value={s.follow ?? "none"} find={find} set={v => { s.follow = v; }} list={Object.entries(FOLLOW).map(([id, [name, about]]) => ({ id, name, about, preview: id === "none" ? null : <div className="lp-follow" aria-hidden="true"><span>Link</span><div className="lunar-follow" data-kind={id}><i /></div><div className="lunar-follow" data-kind={id} data-over=""><i /></div></div> }))} /></Group>
+                <Group title="Following the cursor"><Tiles label="Follower" value={s.follow ?? "none"} find={find} set={v => { s.follow = v; }} list={Object.entries(FOLLOW).map(([id, [name, about]]) => ({ id, name, about, preview: id === "none" ? null : <div className="lp-follow" aria-hidden="true"><span>Link</span><div className="lunar-follow" data-kind={id}><i /></div><div className="lunar-follow" data-kind={id} data-over=""><i /></div></div> }))} /></Group>
+            </>
+        );
+    }
+    if (section === "Clicks") return (
+            <>
+                <Group big title="When you click">{off}<Tiles label="Click effect" size="small" value={CLICKS[s.click] ? s.click : "none"} find={find} set={v => { s.click = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
                 <Group title="When you right-click"><Chips list={[["Nothing", "none"], ...offered("Click effect", CLICKS, s.clickRight).map(([id, [name]]) => [name, id] as const)]} value={s.clickRight ?? "none"} set={v => { s.clickRight = v; }} /></Group>
                 <Group title="Colors of clicks">
                     <Chips list={[["My theme's", ""], ["Colors I pick", "own"]]} value={s.clickColors ? "own" : ""} set={v => { s.clickColors = v ? accents().slice(0, 2).join() : ""; }} />
                     {!!s.clickColors && pair("clicks", s.clickColors, v => { s.clickColors = v; }, ["First color", "Second color"])}
                 </Group>
-                <Group title="When you click"><Tiles label="Click effect" size="small" value={CLICKS[s.click] ? s.click : "none"} find={find} set={v => { s.click = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
             </>
-        );
-    }
+    );
+    if (section === "Deleted") return <DeletedPage />;
     if (section === "Typing") {
         const letters = on("TypingAnimations", "effect", typing, "fade");
         return (

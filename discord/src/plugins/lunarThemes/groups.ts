@@ -14,7 +14,7 @@ export const GROUPS: Record<string, [name: string, icon: string, keys: Record<st
     shape: ["Shape and outlines", "panel", { LunarThemes: ["layout", "clear", "frame", "frameSpeed", "frameWidth", "lineAlpha"], LunarPersonal: ["corners", "round", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"] }],
     parts: ["Part by part", "sliders", { LunarPersonal: ["sections", "parts"] }],
     icons: ["Icons and pictures", "face", { LunarPersonal: ["iconPack", "iconPaint", "iconMove", "avatar", "avatarFrame", "frameTint"] }],
-    pointer: ["Pointer", "pointer", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "click", "clickRight"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }],
+    pointer: ["Cursor", "pointer", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "click", "clickRight"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }],
     motion: ["Movement", "sparkle", { LunarPersonal: ["pace", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed"] }],
     decor: ["Decorations", "star", { LunarThemes: ["trim", "drift", "floaters"], SeasonalDecor: ["spot", "border", "borderSize", "themed", "tints", "corner", "cornerSize", "cornerAlpha", "corners", "kind"] }]
 };

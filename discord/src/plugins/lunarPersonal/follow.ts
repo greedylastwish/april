@@ -4,7 +4,7 @@
  */
 
 /** Something that follows the pointer. One element, moved by the graphics card, and nothing runs while the mouse is still */
-export const FOLLOW: Record<string, [string, string]> = { none: ["Nothing", "Only the pointer"], ring: ["Ring", "Trails behind, and grows over anything you can click"], dot: ["Dot", "A small dot that catches up"], glow: ["Light", "A soft pool of your color"], brackets: ["Brackets", "Four corners that close in on what you can click"], halo: ["Halo", "A thin dashed circle that turns over links"] };
+export const FOLLOW: Record<string, [string, string]> = { none: ["Nothing", "Only the cursor"], ring: ["Ring", "Trails behind, and grows over anything you can click"], dot: ["Dot", "A small dot that catches up"], glow: ["Light", "A soft pool of your color"], brackets: ["Brackets", "Four corners that close in on what you can click"], halo: ["Halo", "A thin dashed circle that turns over links"] };
 const CLICKABLE = 'a, button, summary, input, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [role="option"], [class*="interactive_"], [class*="clickable_"]';
 
 let el: HTMLElement | undefined;

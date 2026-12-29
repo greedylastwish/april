@@ -351,7 +351,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
         <>
             {gone && <div className="lunar-tip" role="status">Deleted {gone.name}. <button className="lunar-mini" onClick={() => { gone.back(); setGone(undefined); }}>Bring it back</button></div>}
             <div className="lunar-group">
-                <div className="lunar-inspect-head"><div><h3>My looks</h3><small>A look is everything at once: theme, colors, fonts, outlines, pointer and trails.</small></div><button className="lunar-button lunar-button-main" onClick={() => saveLooks([{ id: id(), name: newName("My look"), at: Date.now(), values: lookNow() }, ...kept])}>Save how it looks now</button></div>
+                <div className="lunar-inspect-head"><div><h3>My looks</h3><small>A look is everything at once: theme, colors, fonts, outlines, cursor and trails.</small></div><button className="lunar-button lunar-button-main" onClick={() => saveLooks([{ id: id(), name: newName("My look"), at: Date.now(), values: lookNow() }, ...kept])}>Save how it looks now</button></div>
                 {!kept.length && <p className="lunar-quiet">Nothing saved yet. Set Discord up the way you like, then save it here to come back to it any time.</p>}
                 {[...kept].sort((a, b) => Number(!!b.star) - Number(!!a.star)).map(l => {
                     const diff = differences(l.values), t = byId(l.values.LunarThemes?.theme as string);
@@ -466,7 +466,7 @@ export function makeThemesTab(def: any) {
                         <Range title="Left to right" value={store.focusX ?? 50} min={0} max={100} show={v => v === 50 ? "Middle" : `${v}%`} set={v => { store.focusX = v; }} />
                         <Range title="Top to bottom" value={store.focusY ?? 50} min={0} max={100} show={v => v === 50 ? "Middle" : `${v}%`} set={v => { store.focusY = v; }} />
                         <Range title="Zoom" value={store.wallZoom ?? 100} min={100} max={250} step={5} show={v => `${v}%`} set={v => { store.wallZoom = v; }} />
-                        <Range title="Moves with your pointer" value={store.parallax ?? 0} min={0} max={40} step={2} show={v => v ? `${v} px` : "Holds still"} set={v => { store.parallax = v; }} />
+                        <Range title="Moves with your cursor" value={store.parallax ?? 0} min={0} max={40} step={2} show={v => v ? `${v} px` : "Holds still"} set={v => { store.parallax = v; }} />
                         {normal(["focusX", "focusY", "wallZoom", "parallax"], "The position")}
                     </section>
                     <section className="lunar-group" aria-label="Tone"><header><h3>Tone</h3><p>What the picture's own colors turn into.</p></header>

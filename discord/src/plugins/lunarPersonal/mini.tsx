@@ -96,7 +96,7 @@ export function Mini({ frame, lit, near, scene: asked, pick }: { frame: string; 
                         <div className="lunar-mini-bar" data-part="bars">3 new messages since 1:20 PM</div>
                         <ul>
                             <li className="lunar-mini-day" data-part="days"><span>December 28</span></li>
-                            {line("1", "mira", "did you see the new pointers?")}
+                            {line("1", "mira", "did you see the new cursors?")}
                             {line("2", name, "yeah, the violin goes hard", { part: "messages pointed", className: "lunar-mini-pointed" })}
                             <li className="lunar-mini-day lunar-mini-fresh" data-part="fresh"><span>New</span></li>
                             {line("3", "sam", <><em>@{name}</em> you're up next</>, { part: "messages pinged", className: "lunar-mini-pinged", hue: 90 })}

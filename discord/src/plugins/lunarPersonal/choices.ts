@@ -170,7 +170,7 @@ export function pointerImages(p: Pointer, fill?: string, edge?: string, size = 3
 /** What bursts out when you click: a name and the shapes it throws */
 export const CLICKS: Record<string, [string, string[]]> = {
     ring: ["Ring", ["ring"]], slash: ["Slashes", ["slash"]], pulse: ["Soft pulse", ["dot"]], ticks: ["Tick marks", ["streak"]], sparkles: ["Sparks", ["spark"]], dots: ["Dots", ["dot"]], shards: ["Shards", ["triangle", "diamond"]], hearts: ["Hearts", ["heart"]], stars: ["Stars", ["star", "spark"]], petals: ["Petals", ["petal", "blossom"]], roses: ["Roses", ["rose", "petal"]],
-    snow: ["Snow", ["flake"]], leaves: ["Leaves", ["leaf", "maple"]], bubbles: ["Bubbles", ["bubble"]], notes: ["Notes", ["note"]], paws: ["Paw prints", ["paw"]], butterflies: ["Butterflies", ["butterfly"]], bats: ["Bats", ["bat"]], moons: ["Moons", ["moon", "spark"]], fire: ["Embers", ["flame", "dot"]], bolts: ["Lightning", ["bolt"]], bows: ["Bows", ["bow", "heart"]], berries: ["Strawberries", ["berry"]], cards: ["Card suits", ["spade", "heart", "club", "diamond"]], gems: ["Gems", ["gem"]],
+    snow: ["Snow", ["flake"]], leaves: ["Leaves", ["leaf", "maple"]], bubbles: ["Bubbles", ["bubble"]], notes: ["Notes", ["note"]], paws: ["Paw prints", ["paw"]], butterflies: ["Butterflies", ["butterfly"]], bats: ["Bats", ["bat"]], moons: ["Moons", ["moon", "spark"]], fire: ["Glowing ash", ["flame", "dot"]], bolts: ["Lightning", ["bolt"]], bows: ["Bows", ["bow", "heart"]], berries: ["Strawberries", ["berry"]], cards: ["Card suits", ["spade", "heart", "club", "diamond"]], gems: ["Gems", ["gem"]],
     ...Object.fromEntries(Object.entries(CHARM_SETS).map(([id, [name, ids]]) => [id, [name, ids] as [string, string[]]]))
 };
 const CLICK_MOVED: Record<string, string> = { ghosts: "bats", pumpkins: "leaves", space: "stars", clovers: "leaves", coins: "dots", cats: "paws", bunnies: "paws", ducks: "dots", candy: "bows", confetti: "shards", gifts: "stars", frogs: "leaves" };
@@ -182,7 +182,7 @@ export const PIECES: Record<string, [string, Record<string, string[]>]> = {
     theme: ["Theme and background", { LunarThemes: ["theme", "backdrop"] }],
     text: ["Fonts and typing", { LunarPersonal: ["font", "fontFrom", "headFont"], TypingAnimations: ["*"] }],
     shape: ["Shapes, outlines and icons", { LunarThemes: ["frame", "layout"], LunarPersonal: ["corners", "round", "avatar", "avatarFrame", "parts", "iconPack"] }],
-    pointer: ["Pointer and trail", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "click"], CursorTrails: ["*"] }],
+    pointer: ["Cursor and trail", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "click"], CursorTrails: ["*"] }],
     decor: ["Decorations", { LunarThemes: ["drift"], SeasonalDecor: ["*"] }]
 };
 /** Only the settings of a look that belong to these pieces */

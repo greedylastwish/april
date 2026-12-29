@@ -274,7 +274,7 @@ let step = 0, heading = 0;
 let lastDraw = 0;
 
 const kind = () => KINDS[preview ?? settings.store.shape] ?? KINDS[MOVED[settings.store.shape]] ?? KINDS.sparkle;
-const life = () => (kind().life ?? 800) * (settings.store.length ?? 1);
+const life = () => (kind().life ?? 800) * (preview ? Math.max(1, settings.store.length ?? 1) : settings.store.length ?? 1);
 const strength = () => (settings.store.alpha ?? 100) / 100;
 /** Your own colors, or the theme's */
 const colors = () => {
@@ -357,7 +357,7 @@ function draw() {
 /** Runs one trail along a figure on a small canvas, with the same drawing code as the real one. Gives back a way to stop it */
 export function previewTrail(target: HTMLCanvasElement, shape: string, moving: boolean) {
     const ctx = target.getContext("2d")!, { width: w, height: h } = target;
-    const spot = (t: number): [number, number] => [w / 2 + Math.cos(t) * w * 0.36, h / 2 + Math.sin(t * 2) * h * 0.26];
+    const spot = (t: number): [number, number] => still ? [w * (0.08 + t * 0.84), h * (0.5 - Math.sin(t * 6.28) * 0.24)] : [w / 2 + Math.cos(t) * w * 0.36, h / 2 + Math.sin(t * 2) * h * 0.26];
     let mine: Bit[] = [], frame = 0, before = 0, last = [NaN, 0];
     const paint = (now: number, t: number) => {
         // The kinds read the shared list, so it's lent to them for one drawing
@@ -381,16 +381,21 @@ export function previewTrail(target: HTMLCanvasElement, shape: string, moving: b
         };
         frame = requestAnimationFrame(step);
     } else {
-        // A still: the last second of movement, drawn once
-        const end = performance.now();
-        for (let i = 90; i >= 0; i--) {
+        // A still: one wave from edge to edge, with the whole trail still there
+        const end = performance.now(), kept = preview;
+        preview = shape;
+        const time = life() * 0.92;
+        preview = kept;
+        still = true;
+        for (let i = 0; i <= 90; i++) {
             ctx.clearRect(0, 0, w, h);
-            paint(end - i * 9, 4.9 - i * 0.042);
+            paint(end - (90 - i) / 90 * time, i / 90);
         }
+        still = false;
     }
     return () => cancelAnimationFrame(frame);
 }
-let preview: string | undefined;
+let preview: string | undefined, still = false;
 let dirty: [number, number, number, number] | undefined;
 
 function makeBit(x: number, y: number, k: Kind, now: number): Bit {

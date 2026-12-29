@@ -32,7 +32,7 @@ const COLORS: Record<string, [group: string, name: string, colors: Colors]> = {
     theme: ["Yours", "My theme's colors", []], custom: ["Yours", "My own", []]
 };
 const own = () => (settings.store.customColors ?? "").split(",").map(c => readColor(c.trim())).filter((c): c is string => !!c).slice(0, 6);
-const colorsOf = (id: string): Colors => id === "theme" ? ["var(--lunar-a, #c7d2fe)", "var(--lunar-b, #818cf8)"] : id === "custom" ? own().length ? own() : ["#ff3355", "#ffb02e"] : COLORS[id]?.[2] ?? COLORS.rainbow[2];
+export const colorsOf = (id: string): Colors => id === "theme" ? ["var(--lunar-a, #c7d2fe)", "var(--lunar-b, #818cf8)"] : id === "custom" ? own().length ? own() : ["#ff3355", "#ffb02e"] : COLORS[id]?.[2] ?? COLORS.rainbow[2];
 /** Ends on the color it started with, so there's no seam where it repeats */
 const blend = (c: Colors) => `linear-gradient(90deg, ${[...c, c[0]].join(", ")})`;
 /** Gold and silver can't be read on white, so a light Discord gets a darker cut of the same */
