@@ -4,8 +4,9 @@
  */
 
 import { FAMILIES, OXYGEN } from "@utils/art/families.data";
-import { isWorld, worldIcon } from "@utils/art/worlds";
-import { ANTIQUE, GLASS } from "@utils/art/icons";
+import { contour, finishOf, paintedIcon } from "@utils/art/worlds";
+
+import { MORE_LOOKS } from "./looks";
 
 const NAV = 'nav[class*="guilds_"]';
 /** Rows in the channel and DM lists. Their height is Discord's: it only draws the ones near the screen and works out where they go
@@ -242,6 +243,15 @@ export const PARTS: Record<string, Part> = {
     }
 };
 
+for (const [id, more] of Object.entries(MORE_LOOKS)) PARTS[id].looks.push(...more);
+// While an element has a scrollbar color or width of its own, the browser ignores every other way to draw it
+for (const look of PARTS.scroll.looks) if (look[0] !== "none") look[3] = `:is(html, html *) { scrollbar-width: auto !important; scrollbar-color: auto !important; } ${look[3].replace(/(^|[ },])(:hover)?::-webkit/g, "$1:is(#_#_, *)$2::-webkit")}`;
+/** The same rules, for the small copies in Fatal's own pages. They only reach into the copy they're meant for */
+export const sampleCss = (css: string, where: string) => {
+    const frames: string[] = [], own = css.replace(/@keyframes [\w-]+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, k => { frames.push(k); return ""; });
+    return `${frames.join("\n")} @scope (${where}) { ${own.replace(/#app-mount |:not\(button \*\)/g, "").replace(":is(html, html *)", "*").replace(/html(?=:not\(#_\))/g, ":scope").replace(/\[role=/g, "[data-role=")} }`;
+};
+
 export const partsCss = (chosen: Record<string, string> = {}) => Object.entries(chosen).map(([part, look]) => PARTS[part]?.looks.find(l => l[0] === look)?.[3] ?? "").filter(Boolean);
 
 // ---------- Icons ----------
@@ -267,73 +277,100 @@ export const LINES: [string][] = [
     ["Open Soundboard"]
 ];
 
-const LORC = "Lorc and Delapouite, game-icons.net";
-/** Name, what it's like, who drew it, and a gradient instead of the button's own color. No two share a drawing */
-const STYLES: Record<string, [string, string, string, string?]> = {
+/** Name, what it's like, and who drew the symbols. Every button keeps its usual symbol. The rest is in utils/art/worlds.ts */
+export const PACKS: Record<string, [name: string, about: string, by: string]> = {
     line: ["Hairline", "One thin line, lots of air", "Phosphor Icons"],
+    outline: ["Outline", "Only the edge of each shape, nothing inside", "Phosphor Icons"],
     geometric: ["Geometric", "Solid, with sharp corners", "Ionicons"],
     pixel: ["Blocky", "Placed pixel by pixel", "Pixelarticons by Gerrit Halfmann"],
-    print: ["Two colors", "Your gradient, solid shapes over paler ones", "Solar by 480 Design", "linear-gradient(135deg, var(--lunar-a), var(--lunar-b))"],
-    gothic: ["Gothic", "Old brass: a stiletto, a wax seal, a crystal ball", `${LORC}, with DarkZaitzev, sbed and John Redman`],
-    samurai: ["Samurai", "Ivory on a red sun: a katana, an oni, a war drum", `${LORC}, with DarkZaitzev and Catsu`],
-    bones: ["Bones", "Bleached skulls, ribs and a coffin", `${LORC}, with Skoll`],
-    sea: ["Deep sea", "Diving helmet, jellyfish and anchor, lit from above", LORC],
-    sky: ["Night sky", "Cut out of a silver coin: a comet, a telescope, a ringed planet", `${LORC}, with Caro Asercion`],
-    garden: ["Garden", "Leaves, flowers and the small things living in them", LORC],
-    beasts: ["Beasts", "A different animal on every shield", `${LORC}, with Caro Asercion`],
-    bakery: ["Bakery", "Sweet things as die-cut stickers", LORC],
+    gradient: ["Theme gradient", "Solid, in your theme's two colors or any two you pick", "Google Material Icons"],
+    print: ["Two colors", "Solid shapes over paler ones", "Solar by 480 Design"],
+    animated: ["Animated", "Neon tubes that ring, turn, shake and beat", "Lucide"],
+    gold: ["Gold", "Polished until it reflects", "Google Material Icons"],
+    silver: ["Silver", "Cut into a brushed plate with four rivets", "Ionicons"],
+    bronze: ["Bronze", "Struck on old coins", "Phosphor Icons"],
+    stars: ["Stars", "Every button sits on a puffy star", "Phosphor Icons"],
+    tiles: ["App tiles", "Little apps, each in its own color", "Iconoir by Luca Burgio"],
+    cute: ["Cutecore", "Glossy hearts", "Phosphor Icons"],
+    bakery: ["Bakery", "Icing on a bitten biscuit", "Google Material Icons"],
+    garden: ["Garden", "In the middle of a daisy", "Phosphor Icons"],
+    beasts: ["Beasts", "On the face of a cat, a bear, a bunny or a fox", "Phosphor Icons"],
+    sea: ["Deep sea", "Inside a drop, with waves", "Google Material Icons"],
+    sky: ["Night sky", "Held by a crescent moon, with two stars", "Google Material Icons"],
+    samurai: ["Samurai", "Ivory on a red sun, over the sea", "Ionicons"],
+    gothic: ["Gothic", "In a brass window with a pointed arch", "Ionicons"],
+    bones: ["Bones", "Carved into a coffin lid", "Phosphor Icons"],
+    crimson: ["Vampire", "Black, with a red edge that drips", "Phosphor Icons"],
+    arcade: ["Arcade", "Pixels on a screen whose colors don't line up", "Pixelarticons by Gerrit Halfmann"],
     metal: ["Oxygen", "Painted, with light and depth, from the KDE desktop", "the KDE Oxygen team"],
-    antique: ["Engraved antiques", "A ribbon microphone, a hand bell, a gramophone", "Fatal"],
     glass: ["Stained glass", "Leaded panes, a different window for every button", "Fatal"]
 };
 /** Packs that were the same drawing in another line, and the one that took their place */
-const MERGED: Record<string, string> = { emoji: "geometric", solid: "geometric", bold: "geometric", regular: "line", stencil: "line", inline: "line", sketch: "line", duo: "print", ink: "gothic" };
+const MERGED: Record<string, string> = { emoji: "geometric", solid: "geometric", bold: "geometric", regular: "outline", stencil: "line", inline: "line", sketch: "line", duo: "gradient", ink: "gothic", antique: "gothic" };
 export const realPack = (id: string) => MERGED[id] ?? id;
-export const PACKS: Record<string, [string, string, string]> = Object.fromEntries(Object.entries(STYLES).map(([id, [name, about, by]]) => [id, [name, about, by]]));
-/** These have colors of their own. The rest take the color of the button */
-const isPainted = (id: string) => id === "metal" || id in LEAD || isWorld(id);
-const LEAD = { antique: ANTIQUE, glass: GLASS };
+/** Where the drawings of a pack are, if that isn't under its own name */
+const DRAWN: Record<string, string> = { gradient: "stars", animated: "neon" };
+/** These take the color of the button, or a color of yours. The rest are painted */
+const PLAIN: Record<string, [name: string, hex: string][]> = { line: [["Icons", ""]], geometric: [["Icons", ""]], pixel: [["Icons", ""]], outline: [["Icons", ""]], gradient: [["From", ""], ["To", ""]], print: [["From", ""], ["To", ""]] };
+/** Every color of a pack. An empty one follows Discord or your theme until you pick one */
+export const iconColors = (id: string): [name: string, hex: string][] => PLAIN[id] ?? (id === "metal" ? [["Tint", ""]] : finishOf(DRAWN[id] ?? id)?.colors ?? []);
+export type IconPaint = Record<string, string[]>;
 /** What a button that's switched on looks like: the filled one from the same family */
 const ON: Record<string, string> = { line: "solid" };
+/** How each button moves, in the order of LINES */
+const MOVES = ["beat", "sway", "turn", "drop", "tilt", "hop", "ring", "sway", "shake", "nudge", "beat", "tilt", "nudge", "tilt", "hop", "shake", "rise", "beat"];
+export const ICON_MOVES = [["", "As the pack has it"], ["hover", "When I point at one"], ["always", "Now and then"], ["none", "Never"]] as const;
+const moves = (pack: string, move: string) => move || (pack === "animated" ? "always" : "none");
+const moving = (i: number, always: boolean) => always ? MOVES[i] === "turn" ? "fatal-icon-turn 9s linear infinite" : `fatal-icon-${MOVES[i]} 5s ${(i * 0.37 % 3).toFixed(2)}s ease-in-out infinite` : MOVES[i] === "turn" ? "fatal-icon-turn 1.6s linear infinite" : `fatal-icon-${MOVES[i]} 2s -0.02s ease-in-out infinite`;
+
 const drawn = new Map<string, string>();
 const svg = (box: string, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}'>${body}</svg>`)}")`;
-const drawing = (i: number, pack: string) => {
-    const key = `${pack}${i}`;
+const drawing = (i: number, pack: string, mine: string[] = []) => {
+    const plain = pack in PLAIN || pack === "solid", key = `${pack}${i}${plain ? "" : mine}`;
     let url = drawn.get(key);
     if (!url) {
         if (pack === "metal") url = `url("data:image/webp;base64,${OXYGEN[i]}")`;
-        else if (pack in LEAD) url = svg("0 0 48 48", LEAD[pack as "glass"][i]);
-        else if (isWorld(pack)) url = svg(...worldIcon(pack, i));
-        else {
-            const [box, ...body] = FAMILIES[pack][i]!.split("|");
+        else if (pack === "outline") {
+            const [body, box] = contour(FAMILIES.solid[i]!).split(/\|(?=[^|]*$)/), [x, y, w, h] = box.split(" ").map(Number);
+            url = svg(`${x - 8} ${y - 8} ${w + 16} ${h + 16}`, body);
+        } else if (plain) {
+            const [box, ...body] = FAMILIES[DRAWN[pack] ?? pack][i]!.split("|");
             url = svg(box, body.join("|"));
-        }
+        } else url = svg(...paintedIcon(DRAWN[pack] ?? pack, i, mine));
+        // While you drag a color there's a new set for every step
+        if (drawn.size > 1500) drawn.clear();
         drawn.set(key, url);
     }
     return url;
 };
-export const iconStyle = (i: number, pack: string, on = false): any => {
+/** What fills a pack that isn't painted */
+const fill = (pack: string, mine: string[]) => iconColors(pack).length > 1 ? `linear-gradient(135deg, ${mine[0] || "var(--lunar-a)"}, ${mine[1] || "var(--lunar-b)"})` : mine[0] || "currentColor";
+export const iconStyle = (i: number, pack: string, on = false, paint: IconPaint = {}, move = ""): any => {
     pack = realPack(pack);
-    if (isPainted(pack)) return { background: `${drawing(i, pack)} center / contain no-repeat` };
-    const mask = `${drawing(i, on ? ON[pack] ?? pack : pack)} center / contain no-repeat`;
-    return { WebkitMask: mask, mask, background: STYLES[pack][3] ?? "currentColor" };
+    const mine = paint[pack] ?? [], animation = moves(pack, move) === "always" ? moving(i, true) : undefined, lit = paint.all?.[0] || "var(--lunar-a)";
+    const picture = drawing(i, on ? ON[pack] ?? pack : pack, mine), at = "center / contain no-repeat";
+    if (pack in PLAIN) return { WebkitMask: `${picture} ${at}`, mask: `${picture} ${at}`, background: on && iconColors(pack).length < 2 ? lit : fill(pack, mine), animation };
+    if (pack === "metal" && mine[0]) return { background: `${picture} ${at}, ${mine[0]}`, backgroundBlendMode: "luminosity", mask: `${picture} ${at}`, WebkitMask: `${picture} ${at}`, animation };
+    return { background: `${picture} ${at}`, animation, filter: on ? `drop-shadow(0 0 4px ${lit})` : undefined };
 };
 
-export function iconsCss(pack: string) {
+export function iconsCss(pack: string, paint: IconPaint = {}, move = "") {
     pack = realPack(pack);
     if (!PACKS[pack]) return "";
+    const plain = pack in PLAIN, mine = paint[pack] ?? [], [glow, slash] = paint.all ?? [], lit = glow || "var(--lunar-a)", tinted = pack === "metal" && mine[0], when = moves(pack, move);
     // Starting with [aria-label] lets the browser skip everything without one, which is nearly the whole page
     const button = (labels: string) => `[aria-label]:is(button, [role="button"], [role="switch"]):is(${labels.split("|").map(l => `[aria-label="${l}"]`).join(", ")})`;
-    // The drawing itself needs the same place in front, or the shared rule wins and leaves a plain square
-    const place = "#app-mount :is(section, form, [data-window-chrome])", every = `${place} ${button(LINES.map(([l]) => l).join("|"))}`, painted = isPainted(pack), use = painted ? "background-image" : "mask-image";
-    const lit = '[aria-checked="true"], [aria-pressed="true"], [aria-expanded="true"]';
+    const place = "#app-mount :is(section, form, [data-window-chrome])", every = `${place} ${button(LINES.map(([l]) => l).join("|"))}`, size = plain ? 20 : 25;
+    const on = '[aria-checked="true"], [aria-pressed="true"], [aria-expanded="true"]', at = "var(--fatal-icon) center / contain no-repeat";
+    // Each button only says which drawing it has. The rule that paints them is shared
     return `${every} { position: relative; } ${every} > * { opacity: 0 !important; }
-${every}::after { content: ""; position: absolute; inset: 0; width: ${painted ? 22 : 20}px; height: ${painted ? 22 : 20}px; margin: auto; pointer-events: none; ${painted ? "background: center / contain no-repeat" : `mask: center / contain no-repeat; background: ${STYLES[pack][3] ?? "currentColor"}`}; transition: scale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.16s ease-out, opacity 0.16s ease-out; }
-${every}:hover::after { scale: 1.1; ${painted ? "filter: brightness(1.12) drop-shadow(0 1px 3px #0009);" : ""} }
+${every}::after { content: ""; position: absolute; inset: 0; width: ${size}px; height: ${size}px; margin: auto; pointer-events: none; ${plain ? `mask: ${at}; background: ${fill(pack, mine)}` : tinted ? `mask: ${at}; background: ${at}, ${mine[0]}; background-blend-mode: luminosity` : `background: ${at}`}; transition: scale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.16s ease-out, opacity 0.16s ease-out; }
+${every}:hover::after { scale: 1.1; filter: brightness(1.14)${plain ? "" : " drop-shadow(0 1px 3px #0009)"}; }
 ${every}:active::after { scale: 0.92; }
-${every}:is(${lit})::after { ${painted ? "filter: drop-shadow(0 0 4px var(--lunar-a));" : "color: var(--lunar-a);"} }
-${every}:is([disabled], [aria-disabled="true"])::after { opacity: 0.38; scale: 1; ${painted ? "filter: grayscale(1);" : ""} }
-${LINES.map(([labels], i) => `${place} ${button(labels)}::after { ${use}: ${drawing(i, pack)}; }${ON[pack] ? ` ${place} ${button(labels)}:is(${lit})::after { ${use}: ${drawing(i, ON[pack])}; }` : ""}`).join("\n")}
+${every}:is(${on})::after { ${plain && iconColors(pack).length < 2 ? `background: ${lit};` : `filter: drop-shadow(0 0 4px ${lit});`} }
+${every}:is([disabled], [aria-disabled="true"])::after { opacity: 0.38; scale: 1; filter: grayscale(1); }
+${LINES.map(([labels], i) => `${place} ${button(labels)} { --fatal-icon: ${drawing(i, pack, mine)}; }${ON[pack] ? ` ${place} ${button(labels)}:is(${on}) { --fatal-icon: ${drawing(i, ON[pack])}; }` : ""}${when === "none" ? "" : ` ${place} ${button(labels)}${when === "hover" ? ":hover" : ""}::after { animation: ${moving(i, when === "always")}; }`}`).join("\n")}
+${when === "none" ? "" : `body.lunar-away ${every}::after { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { ${every}::after { animation: none !important; } }`}
 /* A line through it while you're muted or deafened */
-#app-mount [aria-label]:is(button, [role="switch"]):is([aria-label="Unmute"], [aria-label="Undeafen"], [aria-label="Mute"][aria-checked="true"], [aria-label="Deafen"][aria-checked="true"])::before { content: ""; position: absolute; z-index: 1; inset: 0; width: 24px; height: 2.5px; margin: auto; rotate: -45deg; border-radius: 2px; background: #f0505a; pointer-events: none; }`;
+#app-mount [aria-label]:is(button, [role="switch"]):is([aria-label="Unmute"], [aria-label="Undeafen"], [aria-label="Mute"][aria-checked="true"], [aria-label="Deafen"][aria-checked="true"])::before { content: ""; position: absolute; z-index: 1; inset: 0; width: 24px; height: 2.5px; margin: auto; rotate: -45deg; border-radius: 2px; background: ${slash || "#f0505a"}; pointer-events: none; }`;
 }

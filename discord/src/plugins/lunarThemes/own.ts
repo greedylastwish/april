@@ -9,7 +9,7 @@ import { readColor } from "@utils/lunarColor";
 import { motifName } from "@utils/lunarMotifs";
 
 import { checkStyles } from "@plugins/lunarPersonal/sections";
-import { PARTS } from "@plugins/lunarPersonal/parts";
+import { PACKS, PARTS } from "@plugins/lunarPersonal/parts";
 import { SELECTS } from "./select";
 import { isLocked } from "./groups";
 import { BOOK, byId, CLASSIC, ENGRAVED, HUMANIST, MONO, MOVED, NARROW, OWN, ROUND, SERIF, standIn, Theme } from "./themes";
@@ -81,7 +81,7 @@ export function readTheme(text: string) {
 }
 
 // ---------- Whole looks: the theme plus fonts, pointer, outlines and trails ----------
-export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor", "tint", "hue", "swap", "focusX", "focusY", "wallZoom", "wallTone", "overlay", "overlayAlpha", "weather", "weatherAlpha", "parallax", "floaters"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "parts", "clickRight", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force", "iconPack", "avatarFrame", "cursorFill", "cursorEdge", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
+export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor", "tint", "hue", "swap", "focusX", "focusY", "wallZoom", "wallTone", "overlay", "overlayAlpha", "weather", "weatherAlpha", "parallax", "floaters"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "parts", "clickRight", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force", "iconPack", "iconPaint", "iconMove", "avatarFrame", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["spot", "border", "borderSize", "themed", "tints", "corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
 export type Values = Record<string, Record<string, string | number | boolean>>;
 export interface Look { id: string; name: string; star?: boolean; at: number; values: Values; }
 
@@ -97,7 +97,7 @@ const RANGES: Record<string, [number, number]> = {
 const COLORS = /^(theme|#[\da-f]{6}(\s*,\s*#[\da-f]{6}){0,5})?$/i, FONT = /^[\p{L}\p{N} _-]{0,60}$/u, ID = /^([a-z\d][a-z\d-]{0,30})?$/i;
 /** What a text can be. Unknown pointers, frames and the like are only names, and those already fall back to the plain one */
 const WORDS: Record<string, RegExp> = {
-    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, frameTint: /^(theme|#[\da-f]{6})?$/i, color: COLORS, bubbleColor: COLORS, bubbleLineColor: COLORS, bubble: /^(card|text|none)?$/,
+    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, frameTint: COLORS, clickColors: COLORS, cursorLight: COLORS, tints: COLORS, spot: /^(behind|front|window|list|members|all)$/, color: COLORS, bubbleColor: COLORS, bubbleLineColor: COLORS, bubble: /^(card|text|none)?$/,
     font: FONT, headFont: FONT, codeFont: FONT, fontFrom: /^(web|pc|file)$/, corners: /^(theme|sharp|soft|round)$/
 };
 /** The value if that setting can be it, with numbers brought inside their slider. Nothing if it can't */
@@ -106,6 +106,7 @@ export function fits(plugin: string, key: string, value: any) {
     if (!def) return;
     if (key === "parts") return value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([k, v]) => Object.hasOwn(PARTS, k) && PARTS[k].looks.some(l => l[0] === v))) as any : undefined;
     if (key === "sections") return value && typeof value === "object" ? checkStyles(value) as any : undefined;
+    if (key === "iconPaint") return value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([k, v]) => (k === "all" || Object.hasOwn(PACKS, k)) && Array.isArray(v)).map(([k, v]) => [k, (v as any[]).slice(0, 12).map(x => typeof x === "string" && /^#[\da-f]{6}$/i.test(x) ? x : "")])) as any : undefined;
     if (range) return typeof value === "number" && Number.isFinite(value) ? Math.max(range[0], Math.min(range[1], value)) : undefined;
     // Gradients from before are still understood, though they aren't offered any more
     if (def.options && plugin + key !== "LunarLookcolors") return def.options.some((o: any) => o.value === value) ? value : undefined;

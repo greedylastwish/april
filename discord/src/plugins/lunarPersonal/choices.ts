@@ -97,8 +97,11 @@ export const paint = (own: string, tint: string | undefined, a: string, b: strin
 const made = new Map<string, string>();
 /** Frames reach past the square the picture is in. Discord's own CSS can't put a second picture on an image, but a border image can stick out of it */
 export const frameImage = (id: string, a: string, b: string, tint?: string) => {
-    const draw = PIC_FRAMES[id]?.[2], art = FRAMES[id];
+    const draw = PIC_FRAMES[id]?.[2], art = FRAMES[id], own = tint?.match(/#[\da-f]{6}/gi);
     if (!draw && !art) return;
+    // Two colors of yours take the place of the theme's
+    if (own?.[1]) [a, b, tint] = [own[0], own[1], "theme"];
+    else if (own && draw) a = own[0];
     const key = [id, a, b, tint].join();
     let url = made.get(key);
     if (!url) {

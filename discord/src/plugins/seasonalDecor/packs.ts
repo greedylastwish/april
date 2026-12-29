@@ -20,7 +20,9 @@ const keep = (key: string, draw: () => string) => {
     }
     return url;
 };
-/** Each has its own colors. They can also be painted in the theme's */
-const colors = (own: string, theme: boolean) => theme ? palFrom(...accents() as [string, string]) : PALS[own];
-export const packArt = (id: string, theme = false) => CORNERS[id] && keep(`${id}${theme && accents()}`, () => svgUrl(cornerSvg(id, colors(CORNERS[id][2], theme)), "0 0 120 120"));
-export const borderArt = (id: string, theme = false) => BORDERS[id] && keep(`b${id}${theme && accents()}`, () => svgUrl(borderSvg(id, colors(BORDERS[id][2], theme)), `0 0 ${BORDERS[id][3]} 26`, `width='${BORDERS[id][3]}' height='26'`));
+/** Each has its own colors. They can also be painted in the theme's, or in two of yours: "#aabbcc,#ddeeff" */
+export type Paint = boolean | string;
+const two = (paint: Paint) => (typeof paint === "string" ? paint.split(",") : accents()) as [string, string];
+const colors = (own: string, paint: Paint) => paint ? palFrom(...two(paint)) : PALS[own];
+export const packArt = (id: string, paint: Paint = false) => CORNERS[id] && keep(`${id}${paint && two(paint)}`, () => svgUrl(cornerSvg(id, colors(CORNERS[id][2], paint)), "0 0 120 120"));
+export const borderArt = (id: string, paint: Paint = false) => BORDERS[id] && keep(`b${id}${paint && two(paint)}`, () => svgUrl(borderSvg(id, colors(BORDERS[id][2], paint)), `0 0 ${BORDERS[id][3]} 26`, `width='${BORDERS[id][3]}' height='26'`));

@@ -32,7 +32,7 @@ import { clean } from "./clean";
 import { motionCss } from "./motion";
 import { fontsIn, sectionsCss, Styles } from "./sections";
 import { previewVars } from "./preview";
-import { iconsCss, realPack, partsCss } from "./parts";
+import { IconPaint, iconsCss, realPack, partsCss } from "./parts";
 import { CHARM_SETS, charmUrl } from "@utils/art/charms";
 import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
@@ -66,6 +66,9 @@ const settings = definePluginSettings({
     /** One part of Discord at a time: what it is filled with, its edge, shadow, corners and letters */
     sections: { type: OptionType.CUSTOM, default: {} as Styles, onChange: change },
     iconPack: text("Icon pack. Empty keeps Discord's", ""),
+    /** Colors of your own for each pack, and under "all" the glow when switched on and the line when muted */
+    iconPaint: { type: OptionType.CUSTOM, default: {} as IconPaint, onChange: change },
+    iconMove: text("When icons move: empty for as the pack has it, hover, always or none", ""),
     bubble: text("Boxes around messages: empty for the usual, card, text or none", ""),
     bubbleFill: number("How solid message boxes are, in percent. -1 is the usual", -1),
     bubbleColor: text("Color of message boxes. Empty follows the theme", ""),
@@ -86,6 +89,8 @@ const settings = definePluginSettings({
     frameTint: text("Colors of the picture frame. Empty keeps its own, theme uses your theme's, or a color of yours", ""),
     cursorSize: number("Size of the pointer in pixels", 32),
     follow: text("What follows the pointer", "none"),
+    clickColors: text("Two colors for what bursts out. Empty follows the theme", ""),
+    cursorLight: text("Rim of the pointer over something you can click. Empty follows the theme", ""),
     clickRight: text("What bursts out on a right-click. Empty is the same as nothing", "none"),
     // ---------- How things come in, and what they do when you point at them ----------
     enter: text("How menus and windows appear. Empty leaves it to Discord", ""),
@@ -191,12 +196,12 @@ function apply() {
         css.push(...pictureCss(s.avatar, s.avatarFrame, s.frameTint));
         const pointer = s.noCursor ? undefined : pointerOf(s.cursor);
         if (pointer) {
-            const [plain, link, press] = pointerImages(pointer[0], s.cursorFill || pointer[1], s.cursorEdge, s.cursorSize || 32, accents()[0]);
+            const [plain, link, press] = pointerImages(pointer[0], s.cursorFill || pointer[1], s.cursorEdge, s.cursorSize || 32, s.cursorLight || accents()[0]);
             css.push(`body { cursor: ${plain}, auto; } :is(a, button, summary, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [role="radio"], [role="option"], [class*="interactive_"], [class*="clickable_"]) { cursor: ${link}, pointer !important; } :is(a, button, summary, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [role="radio"], [role="option"], [class*="interactive_"], [class*="clickable_"]):active { cursor: ${press}, pointer !important; }`);
         }
         if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
-        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack), ...sectionsCss(s.sections, accents()), ...motionCss(s));
+        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack, s.iconPaint, s.iconMove), ...sectionsCss(s.sections, accents()), ...motionCss(s));
         if (s.quiet) css.push('[class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.25; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; }');
     }
     setCss(style, css.join("\n"));
@@ -250,7 +255,7 @@ const CHARMS_AIR = [40, 46, 104, 0, 1050] as const;
 export function burstAt(x: number, y: number, kind: string, into: HTMLElement = document.body, scale = 1) {
     const [, shapes] = clickOf(kind) ?? [];
     if (!shapes) return;
-    const ring = kind === "ring", pulse = kind === "pulse", ticks = kind === "ticks", charms = kind in CHARM_SETS, [a, b] = accents();
+    const ring = kind === "ring", pulse = kind === "pulse", ticks = kind === "ticks", charms = kind in CHARM_SETS, [a, b] = (settings.store.clickColors || accents().join()).split(",");
     const [out, rise, weight, sway, time] = charms ? CHARMS_AIR : AIR[kind] ?? [36, 20, 40, 0, 760];
     const count = ring ? 2 : pulse ? 1 : charms ? 5 : ticks ? 8 : 9;
     for (let i = 0; i < count; i++) {

@@ -21,7 +21,16 @@ export const ENTER: Record<string, Way> = {
     unfold: ["Unfold", "Opens from its top edge", "opacity: 0; scale: 1 0.2; transform-origin: 50% 0"],
     swing: ["Swing", "Tilts in", "opacity: 0; rotate: -5deg; translate: 0 14px", "cubic-bezier(0.34, 1.5, 0.5, 1)"],
     flip: ["Flip", "Turns to face you", "opacity: 0; rotate: x 60deg; transform-origin: 50% 0"],
-    slash: ["Cut", "Wiped in on a slant, like a blade", "clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%)", "cubic-bezier(0.7, 0, 0.2, 1)"]
+    slash: ["Cut", "Wiped in on a slant, like a blade", "clip-path: polygon(0 0, 0 0, -30% 100%, -30% 100%)", "cubic-bezier(0.7, 0, 0.2, 1)"],
+    iris: ["Iris", "Opens from a point in the middle", "clip-path: circle(0 at 50% 50%)", "cubic-bezier(0.5, 0, 0.2, 1)"],
+    curtain: ["Curtain", "Parts from the middle to both sides", "clip-path: inset(0 50%)", "cubic-bezier(0.6, 0, 0.2, 1)"],
+    blinds: ["Shutter", "Rolls down from the top", "clip-path: inset(0 0 100%)", "cubic-bezier(0.6, 0, 0.2, 1)"],
+    focus: ["Focus", "Blurred at first, then sharp", "opacity: 0; filter: blur(14px)"],
+    flash: ["Flash", "Appears far too bright", "filter: brightness(4) saturate(0)"],
+    stretch: ["Stretch", "Snaps out from a thin line", "opacity: 0; scale: 1.3 0.04", "cubic-bezier(0.34, 1.6, 0.5, 1)"],
+    door: ["Door", "Swings open on its left edge", "opacity: 0; rotate: y 75deg; transform-origin: 0 50%"],
+    spin: ["Spin", "Turns in from small", "opacity: 0; scale: 0.4; rotate: -90deg", "cubic-bezier(0.2, 1.2, 0.4, 1)"],
+    glitch: ["Glitch", "Jumps into place in steps", "opacity: 0; translate: -16px 5px; filter: hue-rotate(120deg) saturate(3)", "steps(4)"]
 };
 /** `f` is how far, 1 is normal */
 export const HOVER: Record<string, [name: string, about: string, css: (f: number) => string, base?: string]> = {
@@ -39,6 +48,13 @@ export const HOVER: Record<string, [name: string, about: string, css: (f: number
     bounce: ["Bounce", "One small hop", f => `animation: fatal-hop 0.34s ease-out; --hop: ${-5 * f}px`],
     wobble: ["Wobble", "Shakes once", f => `animation: fatal-wobble 0.4s ease-in-out; --turn: ${(3 * f).toFixed(1)}deg`],
     pulse: ["Pulse", "Swells once", f => `animation: fatal-pulse 0.4s ease-in-out; --size: ${(1 + 0.07 * f).toFixed(3)}`],
+    sink: ["Sink", "Presses in", f => `translate: 0 ${2.5 * f}px`],
+    left: ["Pull back", "Moves toward the left", f => `translate: ${-4 * f}px 0`],
+    ring: ["Double ring", "Two lines around it", f => `box-shadow: 0 0 0 ${Math.round(1.5 * f) || 1}px var(--lunar-a), 0 0 0 ${Math.round(4 * f)}px color-mix(in srgb, var(--lunar-b) 55%, transparent)`],
+    deep: ["Shadow", "Stands out from the page", f => `box-shadow: 0 ${Math.round(8 * f)}px ${Math.round(20 * f)}px rgb(0 0 0 / 55%)`],
+    vivid: ["Vivid", "Stronger colors", f => `filter: saturate(${(1 + 0.9 * f).toFixed(2)}) contrast(${(1 + 0.1 * f).toFixed(2)})`],
+    shade: ["Gradient wash", "Your two colors behind it", f => `background-image: linear-gradient(100deg, color-mix(in srgb, var(--lunar-a) ${Math.min(80, Math.round(34 * f))}%, transparent), color-mix(in srgb, var(--lunar-b) ${Math.min(80, Math.round(22 * f))}%, transparent))`],
+    turn: ["Turn", "Leans the other way", f => `rotate: ${(2 * f).toFixed(1)}deg`],
     tip: ["Perspective", "Tips toward you", f => `transform: perspective(420px) rotateX(${(7 * f).toFixed(1)}deg)`]
 };
 export const PRESS: Record<string, [name: string, css: (f: number) => string]> = {
@@ -53,7 +69,15 @@ export const MOVES: Record<string, [about: string, values: Record<string, string
     Blade: ["Menus are cut open", { enter: "slash", enterTime: 240, enterDelay: 0, hoverButtons: "line", hoverRows: "slide", hoverServers: "tilt", hoverMessages: "", pressed: "flash", force: 110 }],
     Floating: ["Slow and light", { enter: "rise", enterTime: 340, enterDelay: 0, hoverButtons: "lift", hoverRows: "", hoverServers: "lift", hoverMessages: "", pressed: "sink", force: 120 }],
     Arcade: ["Big and snappy", { enter: "zoom", enterTime: 140, enterDelay: 0, hoverButtons: "pulse", hoverRows: "fill", hoverServers: "wobble", hoverMessages: "", pressed: "small", force: 150 }],
-    Paper: ["Pages that unfold", { enter: "unfold", enterTime: 220, enterDelay: 0, hoverButtons: "tilt", hoverRows: "line", hoverServers: "tip", hoverMessages: "", pressed: "twist", force: 90 }]
+    Paper: ["Pages that unfold", { enter: "unfold", enterTime: 220, enterDelay: 0, hoverButtons: "tilt", hoverRows: "line", hoverServers: "tip", hoverMessages: "", pressed: "twist", force: 90 }],
+    Cinema: ["Everything opens like a lens", { enter: "iris", enterTime: 320, enterDelay: 0, hoverButtons: "vivid", hoverRows: "shade", hoverServers: "grow", hoverMessages: "", pressed: "dark", force: 100 }],
+    Stage: ["Curtains, and light on what you point at", { enter: "curtain", enterTime: 300, enterDelay: 0, hoverButtons: "glow", hoverRows: "fill", hoverServers: "glow", hoverMessages: "", pressed: "sink", force: 110 }],
+    Glitch: ["Jumps, flashes and wrong colors", { enter: "glitch", enterTime: 220, enterDelay: 0, hoverButtons: "wobble", hoverRows: "left", hoverServers: "vivid", hoverMessages: "", pressed: "flash", force: 130 }],
+    Lens: ["Blurred, then sharp", { enter: "focus", enterTime: 260, enterDelay: 0, hoverButtons: "light", hoverRows: "shade", hoverServers: "light", hoverMessages: "", pressed: "dark", force: 100 }],
+    Clockwork: ["Turns, ticks and swings", { enter: "door", enterTime: 260, enterDelay: 0, hoverButtons: "turn", hoverRows: "slide", hoverServers: "tilt", hoverMessages: "", pressed: "twist", force: 130 }],
+    Jelly: ["Stretchy and soft", { enter: "stretch", enterTime: 300, enterDelay: 0, hoverButtons: "bounce", hoverRows: "slide", hoverServers: "pulse", hoverMessages: "", pressed: "squash", force: 140 }],
+    Ink: ["Heavy shadows and lines", { enter: "blinds", enterTime: 220, enterDelay: 0, hoverButtons: "deep", hoverRows: "line", hoverServers: "deep", hoverMessages: "", pressed: "small", force: 110 }],
+    Neon: ["Lights that switch on", { enter: "flash", enterTime: 180, enterDelay: 0, hoverButtons: "ring", hoverRows: "glow", hoverServers: "ring", hoverMessages: "", pressed: "flash", force: 120 }]
 };
 
 const root = "html:not(#_)";

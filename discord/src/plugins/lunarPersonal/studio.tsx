@@ -28,7 +28,7 @@ import { byId } from "@plugins/lunarThemes/themes";
 import { withUndo } from "@plugins/lunarThemes/undo";
 import { pictureUrl, usePictures } from "@plugins/lunarThemes/wall";
 import { GARLANDS, garland, season } from "@plugins/seasonalDecor";
-import { borderArt, BORDERS, packArt, PACKS as CORNERS } from "@plugins/seasonalDecor/packs";
+import { borderArt, BORDERS, packArt, PACKS as CORNERS, type Paint } from "@plugins/seasonalDecor/packs";
 import { CARETS, demoType, TYPING } from "@plugins/typingAnimations";
 import { accents } from "@utils/lunarRoot";
 import { chooseFile } from "@utils/web";
@@ -98,15 +98,21 @@ function GarlandArt({ kind }: { kind: string; }) {
     return <div ref={ref} className="lp-garland" aria-hidden="true" />;
 }
 /** Corners and strips as they sit in the chat, with messages in front of them */
-function DecorArt({ corner, border, themed }: { corner?: string; border?: string; themed?: boolean; }) {
+function DecorArt({ corner, border, paint, spot = "behind" }: { corner?: string; border?: string; paint?: Paint; spot?: string; }) {
     const [ref, seen] = useSeen<HTMLDivElement>();
-    return <div ref={ref} className="lp-scene" aria-hidden="true">{seen && <>
-        {border && <b style={{ backgroundImage: borderArt(border, themed) }} />}
-        {corner && [0, 1, 2, 3].map(i => <i key={i} style={{ backgroundImage: packArt(corner, themed) }} />)}
+    return <div ref={ref} className="lp-scene" data-spot={corner ? spot : undefined} aria-hidden="true">{seen && <>
+        {border && <b style={{ backgroundImage: borderArt(border, paint) }} />}
+        {corner && [0, 1, 2, 3].map(i => <i key={i} style={{ backgroundImage: packArt(corner, paint) }} />)}
         <span><u /><s /></span><span><u /><s /></span></>}
     </div>;
 }
 
+const DECOR_SPOTS = [["behind", "Behind the chat", "Under the text"], ["front", "In front of the chat", "Over everything in it"], ["window", "Around the window", "Hugs the outer edges"], ["list", "Channel list", ""], ["members", "Member list", "In servers"], ["all", "Window and chat", ""]] as const;
+/** The whole window, small, with the corners where they would be */
+function SpotArt({ spot, art }: { spot: string; art: string; }) {
+    const pieces = (small?: boolean) => [0, 1, 2, 3].map(i => <u key={i} data-small={small || undefined} style={{ backgroundImage: art }} />);
+    return <div className="lp-spot" data-spot={spot} aria-hidden="true"><i /><i>{spot === "list" && pieces(true)}</i><i>{(spot === "behind" || spot === "front" || spot === "all") && pieces()}</i><i>{spot === "members" && pieces(true)}</i>{(spot === "window" || spot === "all") && pieces()}</div>;
+}
 /** Three states of a pointer. The card itself uses it too, so you can try it before you choose it */
 function CursorArt({ p, fill, edge, size }: { p: any; fill?: string; edge?: string; size: number; }) {
     const [ref, seen] = useSeen<HTMLDivElement>(), light = accents()[0];
@@ -329,9 +335,9 @@ const OF: Record<string, Record<string, string[]>> = {
     Typography: { LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "chatWidth", "codeFont"] },
     Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters"] },
 "Panel style": { LunarThemes: ["layout"] }, Corners: { LunarPersonal: ["corners", "round"], LunarTheme: ["menus", "chat"] }, Outlines: { LunarThemes: ["frame", "frameSpeed", "frameWidth"] }, Pointing: { LunarPersonal: ["hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed", "servers"] }, Appearing: { LunarPersonal: ["enter", "enterTime", "enterDelay"], LunarLook: ["entrance"] }, Startup: { LunarThemes: ["intro", "opening"] },
-    Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack"] }, Decorations: { SeasonalDecor: ["corner", "kind", "border", "borderSize", "themed", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim"] },
-    "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorSize"] },
-    "Pointer effects": { LunarPersonal: ["follow", "click", "clickRight", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
+    Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack", "iconPaint", "iconMove"] }, Decorations: { SeasonalDecor: ["corner", "spot", "kind", "border", "borderSize", "themed", "tints", "cornerSize", "cornerAlpha", "corners"], LunarThemes: ["trim"] },
+    "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize"] },
+    "Pointer effects": { LunarPersonal: ["follow", "click", "clickRight", "clickColors", "noCursor"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] },
     Motion: { LunarPersonal: ["calm", "pace"] }
 };
 const usual = (o: any) => o.default ?? o.options?.find((x: any) => x.default)?.value;
@@ -355,6 +361,10 @@ const Chips = ({ list, value, set }: { list: readonly (readonly [string, any])[]
 
 function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
     const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
+    /** Two colors kept as one text, "#aabbcc,#ddeeff" */
+    const pair = (id: string, value: string, set: (v: string) => void, names: [string, string]) => value.split(",").slice(0, 2).map((hex, i, both) => (
+        <ColorField key={id + i} label={names[i]} value={hex.trim()} open={open === id + i} onOpen={o => setOpen(o ? id + i : "")} set={v => set(both.map((x, n) => n === i ? v : x.trim()).join())} />
+    ));
     const slider = (store: any, key: string, title: string, min: number, max: number, step: number, show: (v: number) => string, usual = 1) => <Range key={key} title={title} value={store[key] ?? usual} min={min} max={max} step={step} show={show} set={v => { store[key] = v; }} />;
     const on = (plugin: string, setting: string, store: any, usual: string) => !isPluginEnabled(plugin) || store.enabled === false ? "none" : store[setting] ?? usual;
     const percent = (v: number) => `${Math.round(v * 100)}%`;
@@ -481,7 +491,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     if (looks && !["Pings", "Motion"].includes(section)) return <>{looks}{switches}</>;
     if (switches) return <>{switches}</>;
     if (section === "Parts") return <SectionsPage styles={s.sections ?? {}} set={v => { s.sections = v; }} find={find} />;
-    if (section === "Icons") return <><IconsPage pack={s.iconPack ?? ""} setPack={v => { s.iconPack = v; }} find={find} /><Group title="Color, and the taskbar"><BuiltIn name="LunarLook" only={["icons"]} /><BuiltIn name="LunarTheme" only={["appIcon"]} /></Group></>;
+    if (section === "Icons") return <><IconsPage s={s} find={find} /><Group title="Color, and the taskbar"><BuiltIn name="LunarLook" only={["icons"]} /><BuiltIn name="LunarTheme" only={["appIcon"]} /></Group></>;
     const layout = themes.layout && themes.layout !== "theme" ? themes.layout : currentTheme()?.layout, boxes = bubbleOf(s, layout);
     const through = (v: number) => v === 0 ? "Solid" : v === 100 ? "Fully see-through" : `${v}%`;
     /** Kept as how solid they are. Every slider about this goes the same way, with see-through on the right */
@@ -586,6 +596,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             </Group>
     );
     if (section === "Decorations") {
+        const paint: Paint = decor.themed || decor.tints || false;
         const corner = isPluginEnabled("SeasonalDecor") ? decor.corner ?? "none" : "none", top = isPluginEnabled("SeasonalDecor") ? decor.kind ?? "auto" : "none";
         const set = (key: string, v: string) => {
             const other = key === "corner" ? top : corner;
@@ -596,19 +607,25 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         };
         return (
             <>
-                <Group big title="Corner ornaments" about="Each is a drawing in its own colors. They sit behind the text of the chat, so they never cover a message.">
-                    <Tiles label="Corner ornaments" value={corner} find={find} set={v => set("corner", v)} list={[{ id: "none", name: "None", about: "Plain corners", preview: null }, ...Object.entries(CORNERS).map(([id, [name, about]]): Tile => ({ id, name, about, preview: <DecorArt corner={id} themed={!!decor.themed} /> }))]} />
+                <Group big title="Corner ornaments" about="Each is a drawing in its own colors. Choose where they sit first, and the cards show them there. They never catch a click.">
+                    <h4>Where they sit</h4>
+                    <Tiles label="Where the corners sit" size="small" value={decor.spot ?? "behind"} set={v => { decor.spot = v; }} list={DECOR_SPOTS.map(([id, name, about]): Tile => ({ id, name, about, preview: <SpotArt spot={id} art={packArt(corner === "none" ? "baroque" : corner, paint)!} /> }))} />
+                    <h4>Which one</h4>
+                    <Tiles label="Corner ornaments" value={corner} find={find} set={v => set("corner", v)} list={[{ id: "none", name: "None", about: "Plain corners", preview: null }, ...Object.entries(CORNERS).map(([id, [name, about]]): Tile => ({ id, name, about, preview: <DecorArt corner={id} paint={paint} spot={decor.spot} /> }))]} />
                     {corner !== "none" && <>
-                        {slider(decor, "cornerSize", "Size", 60, 260, 10, v => `${v} px`, 140)}
-                        {slider(decor, "cornerAlpha", "How visible", 10, 100, 5, v => `${v}%`, 45)}
-                        <Chips list={[["All four", "all"], ["Top two", "top"], ["Two across from each other", "cross"]]} value={decor.corners ?? "all"} set={v => { decor.corners = v; }} />
+                        {slider(decor, "cornerSize", "Size", 60, 260, 10, v => `${v} px`, 160)}
+                        {slider(decor, "cornerAlpha", "How visible", 10, 100, 5, v => `${v}%`, 85)}
+                        <Chips list={[["All four", "all"], ["Top two", "top"], ["Bottom two", "bottom"], ["Right side", "right"], ["Two across from each other", "cross"]]} value={decor.corners ?? "all"} set={v => { decor.corners = v; }} />
                     </>}
                 </Group>
                 <Group title="Along the top of the chat" about="A strip that repeats, behind the text.">
-                    <Tiles label="Border" value={isPluginEnabled("SeasonalDecor") ? decor.border ?? "none" : "none"} find={find} set={v => { if (v !== "none") use("SeasonalDecor", "border", v); else decor.border = v; }} list={[{ id: "none", name: "None", preview: null }, ...Object.entries(BORDERS).map(([id, [name, about]]): Tile => ({ id, name, about, preview: <DecorArt border={id} themed={!!decor.themed} /> }))]} />
+                    <Tiles label="Border" value={isPluginEnabled("SeasonalDecor") ? decor.border ?? "none" : "none"} find={find} set={v => { if (v !== "none") use("SeasonalDecor", "border", v); else decor.border = v; }} list={[{ id: "none", name: "None", preview: null }, ...Object.entries(BORDERS).map(([id, [name, about]]): Tile => ({ id, name, about, preview: <DecorArt border={id} paint={paint} /> }))]} />
                     {(decor.border ?? "none") !== "none" && slider(decor, "borderSize", "Height", 14, 60, 2, v => `${v} px`, 26)}
                 </Group>
-                <Group title="Colors"><FormSwitch title="Paint them in my theme's colors" description="Corners and strips. Off keeps the colors each was drawn with" value={!!decor.themed} hideBorder onChange={v => { decor.themed = v; }} /></Group>
+                <Group title="Colors" about="For corners and strips. Light and shade are worked out from the two you pick.">
+                    <Chips list={[["Their own", ""], ["My theme's", "theme"], ["Colors I pick", "own"]]} value={decor.themed ? "theme" : decor.tints ? "own" : ""} set={v => { decor.themed = v === "theme"; decor.tints = v === "own" ? accents().slice(0, 2).join() : ""; }} />
+                    {!decor.themed && !!decor.tints && pair("tints", decor.tints, v => { decor.tints = v; }, ["Main color", "Gems and flowers"])}
+                </Group>
                 <Group title="Along the top of the window" about="Strung across the title bar. It leaves room for the window buttons.">
                     <Tiles label="Garland" value={top} find={find} set={v => set("kind", v)} list={[{ id: "none", name: "Nothing", preview: null }, { id: "auto", name: "With the seasons", about: "Fairy lights now, blossoms in spring", preview: <GarlandArt kind={season()} /> }, ...Object.entries(GARLANDS).map(([id, [name]]): Tile => ({ id, name, preview: <GarlandArt kind={id} /> }))]} />
                 </Group>
@@ -628,8 +645,8 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 </Group>
                 <Group title="Frame" about="On messages in chat. Nothing is ever drawn over the picture itself. The big preview below shows the one you use, at both sizes. Drawn frames are made for round pictures, so they use a circle.">
                     <div className="lp-frame-try"><i className="lp-pic" style={picStyle(s.avatar, s.avatarFrame ?? "none", 104, me, s.frameTint)} /><div><i className="lp-pic" style={picStyle(s.avatar, s.avatarFrame ?? "none", 40, me, s.frameTint)} /><span><b>{(UserStore.getCurrentUser() as any)?.globalName ?? "You"}</b><small>In chat</small></span></div></div>
-                    <Chips list={[["Its own colors", ""], ["My theme's", "theme"], ["A color I pick", "own"]]} value={!s.frameTint ? "" : s.frameTint === "theme" ? "theme" : "own"} set={v => { s.frameTint = v === "own" ? accents()[0] : v; }} />
-                    {!!s.frameTint && s.frameTint !== "theme" && <ColorField label="Frame color" value={s.frameTint} open={open === "frame"} onOpen={o => setOpen(o ? "frame" : "")} set={v => { s.frameTint = v; }} reset={() => { s.frameTint = ""; }} />}
+                    <Chips list={[["Its own colors", ""], ["My theme's", "theme"], ["A color I pick", "own"]]} value={!s.frameTint ? "" : s.frameTint === "theme" ? "theme" : "own"} set={v => { s.frameTint = v === "own" ? accents().slice(0, 2).join() : v; }} />
+                    {!!s.frameTint && s.frameTint !== "theme" && pair("frame", s.frameTint.includes(",") ? s.frameTint : `${s.frameTint},${accents()[1]}`, v => { s.frameTint = v; }, ["Frame color", "Gems and flowers"])}
                     <Tiles label="Picture frame" value={s.avatarFrame ?? "none"} find={find} set={v => { s.avatarFrame = v; }} list={Object.entries(PIC_FRAMES).map(([id, [name, about]]) => ({ id, name, about, preview: <FramePic style={() => picStyle(s.avatar, id, 72, me, s.frameTint)} />, group: FRAMES_OF(id) }))} />
                 </Group>
             </>
@@ -643,6 +660,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 {off}
                 <ColorField label="Color" about={s.cursorFill ? "Painted over any drawn pointer" : "Each pointer's own"} value={s.cursorFill || now?.[1] || now?.[0].fill || "#ffffff"} open={open === "fill"} onOpen={o => setOpen(o ? "fill" : "")} set={v => { s.cursorFill = v; }} reset={() => { s.cursorFill = ""; }} />
                 <ColorField label="Outline" about="Keep it far from the main color, so you can see it on light and dark" value={s.cursorEdge || "#17181f"} open={open === "edge"} onOpen={o => setOpen(o ? "edge" : "")} set={v => { s.cursorEdge = v; }} reset={() => { s.cursorEdge = ""; }} />
+                <ColorField label="Rim over things you can click" about={s.cursorLight ? "Your own" : "Follows your theme"} value={s.cursorLight || accents()[0]} open={open === "light"} onOpen={o => setOpen(o ? "light" : "")} set={v => { s.cursorLight = v; }} reset={() => { s.cursorLight = ""; }} />
                 {slider(s, "cursorSize", "Size", 20, 64, 2, v => `${v} px`, 32)}
                 <Tiles label="Pointer" value={id} find={find} set={v => { s.cursor = v; if (v !== "normal") s.noCursor = false; }} list={[{ id: "normal", name: "Normal", about: "Windows' own", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(POINTERS).map(([key, p]): Tile => { return { id: key, name: p.name, about: p.about, group: p.kind, preview: <CursorArt p={p} fill={s.cursorFill || undefined} edge={s.cursorEdge || undefined} size={s.cursorSize || 32} /> }; })]} />
                 <p className="lunar-quiet">The ones from the Open Cursor Library were made by other people and given to the public domain on rw-designer.com: {[...new Set(Object.values(POINTERS).map(p => p.by).filter(Boolean))].join(", ")}.</p>
@@ -669,6 +687,10 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 </Group>
                 <Group title="Following the pointer"><Tiles label="Follower" value={s.follow ?? "none"} find={find} set={v => { s.follow = v; }} list={Object.entries(FOLLOW).map(([id, [name, about]]) => ({ id, name, about, preview: id === "none" ? null : <div className="lp-follow" aria-hidden="true"><span>Link</span><div className="lunar-follow" data-kind={id}><i /></div><div className="lunar-follow" data-kind={id} data-over=""><i /></div></div> }))} /></Group>
                 <Group title="When you right-click"><Chips list={[["Nothing", "none"], ...Object.entries(CLICKS).map(([id, [name]]) => [name, id] as const)]} value={s.clickRight ?? "none"} set={v => { s.clickRight = v; }} /></Group>
+                <Group title="Colors of clicks">
+                    <Chips list={[["My theme's", ""], ["Colors I pick", "own"]]} value={s.clickColors ? "own" : ""} set={v => { s.clickColors = v ? accents().slice(0, 2).join() : ""; }} />
+                    {!!s.clickColors && pair("clicks", s.clickColors, v => { s.clickColors = v; }, ["First color", "Second color"])}
+                </Group>
                 <Group title="When you click"><Tiles label="Click effect" size="small" value={CLICKS[s.click] ? s.click : "none"} find={find} set={v => { s.click = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
             </>
         );

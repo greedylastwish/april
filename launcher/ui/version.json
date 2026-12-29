@@ -1,8 +1,15 @@
 {
-  "version": "13.0.16",
-  "discord": "13.0.16",
-  "shown": "1.0.16",
+  "version": "13.0.17",
+  "discord": "13.0.17",
+  "shown": "1.0.17",
   "notes": [
-    "Icon packs work on the real buttons again. Since 1.0.14 they showed as plain squares or not at all"
+    "Icons rebuilt: 25 packs, and every button keeps its real symbol, so a call button always looks like a call button. New: Gold, Silver, Bronze, Animated, Theme gradient, Stars, Cutecore, App tiles, Vampire and Arcade",
+    "Every icon pack takes your own hex colors, piece by piece, and icons can move always, when you point at them, or never",
+    "Corner decorations are much easier to see, and can sit behind the chat, in front of it, around the whole window, or on the channel or member list",
+    "Your own hex colors for corners, borders, picture frames, clicks and the pointer's rim",
+    "Real previews: pictures, emoji, menus, scrollbars, tooltips, pings and more now show the setting working on a small piece of Discord",
+    "8 more whole layouts, 5 more spacings, 11 more menus, 10 more scrollbars, 8 more movement sets, 9 more ways for menus to open, and more looks for pictures, emoji, messages, quotes and pings",
+    "Scrollbar styles work now. Something else was overriding them",
+    "Smaller pointer previews"
   ]
 }

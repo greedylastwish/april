@@ -46,6 +46,22 @@
 .lp-iconart { display: grid; justify-items: center; gap: 9px; } .lp-states { display: flex; gap: 6px; } .lp-states span { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 8px; } .lp-states i { width: 20px; height: 20px; } .lp-states [data-state="over"] { background: var(--t-chip); } .lp-states [data-state="over"] i { scale: 1.12; } .lp-states [data-state="on"] { color: var(--lunar-a); background: color-mix(in srgb, var(--lunar-a) 16%, transparent); } .lp-states [data-state="off"] i { opacity: 0.38; filter: grayscale(1); }
 .lunar-tile-art:has(> .lp-frame-pic) { height: 128px; } .lp-frame-pic { display: grid; place-items: center; width: 118px; height: 118px; } .lp-frame-try { display: flex; align-items: center; gap: 56px; padding: 40px; } .lp-frame-try > div { display: flex; align-items: center; gap: 20px; } .lp-frame-try span { display: grid; } .lp-frame-try small { color: var(--text-muted); }
 /* A pointer sits in the top left of its picture, so each is moved to the middle */
-.lunar-tile-art .lp-cursor { gap: 0; } .lunar-tile-art .lp-cursor i { flex: none; width: 76px; height: 76px; margin: 0 -10px; translate: 14px 13px; }
+.lunar-tile-art .lp-cursor { gap: 0; } .lunar-tile-art .lp-cursor i { flex: none; width: 44px; height: 44px; margin: 0 -1px; translate: 8px 7px; }
 /* Little room: the last message makes way */
 @media (max-height: 860px) { .lunar-mini-stage .lunar-live-chat li:last-child { display: none; } }
+/* ---------- Icons that move ---------- */
+@keyframes fatal-icon-beat { 0%, 24%, 100% { transform: none; } 5% { transform: scale(1.22); } 10% { transform: scale(0.96); } 15% { transform: scale(1.14); } }
+@keyframes fatal-icon-sway { 0%, 26%, 100% { transform: none; } 7% { transform: rotate(-9deg) translateY(-1px); } 17% { transform: rotate(9deg) translateY(-1px); } }
+@keyframes fatal-icon-turn { to { transform: rotate(360deg); } }
+@keyframes fatal-icon-drop { 0%, 24%, 100% { transform: none; } 6% { transform: translateY(-4px); } 13% { transform: translateY(2px) scale(1.08, 0.9); } 18% { transform: translateY(-1px); } }
+@keyframes fatal-icon-tilt { 0%, 26%, 100% { transform: none; } 8% { transform: rotate(-16deg); } 18% { transform: rotate(10deg); } }
+@keyframes fatal-icon-hop { 0%, 24%, 100% { transform: none; } 4% { transform: scale(1.1, 0.88); } 10% { transform: translateY(-4px); } 16% { transform: scale(1.06, 0.94); } }
+@keyframes fatal-icon-ring { 0%, 30%, 100% { transform: rotate(0); transform-origin: 50% 8%; } 4% { transform: rotate(20deg); transform-origin: 50% 8%; } 9% { transform: rotate(-17deg); transform-origin: 50% 8%; } 14% { transform: rotate(12deg); transform-origin: 50% 8%; } 19% { transform: rotate(-8deg); transform-origin: 50% 8%; } 24% { transform: rotate(4deg); transform-origin: 50% 8%; } }
+@keyframes fatal-icon-shake { 0%, 24%, 100% { transform: none; } 3%, 11%, 19% { transform: translateX(-1.6px) rotate(-8deg); } 7%, 15% { transform: translateX(1.6px) rotate(8deg); } }
+@keyframes fatal-icon-nudge { 0%, 24%, 100% { transform: none; } 8% { transform: translateX(3px); } 14% { transform: translateX(-1.5px); } }
+@keyframes fatal-icon-rise { 0%, 26%, 100% { transform: none; } 12% { transform: translateY(-4px); } 18% { transform: translateY(1px); } }
+.lp-iconshow { display: grid; gap: 14px; padding: 18px; border-radius: calc(12px * var(--lunar-k, 1)); background: color-mix(in srgb, var(--t-solid, #1b1b22) 88%, transparent); box-shadow: inset 0 0 0 1px var(--t-line, #8883); } .lp-iconshow > div { display: flex; flex-wrap: wrap; gap: 12px 16px; } .lp-iconshow i { width: 40px; height: 40px; } .lp-iconshow [data-small] { gap: 10px 14px; } .lp-iconshow [data-small] i { width: 22px; height: 22px; }
+.lp-iconcolors { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 22px; }
+.lp-spot { position: relative; display: grid; grid-template-columns: 7px 21px 1fr 16px; gap: 2px; box-sizing: border-box; width: 100%; height: 100%; padding: 5px; } .lp-spot > i { position: relative; border-radius: 3px; background: color-mix(in srgb, var(--text-default, #fff) 13%, transparent); } .lp-spot u { position: absolute; width: 21px; height: 21px; background: center / contain no-repeat; } .lp-spot u[data-small] { width: 46%; height: auto; aspect-ratio: 1; }
+.lp-spot u:nth-of-type(1) { top: 0; left: 0; } .lp-spot u:nth-of-type(2) { top: 0; right: 0; scale: -1 1; } .lp-spot u:nth-of-type(3) { bottom: 0; left: 0; scale: 1 -1; } .lp-spot u:nth-of-type(4) { bottom: 0; right: 0; scale: -1 -1; }
+.lp-scene[data-spot]:is([data-spot="front"], [data-spot="window"], [data-spot="all"], [data-spot="list"], [data-spot="members"]) > i { z-index: 2; } .lp-scene > i:nth-of-type(n + 3) { opacity: 1; }

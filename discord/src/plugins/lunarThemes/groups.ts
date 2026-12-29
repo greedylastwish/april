@@ -13,10 +13,10 @@ export const GROUPS: Record<string, [name: string, icon: string, keys: Record<st
     fonts: ["Fonts and text", "type", { LunarThemes: ["fonts"], LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "codeFont", "chatWidth"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"] }],
     shape: ["Shape and outlines", "panel", { LunarThemes: ["layout", "clear", "frame", "frameSpeed", "frameWidth", "lineAlpha"], LunarPersonal: ["corners", "round", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"] }],
     parts: ["Part by part", "sliders", { LunarPersonal: ["sections", "parts"] }],
-    icons: ["Icons and pictures", "face", { LunarPersonal: ["iconPack", "avatar", "avatarFrame"] }],
-    pointer: ["Pointer", "pointer", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorSize", "follow", "click", "clickRight"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }],
+    icons: ["Icons and pictures", "face", { LunarPersonal: ["iconPack", "iconPaint", "iconMove", "avatar", "avatarFrame", "frameTint"] }],
+    pointer: ["Pointer", "pointer", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "click", "clickRight"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }],
     motion: ["Movement", "sparkle", { LunarPersonal: ["pace", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed"] }],
-    decor: ["Decorations", "star", { LunarThemes: ["trim", "drift", "floaters"], SeasonalDecor: ["corner", "cornerSize", "cornerAlpha", "corners", "kind"] }]
+    decor: ["Decorations", "star", { LunarThemes: ["trim", "drift", "floaters"], SeasonalDecor: ["spot", "border", "borderSize", "themed", "tints", "corner", "cornerSize", "cornerAlpha", "corners", "kind"] }]
 };
 export const groupOf = (plugin: string, key: string) => Object.keys(GROUPS).find(g => GROUPS[g][2][plugin]?.includes(key));
 const WHOLE: Record<string, string> = { CursorTrails: "pointer", TypingAnimations: "fonts", SeasonalDecor: "decor" };

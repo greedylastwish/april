@@ -5,37 +5,78 @@
 
 import "./demos.css";
 
-import { Motif } from "@components/lunar/motif";
+import { ColorField } from "@components/lunar/colors";
+import { Settings } from "@api/Settings";
+import { LunarIcon } from "@components/lunar/icons";
+import { pictureUrl } from "@plugins/lunarThemes/wall";
+import { charmUrl } from "@utils/art/charms";
+import { mix } from "@utils/art/kit";
+import { accents } from "@utils/lunarRoot";
+import { useState } from "@webpack/common";
 
 import { OwnIcons } from "./ownIcons";
-import { iconStyle, LINES, PACKS, PARTS, realPack } from "./parts";
+import { ICON_MOVES, iconColors, IconPaint, iconStyle, LINES, PACKS, PARTS, realPack, sampleCss } from "./parts";
 import { Tiles, useSeen } from "./tiles";
 
-/** A small drawing of what each choice does. The styles for each one are in demos.css */
+const charm = (id: string) => charmUrl(id).slice(5, -2);
+const PICTURE = () => pictureUrl("lilypond", { ...Settings.plugins.LunarThemes, backdrop: "own" } as any);
+const Who = ({ n = 0 }: { n?: number; }) => <i className="avatar_d ld-face" style={{ filter: `hue-rotate(${n * 95}deg)` }} />;
+/** One message, built like Discord's, so the real rules for messages fit it */
+const Said = ({ who = "mira", n = 0, on = "", children }: { who?: string; n?: number; on?: string; children: any; }) => (
+    <li id={`chat-messages-ld-${who}`} className="ld-said"><div className={`message_d ${on}`}><div className="contents_d"><Who n={n} /><b>{who}</b><div id="message-content-ld">{children}</div></div></div></li>
+);
+const rows = (list: string[], body: (name: string, i: number) => any) => list.map((x, i) => <div key={i} className="ld-row">{body(x, i)}</div>);
+/** Each part of Discord, small. The class names are the ones the looks in parts.ts and looks.ts go by */
+const SAMPLES: Record<string, () => any> = {
+    servers: () => <nav className="guilds_d ld-servers">{["M", "K", "L", "S", "R"].map((x, i) => <div key={x} className="listItem_d"><i style={{ filter: `hue-rotate(${i * 60}deg)` }}>{x}</i></div>)}</nav>,
+    icons: () => <nav className="guilds_d ld-servers">{["M", "K", "L"].map((x, i) => <div key={x} className="listItem_d"><i className="wrapper_d" style={{ filter: `hue-rotate(${i * 70}deg)` }}>{x}</i></div>)}</nav>,
+    channels: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div className={`link_d${i === 1 ? " interactiveSelected_d" : ""}`} data-on={i === 1 || undefined}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
+    hover: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div className={`link_d${i === 1 ? " ld-over" : ""}`}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
+    headers: () => <div className="ld-list"><div data-list-item-id="channels___1" aria-expanded="true" className="ld-cat"><div className="name_d">Text channels</div></div><p># general</p><p># pictures</p><div data-list-item-id="channels___2" aria-expanded="true" className="ld-cat"><div className="name_d">Voice channels</div></div></div>,
+    members: () => <div className="membersWrap_d ld-members">{["mira", "sam", "kex"].map((x, i) => <div key={x} data-list-item-id={`members-ld-${i}`}><Who n={i} /><span>{x}<small className="subText_d">{["Playing Roblox", "Idle", "Listening"][i]}</small></span></div>)}</div>,
+    messages: () => <ol className="ld-chat"><Said>hey, you up?</Said><Said who="sam" n={1}>always</Said></ol>,
+    groups: () => <ol className="ld-chat"><Said on="groupStart_d">hey, you up?</Said><Said who="sam" n={1} on="groupStart_d">always</Said></ol>,
+    pings: () => <ol className="ld-chat"><Said>who's next?</Said><Said who="sam" n={1} on="mentioned_d"><span className="mention">@you</span> it's your turn</Said></ol>,
+    mentions: () => <ol className="ld-chat"><Said>ask <span className="mention ld-at">@sam</span> in <span className="mention ld-at">#general</span></Said></ol>,
+    quotes: () => <ol className="ld-chat"><Said><blockquote>see you at eight</blockquote>works for me</Said></ol>,
+    media: () => <ol className="ld-chat"><Said>look at this<div className="imageWrapper_d ld-shot"><img src={PICTURE()} alt="" /></div></Said></ol>,
+    emoji: () => <ol className="ld-chat"><Said>good night <img className="emoji ld-emoji" src={charm("moonface")} alt="" /></Said><Said who="sam" n={1}><img className="emoji jumboable ld-emoji" src={charm("raven")} alt="" /></Said></ol>,
+    dividers: () => <div className="chatContent_d ld-lines"><p>good night</p><div className="ld-day" data-role="separator"><span>December 28</span></div><p>morning!</p></div>,
+    fresh: () => <div className="ld-lines"><p>see you soon</p><div className="ld-new" id="---new-messages-bar"><span>NEW</span></div><p>I'm back</p></div>,
+    input: () => <div className="ld-mid"><div className="channelTextArea_d ld-box">Message #general<LunarIcon name="face" size={16} /></div></div>,
+    badges: () => <div className="ld-mid"><span className="ld-server">M<b className="numberBadge_d ld-badge">3</b></span><span className="ld-server" style={{ filter: "hue-rotate(80deg)" }}>K<b className="numberBadge_d ld-badge">12</b></span></div>,
+    window: () => <div className="ld-mid"><div className="winButtons_d ld-win">{["M3 8h10", "M3.5 3.5h9v9h-9z", "m4 4 8 8M12 4l-8 8"].map(d => <div key={d} className="winButton_d"><svg width="16" height="16"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></div>)}</div></div>,
+    menus: () => <div className="ld-mid"><div className="ld-menu" data-role="menu">{["Reply", "Copy text", "Pin message"].map((x, i) => <div key={x} data-role="menuitem" className={i === 1 ? "focused_d" : ""}>{x}</div>)}</div></div>,
+    tips: () => <div className="ld-mid ld-tips"><div className="tooltip_d tooltipPrimary_d ld-tip"><div className="tooltipContent_d">Mute</div><div className="tooltipPointer_d" /></div><LunarIcon name="headphones" size={20} /></div>,
+    scroll: () => <div className="ld-scroll" tabIndex={-1}>{["did you see it?", "the trailer?", "yes!", "it's so good", "watch it again", "right now", "ok ok", "wow", "told you", "again?"].map(x => <p key={x}>{x}</p>)}</div>,
+    status: () => <div className="ld-mid ld-stat">{["#23a55a", "#f0b232", "#f23f43"].map((c, i) => <svg key={c} className="mask_d" width="40" height="40" viewBox="0 0 40 40"><circle cx="19" cy="19" r="17" fill={`hsl(${i * 90 + 340} 45% 45%)`} /><rect x="25" y="25" width="12" height="12" rx="6" fill={c} style={{ color: c }} mask="url(#ld-status)" /></svg>)}</div>,
+    notes: () => <div className="ld-mid"><div className="vc-notification-root ld-note"><div className="vc-notification"><LunarIcon name="bell" size={20} /><span><b>Reminder</b><small>Drink some water</small></span></div></div></div>,
+    loading: () => <div className="ld-mid"><span className="spinner_d ld-spin"><i /><i /></span></div>,
+    picks: () => <div className="ld-mid ld-picks">{["M", "K", "L"].map((x, i) => <i key={x} style={{ filter: `hue-rotate(${i * 70}deg)` }}>{x}</i>)}</div>,
+    profiles: () => <div className="ld-mid"><div className="custom-user-profile-theme ld-card"><u /><div className="body_d"><Who /><b className="usernameRow_d">mira</b><small className="tags_d">she/her</small></div></div></div>,
+    motion: () => <div className="ld-moves"><div className="sidebarList_d"><ul><li>welcome</li><li>general</li><li>pictures</li></ul></div><div className="ld-menu" data-role="menu"><div data-role="menuitem">Reply</div><div data-role="menuitem">Copy</div></div><ol><li id="chat-messages-ld-m"><div className="message_d">hey!</div></li></ol></div>
+};
+/** Marks a rule for a small copy: pointing at the row that's already shown as pointed at */
+const shown = (css: string) => css.replace(/([^\s,{}]*(?:\([^)]*\))*):hover(?=[^{}]*\{)/g, (all, x) => `${x}:is(:hover, .ld-over)`);
+
+/** What a choice really does, on a small copy of that part. It runs the same CSS Discord gets, so it can't be wrong about it */
 function Demo({ part, look }: { part: string; look: string; }) {
-    const rows = (n: number, body: (i: number) => any) => Array.from({ length: n }, (_, i) => <div key={i} data-on={i === 1 || undefined}>{body(i)}</div>);
-    const inside: Record<string, () => any> = {
-        arrange: () => null, gaps: () => null,
-        select: () => <div className="sel-s" data-select={look || undefined} style={{ "--so": "var(--lunar-a)", "--son": "var(--lu-on)", padding: 0, display: "contents" } as any}>{["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>)}</div>,
-        hover: () => ["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>),
-        dividers: () => <><p>good night</p><div><span>December 23</span></div><p>morning!</p></>,
-        headers: () => <><b>Text channels</b><span># general</span><b>Voice channels</b><span>Lounge</span></>,
-        input: () => <div>Message #general</div>, badges: () => <><div><u>3</u></div><div><u>12</u></div></>, window: () => <><i /><i /><i /></>,
-        servers: () => rows(5, () => null), icons: () => rows(3, i => "LMS"[i]),
-        channels: () => rows(4, i => <><i>#</i>{["welcome", "general", "art", "music"][i]}</>),
-        members: () => rows(3, i => <><i /><span>{["mira", "sam", "kex"][i]}<small>Playing</small></span></>),
-        messages: () => rows(3, i => <><i /><span>{["hey!", "this one", "nice"][i]}</span></>),
-        profiles: () => <div><u /><i /><b>mira</b><small>she/her</small></div>,
-        menus: () => rows(3, i => ["Reply", "Copy text", "Pin"][i]), tips: () => <><span>Mute</span><b>Mic</b></>,
-        scroll: () => <><p>{"Lines of text ".repeat(9)}</p><i /></>, status: () => rows(3, () => <i />),
-        emoji: () => <><p>good night <i><Motif name="moon" size="1em" /></i></p><b><Motif name="bunny" size="1em" /></b></>, notes: () => <div><i /><span><b>Reminder</b><small>Drink some water</small></span></div>,
-        loading: () => <i />, picks: () => rows(3, i => "LMS"[i]), fresh: () => <><p>see you soon</p><div><span>New</span></div><p>I'm back</p></>,
-        mentions: () => <p>hey <b>@mira</b>, look</p>, pings: () => <><p>hello</p><p data-on>you're up next</p></>, groups: () => <><p><b>mira</b> hey</p><p>how are you</p><p data-on><b>sam</b> good!</p></>,
-        media: () => <div style={{ background: "linear-gradient(135deg, var(--lunar-a), var(--lunar-b))" }} />, quotes: () => <><blockquote>see you at eight</blockquote><p>works for me</p></>,
-        motion: () => <><b>Menu</b><div>Opens</div></>
-    };
-    if (part === "arrange" || part === "gaps") return <div className="lp-wire" data-look={part === "arrange" ? look : undefined} data-gap={part === "gaps" ? look : undefined} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
-    return <div className={`lunar-demo lunar-demo-${part}`} data-look={look} aria-hidden="true">{inside[part]?.()}</div>;
+    if (part === "arrange" || part === "gaps") return <Wire part={part} look={look} />;
+    if (part === "select") return <div className="lunar-demo lunar-demo-select" aria-hidden="true"><div className="sel-s" data-select={look || undefined} style={{ "--so": "var(--lunar-a)", "--son": "var(--lu-on)", padding: 0, display: "contents" } as any}>{["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>)}</div></div>;
+    // Movement only shows if it starts again now and then
+    const [turn, setTurn] = useState(0);
+    return <div key={turn} className={`ld ldx-${part}`} data-demo={`${part}-${look}`} aria-hidden="true" onPointerEnter={part === "motion" ? () => setTurn(turn + 1) : undefined}>{SAMPLES[part]?.()}</div>;
+}
+/** The whole window as blocks: servers, channels, chat, message box and members, where this layout puts them */
+const WIRES: Record<string, string> = {
+    mirror: "--g:m p c s;--t:1fr 34px 46px 14px", compact: "--t:10px 38px 1fr 30px;--gap:3px;--lines:7px", spacious: "--gap:9px;--lines:17px", focus: "--so:.2;--co:.2;--po:.2", reader: "--mm:13%", minimal: "--p:none;--g:s c m m",
+    hidelist: "--t:14px 9px 1fr 34px;--co:.4", membersleft: "--g:s c p m;--t:14px 46px 34px 1fr", cinema: "--p:none;--g:s c m m;--t:9px 40px 1fr 0;--lines:16px;--pic:1", island: "--gap:10px;--r:9px;--shadow:0 5px 9px #0009", edge: "--gap:0px;--r:0px;--line:1", letter: "--mm:21%;--lines:15px", touch: "--t:21px 46px 1fr 34px;--b:21px", wide: "--p:none;--g:s c m m;--t:8px 42px 1fr 0;--so:.5",
+    none: "--gap:0px;--r:0px;--line:1", hair: "--gap:1.5px", small: "--gap:4px", "": "", wider: "--gap:14px;--back:1", huge: "--gap:20px;--back:1", frame: "--gap:7px;--line:1", "gap-wide": "--gap:10px;--back:1"
+};
+function Wire({ part, look }: { part: string; look: string; }) {
+    const own = Object.fromEntries((WIRES[part === "gaps" && look === "wide" ? "gap-wide" : look] ?? "").split(";").filter(Boolean).map(x => { const at = x.indexOf(":"); return [x.slice(0, at), x.slice(at + 1)]; })), areas = own["--g"] ?? "s c m p";
+    const { "--g": _, "--line": line, "--back": back, "--pic": pic, ...style } = own;
+    return <div className="lp-plan" data-line={line} data-back={back} data-pic={pic} style={{ ...style, gridTemplateAreas: `"${areas}" "${areas.replace(/m/g, "b")}"` } as any} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
 }
 
 export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: Record<string, string>; set(v: Record<string, string>): void; find?: string; }) {
@@ -44,6 +85,7 @@ export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: R
     return (
         <>
             {used && <div><button className="lunar-mini" onClick={() => set(Object.fromEntries(Object.entries(chosen).filter(([k]) => !ids.includes(k))))}>Put these back to normal</button></div>}
+            <style>{list.map(([id, { looks }]) => looks.map(l => l[3] && id !== "arrange" && id !== "gaps" ? shown(sampleCss(l[3], `[data-demo="${id}-${l[0]}"]`)) : "").join("\n")).join("\n")}</style>
             {list.map(([id, { title, about, looks }]) => (
                 <section key={id} className="lunar-group" aria-label={title}>
                     <header><h3>{title}</h3><p>{about}</p></header>
@@ -58,22 +100,52 @@ export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: R
     );
 }
 
-function IconArt({ id }: { id: string; }) {
+function IconArt({ id, paint, move }: { id: string; paint: IconPaint; move: string; }) {
     const [ref, seen] = useSeen<HTMLDivElement>();
     return <div ref={ref} className="lp-iconart" aria-hidden="true">{seen && <>
-        <div className="lp-icons">{LINES.map((_, i) => <i key={i} style={iconStyle(i, id)} />)}</div>
-        <div className="lp-states">{["", "over", "on", "off"].map(k => <span key={k} data-state={k || undefined}><i style={iconStyle(1, id, k === "on")} /></span>)}</div>
+        <div className="lp-icons">{LINES.map((_, i) => <i key={i} style={iconStyle(i, id, false, paint, move)} />)}</div>
+        <div className="lp-states">{["", "over", "on", "off"].map(k => <span key={k} data-state={k || undefined}><i style={iconStyle(1, id, k === "on", paint, "none")} /></span>)}</div>
     </>}</div>;
 }
 
-export function IconsPage({ pack, setPack, find }: { pack: string; setPack(v: string): void; find?: string; }) {
+/** The pack you wear, large and at its real size, with every color it's made of */
+function IconColors({ s, pack }: { s: any; pack: string; }) {
+    const [open, setOpen] = useState(""), paint: IconPaint = s.iconPaint ?? {}, mine = paint[pack] ?? [], all = paint.all ?? [], colors = iconColors(pack), [a, b] = accents();
+    const put = (id: string, list: string[]) => { const { [id]: _, ...rest } = paint; s.iconPaint = list.some(Boolean) ? { ...rest, [id]: list } : rest; };
+    const at = (list: string[], i: number, v: string) => Array.from({ length: Math.max(list.length, i + 1) }, (_, n) => n === i ? v : list[n] ?? "");
+    const follows = (name: string, i: number) => name === "Icons" ? "#b5bac1" : name === "Tint" ? "#a9adb8" : [a, b][i] ?? a;
+    const field = (id: string, list: string[], i: number, name: string, about: string, now: string) => (
+        <ColorField key={id + i} label={name} about={list[i] ? "Your own" : about} value={list[i] || now} open={open === id + i} onOpen={o => setOpen(o ? id + i : "")} set={v => put(id, at(list, i, v))} reset={() => put(id, at(list, i, ""))} />
+    );
+    return (
+        <div className="lunar-group">
+            <header><h3>Colors of {PACKS[pack][0]}</h3><p>Pick a color or type its hex code. Every pack remembers its own.</p></header>
+            <div className="lp-iconshow" aria-hidden="true"><div>{LINES.map((_, i) => <i key={i} style={iconStyle(i, pack, false, paint, s.iconMove)} />)}</div><div data-small>{LINES.map((_, i) => <i key={i} style={iconStyle(i, pack, false, paint, "none")} />)}</div></div>
+            <div className="lp-iconcolors">
+                {colors.map(([name, hex], i) => field(pack, mine, i, name, hex ? "The pack's own" : name === "Icons" ? "Discord's own" : name === "Tint" ? "Off. Painted in its own colors" : "Follows your theme", hex || follows(name, i)))}
+                {field("all", all, 0, "Switched on", "Follows your theme. For every pack", a)}
+                {field("all", all, 1, "Muted line", "For every pack", "#f0505a")}
+            </div>
+            <div className="lunar-chips">
+                {colors.length > 1 && <button className="lunar-chip" onClick={() => put(pack, colors.map((_, i) => i === colors.length - 1 && colors.length > 2 ? mix(b, "#ffffff", 0.7) : colors.length === 1 ? a : mix(a, b, colors.length > 2 ? i / (colors.length - 2) : i)))}>Use my theme's colors</button>}
+                {mine.some(Boolean) && <button className="lunar-chip" onClick={() => put(pack, [])}>Put the pack's colors back</button>}
+            </div>
+            <h4>Movement</h4>
+            <div className="lunar-chips" role="radiogroup" aria-label="Icon movement">{ICON_MOVES.map(([id, name]) => <button key={id} className="lunar-chip" role="radio" aria-checked={(s.iconMove ?? "") === id} onClick={() => { s.iconMove = id; }}>{name}</button>)}</div>
+        </div>
+    );
+}
+
+export function IconsPage({ s, find }: { s: any; find?: string; }) {
+    const pack = realPack(s.iconPack ?? ""), paint = s.iconPaint ?? {};
     return (
         <>
+            {PACKS[pack] && <IconColors s={s} pack={pack} />}
             <div className="lunar-group">
-                <header><h2>Icons</h2><p>For calls, the message box, your account and the top bar. Every pack has its own drawings, most of them by icon designers who share their work, named on each card. The row below shows a button resting, pointed at, switched on and unavailable. Fatal finds the buttons by their English names, so Discord has to be in English.</p></header>
+                <header><h2>Icons</h2><p>For calls, the message box, your account and the top bar. Every pack has its own drawings, and you can change every color once you pick one. The row below shows a button resting, pointed at, switched on and unavailable. Discord has to be in English, because Fatal finds the buttons by name.</p></header>
                 <Tiles
-                    label="Icon pack" size="large" value={realPack(pack)} set={setPack} find={find}
-                    list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about, by]]) => ({ id, name, about: by === "Fatal" ? about : `${about}. By ${by}`, preview: <IconArt id={id} /> }))]}
+                    label="Icon pack" size="large" value={pack} set={v => { s.iconPack = v; }} find={find}
+                    list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about, by]]) => ({ id, name, about: by === "Fatal" ? about : `${about}. By ${by}`, preview: <IconArt id={id} paint={paint} move={s.iconMove ?? ""} /> }))]}
                 />
             </div>
             <OwnIcons />

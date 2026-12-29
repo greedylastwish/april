@@ -23,15 +23,20 @@ const MOVED: Record<string, string> = { spooky: "bats", moons: "stars" };
 
 const settings = definePluginSettings({
     corner: {
-        type: OptionType.SELECT, description: "Ornaments in the corners of the chat, behind the text",
+        type: OptionType.SELECT, description: "Corner ornaments",
         options: [{ label: "None", value: "none", default: true }, ...Object.entries(PACKS).map(([value, [label]]) => ({ label, value }))], onChange: () => draw()
     },
-    cornerSize: { type: OptionType.SLIDER, description: "How big the corners are, in pixels", markers: [60, 100, 140, 200, 260], default: 140, stickToMarkers: false, onChange: () => tune() },
-    cornerAlpha: { type: OptionType.SLIDER, description: "How visible the corners are, in percent", markers: [10, 25, 45, 70, 100], default: 45, stickToMarkers: false, onChange: () => tune() },
+    spot: {
+        type: OptionType.SELECT, description: "Where the corners sit", onChange: () => draw(),
+        options: [{ label: "Behind the chat", value: "behind", default: true }, { label: "In front of the chat", value: "front" }, { label: "Around the whole window", value: "window" }, { label: "On the channel list", value: "list" }, { label: "On the member list", value: "members" }, { label: "Window and chat", value: "all" }]
+    },
+    tints: { type: OptionType.STRING, description: "Two hex colors for corners and strips, with a comma between. Empty keeps their own", default: "", onChange: () => draw() },
+    cornerSize: { type: OptionType.SLIDER, description: "How big the corners are, in pixels", markers: [60, 100, 140, 200, 260], default: 160, stickToMarkers: false, onChange: () => tune() },
+    cornerAlpha: { type: OptionType.SLIDER, description: "How visible the corners are, in percent", markers: [10, 25, 45, 70, 100], default: 85, stickToMarkers: false, onChange: () => tune() },
     border: { type: OptionType.SELECT, description: "A strip along the top of the chat, behind the text", options: [{ label: "None", value: "none", default: true }, ...Object.entries(BORDERS).map(([value, [label]]) => ({ label, value }))], onChange: () => draw() },
     borderSize: { type: OptionType.SLIDER, description: "How tall that strip is, in pixels", markers: [14, 20, 26, 36, 48], default: 26, stickToMarkers: false, onChange: () => tune() },
     themed: { type: OptionType.BOOLEAN, description: "Paint corners and strips in your theme's colors instead of their own", default: false, onChange: () => draw() },
-    corners: { type: OptionType.SELECT, description: "Which corners", options: [{ label: "All four", value: "all", default: true }, { label: "Top two", value: "top" }, { label: "Two across from each other", value: "cross" }], onChange: () => draw() },
+    corners: { type: OptionType.SELECT, description: "Which corners", options: [{ label: "All four", value: "all", default: true }, { label: "Top two", value: "top" }, { label: "Bottom two", value: "bottom" }, { label: "Right side", value: "right" }, { label: "Two across from each other", value: "cross" }], onChange: () => draw() },
     kind: {
         type: OptionType.SELECT, description: "What hangs from the top of the window",
         options: [{ label: "Nothing", value: "none" }, { label: "Whatever suits the time of year", value: "auto", default: true }, ...Object.entries(GARLANDS).map(([value, [label]]) => ({ label, value }))], onChange: () => draw()
@@ -63,26 +68,37 @@ export function garland(kind: string, count: number) {
     return el;
 }
 
-/** Discord swaps the chat panel when you move around, so this looks again now and then */
+/** Where the corners can sit: whose corners, and whether they go behind what's in there */
+const CHAT = '[class*="page_"][data-collapsed]';
+const SPOTS: Record<string, [at: string, front?: true][]> = {
+    behind: [[CHAT]], front: [[CHAT, true]], window: [["body", true]], list: [['[class*="sidebarList_"]', true]], members: [['[class*="membersWrap_"]', true]], all: [[CHAT], ["body", true]]
+};
+/** Discord swaps its panels when you move around, so this looks again now and then */
 function place() {
-    const kind = running ? settings.store.corner ?? "none" : "none", which = settings.store.corners;
-    for (const page of document.querySelectorAll('[class*="page_"][data-collapsed]')) {
-        const own = [...page.children].find(c => c.className === "lunar-corners") as HTMLElement | undefined;
-        const strip = running && BORDERS[settings.store.border ?? ""] ? settings.store.border : "", now = `${kind}${which}${strip}`;
+    const { corner = "none", corners: which, border = "none", spot = "behind" } = settings.store, strip = running && BORDERS[border] ? border : "", art = running && PACKS[corner];
+    const want = new Map<Element, string>();
+    if (art) for (const [at, front] of SPOTS[spot] ?? SPOTS.behind) for (const host of document.querySelectorAll(at)) want.set(host, `${front ? "front" : "behind"}${host === document.body ? " window" : at === CHAT ? "" : " list"}`);
+    // The strip always belongs to the chat
+    if (strip) for (const host of document.querySelectorAll(CHAT)) if (!want.has(host)) want.set(host, "strip");
+    for (const old of document.querySelectorAll<HTMLElement>(".lunar-corners")) if (!want.has(old.parentElement!)) old.remove();
+    for (const [host, way] of want) {
+        const own = [...host.children].find(c => c.classList.contains("lunar-corners")) as HTMLElement | undefined, chat = strip && host.matches(CHAT), now = [corner, which, way, chat && strip].join();
         if (own?.dataset.kind === now) continue;
         own?.remove();
-        if (!PACKS[kind] && !strip) continue;
         const el = document.createElement("div");
         el.className = "lunar-corners";
         el.dataset.kind = now;
+        el.dataset.way = way;
         el.setAttribute("aria-hidden", "true");
-        if (strip) el.append(document.createElement("b"));
-        if (PACKS[kind]) for (const spot of which === "top" ? ["tl", "tr"] : which === "cross" ? ["tl", "br"] : ["tl", "tr", "bl", "br"]) {
-            const corner = document.createElement("i");
-            corner.dataset.at = spot;
-            el.append(corner);
+        if (chat) el.append(document.createElement("b"));
+        if (art && way !== "strip") for (const at of which === "top" ? ["tl", "tr"] : which === "bottom" ? ["bl", "br"] : which === "right" ? ["tr", "br"] : which === "cross" ? ["tl", "br"] : ["tl", "tr", "bl", "br"]) {
+            const piece = document.createElement("i");
+            piece.dataset.at = at;
+            el.append(piece);
         }
-        page.prepend(el);
+        // Lists aren't always a frame for what's placed inside them
+        if (host !== document.body && getComputedStyle(host).position === "static") (host as HTMLElement).style.position = "relative";
+        if (way.startsWith("front")) host.append(el); else host.prepend(el);
     }
 }
 function tune() {
@@ -95,9 +111,9 @@ function draw() {
     string = undefined;
     clearInterval(timer);
     timer = undefined;
-    const { kind = "auto", corner = "none", border = "none", themed = false } = settings.store;
-    setVar("--lunar-corner-art", running && PACKS[corner] ? packArt(corner, themed)! : null);
-    setVar("--lunar-border-art", running && BORDERS[border] ? borderArt(border, themed)! : null);
+    const { kind = "auto", corner = "none", border = "none", themed = false, tints = "" } = settings.store, paint = themed || tints;
+    setVar("--lunar-corner-art", running && PACKS[corner] ? packArt(corner, paint)! : null);
+    setVar("--lunar-border-art", running && BORDERS[border] ? borderArt(border, paint)! : null);
     tune();
     place();
     if (!running) return;
