@@ -6,13 +6,13 @@
 import "./style.css";
 
 import { BadgePosition, ProfileBadge } from "@api/Badges";
-import { showNotice } from "@api/Notices";
 import * as DataStore from "@api/DataStore";
 import { definePluginSettings } from "@api/Settings";
+import { Picker } from "@components/lunar/picker";
 import { APRIL_USER, SWORD } from "@utils/fatalArt";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
-import { ChannelStore, Constants, RelationshipStore, RestAPI, showToast, Tooltip, useEffect, useReducer, UserProfileStore, UserStore } from "@webpack/common";
+import { ChannelStore, Constants, RelationshipStore, RestAPI, showToast, Tooltip, useEffect, useReducer, UserProfileStore, UserStore, useState } from "@webpack/common";
 
 /*
  * Who else uses april. There is no list and no server: someone who wants to be seen has "april" written in invisible
@@ -20,7 +20,14 @@ import { ChannelStore, Constants, RelationshipStore, RestAPI, showToast, Tooltip
  * people you have DMs with by itself: one every few seconds, the ones on screen first. Only who has a blossom, and when
  * someone was last looked up, is kept on this PC so a restart doesn't mean asking again.
  */
-const MARK = [..."april"].map(c => String.fromCodePoint(0xE0000 + c.charCodeAt(0))).join("");
+const TAGS = [..."april"].map(c => String.fromCodePoint(0xE0000 + c.charCodeAt(0))).join("");
+/** The same in other invisible signs, for when Discord doesn't keep the first kind */
+const SIGNS = "\u2063\u2062\u2064\u2061\u2063\u2064\u2062\u2063", LOOKS = "\uFE01\uFE05\uFE02\uFE07\uFE03\uFE06";
+const MARKS = [TAGS, SIGNS, LOOKS], isMarked = (bio: unknown) => typeof bio === "string" && MARKS.some(m => bio.includes(m));
+const unmarked = (bio: string) => MARKS.reduce((b, m) => b.replaceAll(m, ""), bio);
+/** Ways to put it in, tried one after the other until Discord keeps one: at the end, and tucked in after the first letter */
+const inside = (bio: string, m: string) => { const [first, ...rest] = [...bio]; return first ? first + m + rest.join("") : m; };
+const WAYS: ((bio: string) => string)[] = [b => b + TAGS, b => inside(b, TAGS), b => inside(b, SIGNS), b => inside(b, LOOKS)];
 /** Discord's limit for an About Me */
 const MOST = 190;
 
@@ -29,7 +36,7 @@ const tell = () => watching.forEach(f => f());
 let busy = false;
 
 // ---------- Looking up friends ----------
-const KEY = "AprilUsers", GAP = 3500, HOUR = 3_600_000, MOST_AT_ONCE = 120;
+const KEY = "AprilUsers2", GAP = 3500, HOUR = 3_600_000, MOST_AT_ONCE = 120;
 /** When each was looked up, and since when they have a blossom */
 let looked: Record<string, number> = {}, waiting: string[] = [], asking: ReturnType<typeof setTimeout> | undefined, done = 0, running = false;
 let keeping: ReturnType<typeof setTimeout> | undefined;
@@ -67,7 +74,7 @@ function next(wait = GAP) {
             done++;
             try {
                 const bio = await about(id);
-                if (typeof bio === "string") marked(id, bio.includes(MARK));
+                if (typeof bio === "string") marked(id, isMarked(bio));
             } catch (e: any) {
                 // Discord asks for a break: take a long one. Someone whose profile can't be read is left for later
                 if (e?.status === 429) pause = Math.max(60_000, (e.body?.retry_after ?? 60) * 2000);
@@ -91,13 +98,30 @@ async function about(id: string): Promise<unknown> {
     const { body } = await RestAPI.get({ url: Constants.Endpoints.USER_PROFILE(id), query: { with_mutual_guilds: false, with_mutual_friends_count: false } });
     return body?.user_profile?.bio ?? body?.user?.bio;
 }
+/** Looks one person up now, and says what came of it */
+async function check(id: string) {
+    const name = UserStore.getUser(id)?.username ?? "They";
+    try {
+        const bio = await about(id);
+        if (typeof bio !== "string") return `Discord sent ${name}'s profile without an About Me, so there's no telling.`;
+        marked(id, isMarked(bio));
+        const hidden = [...bio].filter(c => /[\u2060-\u2064\u200B-\u200D\uFE00-\uFE0E]/u.test(c) || c.codePointAt(0)! >= 0xE0000).length;
+        return isMarked(bio) ? `${name} has a blossom. It shows on their profile and next to their name now.`
+            : `${name}'s profile loaded, but there's no mark in it${hidden ? `, only ${hidden} other invisible signs` : ""}. On their side: update april, then Plugins, April Users, Settings, and switch on Let others see that I use april. It has to say that Discord has it saved.`;
+    } catch (e: any) {
+        return e?.status === 429 ? "Discord asks for a break. Try again in a minute." : `Discord didn't give ${name}'s profile${e?.status ? ` (${e.status})` : ""}.`;
+    }
+}
 function LookNow() {
-    const [, again] = useReducer((n: number) => n + 1, 0), others = [...seen].filter(id => id !== me());
+    const [, again] = useReducer((n: number) => n + 1, 0), [who, setWho] = useState(""), [said, setSaid] = useState(""), others = [...seen].filter(id => id !== me());
     useEffect(() => { counting.add(again); watching.add(again); return () => { counting.delete(again); watching.delete(again); }; }, []);
+    const people = [...circle()].map(id => ({ value: id, label: UserStore.getUser(id)?.username ?? "" })).filter(p => p.label).sort((a, b) => a.label.localeCompare(b.label));
     return (
         <div className="fatal-april-look">
-            <button className="lunar-button" disabled={!!waiting.length} onClick={() => lookAll(true)}>{waiting.length ? `Looking, ${waiting.length} to go` : "Look for them now"}</button>
-            <span>{others.length ? `${others.length} of the people you know ${others.length === 1 ? "has" : "have"} a blossom: ${others.slice(0, 6).map(id => UserStore.getUser(id)?.username).filter(Boolean).join(", ")}` : "Nobody you know has one yet. They need april, and Let others see switched on"}</span>
+            {settings.store.share && <p><span><b>Yours:</b> {own || "not checked since Discord started"}</span><button className="lunar-button" disabled={busy} onClick={() => write(true)}>Check mine</button></p>}
+            <p><span>{others.length ? `${others.length} of the people you know ${others.length === 1 ? "has" : "have"} a blossom: ${others.slice(0, 6).map(id => UserStore.getUser(id)?.username).filter(Boolean).join(", ")}` : "Nobody you know has one yet"}</span><button className="lunar-button" disabled={!!waiting.length} onClick={() => lookAll(true)}>{waiting.length ? `Looking, ${waiting.length} to go` : "Look for them now"}</button></p>
+            <div className="fatal-april-one"><span>Check one friend</span><div><Picker label="Which friend" placeholder="Pick someone" options={people} value={who} set={async id => { setWho(id); setSaid("Asking Discord"); setSaid(await check(id)); }} /></div></div>
+            {said && <p role="status"><span>{said}</span></p>}
         </div>
     );
 }
@@ -108,6 +132,7 @@ const settings = definePluginSettings({
     look: { type: OptionType.COMPONENT, component: LookNow },
     chat: { type: OptionType.BOOLEAN, description: "Show the blossom next to names in chats", default: true, onChange: tell },
     members: { type: OptionType.BOOLEAN, description: "Show it in the member list", default: true, onChange: tell },
+    asked2: { type: OptionType.BOOLEAN, description: "Whether april has asked you about this", default: false, hidden: true },
     asked: { type: OptionType.BOOLEAN, description: "Whether april has asked you about this", default: false, hidden: true }
 });
 
@@ -117,42 +142,63 @@ function uses(id?: string) {
     if (id === me()) return settings.store.share;
     const bio = UserProfileStore?.getUserProfile(id)?.bio;
     // A profile you have open says it best. Otherwise it's what was found last time
-    if (typeof bio === "string" && bio.includes(MARK) && !seen.has(id)) { seen.add(id); looked[id] = Date.now(); keep(); }
+    if (isMarked(bio) && !seen.has(id)) { seen.add(id); looked[id] = Date.now(); keep(); }
     return seen.has(id);
 }
 
-/** Puts the letters into your About Me, or takes them out. Nothing else in it changes */
-async function write(on: boolean) {
+/** What Discord itself says about your own mark, in words */
+let own = "";
+/** Puts the mark into your About Me, or takes it out, and reads it back from Discord to be sure. Nothing else in it changes */
+async function write(on: boolean, quiet = false) {
     const id = me();
-    if (!id) return;
+    if (!id || busy) return;
     busy = true;
+    own = "Asking Discord";
+    tellCount();
     try {
-        // Asked for afresh: the copy in memory may be older than what you wrote on your phone, and that would undo it
-        const bio = await about(id);
-        if (typeof bio !== "string") throw "Your profile didn't load. Try again in a moment";
-        if (bio.includes(MARK) !== on) {
-            const next = on ? bio + MARK : bio.replaceAll(MARK, "");
-            if (next.length > MOST) throw `Your About Me is too full. Make it ${next.length - MOST} characters shorter first`;
-            await RestAPI.patch({ url: "/users/@me/profile", body: { bio: next } });
-            // Discord's own copy would still have the old one until the next restart
-            const now = UserProfileStore.getUserProfile(id);
-            if (now) now.bio = next;
+        const before = await about(id);
+        if (typeof before !== "string") throw "Your profile didn't load. Try again in a moment";
+        let there = isMarked(before);
+        if (there !== on) {
+            const bare = unmarked(before);
+            if (!on) await RestAPI.patch({ url: "/users/@me/profile", body: { bio: bare } });
+            else {
+                let room = false;
+                for (const way of WAYS) {
+                    const next = way(bare);
+                    if (next.length > MOST) continue;
+                    room = true;
+                    await RestAPI.patch({ url: "/users/@me/profile", body: { bio: next } });
+                    await new Promise(done => setTimeout(done, 1200));
+                    if (there = isMarked(await about(id))) break;
+                }
+                if (!room) throw `Your About Me is too full. Make it about ${bare.length + 10 - MOST} characters shorter first`;
+                if (!there) {
+                    // It took all of them out again, so nothing of ours should stay behind either
+                    await RestAPI.patch({ url: "/users/@me/profile", body: { bio: bare } }).catch(() => { });
+                    throw bare ? "Discord didn't keep the invisible letters in your About Me" : "Discord doesn't keep them in an empty About Me. Write something there first, even one word";
+                }
+            }
         }
-        showToast({ text: on ? "Other april users can see your blossom now" : "Your blossom is gone from your profile", variant: "success" });
-    } catch (e) {
-        settings.store.share = !on;
-        showToast({ text: typeof e === "string" ? e : "Discord didn't take that change. Try again later", variant: "critical" });
+        own = on ? "Others can see your blossom. Discord has it saved" : "";
+        if (!quiet) showToast({ text: on ? "Saved. Other april users can see your blossom" : "Your blossom is gone from your profile", variant: "success" });
+    } catch (e: any) {
+        own = typeof e === "string" ? e : `Discord said no${e?.status ? ` (${e.status}${e.body?.message ? `, ${e.body.message}` : ""})` : ""}. Try again later`;
+        if (!quiet || typeof e === "string") showToast({ text: own, variant: "critical" });
+        // Left as it was when it's only Discord being busy at a start
+        if (!quiet || typeof e === "string") settings.store.share = !on;
         if (typeof e !== "string") new Logger("AprilUsers").error("Couldn't change the About Me", e);
     } finally {
         busy = false;
         tell();
+        tellCount();
     }
 }
 
-function Blossom({ id, size }: { id: string; size: number; }) {
+function Blossom({ id, size, side = "right" }: { id: string; size: number; side?: "right" | "left"; }) {
     const [, again] = useReducer((n: number) => n + 1, 0);
     useEffect(() => { watching.add(again); want(id); return () => void watching.delete(again); }, [id]);
-    return uses(id) ? <Tooltip text={<span className="fatal-april-tip"><img src={APRIL_USER} alt="april user" draggable={false} /></span>}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
+    return uses(id) ? <Tooltip position={side} text={<span className="fatal-april-tip"><img src={APRIL_USER} alt="april user" draggable={false} /></span>}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
 }
 
 const badge: ProfileBadge = {
@@ -161,14 +207,26 @@ const badge: ProfileBadge = {
     getBadges: ({ userId }) => uses(userId) ? [{ id: "april-user", key: "april-user", description: "april user", component: () => <Blossom id={userId} size={24} /> }] : []
 };
 
-let timer: ReturnType<typeof setTimeout> | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined, card: HTMLElement | undefined;
+/** Asked once, on a card in the corner. Anyone who already lets others see it gets theirs checked instead */
 function ask() {
     clearTimeout(timer);
-    if (settings.store.asked) return;
-    // Not in the first moments, when there's enough going on
+    if (settings.store.share) return void (timer = setTimeout(() => void write(true, true), 15_000));
+    if (settings.store.asked2) return;
     timer = setTimeout(() => {
-        settings.store.asked = true;
-        showNotice({ message: "Show other april users that you use april too? It adds a few invisible letters to your About Me. You can change this any time under Plugins, April Users.", buttonText: "Show my blossom", callback: ({ dismiss }: any) => { settings.store.share = true; dismiss(); } } as any);
+        card?.remove();
+        card = document.createElement("div");
+        card.className = "fatal-april-ask";
+        card.setAttribute("role", "dialog");
+        card.setAttribute("aria-label", "april users");
+        const flower = Object.assign(new Image(), { src: SWORD, alt: "" }), words = document.createElement("div"), row = document.createElement("div"), title = document.createElement("b"), more = document.createElement("p");
+        title.textContent = "Let other april users see you?";
+        more.textContent = "They'd see this blossom on your profile and next to your name. It adds a few invisible letters to your About Me, and you can take it back any time under Plugins, April Users.";
+        const button = (text: string, on: boolean) => { const b = document.createElement("button"); b.textContent = text; b.dataset.main = `${on}`; b.onclick = () => { settings.store.asked2 = true; card?.remove(); if (on) settings.store.share = true; }; return b; };
+        row.append(button("No thanks", false), button("Show my blossom", true));
+        words.append(title, more, row);
+        card.append(flower, words);
+        document.body.append(card);
     }, 25_000);
 }
 export default definePlugin({
@@ -182,13 +240,13 @@ export default definePlugin({
 
     userProfileBadge: badge,
     renderMessageDecoration: ({ message }) => settings.store.chat && message?.author ? <Blossom id={message.author.id} size={21} /> : null,
-    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={19} /> : null,
+    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={19} side="left" /> : null,
 
     flux: {
         USER_PROFILE_FETCH_SUCCESS({ userProfile }: any) {
             const id = userProfile?.user?.id, bio = userProfile?.user_profile?.bio ?? userProfile?.user?.bio;
             // A profile for one server has a text of its own, so only a mark that's there counts, not one that's missing
-            if (id && id !== me() && typeof bio === "string" && (bio.includes(MARK) || !userProfile.guild_member_profile)) marked(id, bio.includes(MARK));
+            if (id && id !== me() && typeof bio === "string" && (isMarked(bio) || !userProfile.guild_member_profile)) marked(id, isMarked(bio));
         },
         CONNECTION_OPEN() { ask(); setTimeout(() => lookAll(), 20_000); }
     },
@@ -198,5 +256,5 @@ export default definePlugin({
         if (had) { looked = { ...had.looked, ...looked }; had.seen?.forEach((id: string) => seen.add(id)); tell(); }
         if (me()) { ask(); lookAll(); }
     },
-    stop() { running = false; clearTimeout(timer); clearTimeout(asking); asking = undefined; waiting = []; }
+    stop() { running = false; clearTimeout(timer); clearTimeout(asking); card?.remove(); asking = undefined; waiting = []; }
 });

@@ -1,9 +1,11 @@
 {
-  "version": "13.0.30",
-  "discord": "13.0.30",
-  "shown": "1.0.30",
+  "version": "13.0.31",
+  "discord": "13.0.31",
+  "shown": "1.0.31",
   "notes": [
-    "Pointing at someone's blossom says april user in the logo's own lettering, with no box around it",
-    "The blossom next to names is bigger and glows a little"
+    "april user text is smaller and sits beside the flower, so it doesn't cover messages",
+    "April Users makes sure Discord really kept your mark, tries other ways if it didn't, and tells you plainly if none worked",
+    "You can check one friend and see why their blossom doesn't show, under Plugins, April Users, Settings",
+    "A clear card asks once if others can see your blossom"
   ]
 }
