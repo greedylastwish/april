@@ -30,13 +30,13 @@ const LIVE = ".lunar-live-stage ";
 const MSG = 'li[id^="chat-messages-"]', TEXT = '[id^="message-content-"]', NAV = 'nav[class*="guilds_"]', ROWS = 'data-list-item-id';
 /** Where it is in the picker */
 export const AREAS = ["Big panels", "Lists", "Chat", "Inside messages", "Pop-ups and controls", "Friends and calls"] as const;
-/** Name, where it is, icon, selector, the same thing in the small preview, and whether hiding it is safe */
-export const SECTIONS: Record<string, { name: string; about: string; icon: string; at: string; live?: string; hide?: true; area?: number; }> = {
+/** Name, where it is, icon, selector, and whether hiding it is safe. The small preview has the same id on its own copy */
+export const SECTIONS: Record<string, { name: string; about: string; icon: string; at: string; hide?: true; area?: number; }> = {
     servers: { name: "Server list", about: "The strip of servers on the left", icon: "more", at: NAV },
-    channels: { name: "Channel and DM list", about: "The panel next to the servers", icon: "panel", at: '[class*="sidebarList_"]', live: ".lunar-live-side" },
-    chat: { name: "Chat", about: "The big panel with the messages", icon: "inbox", at: '[class*="page_"][data-collapsed]', live: ".lunar-live-chat" },
+    channels: { name: "Channel and DM list", about: "The panel next to the servers", icon: "panel", at: '[class*="sidebarList_"]' },
+    chat: { name: "Chat", about: "The big panel with the messages", icon: "inbox", at: '[class*="page_"][data-collapsed]' },
     header: { name: "Top of the chat", about: "The channel's name and the buttons beside it", icon: "window", at: '[class*="page_"][data-collapsed] section[class*="themed_"]' },
-    box: { name: "Message box", about: "Where you type", icon: "note", at: '[class*="channelTextArea_"]', live: ".lunar-live-box" },
+    box: { name: "Message box", about: "Where you type", icon: "note", at: '[class*="channelTextArea_"]' },
     members: { name: "Member list", about: "On the right in servers", icon: "person", at: '[class*="membersWrap_"]', hide: true },
     account: { name: "Your account box", about: "Your name, microphone and headphones, bottom left", icon: "headphones", at: 'section[class*="panels_"]' },
     title: { name: "Title bar", about: "The thin strip at the very top", icon: "window", at: "[data-window-chrome]" },
@@ -44,7 +44,7 @@ export const SECTIONS: Record<string, { name: string; about: string; icon: strin
     settingsMenu: { name: "Settings menu", about: "The list of pages on the left of the settings", icon: "sliders", at: ':is(.fatal-side, [data-lunar-settings] [class*="sidebar_"])' },
     results: { name: "Search results", about: "The panel on the right after a search", icon: "search", at: '[class*="searchResultsWrap_"]' },
 
-    rows: { area: 1, name: "Channel and DM rows", about: "Each line in those lists", icon: "sliders", at: ':is([class*="channel_"] > [class*="interactive_"], [class*="link_"]:has(> [class*="linkTop_"]))', live: ".lunar-live-row" },
+    rows: { area: 1, name: "Channel and DM rows", about: "Each line in those lists", icon: "sliders", at: ':is([class*="channel_"] > [class*="interactive_"], [class*="link_"]:has(> [class*="linkTop_"]))' },
     open: { area: 1, name: "The open channel or chat", about: "The row you're on", icon: "check", at: ':is([class*="interactiveSelected_"], [class*="modeSelected_"] [class*="link_"])' },
     categories: { area: 1, name: "Category names", about: "Above groups of channels", icon: "chevron", at: `[${ROWS}^="channels___"][aria-expanded]` },
     threads: { area: 1, name: "Threads in the list", about: "Under their channel", icon: "back", at: '[class*="sidebarList_"] ul[role="group"] li' },
@@ -247,7 +247,7 @@ export function sectionsCss(styles: Styles = {}, fallback: string[]) {
     for (const [id, s] of Object.entries(styles)) {
         const part = SECTIONS[id];
         if (!part || !s) continue;
-        const all = [part.at, part.live && LIVE + part.live].filter(Boolean).map(x => `html:not(#_):not(#_):not(#_) ${x}`), at = all.join(", ");
+        const all = [part.at, `${LIVE}[data-part~="${id}"]`].map(x => `html:not(#_):not(#_):not(#_) ${x}`), at = all.join(", ");
         if (s.hide && part.hide) { css.push(`${at} { display: none !important; }`); continue; }
         const rules = rulesOf(isBig(id) ? { ...s, tone: undefined, turnBy: undefined, scale: undefined } : s, fallback);
         if (s.font) rules.push(`--font-primary: "${s.font}", sans-serif !important`, `--font-display: "${s.font}", sans-serif !important`, `--font-headline: "${s.font}", sans-serif !important`, `font-family: "${s.font}", sans-serif !important`);

@@ -6,10 +6,11 @@
 import "./preview.css";
 
 import { useSettings } from "@api/Settings";
-import { frameElement } from "@plugins/lunarThemes/frames";
 import { canUndo, undo } from "@plugins/lunarThemes/undo";
 import { setFlag } from "@utils/lunarRoot";
-import { useEffect, useRef, UserStore, useState } from "@webpack/common";
+import { showToast, useEffect, useState } from "@webpack/common";
+
+import { Mini } from "./mini";
 
 /** Shows colors on the small preview only. The real thing changes once you let go */
 export function previewVars(vars: Record<string, string>) {
@@ -20,17 +21,18 @@ const clearVars = () => { for (const stage of document.querySelectorAll<HTMLElem
 let back: ReturnType<typeof setTimeout> | undefined;
 
 /** Hides the settings for a moment, so you see Discord itself. Any click or key brings them back */
-function peek(e: any) {
+function peek(e: any, text = "Peeking. Click anywhere to go back", done?: () => void) {
     const box = document.querySelector<HTMLElement>("[data-lunar-settings]") ?? e.currentTarget.closest('[role="dialog"]');
     if (!box) return;
     const note = document.createElement("div");
     note.className = "lunar-peek";
-    note.textContent = "Peeking. Click anywhere to go back";
+    note.textContent = text;
     const end = (e?: Event) => {
         e?.preventDefault();
         e?.stopPropagation();
         clearTimeout(back);
         note.remove();
+        done?.();
         box.classList.remove("lunar-peeking");
         setFlag("settings-open", box.isConnected);
         setFlag("peeking", false);
@@ -49,62 +51,33 @@ function peek(e: any) {
     });
 }
 
-function Panel({ className, frame, children }: { className: string; frame: string; children: any; }) {
-    const ref = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const made = frame === "none" ? undefined : frameElement(frame);
-        if (made) ref.current?.append(made);
-        return () => made?.remove();
-    }, [frame]);
-    return <div ref={ref} className={`${className}${frame === "none" ? " lunar-live-still" : ""}`}>{children}</div>;
+/** Shows a part where it really is: Fatal steps aside for a moment and the part gets a red edge */
+export function showReal(at: string, name: string, e: any) {
+    const found = [...document.querySelectorAll<HTMLElement>(at)].filter(x => !x.closest(".fatal-window, [data-lunar-settings]") && x.getBoundingClientRect().width > 0).slice(0, 60);
+    if (!found.length) return showToast({ text: `${name} isn't on screen right now. Open it in Discord first`, variant: "info" });
+    peek(e, `Red is: ${name}. Click anywhere to go back`, () => found.forEach(x => x.classList.remove("lunar-found")));
+    found.forEach(x => x.classList.add("lunar-found"));
 }
 
 /**
- * A tiny Discord that uses the same styles as the real one, so every choice shows up here right away.
- * Its messages carry the same kind of names as real ones, which is how text, bubbles and shapes reach them
+ * The preview on every page that changes how Discord looks. `lit` are the parts this page is about, `near` the one belonging
+ * to the setting you're pointing at. Clicking a part goes to its own settings
  */
-export function LivePreview() {
-    const { LunarThemes: t, LunarPersonal: p } = useSettings(["plugins.LunarThemes.*", "plugins.LunarPersonal.*", "plugins.LunarLook.*"]).plugins as any;
-    const [open, setOpen] = useState(true);
+export function LivePreview({ lit = [], near, scene, pick, note }: { lit?: string[]; near?: string; scene?: string; pick?(id: string): void; note?: any; }) {
+    const { LunarThemes: t } = useSettings(["plugins.LunarThemes.*", "plugins.LunarPersonal.*", "plugins.LunarLook.*"]).plugins as any;
+    const [open, setOpen] = useState(true), [marked, setMarked] = useState(true);
     // Whatever was only shown here is now real, or was taken back
     useEffect(clearVars);
-    const frame = t.frame ?? "orbit";
-    const me = UserStore.getCurrentUser() as any;
-    const name = me?.globalName ?? me?.username ?? "You";
-    const line = (id: string, who: string, text: any, extra = "") => (
-        <li id={`chat-messages-lunar-${id}`} className={`lunar-live-message ${extra}`}>
-            <i className="lunar-live-face" style={{ ...who === name && me?.getAvatarURL && { backgroundImage: `url("${me.getAvatarURL(undefined, 64)}")` } }} />
-            <div>
-                <header><b>{who}</b><span className="lunar-live-tag">tag</span><time>1:24 PM</time></header>
-                <div id={`message-content-lunar-${id}`}>{text}</div>
-            </div>
-        </li>
-    );
-
     return (
         <div className="lunar-live">
             <div className="lunar-live-bar">
-                <b>Live preview</b>
+                <b>Live preview{note && <small>{note}</small>}</b>
                 {canUndo() && <button className="lunar-mini" onClick={undo}>Undo last change</button>}
-                <button className="lunar-mini" onClick={peek}>Peek at Discord</button>
+                {!!lit.length && <button className="lunar-mini" aria-pressed={marked} onClick={() => setMarked(!marked)}>Red outline</button>}
+                <button className="lunar-mini" onClick={e => peek(e)}>Peek at Discord</button>
                 <button className="lunar-mini" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"}</button>
             </div>
-            {open && (
-                <div className="lunar-live-stage">
-                    <Panel className="lunar-live-panel lunar-live-side" frame={frame}>
-                        <span className="lunar-live-pill">Read all</span>
-                        {["Friends", "murdered", "general"].map((label, i) => <span key={label} className="lunar-live-row" data-on={i === 1 || undefined}>{label}</span>)}
-                    </Panel>
-                    <Panel className="lunar-live-panel lunar-live-chat" frame={frame}>
-                        <ul>
-                            {line("1", "mira", <>did you see the <a>new theme</a>?</>)}
-                            {line("2", name, "yeah, it goes hard")}
-                            {line("3", "mira", "this one was deleted", "messagelogger-deleted")}
-                        </ul>
-                        <Panel className="lunar-live-box" frame={frame}><span>Message #murdered</span><button className="lunar-button lunar-button-main" tabIndex={-1}>Send</button></Panel>
-                    </Panel>
-                </div>
-            )}
+            {open && <Mini frame={t.frame ?? "orbit"} lit={marked ? near ? [near] : lit : []} scene={scene} pick={pick} />}
         </div>
     );
 }

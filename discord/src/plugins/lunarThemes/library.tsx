@@ -33,7 +33,7 @@ import { OVERLAYS, TONES, WEATHER } from "./overlay";
 import { TINTS, vary } from "./vary";
 import { ownTexture } from "@plugins/lunarPersonal/sectionsPage";
 import { PlaceBar } from "@plugins/lunarPersonal/manage";
-import { pictureOf, pictureUrl, usePictures, WallPicker } from "./wall";
+import { pictureUrl, usePictures, WallPicker } from "./wall";
 
 export function choose(store: any, theme: Theme) {
     withUndo(`Theme changed to ${theme.name}`, () => {
@@ -56,7 +56,8 @@ const stageProps = (store: any, theme: Theme) => ({
     theme, clear: store.clear ?? 82, layout: store.layout, fonts: store.fonts ?? true, trims: store.trim ?? true,
     // Applying a theme that has a picture turns pictures on
     backdrop: theme.picture ? "own" : store.backdrop,
-    picture: (theme.picture || store.backdrop === "own") && pictureUrl(theme.id, theme.picture ? { ...store, backdrop: "own" } : store)
+    // Its own picture, even while you have another background on it
+    picture: pictureUrl(theme.id, store)
 });
 
 /** Everything a theme changes, in words. It's read from the same values that draw it, so it can't drift from what you get */
@@ -167,12 +168,12 @@ function Library({ store, edit, start }: { store: any; edit(t: Theme): void; sta
     }, [tagged, sort, q, (store.recent ?? []).join()]);
 
     const card = (t: Theme) => {
-        const [name, from] = split(t.name), picture = stageProps(store, t).picture, starred = stars.includes(t.id), mine = store.walls?.[t.id], own = mine && !mine.startsWith("file:") && pictureOf(t.id, store)?.id === mine;
+        const [name, from] = split(t.name), picture = stageProps(store, t).picture, starred = stars.includes(t.id);
         return (
             <div key={t.id} className="lunar-pic" data-look={t.id === look || undefined} style={{ "--ta": t.accent[0] } as any}>
                 <button aria-pressed={t.id === look} aria-label={`Preview ${t.name}`} onClick={() => { setLook(t.id); if (!showing) choose(store, t); }} onDoubleClick={() => choose(store, t)}>
                     <i style={{ background: `radial-gradient(90% 90% at 12% 0, ${t.accent[0]}88, transparent), radial-gradient(90% 90% at 100% 100%, ${t.accent[1]}77, transparent), ${t.surface[0]}` }}>{picture && <img src={picture} alt="" decoding="async" draggable={false} />}</i>
-                    <span><b>{name}</b><small>{own ? "Your own picture" : from ?? groupName(t.group)}</small></span>
+                    <span><b>{name}</b><small>{from ?? groupName(t.group)}</small></span>
                 </button>
                 {(store.theme === t.id || kindOf(t) === "moving") && <em>{store.theme === t.id && !store.plain && <b>In use</b>}{kindOf(t) === "moving" && <LunarIcon name="play" size={13} />}</em>}
                 <button className="lunar-pic-star" aria-pressed={starred} aria-label={`${starred ? "Remove from" : "Add to"} favorites: ${t.name}`} onClick={() => { store.stars = starred ? stars.filter(x => x !== t.id) : [...stars, t.id]; }}><LunarIcon name="star" size={17} /></button>

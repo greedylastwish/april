@@ -1,9 +1,15 @@
 {
-  "version": "13.0.13",
-  "discord": "13.0.13",
-  "shown": "1.0.13",
+  "version": "13.0.14",
+  "discord": "13.0.14",
+  "shown": "1.0.14",
   "notes": [
-    "Discord now always stays awake in the background, so sounds and notifications keep coming while you're in a game or another app",
-    "Fatal no longer clears memory while you're in another app, which could make Discord freeze when you came back"
+    "Icon packs rebuilt so no two share a drawing. New: Samurai, Bones, Deep sea, Night sky, Garden, Beasts and Bakery. Lookalikes were merged",
+    "The live preview is now a small Discord. What you're changing is outlined in red, and you can click any part to style it",
+    "Part by part: \"Show me where\" outlines that part in red in the real Discord",
+    "New pointers with their own shapes, plus twelve from the Open Cursor Library, each with a link and a press version",
+    "New profile picture frames: carved, floral, glass, lace, clockwork and more, with a color choice",
+    "Corner decorations redrawn in their own colors, and eight new borders along the top of the chat",
+    "Clicks throw small illustrated charms that fall and spin",
+    "A theme's preview keeps its own picture when you use a different background"
   ]
 }

@@ -1,6 +1,7 @@
 .lunar-live { position: sticky; top: 0; z-index: 6; margin: 4px 0 16px; padding: 12px; border-radius: calc(16px * var(--lunar-k, 1)); background: color-mix(in srgb, var(--t-solid, #1a1a22) 97%, transparent) !important; box-shadow: inset 0 0 0 1.5px var(--t-line, #8884), 0 10px 26px rgb(0 0 0 / 28%); }
 .lunar-live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lunar-live-bar b { flex: 1; color: var(--text-default); }
+.lunar-live-bar b small { margin-left: 10px; font-weight: 500; color: var(--text-muted); }
 .lunar-live-stage { display: grid; grid-template-columns: 132px 1fr; gap: 8px; margin-top: 10px; font-family: var(--font-primary); color: var(--t-text); }
 .lunar-live-panel, .lunar-live-box { position: relative; border-radius: var(--lunar-round, 16px); background: color-mix(in srgb, var(--t-back) calc(var(--t-alpha, 20%) + 6%), transparent); }
 .lunar-live-still { box-shadow: inset 0 0 0 1.5px var(--t-line); }

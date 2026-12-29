@@ -3,7 +3,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { MOTIFS } from "@utils/lunarMotifs";
+import { CHARM_SETS } from "@utils/art/charms";
+import { FRAMES, frameSvg } from "@utils/art/frames";
+import { PALS, palFrom, svgUrl } from "@utils/art/kit";
+import { LIBRARY } from "@utils/art/library.data";
+import { ART, friendSvg, pointerSvg } from "@utils/art/pointers";
 
 const GOOGLE = `Rounded: Nunito, Quicksand, Varela Round, M PLUS Rounded 1c, Dongle, Rubik, Mali
 Cute: Fredoka, Baloo 2, Comfortaa, Chewy, Sniglet, Grandstander, Bubblegum Sans, Gluten, Itim, Boogaloo, Cherry Bomb One, Coiny, Titan One
@@ -64,8 +68,8 @@ export const SHAPES: Record<string, { name: string; about: string; radius?: stri
     seal: { name: "Seal", about: "A fine stamped edge", mask: path(line(around(80, i => i % 2 ? 47.2 : 50))), keeps: 74 }
 };
 const NEAR: Record<string, string> = { squircle: "38%", ticket: "14%", octagon: "28%" };
-/** A frame needs a picture with a plain corner, so with one on, cut and wavy shapes use the closest round corner */
-export const shapeOf = (id: string, framed = false) => framed && SHAPES[id]?.mask ? { ...SHAPES[id], mask: undefined, radius: NEAR[id] ?? "50%" } : SHAPES[id] ?? SHAPES.circle;
+/** The drawn frames are cut to a circle. Any other frame needs a picture with a plain corner, so with one on, cut and wavy shapes use the closest round corner */
+export const shapeOf = (id: string, framed = false, frame = "") => FRAMES[frame] ? SHAPES.circle : framed && SHAPES[id]?.mask ? { ...SHAPES[id], mask: undefined, radius: NEAR[id] ?? "50%" } : SHAPES[id] ?? SHAPES.circle;
 /** What the shapes that were taken out turned into. The animal ears live on as frames, outside the picture */
 export const SHAPE_MOVED: Record<string, [shape: string, frame?: string]> = { cat: ["circle", "cat"], bear: ["circle", "bear"], bunny: ["circle", "bunny"], flower: ["scallop"], blossom: ["scallop", "petals"], daisy: ["scallop", "petals"], clover: ["scallop"], cloud: ["scallop"], sun: ["seal", "rays"], star: ["circle", "stars"], sixstar: ["circle", "stars"], sparkle: ["circle", "stars"], gear: ["seal"], crown: ["circle", "crown"], moon: ["circle", "orbit"], diamond: ["octagon"], pentagon: ["hexagon"], shield: ["hexagon"], puzzle: ["ticket"], tv: ["rounded"] };
 
@@ -84,55 +88,56 @@ export const PIC_FRAMES: Record<string, [string, string, Frame?]> = {
     ticks: ["Dial", "Sixty small marks, like a watch", (a, b) => spread(60, i => `<path d='M50 ${i % 5 ? 4.5 : 2.5}V8' stroke='${i % 5 ? b : a}' stroke-width='${i % 5 ? 0.8 : 1.6}'/>`)],
     beads: ["Beads", "A string of dots", (a, b) => spread(24, i => `<circle cx='50' cy='5.5' r='${i % 6 ? 1.6 : 2.8}' fill='${i % 6 ? b : a}'/>`)],
     orbit: ["Orbit", "A thin path with one moon", (a, b) => circleLine(45, 1, b) + `<circle cx='81.8' cy='18.2' r='5.5' fill='${a}'/>`],
-    points: ["Tracery", "Pointed arches, like a rose window", (a, b) => circleLine(42.5, 1.4, a) + spread(16, () => `<path d='M44.5 8.2Q47 5 50 1.5 53 5 55.5 8.2' fill='none' stroke='${a}' stroke-width='1.3'/><circle cx='50' cy='6.3' r='.9' fill='${b}'/>`)],
-    laurel: ["Laurel", "Leaves up both sides", (a, b) => [-1, 1].map(side => Array.from({ length: 7 }, (_, i) => `<path transform='rotate(${side * (30 + i * 19) + 180} 50 50)' d='M50 8.5q${side * 5}-6 ${side * 9}-5.5q-1 5-${side > 0 ? "" : "-"}9 5.5Z' fill='${i % 2 ? b : a}'/>`.replace("--", "-")).join("")).join("")],
-    petals: ["Petals", "Ten petals behind the picture", (a, b) => spread(10, i => `<path d='M50 0c5 3 7 7 4.5 11h-9C43 7 45 3 50 0Z' fill='${i % 2 ? b : a}'/>`)],
-    rays: ["Rays", "Short lines of light", (a, b) => spread(24, i => `<path d='M50 ${i % 2 ? 3.5 : 0.5}V8.5' stroke='${i % 2 ? b : a}' stroke-width='1.6' stroke-linecap='round'/>`)],
-    stars: ["Three stars", "On a fine ring, top right", (a, b) => circleLine(44.5, 1.2, b) + [[74, 12, 1], [85.5, 23, 0.72], [91.5, 36, 0.5]].map(([x, y, k]) => `<path transform='translate(${x} ${y}) scale(${k})' d='M0-9Q1.5-1.5 9 0 1.5 1.5 0 9-1.5 1.5-9 0-1.5-1.5 0-9Z' fill='${a}'/>`).join("")],
     corners: ["Viewfinder", "Four corners, for square shapes", a => `<path d='M3 18V3H18M82 3H97V18M97 82V97H82M18 97H3V82' fill='none' stroke='${a}' stroke-width='2.4'/>`],
-    crown: ["Crown", "A small one on top", (a, b) => circleLine(44, 2, b) + `<path d='M33 12 35-1 43.5 6 50-4 56.5 6 65-1 67 12Q50 7 33 12Z' fill='${a}'/>`],
-    cat: ["Cat ears", "Above the picture", (a, b) => circleLine(43.5, 3, a) + `<path d='M12 28 14-2 38 11ZM88 28 86-2 62 11Z' fill='${a}' stroke='${a}' stroke-width='3' stroke-linejoin='round'/><path d='M17 19 18 6 29 12ZM83 19 82 6 71 12Z' fill='${b}'/>`],
-    bear: ["Bear ears", "Above the picture", (a, b) => `<circle cx='18' cy='14' r='13' fill='${a}'/><circle cx='82' cy='14' r='13' fill='${a}'/><circle cx='17' cy='13' r='6.5' fill='${b}'/><circle cx='83' cy='13' r='6.5' fill='${b}'/>` + circleLine(43.5, 3, a)],
-    bunny: ["Bunny ears", "Above the picture", (a, b) => `<g transform='rotate(-14 32 10)'><ellipse cx='32' cy='5' rx='8.5' ry='18' fill='${a}'/><ellipse cx='32' cy='4' rx='4' ry='12' fill='${b}'/></g><g transform='rotate(14 68 10)'><ellipse cx='68' cy='5' rx='8.5' ry='18' fill='${a}'/><ellipse cx='68' cy='4' rx='4' ry='12' fill='${b}'/></g>` + circleLine(43.5, 3, a)]
+    // Everything else is a drawing with colors of its own
+    ...Object.fromEntries(Object.entries(FRAMES).map(([id, [name, about]]) => [id, [name, about] as [string, string]]))
 };
-/** Ears stand higher than the square, so those get a taller one. Discord's own CSS can't put a second picture on an image, but a border image can stick out of it */
-export const frameImage = (id: string, a: string, b: string) => {
-    const draw = PIC_FRAMES[id]?.[2];
-    return draw && `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 128 128' width='256' height='256'>${draw(a, b)}</svg>`)}")`;
+/** The colors of a drawing: its own, your theme's, or one you picked */
+export const paint = (own: string, tint: string | undefined, a: string, b: string) => tint === "theme" ? palFrom(a, b) : /^#[\da-f]{6}$/i.test(tint ?? "") ? palFrom(tint!, b) : PALS[own];
+const made = new Map<string, string>();
+/** Frames reach past the square the picture is in. Discord's own CSS can't put a second picture on an image, but a border image can stick out of it */
+export const frameImage = (id: string, a: string, b: string, tint?: string) => {
+    const draw = PIC_FRAMES[id]?.[2], art = FRAMES[id];
+    if (!draw && !art) return;
+    const key = [id, a, b, tint].join();
+    let url = made.get(key);
+    if (!url) {
+        if (made.size > 90) made.clear();
+        made.set(key, url = svgUrl(art ? frameSvg(id, paint(art[2], tint, a, b)) : draw!(a, b), "-14 -14 128 128", "width='256' height='256'"));
+    }
+    return url;
 };
 /** The picture is 80 of the frame's 128 units, so the frame reaches 30% past it on every side */
 export const FRAME_REACH = 0.3;
 
 // ---------- Pointers ----------
 type Point = (fill: string, edge: string) => string;
-interface Pointer { name: string; about: string; kind: "Classic" | "Decorated" | "Precise" | "Companions"; draw: Point; link: Point; at?: [number, number]; fill?: string; edge?: string; }
+export interface Pointer { name: string; about: string; kind: string; draw: Point; link?: Point; at?: [number, number]; fill?: string; by?: string; }
 const e = (edge: string, w = 5) => `stroke='${edge}' stroke-width='${w}' stroke-linejoin='round'`;
 const hand = (d: string): Point => (f, x) => `<path ${e(x)} fill='${f}' d='${d}'/>`;
-/** The same pointer with a small mark, so you can tell when something can be clicked */
-const marked = (draw: Point, d = "M74 58v28M60 72h28"): Point => (f, x) => `${draw(f, x)}<path d='${d}' stroke='${x}' stroke-width='14' stroke-linecap='round' fill='none'/><path d='${d}' stroke='${f}' stroke-width='6' stroke-linecap='round' fill='none'/>`;
-const simple = (name: string, about: string, kind: Pointer["kind"], draw: Point, extra: Partial<Pointer> = {}): Pointer => ({ name, about, kind, draw, link: marked(draw), ...extra });
-const friend = (name: string, motif: string, fill: string): Pointer => {
-    const draw = (f: string, x: string, big = 1) => `<g transform='translate(${58 - 27 * big} ${56 - 24 * big}) scale(${2.3 * big})'><path d='${MOTIFS[motif]}' fill='${f}' fill-rule='evenodd' stroke='${x}' stroke-width='2.4' stroke-linejoin='round' paint-order='stroke'/></g><path ${e(x, 5)} fill='${f}' d='M4 4 40 16 26 24 16 40Z'/>`;
-    return { name, about: "Walks beside a small arrow", kind: "Companions", draw: (f, x) => draw(f, x), link: (f, x) => draw(f, x, 1.14), fill };
+const simple = (name: string, about: string, kind: string, draw: Point, extra: Partial<Pointer> = {}): Pointer => ({ name, about, kind, draw, ...extra });
+const friend = (name: string, id: string): Pointer => ({ name, about: "Walks beside a small arrow, and lights up over links", kind: "Companions", draw: (f, x) => friendSvg(id, f, x, false), link: (f, x) => friendSvg(id, f, x, true) });
+/** Which shelf the drawn ones are on */
+const SHELVES: Record<string, string> = {
+    katana: "Blades and points", blade: "Blades and points", needle: "Blades and points", thorn: "Blades and points", spire: "Blades and points", rosestem: "Flowers and leaves", fern: "Flowers and leaves", lilyPoint: "Flowers and leaves",
+    crystalPoint: "Glass, metal and magic", prism: "Glass, metal and magic", chrome: "Glass, metal and magic", scrollwork: "Glass, metal and magic", crescent: "Glass, metal and magic", wand: "Glass, metal and magic",
+    clockhand: "Machines and keys", winder: "Machines and keys", gearbit: "Machines and keys", probe: "Machines and keys", quill: "Paper, ink and ribbon", nib: "Paper, ink and ribbon", brush: "Paper, ink and ribbon", crane: "Paper, ink and ribbon", ribbon: "Paper, ink and ribbon"
 };
+const shelf = Object.keys(SHELVES);
 export const POINTERS: Record<string, Pointer> = {
-    classic: simple("Classic", "The arrow you know, in your colors", "Classic", hand("M7 5V74L25 58 38 87 51 81 38 53H62Z")),
-    slim: simple("Slim", "Narrow, no tail", "Classic", hand("M7 5 24 78 34 47 64 40Z")),
-    soft: simple("Soft", "A round, friendly arrow", "Classic", (f, x) => `<path stroke='${x}' stroke-width='16' stroke-linejoin='round' fill='none' d='M14 12 72 42 45 50 34 76Z'/><path stroke='${f}' stroke-width='7' stroke-linejoin='round' fill='${f}' d='M14 12 72 42 45 50 34 76Z'/>`),
-    outline: simple("Outline", "Hollow, only the edge", "Classic", (f, x) => `<path fill='none' stroke='${x}' stroke-width='13' stroke-linejoin='round' d='M9 7V70L25 56H58Z'/><path fill='none' stroke='${f}' stroke-width='5' stroke-linejoin='round' d='M9 7V70L25 56H58Z'/>`),
-    needle: simple("Needle", "A long gothic point with a cross guard", "Decorated", (f, x) => `<path ${e(x, 4)} fill='${f}' d='M4 4 40 27 35 35 27 40Z'/><path d='M23 47 47 23' stroke='${x}' stroke-width='12' stroke-linecap='round'/><path d='M23 47 47 23' stroke='${f}' stroke-width='5' stroke-linecap='round'/><path ${e(x, 4)} fill='${f}' d='m40 36 4 4 30 38-9 9-29-43Z'/>`),
-    thorn: simple("Thorn", "A bent spike with two barbs", "Decorated", hand("M4 4C30 12 52 26 62 48L46 45 54 78C44 66 38 54 34 40L22 52C20 34 14 18 4 4Z")),
-    quill: simple("Quill", "Points with the nib", "Decorated", (f, x) => `<path ${e(x, 4)} fill='${f}' d='M5 5 15 24C30 58 58 74 88 90 88 58 70 28 26 14Z'/><path d='M9 9 66 68' stroke='${x}' stroke-width='3'/>`),
-    ribbon: simple("Ribbon", "An arrow tied with a bow", "Decorated", (f, x) => `<path ${e(x)} fill='${f}' d='M6 5 62 34 40 42 30 64Z'/><g transform='translate(38 40) scale(2.2)'><path d='${MOTIFS.bow}' fill='${f}' stroke='${x}' stroke-width='2.4' paint-order='stroke' stroke-linejoin='round'/></g>`, { fill: "#f7b6cd" }),
-    blade: simple("Blade", "A short sword", "Decorated", (f, x) => `<path ${e(x, 4)} fill='${f}' d='M5 5 24 9 64 50 50 64 9 24Z'/><path d='M44 74 74 44' stroke='${x}' stroke-width='13' stroke-linecap='round'/><path d='M44 74 74 44' stroke='${f}' stroke-width='5' stroke-linecap='round'/><path d='M64 64 86 86' stroke='${x}' stroke-width='15' stroke-linecap='round'/><path d='M64 64 86 86' stroke='${f}' stroke-width='6' stroke-linecap='round'/>`),
-    wand: simple("Star wand", "Point with the star", "Decorated", (f, x) => `<path d='M42 42 88 88' stroke='${x}' stroke-width='15' stroke-linecap='round'/><path d='M42 42 88 88' stroke='${f}' stroke-width='6' stroke-linecap='round'/><path ${e(x)} fill='${f}' d='M28 4 36 20 54 23 41 36 44 54 28 45 12 54 15 36 2 23 20 20Z'/>`, { at: [9, 9], fill: "#f3dc8a" }),
-    chrome: simple("Chrome", "Split like polished metal", "Decorated", (f, x) => `<path ${e(x)} fill='${f}' d='M6 5 72 44 44 52 30 80Z'/><path d='M6 5 44 52 30 80Z' fill='#000' opacity='.32'/><path d='M12 13 56 40' stroke='#fff' stroke-width='3' opacity='.8'/>`, { fill: "#cfd8e6" }),
-    pixel: simple("Stepped", "Built from square blocks", "Classic", (f, x) => `<path shape-rendering='crispEdges' fill='${x}' d='M4 4h12v12h12v12h12v12h12v12h12v12H40v12h12v12H40V76H28V64H16v12H4Z'/><path shape-rendering='crispEdges' fill='${f}' d='M10 16h6v12h12v12h12v12h6v6H34v6H22V52H10Z'/>`),
-    cross: simple("Crosshair", "Four lines and an open center", "Precise", (f, x) => `<g stroke='${x}' stroke-width='11'><path d='M50 6V36M50 64V94M6 50H36M64 50H94'/></g><g stroke='${f}' stroke-width='5'><path d='M50 8V36M50 64V92M8 50H36M64 50H92'/></g>`, { at: [16, 16], link: (f, x) => `<g stroke='${x}' stroke-width='11'><path d='M50 6V30M50 70V94M6 50H30M70 50H94'/></g><g stroke='${f}' stroke-width='5'><path d='M50 8V30M50 70V92M8 50H30M70 50H92'/></g><circle cx='50' cy='50' r='7' fill='${f}' stroke='${x}' stroke-width='3'/>` }),
+    classic: simple("Classic", "The arrow you know, in your colors", "Simple", hand("M7 5V74L25 58 38 87 51 81 38 53H62Z")),
+    slim: simple("Slim", "Narrow, no tail", "Simple", hand("M7 5 24 78 34 47 64 40Z")),
+    soft: simple("Soft", "A round, friendly arrow", "Simple", (f, x) => `<path stroke='${x}' stroke-width='16' stroke-linejoin='round' fill='none' d='M14 12 72 42 45 50 34 76Z'/><path stroke='${f}' stroke-width='7' stroke-linejoin='round' fill='${f}' d='M14 12 72 42 45 50 34 76Z'/>`),
+    outline: simple("Outline", "Hollow, only the edge", "Simple", (f, x) => `<path fill='none' stroke='${x}' stroke-width='13' stroke-linejoin='round' d='M9 7V70L25 56H58Z'/><path fill='none' stroke='${f}' stroke-width='5' stroke-linejoin='round' d='M9 7V70L25 56H58Z'/>`),
+    pixel: simple("Stepped", "Built from square blocks", "Simple", (f, x) => `<path shape-rendering='crispEdges' fill='${x}' d='M4 4h7v7h7v7h7v7h7v7h7v7h7v7h7v7H46v7h7v14h-7v7H32v-7h-7V67h-7v7h-7v7H4Z'/><path shape-rendering='crispEdges' fill='${f}' d='M11 18h7v7h7v7h7v7h7v7H32v14h7v14h7v7h-7V74h-7V60h-7v0h-7v7h-7Z'/>`),
+    cross: simple("Crosshair", "Four lines and an open center", "Precise", (f, x) => `<g stroke='${x}' stroke-width='11'><path d='M50 6V36M50 64V94M6 50H36M64 50H94'/></g><g stroke='${f}' stroke-width='5'><path d='M50 8V36M50 64V92M8 50H36M64 50H92'/></g>`, { at: [16, 16], link: (f, x) => `<g stroke='${x}' stroke-width='11'><path d='M50 6V30M50 70V94M6 50H30M70 50H94'/></g><g stroke='${f}' stroke-width='5'><path d='M50 8V30M50 70V92M8 50H30M70 50H92'/></g><circle cx='50' cy='50' r='7' fill='${f}' stroke='${x}' stroke-width='4'/>` }),
     dot: simple("Dot", "A small dot that turns into a ring", "Precise", (f, x) => `<circle cx='50' cy='50' r='13' fill='${f}' stroke='${x}' stroke-width='5'/>`, { at: [16, 16], link: (f, x) => `<circle cx='50' cy='50' r='27' fill='none' stroke='${x}' stroke-width='13'/><circle cx='50' cy='50' r='27' fill='none' stroke='${f}' stroke-width='6'/>` }),
     hud: simple("Reticle", "Corners around a point", "Precise", (f, x) => ["15", "6"].map((w, i) => `<path d='M20 34V20H34M66 20H80V34M80 66V80H66M34 80H20V66' fill='none' stroke='${i ? f : x}' stroke-width='${w}'/>`).join("") + `<circle cx='50' cy='50' r='6' fill='${f}' stroke='${x}' stroke-width='4'/>`, { at: [16, 16], link: (f, x) => ["15", "6"].map((w, i) => `<path d='M30 40V30H40M60 30H70V40M70 60V70H60M40 70H30V60' fill='none' stroke='${i ? f : x}' stroke-width='${w}'/>`).join("") + `<circle cx='50' cy='50' r='6' fill='${f}' stroke='${x}' stroke-width='4'/>` }),
-    "b-cat": friend("Cat", "cat", "#f6c98a"), "b-bunny": friend("Bunny", "bunny", "#f7dbe6"), "b-duck": friend("Duckling", "duck", "#f7dd6e"), "b-ghost": friend("Ghost", "ghost", "#eeecfa"), "b-bat": friend("Bat", "bat", "#a894cf"), "b-butterfly": friend("Butterfly", "butterfly", "#a6cdf0"), "b-fish": friend("Fish", "fish", "#8fd2d8"), "b-mushroom": friend("Mushroom", "mushroom", "#e8867a"),
-    "b-moon": friend("Moon", "moon", "#f3e3a4"), "b-blossom": friend("Blossom", "blossom", "#f5bfd0"), "b-rose": friend("Rose", "rose", "#e2707f"), "b-strawberry": friend("Strawberry", "berry", "#ec7383"), "b-snow": friend("Snowflake", "flake", "#d3ebf8"), "b-pumpkin": friend("Pumpkin", "pumpkin", "#ee9a4d")
+    // Their own colors, unless you pick one
+    ...Object.fromEntries(shelf.map(id => [id, { name: ART[id][0], about: ART[id][1], kind: SHELVES[id], fill: "", draw: f => pointerSvg(id, f ? palFrom(f, PALS[ART[id][2]].gem) : PALS[ART[id][2]]) } satisfies Pointer])),
+    ...Object.fromEntries(Object.entries(LIBRARY).map(([id, [name, by, , x, y, png]]) => [id, { name, about: `By ${by}`, by, kind: "From the Open Cursor Library", fill: "", at: [x, y], draw: () => `<image href='data:image/png;base64,${png}' width='100' height='100' style='image-rendering:pixelated'/>` } satisfies Pointer])),
+    "b-cat": friend("Cat", "cat"), "b-bunny": friend("Bunny", "bunny"), "b-duck": friend("Duckling", "duck"), "b-ghost": friend("Ghost", "ghost"), "b-bat": friend("Bat", "bat"), "b-butterfly": friend("Butterfly", "butterfly"), "b-fish": friend("Fish", "fish"), "b-mushroom": friend("Mushroom", "mushroom"),
+    "b-moon": friend("Moon", "moon"), "b-blossom": friend("Blossom", "blossom"), "b-rose": friend("Rose", "rose"), "b-strawberry": friend("Strawberry", "berry"), "b-snow": friend("Snowflake", "flake"), "b-pumpkin": friend("Pumpkin", "pumpkin")
 };
 /** Pointers from before, and what draws them now */
 const POINTER_MOVED: Record<string, [string, string?]> = { arrow: ["soft", "#f9a8d4"], glow: ["soft", "#93c5fd"], lilac: ["soft", "#c4b5fd"], mint: ["soft", "#a7f3d0"], red: ["soft", "#fca5a5"], gold: ["soft", "#fde68a"], black: ["soft", "#3f3f4a"], neoncross: ["cross", "#4ade80"], halo: ["dot"], paw: ["soft"], blackpaw: ["soft", "#3f3f4a"], sword: ["blade"], redsword: ["blade", "#ef4444"], pencil: ["quill", "#facc15"], heart: ["soft", "#fb7185"], star: ["wand"], moon: ["b-moon"], "b-voidcat": ["b-cat", "#4a4760"], "b-bow": ["ribbon"], "b-tulip": ["b-blossom"], "b-leaf": ["slim"], "b-crown": ["classic", "#f3dc8a"], "b-planet": ["b-moon"], "b-star": ["wand"] };
@@ -141,17 +146,29 @@ export const pointerOf = (id: string): [Pointer, string?] | undefined => {
     const [now, fill] = POINTERS[id] ? [id] : POINTER_MOVED[id] ?? ["soft"];
     return [POINTERS[now], fill];
 };
-/** The two images for a pointer, normal and over something you can click, with where they point */
-export function pointerImages(p: Pointer, fill?: string, edge?: string, size = 32): [string, string] {
-    const [x, y] = (p.at ?? [2, 2]).map(v => Math.round(v * size / 32));
-    return [p.draw, p.link].map(draw => `${svg(draw(fill || p.fill || "#ffffff", edge || p.edge || "#17181f"), size)} ${x} ${y}`) as [string, string];
+/** A rim of light around the pointer, so you can tell when something can be clicked */
+const lit = (body: string, color: string) => `<filter id='l' x='-30%' y='-30%' width='160%' height='160%'><feMorphology in='SourceAlpha' operator='dilate' radius='2.4'/><feGaussianBlur stdDeviation='1.7' result='e'/><feFlood flood-color='${color}'/><feComposite in2='e' operator='in' result='g'/><feMerge><feMergeNode in='g'/><feMergeNode in='g'/><feMergeNode in='SourceGraphic'/></feMerge></filter><g filter='url(#l)'>${body}</g>`;
+const images = new Map<string, [string, string, string]>();
+/** Three images: normal, over something you can click, and while you press. All three point at the same spot */
+export function pointerImages(p: Pointer, fill?: string, edge?: string, size = 32, light = "#ffffff"): [string, string, string] {
+    const key = [p.name, p.kind, fill, edge, size, light].join();
+    let got = images.get(key);
+    if (!got) {
+        const [x, y] = (p.at ?? [2, 2]).map(v => Math.round(v * size / 32)), [tx, ty] = [x, y].map(v => v / size * 100), f = fill || (p.fill ?? "#ffffff"), rim = edge || "#17181f";
+        const normal = p.draw(f, rim), link = p.link && p.kind !== "Companions" ? p.link(f, rim) : lit((p.link ?? p.draw)(f, rim), light), down = `<g transform='translate(${tx} ${ty}) scale(.86) translate(${-tx} ${-ty})'>${link}</g>`;
+        got = [normal, link, down].map(b => `${svg(b, size)} ${x} ${y}`) as [string, string, string];
+        if (images.size > 150) images.clear();
+        images.set(key, got);
+    }
+    return got;
 }
 
 // ---------- Clicks ----------
 /** What bursts out when you click: a name and the shapes it throws */
 export const CLICKS: Record<string, [string, string[]]> = {
     ring: ["Ring", ["ring"]], slash: ["Slashes", ["slash"]], pulse: ["Soft pulse", ["dot"]], ticks: ["Tick marks", ["streak"]], sparkles: ["Sparks", ["spark"]], dots: ["Dots", ["dot"]], shards: ["Shards", ["triangle", "diamond"]], hearts: ["Hearts", ["heart"]], stars: ["Stars", ["star", "spark"]], petals: ["Petals", ["petal", "blossom"]], roses: ["Roses", ["rose", "petal"]],
-    snow: ["Snow", ["flake"]], leaves: ["Leaves", ["leaf", "maple"]], bubbles: ["Bubbles", ["bubble"]], notes: ["Notes", ["note"]], paws: ["Paw prints", ["paw"]], butterflies: ["Butterflies", ["butterfly"]], bats: ["Bats", ["bat"]], moons: ["Moons", ["moon", "spark"]], fire: ["Embers", ["flame", "dot"]], bolts: ["Lightning", ["bolt"]], bows: ["Bows", ["bow", "heart"]], berries: ["Strawberries", ["berry"]], cards: ["Card suits", ["spade", "heart", "club", "diamond"]], gems: ["Gems", ["gem"]]
+    snow: ["Snow", ["flake"]], leaves: ["Leaves", ["leaf", "maple"]], bubbles: ["Bubbles", ["bubble"]], notes: ["Notes", ["note"]], paws: ["Paw prints", ["paw"]], butterflies: ["Butterflies", ["butterfly"]], bats: ["Bats", ["bat"]], moons: ["Moons", ["moon", "spark"]], fire: ["Embers", ["flame", "dot"]], bolts: ["Lightning", ["bolt"]], bows: ["Bows", ["bow", "heart"]], berries: ["Strawberries", ["berry"]], cards: ["Card suits", ["spade", "heart", "club", "diamond"]], gems: ["Gems", ["gem"]],
+    ...Object.fromEntries(Object.entries(CHARM_SETS).map(([id, [name, ids]]) => [id, [name, ids] as [string, string[]]]))
 };
 const CLICK_MOVED: Record<string, string> = { ghosts: "bats", pumpkins: "leaves", space: "stars", clovers: "leaves", coins: "dots", cats: "paws", bunnies: "paws", ducks: "dots", candy: "bows", confetti: "shards", gifts: "stars", frogs: "leaves" };
 export const clickOf = (id: string) => CLICKS[id] ?? CLICKS[CLICK_MOVED[id]];

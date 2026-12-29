@@ -8,8 +8,8 @@ import "./demos.css";
 import { Motif } from "@components/lunar/motif";
 
 import { OwnIcons } from "./ownIcons";
-import { iconStyle, LINES, PACKS, PARTS } from "./parts";
-import { Tiles } from "./tiles";
+import { iconStyle, LINES, PACKS, PARTS, realPack } from "./parts";
+import { Tiles, useSeen } from "./tiles";
 
 /** A small drawing of what each choice does. The styles for each one are in demos.css */
 function Demo({ part, look }: { part: string; look: string; }) {
@@ -58,14 +58,22 @@ export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: R
     );
 }
 
+function IconArt({ id }: { id: string; }) {
+    const [ref, seen] = useSeen<HTMLDivElement>();
+    return <div ref={ref} className="lp-iconart" aria-hidden="true">{seen && <>
+        <div className="lp-icons">{LINES.map((_, i) => <i key={i} style={iconStyle(i, id)} />)}</div>
+        <div className="lp-states">{["", "over", "on", "off"].map(k => <span key={k} data-state={k || undefined}><i style={iconStyle(1, id, k === "on")} /></span>)}</div>
+    </>}</div>;
+}
+
 export function IconsPage({ pack, setPack, find }: { pack: string; setPack(v: string): void; find?: string; }) {
     return (
         <>
             <div className="lunar-group">
-                <header><h2>Icons</h2><p>For calls, the message box, your account and the top bar. All eighteen are drawn on the same grid, and a pack only changes the line, so nothing looks out of place. Fatal finds the buttons by their English names, so Discord has to be in English.</p></header>
+                <header><h2>Icons</h2><p>For calls, the message box, your account and the top bar. Every pack has its own drawings, most of them by icon designers who share their work, named on each card. The row below shows a button resting, pointed at, switched on and unavailable. Fatal finds the buttons by their English names, so Discord has to be in English.</p></header>
                 <Tiles
-                    label="Icon pack" size="large" value={pack === "emoji" ? "solid" : pack} set={setPack} find={find}
-                    list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about]]) => ({ id, name, about, preview: <div className="lp-icons" aria-hidden="true">{LINES.map((_, i) => <i key={i} style={iconStyle(i, id)} />)}</div> }))]}
+                    label="Icon pack" size="large" value={realPack(pack)} set={setPack} find={find}
+                    list={[{ id: "", name: "Normal", about: "Discord's own icons", preview: <span className="lp-icons-own">No changes</span> }, ...Object.entries(PACKS).map(([id, [name, about, by]]) => ({ id, name, about: by === "Fatal" ? about : `${about}. By ${by}`, preview: <IconArt id={id} /> }))]}
                 />
             </div>
             <OwnIcons />

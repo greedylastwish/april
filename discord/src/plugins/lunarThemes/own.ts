@@ -97,7 +97,7 @@ const RANGES: Record<string, [number, number]> = {
 const COLORS = /^(theme|#[\da-f]{6}(\s*,\s*#[\da-f]{6}){0,5})?$/i, FONT = /^[\p{L}\p{N} _-]{0,60}$/u, ID = /^([a-z\d][a-z\d-]{0,30})?$/i;
 /** What a text can be. Unknown pointers, frames and the like are only names, and those already fall back to the plain one */
 const WORDS: Record<string, RegExp> = {
-    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, color: COLORS, bubbleColor: COLORS, bubbleLineColor: COLORS, bubble: /^(card|text|none)?$/,
+    lineColors: COLORS, boxColors: COLORS, customColors: COLORS, textColor: COLORS, quietColor: COLORS, linkColor: COLORS, cursorFill: COLORS, cursorEdge: COLORS, frameTint: /^(theme|#[\da-f]{6})?$/i, color: COLORS, bubbleColor: COLORS, bubbleLineColor: COLORS, bubble: /^(card|text|none)?$/,
     font: FONT, headFont: FONT, codeFont: FONT, fontFrom: /^(web|pc|file)$/, corners: /^(theme|sharp|soft|round)$/
 };
 /** The value if that setting can be it, with numbers brought inside their slider. Nothing if it can't */

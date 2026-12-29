@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { FAMILIES, OXYGEN } from "@utils/art/families.data";
+import { isWorld, worldIcon } from "@utils/art/worlds";
+import { ANTIQUE, GLASS } from "@utils/art/icons";
+
 const NAV = 'nav[class*="guilds_"]';
 /** Rows in the channel and DM lists. Their height is Discord's: it only draws the ones near the screen and works out where they go
     from that height. Any other height here makes the list move up and down by itself */
@@ -241,73 +245,94 @@ export const PARTS: Record<string, Part> = {
 export const partsCss = (chosen: Record<string, string> = {}) => Object.entries(chosen).map(([part, look]) => PARTS[part]?.looks.find(l => l[0] === look)?.[3] ?? "").filter(Boolean);
 
 // ---------- Icons ----------
-/** What Discord calls the button, and one line drawing on a 24 grid. The packs only change how the line is drawn, so every icon in a pack has the same weight */
-export const LINES: [string, string][] = [
-    ["Mute|Unmute", "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"],
-    ["Deafen|Undeafen", "M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H6a2 2 0 0 1-2-2ZM20 14h-3v6h1a2 2 0 0 0 2-2Z"],
-    ["User Settings", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"],
-    ["Inbox", "M4 13V5h16v8M4 13h5l1 3h4l1-3h5v6H4Z"],
-    ["Pinned Messages", "M9 4h6l-1 6 3 3H7l3-3ZM12 13v7"],
-    ["Threads", "M5 5h14v10h-7l-4 4v-4H5ZM8.5 9h7M8.5 12h4"],
-    ["Notification Settings", "M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15ZM10 21h4"],
-    ["Show Member List|Hide Member List|Show User Profile|Hide User Profile", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.2M17.5 14.5A6 6 0 0 1 21 20"],
-    ["Start Voice Call", "M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5L16 12.5l5 1.5v4a2 2 0 0 1-2 2A15 15 0 0 1 4 5a2 2 0 0 1 2-2Z"],
-    ["Start Video Call|Turn On Camera|Turn Off Camera", "M3 7h12v10H3ZM15 11l6-3.5v9L15 13"],
-    ["Add Friends to DM|Create Invite", "M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"],
-    ["Select emoji|Open emoji picker", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 14.5a5 5 0 0 0 8 0M9 9.5v.1M15 9.5v.1"],
-    ["Open GIF picker", "M4 5h16v14H4ZM10 10a2 2 0 1 0 0 4v-1.5M13 10v4M16 14v-4h2M16 12h1.5"],
-    ["Open sticker picker", "M5 4h14v9l-6 7H5ZM13 20v-7h6"],
-    ["Help", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"],
-    ["Disconnect", "M3 14c5-5 13-5 18 0l-2.5 3-3.5-1.5V13a11 11 0 0 0-6 0v2.500L5.500 17Z"],
-    ["Share Your Screen|Stop Streaming", "M4 5h16v11H4ZM9 20h6M12 16v4M12 13V8.500M9.500 10.500 12 8l2.500 2.500"],
-    ["Open Soundboard", "M4 10v4h3.500l4.500 4V6L7.500 10ZM15.500 9.500a4 4 0 0 1 0 5M18 7a8 8 0 0 1 0 10"]
+/** What Discord calls the button. The drawings are in utils/art, in this order */
+export const LINES: [string][] = [
+    ["Mute|Unmute"],
+    ["Deafen|Undeafen"],
+    ["User Settings"],
+    ["Inbox"],
+    ["Pinned Messages"],
+    ["Threads"],
+    ["Notification Settings"],
+    ["Show Member List|Hide Member List|Show User Profile|Hide User Profile"],
+    ["Start Voice Call"],
+    ["Start Video Call|Turn On Camera|Turn Off Camera"],
+    ["Add Friends to DM|Create Invite"],
+    ["Select emoji|Open emoji picker"],
+    ["Open GIF picker"],
+    ["Open sticker picker"],
+    ["Help"],
+    ["Disconnect"],
+    ["Share Your Screen|Stop Streaming"],
+    ["Open Soundboard"]
 ];
-for (const l of LINES) l[1] = l[1].replace(/(\.\d)00\b/g, "$1");
 
-/** Name, what it's like, and how a line is turned into a picture. `m` is the color, black for a mask */
-type Draw = (d: string) => string;
-const stroke = (width: number, cap = "round", join = "round", extra = "") => (d: string) => `<path d='${d}' fill='none' stroke='#000' stroke-width='${width}' stroke-linecap='${cap}' stroke-linejoin='${join}' ${extra}/>`;
-/** A broad pen held at 45 degrees: thick one way, thin the other, like blackletter */
-const nib = (width: number, reach: number): Draw => d => Array.from({ length: 9 }, (_, i) => `<g transform='translate(${((i / 8 - 0.5) * reach).toFixed(2)} ${((0.5 - i / 8) * reach).toFixed(2)})'>${stroke(width, "butt", "miter")(d)}</g>`).join("");
-const STYLES: Record<string, [string, string, Draw, string?]> = {
-    line: ["Hairline", "One thin line, lots of air", stroke(1.2)],
-    regular: ["Outline", "An even two-pixel line", stroke(1.9)],
-    bold: ["Heavy", "Thick and round, easy to see", stroke(2.8)],
-    solid: ["Solid", "Filled shapes", d => `<path d='${d}' fill='#000' stroke='#000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill-opacity='.55'/>`],
-    geometric: ["Geometric", "Square ends and sharp corners", stroke(2, "butt", "miter")],
-    pixel: ["Blocky", "Heavy, square, no curves at the ends", stroke(2.8, "square", "miter")],
-    gothic: ["Gothic", "Drawn with a broad pen, like blackletter", nib(0.9, 1.9)],
-    ink: ["Manga ink", "A quick brush line with a dry second stroke", d => `${nib(0.7, 1.5)(d)}<g opacity='.45' transform='translate(1.1 .9)'>${stroke(0.7)(d)}</g>`],
-    sketch: ["Pencil", "Two loose lines, slightly off", d => `<filter id='w'><feTurbulence baseFrequency='.09' numOctaves='2' seed='4'/><feDisplacementMap in='SourceGraphic' scale='1.7'/></filter><g filter='url(#w)'>${stroke(1.3)(d)}<g opacity='.55' transform='translate(.7 -.5)'>${stroke(0.9)(d)}</g></g>`],
-    inline: ["Double line", "A thick line with a clear center", d => `<mask id='c'><rect width='24' height='24' fill='#fff'/><path d='${d}' fill='none' stroke='#000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'/></mask><g mask='url(#c)'>${stroke(3.2)(d)}</g>`],
-    stencil: ["Stencil", "Cut into short pieces, like a spray stencil", stroke(2.4, "butt", "round", "stroke-dasharray='5.500 1.300'".replace(/(\.\d)00/g, "$1"))],
-    print: ["Misprint", "A second pale copy, a little to the side", d => `<g opacity='.4' transform='translate(1.6 1.4)'>${stroke(2.4)(d)}</g>${stroke(1.7)(d)}`],
-    duo: ["Two colors", "Your gradient from corner to corner", stroke(2), "linear-gradient(135deg, var(--lunar-a), var(--lunar-b))"],
-    metal: ["Metal", "Brushed steel with a bright edge", stroke(2.2), "linear-gradient(165deg, #fff 8%, #9aa3b2 34%, #eef1f6 48%, #6f7888 56%, #d5dae3 88%)"]
+const LORC = "Lorc and Delapouite, game-icons.net";
+/** Name, what it's like, who drew it, and a gradient instead of the button's own color. No two share a drawing */
+const STYLES: Record<string, [string, string, string, string?]> = {
+    line: ["Hairline", "One thin line, lots of air", "Phosphor Icons"],
+    geometric: ["Geometric", "Solid, with sharp corners", "Ionicons"],
+    pixel: ["Blocky", "Placed pixel by pixel", "Pixelarticons by Gerrit Halfmann"],
+    print: ["Two colors", "Your gradient, solid shapes over paler ones", "Solar by 480 Design", "linear-gradient(135deg, var(--lunar-a), var(--lunar-b))"],
+    gothic: ["Gothic", "Old brass: a stiletto, a wax seal, a crystal ball", `${LORC}, with DarkZaitzev, sbed and John Redman`],
+    samurai: ["Samurai", "Ivory on a red sun: a katana, an oni, a war drum", `${LORC}, with DarkZaitzev and Catsu`],
+    bones: ["Bones", "Bleached skulls, ribs and a coffin", `${LORC}, with Skoll`],
+    sea: ["Deep sea", "Diving helmet, jellyfish and anchor, lit from above", LORC],
+    sky: ["Night sky", "Cut out of a silver coin: a comet, a telescope, a ringed planet", `${LORC}, with Caro Asercion`],
+    garden: ["Garden", "Leaves, flowers and the small things living in them", LORC],
+    beasts: ["Beasts", "A different animal on every shield", `${LORC}, with Caro Asercion`],
+    bakery: ["Bakery", "Sweet things as die-cut stickers", LORC],
+    metal: ["Oxygen", "Painted, with light and depth, from the KDE desktop", "the KDE Oxygen team"],
+    antique: ["Engraved antiques", "A ribbon microphone, a hand bell, a gramophone", "Fatal"],
+    glass: ["Stained glass", "Leaded panes, a different window for every button", "Fatal"]
 };
-export const PACKS: Record<string, [string, string]> = Object.fromEntries(Object.entries(STYLES).map(([id, [name, about]]) => [id, [name, about]]));
+/** Packs that were the same drawing in another line, and the one that took their place */
+const MERGED: Record<string, string> = { emoji: "geometric", solid: "geometric", bold: "geometric", regular: "line", stencil: "line", inline: "line", sketch: "line", duo: "print", ink: "gothic" };
+export const realPack = (id: string) => MERGED[id] ?? id;
+export const PACKS: Record<string, [string, string, string]> = Object.fromEntries(Object.entries(STYLES).map(([id, [name, about, by]]) => [id, [name, about, by]]));
+/** These have colors of their own. The rest take the color of the button */
+const isPainted = (id: string) => id === "metal" || id in LEAD || isWorld(id);
+const LEAD = { antique: ANTIQUE, glass: GLASS };
+/** What a button that's switched on looks like: the filled one from the same family */
+const ON: Record<string, string> = { line: "solid" };
 const drawn = new Map<string, string>();
-const drawing = (path: string, pack: string) => {
-    const key = pack + path;
+const svg = (box: string, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}'>${body}</svg>`)}")`;
+const drawing = (i: number, pack: string) => {
+    const key = `${pack}${i}`;
     let url = drawn.get(key);
-    if (!url) drawn.set(key, url = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${STYLES[pack][2](path)}</svg>`)}")`);
+    if (!url) {
+        if (pack === "metal") url = `url("data:image/webp;base64,${OXYGEN[i]}")`;
+        else if (pack in LEAD) url = svg("0 0 48 48", LEAD[pack as "glass"][i]);
+        else if (isWorld(pack)) url = svg(...worldIcon(pack, i));
+        else {
+            const [box, ...body] = FAMILIES[pack][i]!.split("|");
+            url = svg(box, body.join("|"));
+        }
+        drawn.set(key, url);
+    }
     return url;
 };
-export const iconStyle = (i: number, pack: string): any => {
-    const mask = `${drawing(LINES[i][1], pack)} center / contain no-repeat`;
+export const iconStyle = (i: number, pack: string, on = false): any => {
+    pack = realPack(pack);
+    if (isPainted(pack)) return { background: `${drawing(i, pack)} center / contain no-repeat` };
+    const mask = `${drawing(i, on ? ON[pack] ?? pack : pack)} center / contain no-repeat`;
     return { WebkitMask: mask, mask, background: STYLES[pack][3] ?? "currentColor" };
 };
 
 export function iconsCss(pack: string) {
-    // Emoji used to be a pack. Solid is the closest one
-    if (pack === "emoji") pack = "solid";
+    pack = realPack(pack);
     if (!PACKS[pack]) return "";
     // Starting with [aria-label] lets the browser skip everything without one, which is nearly the whole page
     const button = (labels: string) => `[aria-label]:is(button, [role="button"], [role="switch"]):is(${labels.split("|").map(l => `[aria-label="${l}"]`).join(", ")})`;
-    const every = `#app-mount :is(section, form, [data-window-chrome]) ${button(LINES.map(([l]) => l).join("|"))}`;
+    const every = `#app-mount :is(section, form, [data-window-chrome]) ${button(LINES.map(([l]) => l).join("|"))}`, painted = isPainted(pack), use = painted ? "background-image" : "mask-image";
+    const lit = '[aria-checked="true"], [aria-pressed="true"], [aria-expanded="true"]';
     return `${every} { position: relative; } ${every} > * { opacity: 0 !important; }
-${every}::after { content: ""; position: absolute; inset: 0; width: 20px; height: 20px; margin: auto; pointer-events: none; background: ${STYLES[pack][3] ?? "currentColor"}; }
-${LINES.map(([labels, path]) => `#app-mount ${button(labels)}::after { mask: ${drawing(path, pack)} center / contain no-repeat; }`).join("\n")}
+${every}::after { content: ""; position: absolute; inset: 0; width: ${painted ? 22 : 20}px; height: ${painted ? 22 : 20}px; margin: auto; pointer-events: none; ${painted ? "background: center / contain no-repeat" : `mask: center / contain no-repeat; background: ${STYLES[pack][3] ?? "currentColor"}`}; transition: scale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.16s ease-out, opacity 0.16s ease-out; }
+${every}:hover::after { scale: 1.1; ${painted ? "filter: brightness(1.12) drop-shadow(0 1px 3px #0009);" : ""} }
+${every}:active::after { scale: 0.92; }
+${every}:is(${lit})::after { ${painted ? "filter: drop-shadow(0 0 4px var(--lunar-a));" : "color: var(--lunar-a);"} }
+${every}:is([disabled], [aria-disabled="true"])::after { opacity: 0.38; scale: 1; ${painted ? "filter: grayscale(1);" : ""} }
+${LINES.map(([labels], i) => `#app-mount ${button(labels)}::after { ${use}: ${drawing(i, pack)}; }${ON[pack] ? ` #app-mount ${button(labels)}:is(${lit})::after { ${use}: ${drawing(i, ON[pack])}; }` : ""}`).join("\n")}
 /* A line through it while you're muted or deafened */
 #app-mount [aria-label]:is(button, [role="switch"]):is([aria-label="Unmute"], [aria-label="Undeafen"], [aria-label="Mute"][aria-checked="true"], [aria-label="Deafen"][aria-checked="true"])::before { content: ""; position: absolute; z-index: 1; inset: 0; width: 24px; height: 2.5px; margin: auto; rotate: -45deg; border-radius: 2px; background: #f0505a; pointer-events: none; }`;
 }

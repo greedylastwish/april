@@ -8,14 +8,17 @@ import { LunarIcon } from "@components/lunar/icons";
 import { Picker } from "@components/lunar/picker";
 import { currentTheme } from "@plugins/lunarThemes";
 import { withUndo } from "@plugins/lunarThemes/undo";
-import { showToast, useEffect, useState } from "@webpack/common";
+import { showToast, useEffect, useRef, useState } from "@webpack/common";
 
 import { chooseFile } from "@utils/web";
 import { keepTexture, loadTexture } from "./index";
 import { FONTS } from "./choices";
 import { ENTER, HOVER } from "./motion";
-import { AREAS, CASES, CORNERS, FILLS, GLOWS, isBig, LINES, MORE, rulesOf, SECTIONS, SHADOWS, SPOTS, Style, Styles, TEXTURES, TONES } from "./sections";
+import { AREAS, CASES, CORNERS, FILLS, GLOWS, isBig, LINES, MORE, SECTIONS, SHADOWS, SPOTS, Style, Styles, TEXTURES, TONES } from "./sections";
+import { showIn } from "@utils/lunarScroll";
 import { finds } from "@utils/lunarSearch";
+import { sceneOf } from "./mini";
+import { LivePreview, showReal } from "./preview";
 import { Fold } from "@components/lunar/places";
 
 /** The style that was copied last, to put on another part */
@@ -28,12 +31,14 @@ export async function ownTexture(again: boolean, use: () => void) {
     const file = await chooseFile("image/*");
     if (file) await keepTexture(file).then(use, () => showToast({ text: "That picture didn't open", variant: "critical" }));
 }
-/** CSS from the style, as React wants it, for the sample */
-const sample = (s: Style, two: string[]) => Object.fromEntries(rulesOf(s, two).map(r => { const i = r.indexOf(":"); return [r.slice(0, i).replace(/-(\w)/g, (_, c) => c.toUpperCase()), r.slice(i + 1).replace(" !important", "").trim()]; }));
 
 export function SectionsPage({ styles, set, find }: { styles: Styles; set(v: Styles): void; find?: string; }) {
-    const [id, pick] = useState(find && SECTIONS[find] ? find : "chat"), [open, setOpen] = useState(""), [query, setQuery] = useState("");
-    useEffect(() => { if (find && SECTIONS[find]) pick(find); }, [find]);
+    const [id, choose] = useState(find && SECTIONS[find] ? find : "chat"), [near, setNear] = useState<string>(), [open, setOpen] = useState(""), [query, setQuery] = useState("");
+    const list = useRef<HTMLDivElement>(null);
+    const pick = (k: string) => { choose(k); setOpen(""); setNear(undefined); };
+    useEffect(() => { if (find && SECTIONS[find]) choose(find); }, [find]);
+    // Picked in the preview, so the list follows
+    useEffect(() => showIn(list.current?.querySelector('[aria-pressed="true"]'), "nearest"), [id]);
     const part = SECTIONS[id], s: Style = styles[id] ?? {}, theme = currentTheme(), two = (theme?.accent ?? ["#c7d2fe", "#818cf8"]).slice(0, 2), used = Object.keys(styles).length;
     const put = (change: Style) => { const next = Object.fromEntries(Object.entries({ ...s, ...change }).filter(([, v]) => v !== undefined && v !== "" && v !== false)); const all = { ...styles }; delete all[id]; set(Object.keys(next).length ? { ...all, [id]: next } : all); };
     const colors = (s.colors ?? two.join(", ")).split(",").map(c => c.trim());
@@ -41,19 +46,20 @@ export function SectionsPage({ styles, set, find }: { styles: Styles; set(v: Sty
     const color = (key: "ink" | "shadowColor" | "lineColor" | "moreColor" | "cornerColor" | "glowColor" | "edgeColor", label: string, usual: string) => <ColorField key={key + id} label={label} about={s[key] ? "Your color" : "The theme's"} value={s[key]?.split(",")[0] || usual} open={open === key} onOpen={o => setOpen(o ? key : "")} live={() => { }} set={v => put({ [key]: v })} reset={() => put({ [key]: undefined })} />;
     const range = (key: keyof Style, title: string, min: number, max: number, usual: number, unit = "%", step = 1) => <Range key={key + id} title={title} value={(s[key] as number) ?? usual} min={min} max={max} step={step} show={v => `${v}${unit}`} set={v => put({ [key]: v })} />;
 
-    return (
+    return (<>
+        <LivePreview lit={[id]} near={near} scene={sceneOf(near ?? id)} pick={pick} note="Click a part to change it" />
         <div className="ls-edit">
-            <div className="ls-parts">
+            <div ref={list} className="ls-parts" onPointerLeave={() => setNear(undefined)}>
                 <input className="lunar-input" type="search" aria-label="Find a part" placeholder={`Find one of ${Object.keys(SECTIONS).length} parts`} value={query} onChange={e => setQuery(e.currentTarget.value)} />
                 {AREAS.map((area, a) => {
-                    const list = Object.entries(SECTIONS).filter(([k, x]) => (x.area ?? 0) === a && (!query.trim() || finds(`${x.name} ${x.about}`, query) || !!styles[k] && finds("changed", query)));
-                    return !!list.length && <div key={area} role="group" aria-label={area}><small>{area}</small>{list.map(([k, { name, icon }]) => <button key={k} aria-pressed={k === id} onClick={() => { pick(k); setOpen(""); }}><LunarIcon name={icon} size={17} />{name}{!!styles[k] && <i aria-label="Changed" />}</button>)}</div>;
+                    const shown = Object.entries(SECTIONS).filter(([k, x]) => (x.area ?? 0) === a && (!query.trim() || finds(`${x.name} ${x.about}`, query) || !!styles[k] && finds("changed", query)));
+                    return !!shown.length && <div key={area} role="group" aria-label={area}><small>{area}</small>{shown.map(([k, { name, icon }]) => <button key={k} aria-pressed={k === id} onPointerEnter={() => setNear(k)} onClick={() => pick(k)}><LunarIcon name={icon} size={17} />{name}{!!styles[k] && <i aria-label="Changed" />}</button>)}</div>;
                 })}
             </div>
             <div className="lunar-group">
                 <header><h3>{part.name}</h3><p>{part.about}</p></header>
-                <div className="ls-sample" style={{ background: theme?.surface[0] }}><div style={{ color: s.ink ?? theme?.text, fontFamily: s.font ? `"${s.font}"` : undefined, borderRadius: 12, ...sample(s, two) } as any}><b>{part.name}</b><span>How it will look</span></div></div>
                 <div className="lunar-chips" style={{ margin: 0 }}>
+                    <button className="lunar-chip" onClick={e => showReal(part.at, part.name, e)}><LunarIcon name="target" size={15} />Show me where</button>
                     <button className="lunar-chip" disabled={!styles[id]} onClick={() => { copied = { ...s }; showToast({ text: `Copied. Pick another part and press Paste`, variant: "success" }); setOpen(open ? "" : " "); }}>Copy style</button>
                     <button className="lunar-chip" disabled={!copied} onClick={() => withUndo(`Style put on ${part.name}`, () => set({ ...styles, [id]: { ...copied } }))}>Paste style</button>
                     <button className="lunar-chip" disabled={!styles[id]} onClick={() => withUndo(`${part.name} is back to normal`, () => { const { [id]: _, ...rest } = styles; set(rest); })}>Reset this part</button>
@@ -123,5 +129,5 @@ export function SectionsPage({ styles, set, find }: { styles: Styles; set(v: Sty
                 </Fold>
             </div>
         </div>
-    );
+    </>);
 }

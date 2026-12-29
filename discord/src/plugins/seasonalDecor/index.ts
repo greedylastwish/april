@@ -6,16 +6,18 @@
 import "./style.css";
 
 import { definePluginSettings } from "@api/Settings";
+import { CHARM_SETS, charmUrl } from "@utils/art/charms";
 import { motifUrl } from "@utils/lunarMotifs";
 import { setVar } from "@utils/lunarRoot";
 import definePlugin, { OptionType } from "@utils/types";
 
-import { packArt, PACKS } from "./packs";
+import { borderArt, BORDERS, packArt, PACKS } from "./packs";
 
 /** What hangs from the top of the window: a name, the shapes on the string and their colors. No colors means your theme's */
 export const GARLANDS: Record<string, [string, string[], string[]?]> = {
     lights: ["Fairy lights", []], lanterns: ["Paper lanterns", ["lantern"], ["#e9694a", "#f0a63f", "#dd4f58"]], flowers: ["Blossoms", ["blossom", "petal", "blossom"]], stars: ["Moons and stars", ["moon", "star", "spark"]], hearts: ["Hearts", ["heart"], ["#e5667f", "#f0a0ae"]],
-    leaves: ["Autumn leaves", ["maple", "leaf"], ["#d9822b", "#b8452d", "#e0b04a"]], bows: ["Bows", ["bow"]], bats: ["Bats and pumpkins", ["bat", "pumpkin", "bat", "ghost"], ["#8d6bb8", "#e88a35", "#6f5a93", "#d8d4ea"]], flakes: ["Snowflakes", ["flake"]], gems: ["Crystals", ["gem", "diamond"]], bells: ["Bells and stars", ["bell", "star"], ["#e0b04a", "#d9544f"]]
+    leaves: ["Autumn leaves", ["maple", "leaf"], ["#d9822b", "#b8452d", "#e0b04a"]], bows: ["Bows", ["bow"]], bats: ["Bats and pumpkins", ["bat", "pumpkin", "bat", "ghost"], ["#8d6bb8", "#e88a35", "#6f5a93", "#d8d4ea"]], flakes: ["Snowflakes", ["flake"]], gems: ["Crystals", ["gem", "diamond"]], bells: ["Bells and stars", ["bell", "star"], ["#e0b04a", "#d9544f"]],
+    ...Object.fromEntries(Object.entries(CHARM_SETS).map(([id, [name, ids]]) => [id, [name, ids] as [string, string[]]]))
 };
 const MOVED: Record<string, string> = { spooky: "bats", moons: "stars" };
 
@@ -26,6 +28,9 @@ const settings = definePluginSettings({
     },
     cornerSize: { type: OptionType.SLIDER, description: "How big the corners are, in pixels", markers: [60, 100, 140, 200, 260], default: 140, stickToMarkers: false, onChange: () => tune() },
     cornerAlpha: { type: OptionType.SLIDER, description: "How visible the corners are, in percent", markers: [10, 25, 45, 70, 100], default: 45, stickToMarkers: false, onChange: () => tune() },
+    border: { type: OptionType.SELECT, description: "A strip along the top of the chat, behind the text", options: [{ label: "None", value: "none", default: true }, ...Object.entries(BORDERS).map(([value, [label]]) => ({ label, value }))], onChange: () => draw() },
+    borderSize: { type: OptionType.SLIDER, description: "How tall that strip is, in pixels", markers: [14, 20, 26, 36, 48], default: 26, stickToMarkers: false, onChange: () => tune() },
+    themed: { type: OptionType.BOOLEAN, description: "Paint corners and strips in your theme's colors instead of their own", default: false, onChange: () => draw() },
     corners: { type: OptionType.SELECT, description: "Which corners", options: [{ label: "All four", value: "all", default: true }, { label: "Top two", value: "top" }, { label: "Two across from each other", value: "cross" }], onChange: () => draw() },
     kind: {
         type: OptionType.SELECT, description: "What hangs from the top of the window",
@@ -48,7 +53,8 @@ export function garland(kind: string, count: number) {
     for (let i = 0; i < count; i++) {
         const bit = document.createElement("i");
         bit.style.cssText = `--drop:${[4, 11, 14, 11][i % 4]}px;--bulb:${BULBS[i % BULBS.length]};animation-delay:${i % 4 * -0.6}s`;
-        if (shapes.length) {
+        if (CHARM_SETS[kind]) bit.style.cssText += `;width:22px;height:22px;background:${charmUrl(shapes[i % shapes.length])} center / contain no-repeat`;
+        else if (shapes.length) {
             const art = motifUrl(shapes[i % shapes.length]);
             bit.style.cssText += `;background:${colors?.[i % colors.length] ?? `var(--lunar-${i % 2 ? "b" : "a"})`};mask:${art} center / contain no-repeat`;
         }
@@ -62,14 +68,16 @@ function place() {
     const kind = running ? settings.store.corner ?? "none" : "none", which = settings.store.corners;
     for (const page of document.querySelectorAll('[class*="page_"][data-collapsed]')) {
         const own = [...page.children].find(c => c.className === "lunar-corners") as HTMLElement | undefined;
-        if (own?.dataset.kind === kind + which) continue;
+        const strip = running && BORDERS[settings.store.border ?? ""] ? settings.store.border : "", now = `${kind}${which}${strip}`;
+        if (own?.dataset.kind === now) continue;
         own?.remove();
-        if (!PACKS[kind]) continue;
+        if (!PACKS[kind] && !strip) continue;
         const el = document.createElement("div");
         el.className = "lunar-corners";
-        el.dataset.kind = kind + which;
+        el.dataset.kind = now;
         el.setAttribute("aria-hidden", "true");
-        for (const spot of which === "top" ? ["tl", "tr"] : which === "cross" ? ["tl", "br"] : ["tl", "tr", "bl", "br"]) {
+        if (strip) el.append(document.createElement("b"));
+        if (PACKS[kind]) for (const spot of which === "top" ? ["tl", "tr"] : which === "cross" ? ["tl", "br"] : ["tl", "tr", "bl", "br"]) {
             const corner = document.createElement("i");
             corner.dataset.at = spot;
             el.append(corner);
@@ -79,6 +87,7 @@ function place() {
 }
 function tune() {
     setVar("--lunar-corner-size", running ? `${settings.store.cornerSize}px` : null);
+    setVar("--lunar-border-size", running ? `${settings.store.borderSize ?? 26}px` : null);
     setVar("--lunar-corner-alpha", running ? `${settings.store.cornerAlpha / 100}` : null);
 }
 function draw() {
@@ -86,19 +95,22 @@ function draw() {
     string = undefined;
     clearInterval(timer);
     timer = undefined;
-    const { kind = "auto", corner = "none" } = settings.store;
-    setVar("--lunar-corner-art", running && PACKS[corner] ? packArt(corner)! : null);
+    const { kind = "auto", corner = "none", border = "none", themed = false } = settings.store;
+    setVar("--lunar-corner-art", running && PACKS[corner] ? packArt(corner, themed)! : null);
+    setVar("--lunar-border-art", running && BORDERS[border] ? borderArt(border, themed)! : null);
     tune();
     place();
     if (!running) return;
-    if (PACKS[corner]) timer = setInterval(() => { if (!document.hidden) place(); }, 1500);
+    if (PACKS[corner] || BORDERS[border]) timer = setInterval(() => { if (!document.hidden) place(); }, 1500);
     if (kind !== "none") document.body.append(string = garland(kind === "auto" ? season() : kind, 26));
 }
+
+const recolor = () => { if (settings.store.themed) draw(); };
 
 export default definePlugin({
     name: "SeasonalDecor",
     hidden: true,
-    description: `Decorations: ${Object.keys(PACKS).length} sets of corner ornaments that sit behind the chat, and garlands along the top of the window`,
+    description: `Decorations: ${Object.keys(PACKS).length} sets of corner ornaments and ${Object.keys(BORDERS).length} borders that sit behind the chat, and garlands along the top of the window`,
     tags: ["Fun", "Appearance"],
     authors: [{ name: "Fatal", id: 0n }],
     enabledByDefault: true,
@@ -107,10 +119,12 @@ export default definePlugin({
     start() {
         running = true;
         draw();
+        window.addEventListener("lunar-colors", recolor);
     },
 
     stop() {
         running = false;
+        window.removeEventListener("lunar-colors", recolor);
         draw();
     }
 });

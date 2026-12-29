@@ -260,8 +260,17 @@ async function makeThumbs() {
     }
     making = false;
 }
+/**
+ * What a theme's preview shows: the picture it came with, whatever background you've put behind it since. A theme you made
+ * from a picture of your own has no other one, so there it's that
+ */
+const coverOf = (theme: string, store: WallSettings) => {
+    const { picture } = byId(theme);
+    if (picture) return saved?.find(s => s.id === `file:${picture}`) ?? online(picture);
+    return theme.startsWith("own") ? pictureOf(theme, store) : undefined;
+};
 export const pictureUrl = (theme: string, store: WallSettings) => {
-    const picture = pictureOf(theme, store);
+    const picture = coverOf(theme, store);
     if (!picture) return;
     const url = thumb(picture.id);
     if (url === undefined) {
