@@ -1,8 +1,8 @@
 {
-  "version": "13.0.15",
-  "discord": "13.0.15",
-  "shown": "1.0.15",
+  "version": "13.0.16",
+  "discord": "13.0.16",
+  "shown": "1.0.16",
   "notes": [
-    "The red outline now only appears in the live preview, never on your real Discord. \"Show me where\" is gone"
+    "Icon packs work on the real buttons again. Since 1.0.14 they showed as plain squares or not at all"
   ]
 }

@@ -324,7 +324,8 @@ export function iconsCss(pack: string) {
     if (!PACKS[pack]) return "";
     // Starting with [aria-label] lets the browser skip everything without one, which is nearly the whole page
     const button = (labels: string) => `[aria-label]:is(button, [role="button"], [role="switch"]):is(${labels.split("|").map(l => `[aria-label="${l}"]`).join(", ")})`;
-    const every = `#app-mount :is(section, form, [data-window-chrome]) ${button(LINES.map(([l]) => l).join("|"))}`, painted = isPainted(pack), use = painted ? "background-image" : "mask-image";
+    // The drawing itself needs the same place in front, or the shared rule wins and leaves a plain square
+    const place = "#app-mount :is(section, form, [data-window-chrome])", every = `${place} ${button(LINES.map(([l]) => l).join("|"))}`, painted = isPainted(pack), use = painted ? "background-image" : "mask-image";
     const lit = '[aria-checked="true"], [aria-pressed="true"], [aria-expanded="true"]';
     return `${every} { position: relative; } ${every} > * { opacity: 0 !important; }
 ${every}::after { content: ""; position: absolute; inset: 0; width: ${painted ? 22 : 20}px; height: ${painted ? 22 : 20}px; margin: auto; pointer-events: none; ${painted ? "background: center / contain no-repeat" : `mask: center / contain no-repeat; background: ${STYLES[pack][3] ?? "currentColor"}`}; transition: scale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.16s ease-out, opacity 0.16s ease-out; }
@@ -332,7 +333,7 @@ ${every}:hover::after { scale: 1.1; ${painted ? "filter: brightness(1.12) drop-s
 ${every}:active::after { scale: 0.92; }
 ${every}:is(${lit})::after { ${painted ? "filter: drop-shadow(0 0 4px var(--lunar-a));" : "color: var(--lunar-a);"} }
 ${every}:is([disabled], [aria-disabled="true"])::after { opacity: 0.38; scale: 1; ${painted ? "filter: grayscale(1);" : ""} }
-${LINES.map(([labels], i) => `#app-mount ${button(labels)}::after { ${use}: ${drawing(i, pack)}; }${ON[pack] ? ` #app-mount ${button(labels)}:is(${lit})::after { ${use}: ${drawing(i, ON[pack])}; }` : ""}`).join("\n")}
+${LINES.map(([labels], i) => `${place} ${button(labels)}::after { ${use}: ${drawing(i, pack)}; }${ON[pack] ? ` ${place} ${button(labels)}:is(${lit})::after { ${use}: ${drawing(i, ON[pack])}; }` : ""}`).join("\n")}
 /* A line through it while you're muted or deafened */
 #app-mount [aria-label]:is(button, [role="switch"]):is([aria-label="Unmute"], [aria-label="Undeafen"], [aria-label="Mute"][aria-checked="true"], [aria-label="Deafen"][aria-checked="true"])::before { content: ""; position: absolute; z-index: 1; inset: 0; width: 24px; height: 2.5px; margin: auto; rotate: -45deg; border-radius: 2px; background: #f0505a; pointer-events: none; }`;
 }
