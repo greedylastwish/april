@@ -1,12 +1,10 @@
 {
-  "version": "13.0.22",
-  "discord": "13.0.22",
-  "shown": "1.0.22",
+  "version": "13.0.23",
+  "discord": "13.0.23",
+  "shown": "1.0.23",
   "notes": [
-    "Spotify Lyrics Status works now. Discord wants one more detail in a status, and without it nothing was saved",
-    "Songs from some of Spotify's own playlists no longer go missing",
-    "Both lyrics plugins have a checklist in their settings that shows what's missing when nothing appears",
-    "Plugin settings open inside Fatal's window, so they can't end up behind it anymore",
-    "The Spotify plugins are under New, and New fills itself in with every update"
+    "Lyrics really show up now, in your status and your activity. The part that looks them up was missing from the last two updates",
+    "If the lyrics library is slow, Fatal tries again by itself",
+    "The activity shows the song and artist properly when a song has no lyrics"
   ]
 }

@@ -17,7 +17,7 @@ const settings = definePluginSettings({
     second: { type: OptionType.STRING, displayName: "Second line", description: "Second line", default: "{song} by {artist}", onChange: change },
     under: { type: OptionType.SELECT, displayName: "Under your name", description: "What the member list says under your name", options: [{ label: "The first line, so the lyrics", value: 2, default: true }, { label: "The second line", value: 1 }, { label: "The title", value: 0 }], onChange: change },
     every: { type: OptionType.SLIDER, displayName: "Seconds between changes", description: "At least this many seconds between changes. Discord only takes about five every 20 seconds, so faster than 5 can get lines dropped", markers: [4, 5, 6, 8, 10, 15, 20], default: 5, stickToMarkers: true },
-    without: { type: OptionType.BOOLEAN, displayName: "Songs without timed lyrics", description: "Also show songs that have no timed lyrics, with the album in place of the line", default: true, onChange: change },
+    without: { type: OptionType.BOOLEAN, displayName: "Songs without timed lyrics", description: "Also show songs that have no timed lyrics, with the song's name in place of the line", default: true, onChange: change },
     clean: { type: OptionType.BOOLEAN, displayName: "Hide swear words", description: "Star out swear words", default: true, onChange: change },
     button: { type: OptionType.BOOLEAN, displayName: "Open on Spotify button", description: "A button that opens the song. Only other people see it", default: true, onChange: change }
 });
@@ -33,8 +33,8 @@ function update() {
         if (last) { last = ""; send(null); return true; }
         return;
     }
-    const words = timed ? said || "♪" : song.album || song.name, put = (text: string) => { const t = fillIn(text, words).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
-    const start = Math.round(Date.now() - position()), details = put(s.first), state = put(s.second), name = put(s.title) || "Spotify";
+    const words = timed ? said || "♪" : song.name, put = (text: string) => { const t = fillIn(text, words).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
+    const start = Math.round(Date.now() - position()), details = put(s.first), second = put(s.second), state = !timed && details === song.name && second?.startsWith(song.name) ? put("{artist}") : second, name = put(s.title) || "Spotify";
     // The same words again would only use up a change
     const key = [name, details, state, song.id, Math.round(start / 4000)].join("\n");
     if (key === last) return;

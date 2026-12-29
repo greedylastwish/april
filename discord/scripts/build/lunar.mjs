@@ -1,13 +1,13 @@
 // Builds Fatal. Unlike build.mjs it only needs esbuild.
 // Point ESBUILD at an installed copy if it isn't in node_modules.
+import { execSync } from "child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { createRequire } from "module";
 import { join, relative, resolve } from "path";
 
 const esbuild = createRequire(import.meta.url)(process.env.ESBUILD ?? "esbuild");
-export const VERSION = "13.0.22";
-/** The Vencord version Fatal started from */
-const hash = "6955774";
+export const VERSION = "13.0.23";
+const hash = execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
 const NAME = /definePlugin\(\{\s*(["'])?name\1:\s*(["'`])(.+?)\2/;
 const entry = p => ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].map(e => p + e).find(f => /\.tsx?$/.test(f) && existsSync(f));
 
@@ -35,12 +35,16 @@ const plugins = virtual("plugins", () => {
 
 const natives = virtual("pluginNatives", () => {
     let code = "", list = "", i = 0;
-    for (const f of readdirSync("src/plugins")) {
-        if (!entry(`src/plugins/${f}/native`)) continue;
-        const name = NAME.exec(readFileSync(entry(`src/plugins/${f}`), "utf-8"))[3];
-        code += `import * as n${i} from "./plugins/${f}/native";\n`;
-        list += `${JSON.stringify(name)}:n${i++},`;
-    }
+    for (const dir of ["plugins/_api", "plugins/_core", "plugins"])
+        for (const f of readdirSync(`src/${dir}`)) {
+            if (/^[_.]/.test(f) || !entry(`src/${dir}/${f}/native`)) continue;
+            const name = NAME.exec(readFileSync(entry(`src/${dir}/${f}`), "utf-8"))[3];
+            code += `import * as n${i} from "./${dir}/${f}/native";\n`;
+            list += `${JSON.stringify(name)}:n${i++},`;
+        }
+    // One that's left out breaks its plugin without a word
+    const all = readdirSync("src/plugins", { recursive: true }).filter(f => /(^|[\\/])native(\.ts|[\\/]index\.ts)$/.test(f)).length;
+    if (all !== i) throw new Error(`${all} plugins have a native part, but ${i} are in the build`);
     return `${code}export default {${list}};`;
 });
 
@@ -89,7 +93,6 @@ const [, renderer] = await Promise.all([
 ]);
 writeFileSync("dist/CREDITS.txt", readFileSync("scripts/build/CREDITS.txt"));
 for (const n of ["letters", "tee", "katana"]) writeFileSync(`dist/opening-${n}.webp`, readFileSync(`scripts/build/opening-${n}.webp`));
-// The small previews. Without them the theme list shows colors
-if (existsSync("scripts/build/thumbs.bin")) writeFileSync("dist/thumbs.bin", readFileSync("scripts/build/thumbs.bin"));
+writeFileSync("dist/thumbs.bin", readFileSync("scripts/build/thumbs.bin"));
 writeFileSync("dist/icon.ico", readFileSync("scripts/build/icon.ico"));
 writeFileSync("dist/LICENSE.txt", readFileSync("LICENSE"));

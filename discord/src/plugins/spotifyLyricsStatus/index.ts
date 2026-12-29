@@ -4,14 +4,17 @@
  */
 
 import { definePluginSettings } from "@api/Settings";
-import { getUserSettingLazy } from "@api/UserSettings";
+import { getUserSetting } from "@api/UserSettings";
 import { currentLine, cut, fillIn, needLyrics, now, on, pacer, polite } from "@utils/fatalSpotify";
 import { SpotifyCheck } from "@utils/spotifyCheck";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
+import { showToast, UserSettingsActionCreators } from "@webpack/common";
 
 interface Status { text: string; expiresAtMs: string; emojiId: string; emojiName: string; createdAtMs: string; label?: any; }
-const Custom = getUserSettingLazy<Status | undefined>("status", "customStatus")!;
+/** Discord's own setting for it, or the place where that one saves if it can't be found */
+const custom = () => { try { return getUserSetting<Status | undefined>("status", "customStatus"); } catch { return; } };
+const Saved = () => UserSettingsActionCreators.PreloadedUserSettingsActionCreators as any;
 
 const settings = definePluginSettings({
     check: { type: OptionType.COMPONENT, displayName: "Is it working?", component: () => SpotifyCheck({}) },
@@ -23,10 +26,15 @@ const settings = definePluginSettings({
     mine: { type: OptionType.CUSTOM, default: null as null | { status: Status | null; last: string; }, hidden: true }
 });
 
-let ours = "", said = "", stops: (() => void)[] = [], running = false, paused = "";
-const read = () => { try { return Custom.getSetting() || undefined; } catch { return undefined; } };
+let ours = "", said = "", stops: (() => void)[] = [], running = false, paused = "", told = false;
+const read = () => { try { const c = custom(); return (c ? c.getSetting() : Saved().getCurrentValue().status?.customStatus) || undefined; } catch { return undefined; } };
 /** Every field has to be there: with one missing, Discord can't save it, nor any other setting after it */
-const save = (status?: Status) => void Promise.resolve().then(() => Custom.updateSetting(status as any)).catch(e => new Logger("SpotifyLyricsStatus").error("Couldn't change the status", e));
+const save = (status?: Status) => void Promise.resolve().then(() => { const c = custom(); return c ? c.updateSetting(status as any) : Saved().updateAsync("status", (s: any) => { s.customStatus = status; }, 0); }).catch(e => {
+    new Logger("SpotifyLyricsStatus").error("Couldn't change the status", e);
+    ours = "";
+    if (!told) showToast({ text: "Discord didn't take the new status", variant: "critical" } as any);
+    told = true;
+});
 function giveBack() {
     const { mine } = settings.store;
     if (!mine) return false;

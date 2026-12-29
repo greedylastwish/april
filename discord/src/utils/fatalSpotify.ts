@@ -54,6 +54,7 @@ function take(track: any, playing: boolean, at: number) {
     since = Date.now();
     if (other) {
         now.line = -1;
+        tries = 0;
         now.lyrics = { kind: "none" };
         tell("song");
         if (wanted) findLyrics();
@@ -110,7 +111,7 @@ export async function wakeUp() {
 // ---------- Lyrics ----------
 const Native = VencordNative.pluginHelpers.FatalSpotifyAPI as PluginNative<typeof import("../plugins/_api/fatalSpotify/native")>;
 const known = new Map<string, Lyrics>();
-let wanted = 0;
+let wanted = 0, tries = 0;
 /** Lyrics are only looked up while something shows them. Gives back what says you're done */
 export function needLyrics() {
     if (!wanted++ && now.song) findLyrics();
@@ -145,6 +146,9 @@ export async function findLyrics(again = false) {
         if (known.size > 40) known.delete(known.keys().next().value!);
     }
     set(result);
+    // The library is free and sometimes slow, so a song gets another try or two
+    if (result.kind === "failed" && result.why !== "restart" && tries++ < 2) setTimeout(() => { if (now.song?.id === song.id && now.lyrics.kind === "failed" && wanted) void findLyrics(true); }, 12_000);
+    else if (result.kind !== "failed") tries = 0;
 }
 export const lines = () => now.lyrics.kind === "synced" ? now.lyrics.lines : [];
 /** What's being sung. Empty between verses, and undefined without timed lyrics */
