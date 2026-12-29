@@ -11,6 +11,8 @@ import * as DataStore from "@api/DataStore";
 import { showIn } from "@utils/lunarScroll";
 import { isPluginEnabled, plugins, startPlugin, stopPlugin } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
+import { Motif } from "@components/lunar/motif";
+import { LOGO } from "@utils/fatalArt";
 import { FormSwitch } from "@components/FormSwitch";
 import { ColorField, Range } from "@components/lunar/colors";
 import { Picker } from "@components/lunar/picker";
@@ -107,6 +109,11 @@ function DecorArt({ corner, border, paint, spot = "behind" }: { corner?: string;
     </div>;
 }
 
+/** One moment out of each startup animation */
+function OpeningArt({ kind }: { kind: string; }) {
+    const theme = currentTheme(), own = theme && pictureUrl(theme.id, { ...Settings.plugins.LunarThemes, backdrop: "own" } as any), picture = own || pictureUrl("lilypond", { ...Settings.plugins.LunarThemes, backdrop: "own" } as any);
+    return <div className="lp-open" data-kind={kind} style={kind === "glass" || kind === "film" ? { backgroundImage: `url("${picture}")` } : undefined} aria-hidden="true">{kind === "theme" ? theme && <b><Motif name={theme.mark} size={34} />{theme.name.split(" — ")[0]}</b> : <><i /><img src={LOGO} alt="" /></>}</div>;
+}
 const DECOR_SPOTS = [["behind", "Behind the chat", "Under the text"], ["front", "In front of the chat", "Over everything in it"], ["window", "Around the window", "Hugs the outer edges"], ["list", "Channel list", ""], ["members", "Member list", "In servers"], ["all", "Window and chat", ""]] as const;
 /** The whole window, small, with the corners where they would be */
 function SpotArt({ spot, art }: { spot: string; art: string; }) {
@@ -483,7 +490,10 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     if (section === "Startup") return (
         <Group title="When Discord opens">
             {flag(themes, "intro", "Startup animation", "Plays when Discord opens", true)}
-            <label className="lunar-field"><span>Which one<small>Black screen, sword and logo, or the theme's own</small></span><Picker label="Which startup animation" options={def("LunarThemes", "opening")} value={themes.opening ?? "fatal"} set={v => { themes.opening = v; }} /></label>
+            <Tiles label="Which startup animation" size="large" value={themes.opening ?? "fatal"} set={v => { themes.opening = v; }} list={[
+                { id: "fatal", name: "The Fatal cut", about: "Two cuts, the name, and a blood moon rising with crows, petals and embers", preview: <OpeningArt kind="fatal" /> }, { id: "glass", name: "Broken glass", about: "Your background flies together from pieces, and bursts apart at the end", preview: <OpeningArt kind="glass" /> },
+                { id: "film", name: "Film", about: "Black bars, slow movement across your background, light and a title", preview: <OpeningArt kind="film" /> }, { id: "theme", name: "The theme's emblem", about: "Its sign and name on its own color. The shortest", preview: <OpeningArt kind="theme" /> }
+            ]} />
             <div><button className="lunar-button" onClick={playOpen}>Play it now</button></div>
         </Group>
     );

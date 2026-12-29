@@ -30,7 +30,7 @@ import { Menu, showToast, useEffect, useReducer, useRef } from "@webpack/common"
 import { statusColors, themeCss } from "./css";
 import { drawFrames, FRAMES } from "./frames";
 import { choose, makeThemesTab } from "./library";
-import { playOpening } from "./opening";
+import { playFilm, playGlass, playOpening } from "./opening";
 import { FLOATERS, OVERLAYS, TONES, WEATHER } from "./overlay";
 import { dropPlace, givePlace, here, nameOf, places, startPlaces, stopPlaces, checkTime } from "./places";
 import { SAFE } from "@utils/fatalSafe";
@@ -43,7 +43,7 @@ import { wearPlain } from "./plain";
 import { startSlash, stopSlash } from "./slash";
 import { markSelection } from "./select";
 import { byId, MOVED, standIn, OWN, Theme, THEMES } from "./themes";
-import { BACKDROPS, drawWall, tuneWall } from "./wall";
+import { BACKDROPS, drawWall, tuneWall, pictureUrl } from "./wall";
 
 const toggle = (description: string) => ({ type: OptionType.BOOLEAN as const, description, default: true, onChange: () => apply() });
 
@@ -171,7 +171,7 @@ export const settings = definePluginSettings({
     opening: {
         type: OptionType.SELECT,
         description: "Which animation plays when Discord opens",
-        options: [{ label: "The Fatal cut", value: "fatal", default: true }, { label: "The theme's own", value: "theme" }]
+        options: [{ label: "The Fatal cut", value: "fatal", default: true }, { label: "Broken glass", value: "glass" }, { label: "Film", value: "film" }, { label: "The theme's emblem", value: "theme" }]
     }
 });
 
@@ -216,7 +216,26 @@ function drift(theme?: Theme) {
     document.body.append(sky);
 }
 
-export const playOpen = () => settings.store.opening === "theme" ? playIntro(byId(settings.store.theme)) : playOpening(byId(settings.store.theme));
+/** Your background as it is on screen, or its preview while that's still loading */
+const sceneNow = async (theme: Theme) => {
+    for (let i = 0; i < 12; i++) {
+        const now = document.querySelector<HTMLImageElement>(".lunar-wall img");
+        if (now?.complete && now.naturalWidth > 400) return now.src;
+        await new Promise(r => setTimeout(r, 90));
+    }
+    return pictureUrl(theme.id, settings.store as any);
+};
+export const playOpen = () => {
+    const theme = byId(settings.store.theme), kind = settings.store.opening as string;
+    if (kind === "theme") playIntro(theme);
+    else if (kind === "glass" || kind === "film") {
+        // Black right away, so Discord doesn't show for a moment first
+        const cover = document.createElement("div");
+        cover.style.cssText = "position:fixed;inset:0;z-index:10001;background:#000";
+        document.body.append(cover);
+        sceneNow(theme).then(picture => (kind === "glass" ? playGlass : playFilm)(theme, picture)).finally(() => cover.remove());
+    } else playOpening(theme);
+};
 
 /** Discord's settings sit on your background too. A tiny animation on its menu tells us the moment it opens */
 let settingsTimer: ReturnType<typeof setInterval> | undefined;
