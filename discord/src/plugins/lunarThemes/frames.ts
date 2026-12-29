@@ -7,7 +7,7 @@
 export const FRAMES: Record<string, [string, number]> = {
     still: ["Still outline", 1],
     orbit: ["Orbit", 1], chase: ["Chase", 1], trio: ["Three lights", 1], flow: ["Flow", 1], counter: ["Crossing lights", 2], rainbow: ["Rainbow", 1],
-    dashes: ["Stitches", 1], pixels: ["Pixel march", 1], pendulum: ["Pendulum", 1], eclipse: ["Eclipse", 1], breathe: ["Breathe", 1], heartbeat: ["Heartbeat", 1],
+    dashes: ["Stitches", 1], pixels: ["Pixel march", 1], pendulum: ["Pendulum", 1], eclipse: ["Dark sun", 1], breathe: ["Breathe", 1], heartbeat: ["Heartbeat", 1],
     flicker: ["Neon flicker", 1], sunrise: ["Sunrise", 1], sweep: ["Sweep", 1], scanner: ["Scanner", 1], waterfall: ["Waterfall", 1], lift: ["Rising bands", 1],
     barber: ["Barber pole", 1], candy: ["Candy cane", 1], shine: ["Shine", 1], corners: ["Corner swap", 2], twinkle: ["Twinkle", 3], ripple: ["Ripple", 2],
     fireflies: ["Fireflies", 3], tide: ["Tide", 2], glitch: ["Glitch", 2], morse: ["Morse code", 1], aurora: ["Aurora", 2], confetti: ["Confetti", 2]

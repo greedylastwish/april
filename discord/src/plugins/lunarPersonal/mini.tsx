@@ -97,7 +97,7 @@ export function Mini({ frame, lit, near, scene: asked, pick }: { frame: string; 
                         <ul>
                             <li className="lunar-mini-day" data-part="days"><span>December 28</span></li>
                             {line("1", "mira", "did you see the new pointers?")}
-                            {line("2", name, "yeah, the katana goes hard", { part: "messages pointed", className: "lunar-mini-pointed" })}
+                            {line("2", name, "yeah, the violin goes hard", { part: "messages pointed", className: "lunar-mini-pointed" })}
                             <li className="lunar-mini-day lunar-mini-fresh" data-part="fresh"><span>New</span></li>
                             {line("3", "sam", <><em>@{name}</em> you're up next</>, { part: "messages pinged", className: "lunar-mini-pinged", hue: 90 })}
                             {line("4", "mira", "this one was deleted", { className: "messagelogger-deleted" })}
@@ -129,7 +129,7 @@ export function Mini({ frame, lit, near, scene: asked, pick }: { frame: string; 
                     <div><small>{nameOf("windows")}</small><div data-part="windows" className="lunar-mini-window"><b>Leave the server?</b><p>You can come back with an invite.</p><span data-part="fields">Say why, if you like</span><button className="lunar-button lunar-button-main" data-part="buttons" tabIndex={-1}>Leave</button></div></div>
                     <div><small>{nameOf("emoji")}</small><div data-part="emoji" className="lunar-mini-emoji">{["star", "moon", "paw", "face", "sparkle", "bell", "image", "lamp"].map(i => <LunarIcon key={i} name={i} size={18} />)}</div><small>{nameOf("tips")}</small><span data-part="tips" className="lunar-mini-tip">Mute</span></div>
                     <div><small>{nameOf("jump")}</small><div data-part="jump" className="lunar-mini-window"><span data-part="fields">Where would you like to go?</span><p># general</p></div><small>{nameOf("suggest")}</small><div data-part="suggest" className="lunar-mini-menu"><span data-on>@mira</span><span>@mina</span></div></div>
-                    <div><small>{nameOf("notices")}</small><div data-part="notices" className="lunar-mini-file"><LunarIcon name="bell" size={18} /><span>Reminder<small>Drink some water</small></span></div><small>{nameOf("results")}</small><div data-part="results" className="lunar-mini-menu"><span>mira: the katana</span><span>sam: found it</span></div></div>
+                    <div><small>{nameOf("notices")}</small><div data-part="notices" className="lunar-mini-file"><LunarIcon name="bell" size={18} /><span>Reminder<small>Drink some water</small></span></div><small>{nameOf("results")}</small><div data-part="results" className="lunar-mini-menu"><span>mira: the violin</span><span>sam: found it</span></div></div>
                     <div><small>{nameOf("settings")}</small><div data-part="settings" className="lunar-mini-settings"><span data-part="settingsMenu"><u data-on /><u /><u /><u /></span><span><b>My account</b><u /><u /></span></div></div>
                 </div>}
                 {scene === "people" && <div className="lunar-mini-folk">

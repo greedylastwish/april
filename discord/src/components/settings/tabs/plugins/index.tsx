@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { readableName } from "@utils/pluginName";
 import { everyWord, finds, plain } from "@utils/lunarSearch";
 import "./styles.css";
 
@@ -54,9 +55,7 @@ export const cl = classNameFactory("vc-plugins-");
 export const logger = new Logger("PluginSettings", "#a6d189");
 
 /** BetterFolders is easier to read as Better Folders */
-/** Two whose own names say little */
-const KNOWN_AS: Record<string, string> = { MessageLogger: "Deleted Messages", MessageArchive: "Message History" };
-export const readableName = (name: string) => KNOWN_AS[name] ?? name.replace(/^Lunar(?=[A-Z])/, "april").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z](?!s(?![a-z]))[a-z])/g, "$1 $2");
+export { readableName };
 
 function RestartCard() {
     return (

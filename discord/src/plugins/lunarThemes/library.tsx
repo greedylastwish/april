@@ -334,7 +334,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
     const newName = (base: string) => { let n = 1, name = base; while (kept.some(l => l.name === name)) name = `${base} ${++n}`; return name; };
 
     const bring = (text: string) => {
-        const theme = !/^\s*(?:FATAL|LUNAR):/.test(text) && readTheme(text);
+        const theme = !/^\s*(?:APRIL|FATAL|LUNAR):/.test(text) && readTheme(text);
         if (theme) {
             put(theme);
             showToast({ text: `Added the theme ${theme.name}`, variant: "success" });
@@ -400,7 +400,7 @@ function Mine({ store, edit }: { store: any; edit(t: Theme): void; }) {
             <div className="lunar-group">
                 <div><h3>Add from a code or file</h3><small>From a friend, or one you saved earlier. Pictures aren't included in codes.</small></div>
                 <div className="lunar-wall-link">
-                    <input className="lunar-input" aria-label="Theme or look code" placeholder="FATALTHEME:… or FATAL:…" value={code} onChange={e => setCode(e.currentTarget.value)} onKeyDown={e => { if (e.key === "Enter" && code.trim()) bring(code); }} />
+                    <input className="lunar-input" aria-label="Theme or look code" placeholder="APRILTHEME:… or APRIL:…" value={code} onChange={e => setCode(e.currentTarget.value)} onKeyDown={e => { if (e.key === "Enter" && code.trim()) bring(code); }} />
                     <button className="lunar-button lunar-button-main" disabled={!code.trim()} onClick={() => bring(code)}>Add</button>
                     <button className="lunar-button" onClick={async () => { const f = await chooseFile(".json"); if (f) bring(await f.text()); }}>Open a file</button>
                 </div>

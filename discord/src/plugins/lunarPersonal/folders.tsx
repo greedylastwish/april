@@ -40,6 +40,7 @@ const SHELVES: [string, string][] = [
     ["Favorites", "star heart crown gem moon sun blossom petal rose butterfly"], ["Music and games", "note disc controller cup candle lantern book quill gear key"],
     ["Animals", "cat bunny paw fish bat duck ghost"], ["Nature", "leaf maple clover tree flake drop flame cloud mushroom shell feather lily"], ["Sweet things", "candy berry gift bow bubble pumpkin"], ["Signs", "bolt diamond club ring eclipse comet spark slash torii peak square dot"]
 ];
+const LABEL: Record<string, string> = { eclipse: "Dark sun" };
 const Look = ({ id, look }: { id: string; look: FolderLook; }) => {
     const photo = !look.icon && iconUrl(fileOf(id));
     return <i className="fatal-folder" data-photo={!!photo || undefined} style={{ "--back": photo ? "none" : backOf(look), "--art": photo || motifUrl(look.icon && MOTIFS[look.icon] ? look.icon : "square"), "--tint": look.icon ? look.tint ?? "#ffffff" : "#0000", "--size": `${look.size ?? 62}%` } as any} />;
@@ -70,7 +71,7 @@ export function FoldersPage({ s, find }: { s: any; find?: string; }) {
                     <div>
                         {SHELVES.map(([title, names]) => (
                             <div key={title}><h4>{title}</h4><div className="fatal-folder-icons">
-                                {names.split(" ").filter(n => MOTIFS[n]).map(n => <button key={n} aria-pressed={look.icon === n} aria-label={n} title={n[0].toUpperCase() + n.slice(1)} style={{ "--art": motifUrl(n) } as any} onClick={() => put({ icon: n })}><i /></button>)}
+                                {names.split(" ").filter(n => MOTIFS[n]).map(n => <button key={n} aria-pressed={look.icon === n} aria-label={LABEL[n] ?? n} title={LABEL[n] ?? n[0].toUpperCase() + n.slice(1)} style={{ "--art": motifUrl(n) } as any} onClick={() => put({ icon: n })}><i /></button>)}
                             </div></div>
                         ))}
                         <div className="lunar-tools">

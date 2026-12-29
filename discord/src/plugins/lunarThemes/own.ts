@@ -72,11 +72,11 @@ export function remove(id: string) {
 
 const pack = (v: any) => btoa(unescape(encodeURIComponent(JSON.stringify(v))));
 const unpack = (s: string) => JSON.parse(decodeURIComponent(escape(atob(s))));
-export const codeFor = ({ id, group, ...t }: Theme) => `FATALTHEME:${pack(t)}`;
+export const codeFor = ({ id, group, ...t }: Theme) => `APRILTHEME:${pack(t)}`;
 export function readTheme(text: string) {
     try {
         const t = text.trim();
-        return check(/^(?:FATAL|LUNAR)THEME:/.test(t) ? unpack(t.slice(11)) : JSON.parse(t));
+        return check(/^(?:APRIL|FATAL|LUNAR)THEME:/.test(t) ? unpack(t.slice(11)) : JSON.parse(t));
     } catch { /* Not a theme */ }
 }
 
@@ -143,11 +143,11 @@ export function wear(look: any, whole = false) {
 }
 export const lookCode = (v: Values) => {
     const theme = OWN.find(t => t.id === v.LunarThemes?.theme);
-    return `FATAL:${pack(theme ? { ...v, own: theme } : v)}`;
+    return `APRIL:${pack(theme ? { ...v, own: theme } : v)}`;
 };
 export function readLook(code: string): Values | undefined {
     try {
-        const { own, ...look } = unpack(code.trim().replace(/^(?:FATAL|LUNAR):/, ""));
+        const { own, ...look } = unpack(code.trim().replace(/^(?:APRIL|FATAL|LUNAR):/, ""));
         if (!Object.keys(SHARED).some(p => look[p] && typeof look[p] === "object")) return;
         // A look that uses someone's own theme brings that theme along
         const theme = own && check(own, own.id);

@@ -173,8 +173,8 @@ const TEXTS = ["label", "appID", "appName", "details", "detailsURL", "state", "s
 /** Only the fields a profile has, and only as the kind of thing they are. Links have to be web links */
 function readCode(text: string): Partial<RpcProfile> | undefined {
     try {
-        const got = JSON.parse(decodeURIComponent(escape(atob(text.trim().replace(/^FATALRPC:/, ""))))), out: any = {};
-        if (!/^FATALRPC:/.test(text.trim()) || !got || typeof got !== "object") return;
+        const got = JSON.parse(decodeURIComponent(escape(atob(text.trim().replace(/^(?:APRIL|FATAL)RPC:/, ""))))), out: any = {};
+        if (!/^(?:APRIL|FATAL)RPC:/.test(text.trim()) || !got || typeof got !== "object") return;
         for (const k of TEXTS) if (typeof got[k] === "string" && got[k].length < 513 && (!/URL$|Link$/.test(k) || isUrlValid(got[k]) === true)) out[k] = got[k];
         for (const k of NUMBERS) if (typeof got[k] === "number" && Number.isFinite(got[k])) out[k] = got[k];
         if (out.appID && isAppIdValid(out.appID) !== true) delete out.appID;
@@ -250,7 +250,7 @@ export function RPCSettings() {
                     <Paragraph>Words in braces fill themselves in: {"{time} {date} {day} {servers} {friends} {name}"}.</Paragraph>
                     <div className="lunar-chips" style={{ margin: 0 }}>
                         <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; add({ ...rest, label: `${profile.label} copy` }); }}>Duplicate</button>
-                        <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; copyToClipboard(`FATALRPC:${btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}`); showToast({ text: "Copied. Anyone with april can add it", variant: "success" }); }}>Copy as a code</button>
+                        <button className="lunar-chip" onClick={() => { const { id, ...rest } = profile; copyToClipboard(`APRILRPC:${btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}`); showToast({ text: "Copied. Anyone with april can add it", variant: "success" }); }}>Copy as a code</button>
                     </div>
                     <Button variant="dangerSecondary" onClick={() => deleteProfile(profile)}>
                         Delete profile

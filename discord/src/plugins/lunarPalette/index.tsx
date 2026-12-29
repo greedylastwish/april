@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { readableName } from "@utils/pluginName";
 import { finds } from "@utils/lunarSearch";
 import "./style.css";
 
@@ -90,7 +91,7 @@ function Palette({ onClose }: { onClose(): void; }) {
         const settingsFor = Object.values(plugins)
             .filter(p => !p.hidden && !p.required && finds(p.name, q.replaceAll(" ", "")))
             .slice(0, 12)
-            .map((p): Command => ({ icon: "gear", name: p.name, hint: isPluginEnabled(p.name) ? "On" : "Off", run: () => openPluginModal(p) }));
+            .map((p): Command => ({ icon: "gear", name: readableName(p.name), hint: isPluginEnabled(p.name) ? "On" : "Off", run: () => openPluginModal(p) }));
         return [...fitting, ...settingsFor];
     }, [query]);
 

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { readableName } from "@utils/pluginName";
 import { listTools, TOOLS } from "@utils/lunarDock";
 import { plain } from "@utils/lunarSearch";
 import { plugins as allPlugins } from "@api/PluginManager";
@@ -21,7 +22,7 @@ const ways: (() => Entry[])[] = [() => listTools().filter(p => p.Component).map(
 /** Every page brings its own settings, so the search can't fall behind the pages */
 export const addEntries = (list: () => Entry[]) => void ways.push(list);
 
-const words = (name: string) => name.replace(/^Lunar(?=[A-Z])/, "april").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z](?!s(?![a-z]))[a-z])/g, "$1 $2");
+const words = readableName;
 function pluginEntries(): Entry[] {
     const list: Entry[] = [];
     for (const p of Object.values(allPlugins)) {

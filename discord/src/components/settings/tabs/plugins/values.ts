@@ -47,13 +47,13 @@ function fits(o: any, v: any) {
 const shareable = (plugin: string) => visible(plugin).filter(([k, o]) => SIMPLE.includes(o.type) && !OWN.test(k));
 export const canShare = (plugin: string) => shareable(plugin).length > 0;
 /** One plugin's settings as a short code */
-export const codeOf = (plugin: string) => `FATALPLUGIN:${btoa(unescape(encodeURIComponent(JSON.stringify([plugin, Object.fromEntries(shareable(plugin).map(([k, o]) => [k, plain(plugin)[k] ?? usual(o)]))]))))}`;
+export const codeOf = (plugin: string) => `APRILPLUGIN:${btoa(unescape(encodeURIComponent(JSON.stringify([plugin, Object.fromEntries(shareable(plugin).map(([k, o]) => [k, plain(plugin)[k] ?? usual(o)]))]))))}`;
 /** Uses a code, and says how many settings changed. Nothing is touched unless the code is for this plugin */
 export function useCode(plugin: string, text: string): number | string {
     let got: any;
     try {
         const t = text.trim();
-        if (!t.startsWith("FATALPLUGIN:")) return "That isn't a code for a plugin";
+        if (!/^(?:APRIL|FATAL)PLUGIN:/.test(t)) return "That isn't a code for a plugin";
         got = JSON.parse(decodeURIComponent(escape(atob(t.slice(12)))));
     } catch {
         return "That code is broken. Copy all of it and try again";

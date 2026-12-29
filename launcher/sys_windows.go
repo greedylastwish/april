@@ -175,7 +175,8 @@ func (l *launcher) shortcut(app string) error {
 	title, icon := "Discord (april)", filepath.Join(l.discordRoot, "app.ico")
 	// Values go in through the environment, so nothing needs quoting.
 	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-Command",
-		`$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($env:LUNAR_TITLE+'.lnk')));`+
+		`$d=[Environment]::GetFolderPath('Desktop');foreach($n in 'Fatal','Lunar','Ember'){Remove-Item -LiteralPath (Join-Path $d ('Discord ('+$n+').lnk')) -ErrorAction SilentlyContinue};`+
+			`$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($env:LUNAR_TITLE+'.lnk')));`+
 			`$s.TargetPath=$env:LUNAR_EXE;$s.Arguments='launch '+$env:LUNAR_APP;$s.IconLocation=$env:LUNAR_ICON+',0';$s.Save()`)
 	c.Env = append(os.Environ(), "LUNAR_TITLE="+title, "LUNAR_EXE="+exe, "LUNAR_ICON="+icon, "LUNAR_APP="+app)
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}

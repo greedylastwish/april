@@ -37,10 +37,10 @@ func main() {
 	}
 }
 
-const usage = `Fatal
-  install      puts Fatal in Discord
+const usage = `april
+  install      puts april in Discord
   uninstall
-  launch       opens Discord, putting Fatal back first if an update removed it
+  launch       opens Discord, putting april back first if an update removed it
   status`
 
 func (l *launcher) command(a []string) error {

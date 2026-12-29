@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { readableName } from "@utils/pluginName";
 import "./style.css";
 
 import { isPluginEnabled } from "@api/PluginManager";
@@ -95,7 +96,7 @@ function Usage() {
             {note && <Paragraph>{note}</Paragraph>}
             {usage?.parts.map(p => (
                 <div key={p.name} className="lunar-boost-part">
-                    <span>{p.name}</span>
+                    <span>{readableName(p.name)}</span>
                     <div><i style={{ width: `${100 * p.mb / usage.mb}%` }} /></div>
                     <span>{p.mb} MB</span>
                 </div>

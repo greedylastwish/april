@@ -12,8 +12,8 @@ const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof im
 const LONGEST = 26_000;
 /** How long the way out takes */
 const OUT = 900;
-/** How fast it all plays, and how long the invite stays up once every letter of it is there */
-const PACE = 0.72, HOLD = 5000;
+/** How fast it all plays, and how long the invite stays up once the color has run through it */
+const PACE = 0.72, HOLD = 1000;
 const ready = () => !!document.querySelector('nav[class*="guilds"], [class*="sidebarList"], [class*="authBox"]');
 /** The word's picture, where each letter and the blossom that dots the i belong in it (left, top, width, height), in its own pixels */
 const SHEET = [1363, 716], LETTERS = [[25, 252, 342, 289], [316, 247, 372, 443], [671, 239, 272, 307], [931, 249, 173, 290], [1087, 110, 250, 429]], DOT = [1046, 130, 207];
@@ -144,7 +144,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
         const linkX = X(SHEET[0] * 0.496) - at / 2, linkY = Y(SHEET[1]) + size * 0.55;
         const halo = surface(at + size * 3, size * 4, g => { g.font = face; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ff8fd0"; for (const [blur, color] of [[size * 0.35, "#ff8fd0"], [size * 0.9, "#b88cff"]] as const) { g.shadowBlur = blur; g.shadowColor = color; chars.forEach(o => g.fillText(o.ch, size * 1.5 + o.x, size * 2)); } });
         const shades = [[255, 240, 248], [255, 126, 200], [192, 139, 255], [116, 196, 255], [255, 240, 248]];
-        const shownAt = lands + 100 + chars.length * 38 + 520, flower = new Path2D(BLOSSOM);
+        const shownAt = lands + 100 + chars.length * 38 + 520, wavesAt = lands + 900, waved = wavesAt + chars.length * 55 + 884, flower = new Path2D(BLOSSOM);
 
         const paint = () => {
             c.setTransform(sharp, 0, 0, sharp, 0, 0);
@@ -219,7 +219,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
                 chars.forEach((o, i) => {
                     const k = part(t, lands + 100 + i * 38, 520);
                     if (!k) return;
-                    const round = Math.max(0, t - lands - 1050 - i * 55) / 1700, hop = t > lands + 1050 + i * 55 ? round % 1 : 1, up = hop < 0.3 ? Math.sin(hop / 0.3 * PI) : 0;
+                    const hop = part(t, wavesAt + i * 55, 1700), up = hop < 0.3 ? Math.sin(hop / 0.3 * PI) : 0;
                     c.save(); c.globalAlpha = Math.min(1, k * 3) * stay;
                     c.translate(linkX + o.x, linkY + size * (through(k, [0, 0.9], [0.5, -0.34], [0.78, 0.06], [1, 0]) - up * 0.26)); c.rotate(through(k, [0, -0.42], [0.5, 0.1], [1, 0])); const s = through(k, [0, 0.2], [0.5, 1.2], [0.78, 0.96], [1, 1]) + up * 0.1; c.scale(s, s);
                     c.strokeStyle = "#0b0716"; c.lineWidth = size * 0.13; c.strokeText(o.ch, 0, 0);
@@ -256,7 +256,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
             // Discord is busiest in its first seconds. This starts once it runs smoothly, or after five seconds of waiting
             if (calm < 12 && waited < 5000) { waited += took; calm = took && took < 45 ? calm + 1 : 0; }
             else t += Math.min(50, took) * PACE;
-            if (away < 0 && t > shownAt + HOLD * PACE && (ready() || t > shownAt + 9000)) away = t;
+            if (away < 0 && t > waved + HOLD * PACE && (ready() || t > waved + 9000)) away = t;
             if (away >= 0 && t - away > OUT) return gone();
             try { paint(); } catch { return gone(); }
             requestAnimationFrame(frame);

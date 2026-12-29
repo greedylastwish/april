@@ -1,10 +1,12 @@
 {
-  "version": "13.0.28",
-  "discord": "13.0.28",
-  "shown": "1.0.28",
+  "version": "13.0.29",
+  "discord": "13.0.29",
+  "shown": "1.0.29",
   "notes": [
-    "Fixed: the new startup could freeze on a plain blue screen. It's drawn in a much lighter way now, and a click or any key always closes it",
-    "If a startup ever gets stuck, the next start skips it by itself",
-    "The startup is slower, waits until Discord is really on screen, and the invite stays up long enough to read"
+    "April Users finds your friends by itself now. It looks up friends and DMs one at a time and remembers who has a blossom after a restart",
+    "There's a button to look right away, under Plugins, April Users, Settings",
+    "The startup is shorter: color runs through the invite once, it waits a second, and it's done",
+    "Old names are gone from april's window, the launcher and its messages, the changelog, share codes, file names and shortcuts. Codes you shared before still work",
+    "The Eclipse outline is called Dark sun now"
   ]
 }

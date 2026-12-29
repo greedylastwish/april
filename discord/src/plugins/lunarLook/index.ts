@@ -14,7 +14,7 @@ import definePlugin, { OptionType } from "@utils/types";
 /** Older choices. New ones are hex codes, and these still work for anyone who had one */
 const GRADIENTS: Record<string, [string, string, string]> = {
     // name: [label, from, to]
-    lunar: ["Moonlight", "#c7d2fe", "#818cf8"], eclipse: ["Eclipse", "#ffffff", "#8b8b99"], ocean: ["Ocean", "#38bdf8", "#6366f1"],
+    lunar: ["Moonlight", "#c7d2fe", "#818cf8"], eclipse: ["Black and white", "#ffffff", "#8b8b99"], ocean: ["Ocean", "#38bdf8", "#6366f1"],
     aurora: ["Aurora", "#34d399", "#a78bfa"], candy: ["Candy", "#f472b6", "#c084fc"], gold: ["Gold", "#fbbf24", "#f97316"],
     sunset: ["Sunset", "#fb7185", "#fbbf24"], mint: ["Mint", "#5eead4", "#86efac"], grape: ["Grape", "#a855f7", "#ec4899"],
     cherry: ["Cherry", "#ef4444", "#fb7185"], midnight: ["Midnight", "#6366f1", "#3b82f6"], solar: ["Solar", "#ff7a45", "#ff4d8d"], mono: ["Mono", "#a3a3a3", "#e5e5e5"],
