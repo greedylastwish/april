@@ -40,6 +40,7 @@ export const buttonShown = () => void (shown = true);
 /** What each tool is for, under its name */
 export const TOOLS: Record<string, string> = {
     notes: "Private notes, one page for each chat and one for everything else", timer: "Switches between focus and breaks for you", reminders: "Fatal tells you when it's time",
+    music: "Search Spotify, your queue, friends' songs and the ones you kept", diary: "What you listened to, and your top songs and artists",
     countdowns: "Days left until things you look forward to", fortune: "One cookie at a time. None repeats until you've seen them all", clock: "The time, the date and tonight's real moon",
     unread: "Every unread chat in one list, pings first", bookmarks: "Messages you kept for later", badges: "Badges on your own profile that only you see", voices: "How loud everyone in your call is, on one page", labels: "Your labels for messages and people, and words that light up", quickjump: "Chats you can reach with one shortcut", quicksettings: "The settings you change most",
     pet: "Look after the one on your message box", sounds: "Rain, ocean, fire and more to relax to", hidden: "Channels you took out of your own list", search: "Builds a Discord search from simple boxes", nightlight: "Warmer and dimmer at night", archive: "Deleted and edited messages Fatal kept", stats: "How much you've talked, and streaks"
@@ -47,7 +48,7 @@ export const TOOLS: Record<string, string> = {
 /** In the order they're shown. A tool in none of these comes last, under More */
 export const TOOL_GROUPS: [string, string[]][] = [
     ["Finding chats", ["unread", "quickjump", "search", "hidden"]], ["Saved for later", ["bookmarks", "labels", "notes", "reminders", "archive"]], ["Calls and sound", ["voices", "sounds"]],
-    ["Focus and time", ["timer", "countdowns", "clock", "nightlight"]], ["You and fun", ["badges", "stats", "pet", "fortune"]], ["Settings", ["quicksettings"]]
+    ["Music", ["music", "diary"]], ["Focus and time", ["timer", "countdowns", "clock", "nightlight"]], ["You and fun", ["badges", "stats", "pet", "fortune"]], ["Settings", ["quicksettings"]]
 ];
 /** What has its own place in the sidebar already */
 export const listTools = () => listPanels().filter(p => !["themes", "personal", "settings"].includes(p.id));

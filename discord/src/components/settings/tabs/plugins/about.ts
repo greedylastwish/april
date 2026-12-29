@@ -4,9 +4,9 @@
  */
 
 /** The parts of Discord a plugin belongs to, in the order they're shown */
-export const AREAS = ["Messages", "Saving things", "Writing", "Pings", "Finding chats", "Servers", "People", "Calls", "Pictures and files", "Links", "Your activity", "Privacy", "Focus and rest", "Shortcuts", "Fun"] as const;
+export const AREAS = ["Messages", "Saving things", "Writing", "Pings", "Finding chats", "Servers", "People", "Calls", "Pictures and files", "Links", "Music", "Your activity", "Privacy", "Focus and rest", "Shortcuts", "Fun"] as const;
 export type Area = typeof AREAS[number];
-export const AREA_ICON: Record<Area, string> = { "Messages": "inbox", "Saving things": "archive", "Writing": "type", "Pings": "bell", "Finding chats": "search", "Servers": "compass", "People": "person", "Calls": "headphones", "Pictures and files": "image", "Links": "link", "Your activity": "pulse", "Privacy": "shield", "Focus and rest": "calm", "Shortcuts": "sliders", "Fun": "paw" };
+export const AREA_ICON: Record<Area, string> = { "Messages": "inbox", "Saving things": "archive", "Writing": "type", "Pings": "bell", "Finding chats": "search", "Servers": "compass", "People": "person", "Calls": "headphones", "Pictures and files": "image", "Links": "link", "Music": "headphones", "Your activity": "pulse", "Privacy": "shield", "Focus and rest": "calm", "Shortcuts": "sliders", "Fun": "paw" };
 
 export interface About { icon: string; area: Area; what: string; does: string[]; where: string; with?: string[]; }
 const a = (icon: string, area: Area, what: string, does: string, where: string, pals = ""): About => ({ icon, area, what, does: does.split("|"), where, with: pals ? pals.split(",") : undefined });
@@ -79,7 +79,14 @@ export const ABOUT: Record<string, About> = {
     // ---------- Calls ----------
     CallTimer: a("hourglass", "Calls", "How long you've been in a call.", "Its own line, or beside the channel's name|With or without seconds|How long others have been in there", "Your account box, bottom left"),
     DisableCallIdle: a("power", "Calls", "Discord won't take you out of a quiet call.", "No kick after 3 minutes alone|No move to the AFK channel", "Calls"),
-    KeepMusicPlaying: a("headphones", "Calls", "Your Spotify keeps playing while you talk or share your screen.", "Discord normally pauses Spotify after a while", "Calls"),
+    SpotifyPlayer: a("play", "Music", "A Spotify player above your account.", "The cover, the buttons and the volume|Three sizes, and the cover blurred behind it|/song sends a link to what you're hearing", "Above your account", "SpotifyBrowser"),
+    SpotifyLyricsActivity: a("pulse", "Music", "The line you're hearing, in your activity.", "With the cover and how far the song is|You choose the words of every row|Can star out swear words", "Your profile", "SpotifyLyricsStatus"),
+    SpotifyLyricsStatus: a("face", "Music", "Your status follows the song, line by line.", "Your own status comes back when the music stops|You set how often it may change|Discord isn't made for this, so it's at your own risk", "Your status", "SpotifyLyricsActivity"),
+    SpotifyBrowser: a("search", "Music", "Search Spotify and your queue without leaving Discord.", "Play what a friend is hearing|Keep songs you like in a list", "Music under Tools", "SpotifyPlayer"),
+    SpotifyDiary: a("chart", "Music", "Remembers what you listened to.", "Hours, streaks, top songs and artists|Stays on this computer", "Listening diary under Tools"),
+    SpotifyNotices: a("bell", "Music", "A small notice when a new song starts.", "With the cover|Press it to open the song", "The corner of the window"),
+    SpotifyColors: a("palette", "Music", "Your theme takes on the album cover's colors.", "Your own colors come back when the music stops|Softer or stronger", "All of Discord"),
+    KeepMusicPlaying: a("headphones", "Music", "Your Spotify keeps playing while you talk or share your screen.", "Discord normally pauses Spotify after a while", "Calls"),
     VolumeBooster: a("gauge", "Calls", "Lets people and streams go louder than Discord allows.", "You choose how far the slider goes|Quick steps when you right-click someone in a call|Everyone in your call on one page", "Volume sliders in calls"),
     UserVoiceShow: a("headphones", "Calls", "Shows who's in a voice channel, and which one.", "Profiles, lists and chats, each on its own switch|Click it to go there", "Beside names"),
     StreamerModeOnStream: a("shield", "Privacy", "Turns on streamer mode when you share your screen.", "And off again when you stop", "Streams"),

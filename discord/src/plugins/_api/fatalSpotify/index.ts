@@ -1,0 +1,48 @@
+/*
+ * Fatal, a fork of Vencord
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import { onDevices, onPlayerState, wakeUp } from "@utils/fatalSpotify";
+import definePlugin from "@utils/types";
+import { findStoreLazy } from "@webpack";
+import { showToast, UserStore } from "@webpack/common";
+
+const Accounts = findStoreLazy("ConnectedAccountsStore");
+let timer: ReturnType<typeof setTimeout> | undefined;
+/** Everything here runs on the Spotify account in Discord's own Connections, so without one nothing would happen */
+function check() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+        try {
+            if (UserStore.getCurrentUser() && !Accounts.getAccounts().some((a: any) => a.type === "spotify")) showToast({ text: "Link Spotify first: Discord's Settings, Connections, Spotify", variant: "critical" } as any);
+        } catch { /* Can't tell, so it says nothing */ }
+    }, 8000);
+}
+
+export default definePlugin({
+    name: "FatalSpotifyAPI",
+    description: "What Fatal's Spotify plugins share: the song you're on, its lyrics and the buttons",
+    authors: [{ name: "Fatal", id: 0n }],
+
+    patches: [
+        {
+            find: ".PLAYER_DEVICES",
+            replacement: [
+                // Discord's own way to talk to Spotify can't press "next". The marker makes it easy to find
+                { match: /get:(\i)\.bind\(null,(\i\.\i)\.get\)/, replace: "post:$1.bind(null,$2.post),fatalSpotifyMarker:1,$&" },
+                // Spotify says 202 when it skips. Discord takes that for a failure and presses again
+                { match: /202===\i\.status/, replace: "false" }
+            ]
+        },
+        {
+            find: 'repeat:"off"!==',
+            // Discord only passes on whether something repeats, and nothing about shuffle
+            replacement: { match: /repeat:"off"!==(\i),/, replace: "fatalShuffle:arguments[2]?.shuffle_state??false,fatalRepeat:$1,$&" }
+        }
+    ],
+
+    flux: { SPOTIFY_PLAYER_STATE: onPlayerState, SPOTIFY_SET_DEVICES: onDevices, CONNECTION_OPEN: check },
+    start() { void wakeUp(); check(); },
+    stop() { clearTimeout(timer); }
+});

@@ -86,7 +86,15 @@ let running = false;
 let forget: (() => void) | undefined;
 let defs: HTMLElement | undefined;
 
+/** Colors lent by something else for a while, like the cover of a song. Your own choice stays as it is */
+let lent: string[] | undefined;
+export function borrowColors(colors?: string[]) {
+    if (`${lent}` === `${colors}`) return;
+    lent = colors;
+    apply();
+}
 export function pair(): string[] {
+    if (lent) return lent;
     const { colors, customColors } = settings.store;
     if (colors === "custom") {
         const custom = customColors.split(",").map(c => c.trim());
