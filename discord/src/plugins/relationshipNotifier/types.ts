@@ -40,6 +40,16 @@ export interface RelationshipRemove {
     };
 }
 
+export interface RelationshipAdd {
+    type: "RELATIONSHIP_ADD";
+    relationship: {
+        id: string;
+        type: number;
+        isSpamRequest?: boolean;
+        userIgnored?: boolean;
+    };
+}
+
 export interface SimpleGroupChannel {
     id: string;
     name: string;

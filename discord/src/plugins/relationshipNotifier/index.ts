@@ -19,14 +19,15 @@
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 
-import { onChannelDelete, onGuildDelete, onRelationshipRemove, removeFriend, removeGroup, removeGuild } from "./functions";
+import { onChannelDelete, onGuildDelete, onRelationshipAdd, onRelationshipRemove, removeFriend, removeGroup, removeGuild } from "./functions";
 import settings from "./settings";
 import { syncAndRunChecks, syncFriends, syncGroups, syncGuilds } from "./utils";
 
 export default definePlugin({
     name: "RelationshipNotifier",
-    description: "Notifies you when a friend, group chat, or server removes you.",
+    description: "Notifies you when a friend, group chat, or server removes you, and when someone sends you a friend request.",
     tags: ["Friends", "Notifications"],
+    searchTerms: ["unfriended", "unadded", "unadds", "removed", "kicked", "banned", "friend request", "friends", "server", "notifier"],
     authors: [Devs.nick],
     settings,
 
@@ -59,7 +60,10 @@ export default definePlugin({
         GUILD_DELETE: onGuildDelete,
         CHANNEL_CREATE: syncGroups,
         CHANNEL_DELETE: onChannelDelete,
-        RELATIONSHIP_ADD: syncFriends,
+        RELATIONSHIP_ADD(e) {
+            onRelationshipAdd(e);
+            syncFriends();
+        },
         RELATIONSHIP_UPDATE: syncFriends,
         RELATIONSHIP_REMOVE(e) {
             onRelationshipRemove(e);

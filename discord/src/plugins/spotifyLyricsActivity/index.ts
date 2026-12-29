@@ -59,16 +59,17 @@ function prepare(line: string | undefined, lines: string[]) {
     const both = !plain && lines.length > 1 && s.first.includes("{line}") && !s.second.includes("{line}") ? inOne(lines.slice(1)) : "";
     if (both) line = lines[0];
     const put = (text: string) => { const t = fillIn(text, line).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
-    const start = Math.round(Date.now() - position()), name = put(s.title) || "Spotify", details = put(plain === "both" ? "{song} — {artist}" : plain ? "{song}" : s.first), state = plain ? undefined : both ? cut(s.clean ? polite(both) : both) : put(s.second);
+    const start = Math.round(Date.now() - position()), name = put(s.title) || "Spotify", details = put(plain ? "{song}" : s.first), state = plain ? plain === "both" ? put("{artist}") : undefined : both ? cut(s.clean ? polite(both) : both) : put(s.second);
     // With only one line there's no second one to show under your name
-    const under = plain && s.under === 1 ? 2 : s.under;
+    const under = !state && s.under === 1 ? 2 : s.under;
     // The same words again would only use up a change
     const key = [name, details, state, song.id, `${s.button}${under}`].join("\n");
     // Half a second off isn't worth a change, but a jump in the song is
     if (key === last && Math.abs(start - began) < 1500) return;
     return () => { last = key; began = start; send({
         application_id: "0", name, details, state, type: 2, flags: 1, status_display_type: under, timestamps: { start, end: start + song.duration },
-        assets: song.cover ? { large_image: `spotify:${song.cover}`, large_text: cut(both ? `${song.name} — ${song.artist}` : song.album || song.name) } : undefined,
+        // Discord writes the text as one more line on the card, so the one with only the song goes without
+        assets: song.cover ? { large_image: `spotify:${song.cover}`, ...!plain && { large_text: cut(both ? `${song.name} — ${song.artist}` : song.album || song.name) } } : undefined,
         ...s.button && !song.local && { buttons: ["Open on Spotify"], metadata: { button_urls: [songUrl(song)] } }
     }); };
 }

@@ -1,9 +1,10 @@
 {
-  "version": "13.0.46",
-  "discord": "13.0.46",
-  "shown": "1.0.46",
+  "version": "13.0.47",
+  "discord": "13.0.47",
+  "shown": "1.0.47",
   "notes": [
-    "Profiles of people who haven't picked profile colors show in Discord's normal color again instead of being see-through, beside a DM and when you click someone",
-    "Profiles with colors keep the ones that person picked"
+    "Relationship Notifier also tells you about new friend requests, even ones sent while you were away",
+    "Its settings say clearly what each one is for, and searching \"unadded\" or \"friend request\" finds it",
+    "The Spotify card for songs without lyrics has the song name with the artist under it"
   ]
 }

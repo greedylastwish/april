@@ -18,10 +18,10 @@
 
 import { getUniqueUsername, openUserProfile } from "@utils/discord";
 import { ChannelType, RelationshipType } from "@vencord/discord-types/enums";
-import { UserUtils } from "@webpack/common";
+import { NotificationSettingsStore, UserUtils } from "@webpack/common";
 
 import settings from "./settings";
-import { ChannelDelete, GuildDelete, RelationshipRemove } from "./types";
+import { ChannelDelete, GuildDelete, RelationshipAdd, RelationshipRemove } from "./types";
 import { deleteGroup, deleteGuild, getGroup, getGuild, GuildAvailabilityStore, notify } from "./utils";
 
 let manuallyRemovedFriend: string | undefined;
@@ -31,6 +31,21 @@ let manuallyRemovedGroup: string | undefined;
 export const removeFriend = (id: string) => manuallyRemovedFriend = id;
 export const removeGuild = (id: string) => manuallyRemovedGuild = id;
 export const removeGroup = (id: string) => manuallyRemovedGroup = id;
+
+export async function onRelationshipAdd({ relationship: { id, type, isSpamRequest, userIgnored } }: RelationshipAdd) {
+    if (!settings.store.friendRequests || type !== RelationshipType.INCOMING_REQUEST || isSpamRequest || userIgnored) return;
+    // Discord has a popup of its own for this. Outside of its window that one is enough
+    const covered = !document.hasFocus() && NotificationSettingsStore.getDesktopType() !== "NEVER";
+
+    const user = await UserUtils.getUser(id).catch(() => null);
+    if (user)
+        notify(
+            `${getUniqueUsername(user)} sent you a friend request.`,
+            user.getAvatarURL(undefined, undefined, false),
+            () => openUserProfile(user.id),
+            covered
+        );
+}
 
 export async function onRelationshipRemove({ relationship: { type, id } }: RelationshipRemove) {
     if (manuallyRemovedFriend === id) {

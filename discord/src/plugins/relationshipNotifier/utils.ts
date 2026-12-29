@@ -91,6 +91,19 @@ export async function syncAndRunChecks() {
             }
         }
 
+        // Without a list from last time, every request would look new
+        if (settings.store.friendRequests && oldFriends?.requests) {
+            for (const id of friends.requests.filter(id => !oldFriends.requests.includes(id) && !RelationshipStore.isSpam(id) && !RelationshipStore.isIgnored(id))) {
+                const user = await UserUtils.getUser(id).catch(() => void 0);
+                if (user)
+                    notify(
+                        `${getUniqueUsername(user)} sent you a friend request.`,
+                        user.getAvatarURL(undefined, undefined, false),
+                        () => openUserProfile(user.id)
+                    );
+            }
+        }
+
         if (settings.store.friendRequestCancels && oldFriends?.requests?.length) {
             for (const id of oldFriends.requests) {
                 if (
@@ -110,15 +123,16 @@ export async function syncAndRunChecks() {
     }
 }
 
-export function notify(text: string, icon?: string, onClick?: () => void) {
+export function notify(text: string, icon?: string, onClick?: () => void, onlyNotice = false) {
     if (settings.store.notices)
         showNotice({
             message: text,
             color: NoticeColors.WARNING
         });
 
+    if (onlyNotice) return;
     showNotification({
-        title: "Relationship Notifier",
+        title: "Friends and servers",
         body: text,
         icon,
         onClick

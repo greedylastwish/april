@@ -35,6 +35,11 @@ export default definePluginSettings({
         description: "Notify when a friend removes you",
         default: true
     },
+    friendRequests: {
+        type: OptionType.BOOLEAN,
+        description: "Notify when someone sends you a friend request. While you're outside of Discord, its own popup does this if you have those on",
+        default: true
+    },
     friendRequestCancels: {
         type: OptionType.BOOLEAN,
         description: "Notify when a friend request is cancelled",

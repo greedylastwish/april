@@ -48,7 +48,7 @@ export const ABOUT: Record<string, About> = {
     KeywordAlerts: a("search", "Pings", "Tells you when somebody says one of your words.", "As many words as you like|Whole words only, if you want|Can skip bots", "Notifications"),
     OnePingPerDM: a("bell", "Pings", "One sound per unread DM, however many messages come in.", "DMs, group chats or both|Can still ring for mentions", "DM sounds"),
     NotificationVolume: a("headphones", "Pings", "Its own volume for Discord's sounds, apart from calls.", "One slider", "Discord's sounds"),
-    RelationshipNotifier: a("person", "Pings", "Tells you when a friend, group chat or server removes you.", "Also notices what happened while you were away|Pick which ones you want", "Notifications"),
+    RelationshipNotifier: a("person", "Pings", "Tells you when someone unadds you or sends you a friend request, and when you're removed from a server or group chat.", "Also notices what happened while you were away|Pick which ones you want", "Notifications"),
     // ---------- Servers ----------
     PinDMs: a("target", "Finding chats", "Keeps the DMs you choose at the top.", "Your own categories with colors|Order them by hand or by last message|Icons, looks and ping counts for categories|By name, or unread first", "DM list, right-click a DM", "QuickJump"),
     QuickJump: a("compass", "Finding chats", "Gets you to any chat from anywhere.", "Search every chat you have|The last ones you opened|Nine spots on Ctrl+Alt+1 to 9", "Quick jump under Tools", "PinDMs"),
