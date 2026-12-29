@@ -18,7 +18,7 @@ import { AREAS, CASES, CORNERS, FILLS, GLOWS, isBig, LINES, MORE, SECTIONS, SHAD
 import { showIn } from "@utils/lunarScroll";
 import { finds } from "@utils/lunarSearch";
 import { sceneOf } from "./mini";
-import { LivePreview, showReal } from "./preview";
+import { LivePreview } from "./preview";
 import { Fold } from "@components/lunar/places";
 
 /** The style that was copied last, to put on another part */
@@ -59,7 +59,6 @@ export function SectionsPage({ styles, set, find }: { styles: Styles; set(v: Sty
             <div className="lunar-group">
                 <header><h3>{part.name}</h3><p>{part.about}</p></header>
                 <div className="lunar-chips" style={{ margin: 0 }}>
-                    <button className="lunar-chip" onClick={e => showReal(part.at, part.name, e)}><LunarIcon name="target" size={15} />Show me where</button>
                     <button className="lunar-chip" disabled={!styles[id]} onClick={() => { copied = { ...s }; showToast({ text: `Copied. Pick another part and press Paste`, variant: "success" }); setOpen(open ? "" : " "); }}>Copy style</button>
                     <button className="lunar-chip" disabled={!copied} onClick={() => withUndo(`Style put on ${part.name}`, () => set({ ...styles, [id]: { ...copied } }))}>Paste style</button>
                     <button className="lunar-chip" disabled={!styles[id]} onClick={() => withUndo(`${part.name} is back to normal`, () => { const { [id]: _, ...rest } = styles; set(rest); })}>Reset this part</button>

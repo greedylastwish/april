@@ -8,7 +8,7 @@ import "./preview.css";
 import { useSettings } from "@api/Settings";
 import { canUndo, undo } from "@plugins/lunarThemes/undo";
 import { setFlag } from "@utils/lunarRoot";
-import { showToast, useEffect, useState } from "@webpack/common";
+import { useEffect, useState } from "@webpack/common";
 
 import { Mini } from "./mini";
 
@@ -21,18 +21,17 @@ const clearVars = () => { for (const stage of document.querySelectorAll<HTMLElem
 let back: ReturnType<typeof setTimeout> | undefined;
 
 /** Hides the settings for a moment, so you see Discord itself. Any click or key brings them back */
-function peek(e: any, text = "Peeking. Click anywhere to go back", done?: () => void) {
+function peek(e: any) {
     const box = document.querySelector<HTMLElement>("[data-lunar-settings]") ?? e.currentTarget.closest('[role="dialog"]');
     if (!box) return;
     const note = document.createElement("div");
     note.className = "lunar-peek";
-    note.textContent = text;
+    note.textContent = "Peeking. Click anywhere to go back";
     const end = (e?: Event) => {
         e?.preventDefault();
         e?.stopPropagation();
         clearTimeout(back);
         note.remove();
-        done?.();
         box.classList.remove("lunar-peeking");
         setFlag("settings-open", box.isConnected);
         setFlag("peeking", false);
@@ -49,14 +48,6 @@ function peek(e: any, text = "Peeking. Click anywhere to go back", done?: () => 
         addEventListener("click", end, true);
         addEventListener("keydown", end, true);
     });
-}
-
-/** Shows a part where it really is: Fatal steps aside for a moment and the part gets a red edge */
-export function showReal(at: string, name: string, e: any) {
-    const found = [...document.querySelectorAll<HTMLElement>(at)].filter(x => !x.closest(".fatal-window, [data-lunar-settings]") && x.getBoundingClientRect().width > 0).slice(0, 60);
-    if (!found.length) return showToast({ text: `${name} isn't on screen right now. Open it in Discord first`, variant: "info" });
-    peek(e, `Red is: ${name}. Click anywhere to go back`, () => found.forEach(x => x.classList.remove("lunar-found")));
-    found.forEach(x => x.classList.add("lunar-found"));
 }
 
 /**
