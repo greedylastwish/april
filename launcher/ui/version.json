@@ -1,9 +1,8 @@
 {
-  "version": "13.0.38",
-  "discord": "13.0.38",
-  "shown": "1.0.38",
+  "version": "13.0.39",
+  "discord": "13.0.39",
+  "shown": "1.0.39",
   "notes": [
-    "Fixed: Spotify lyrics could freeze on one line or jump back. An old answer from Spotify about where the song is no longer counts",
-    "A new line goes out the moment it's due, also when Discord is busy with other changes"
+    "Fixed: your Spotify activity froze at times and then went on. Discord showed you an older copy its server had sent back in place of the live one"
   ]
 }

@@ -37,6 +37,12 @@ export default definePlugin({
             replacement: { match: /(\i)\.length<5\?\(\1\.push\((\i)\+2e4\),/, replace: "$1.length<5?($1.push($2+2e4),$self.seeLimit($1)," }
         },
         {
+            // Discord's server sends your activity back a little later, with a date on it, and Discord then shows you that older copy in
+            // place of the live one. Only what you do on another device should come from there
+            find: 'displayName="SelfPresenceStore"',
+            replacement: { match: /\[\.\.\.(\i),\.\.\.(\i)\.filter\((\i)=>\3\.type!==(\i\.\i)\.CUSTOM_STATUS\)\]/, replace: "[...$1,...$2.filter($3=>$3.type!==$4.CUSTOM_STATUS&&!$1.some(o=>o.type===$3.type&&o.application_id===$3.application_id&&o.name===$3.name))]" }
+        },
+        {
             find: ".PLAYER_DEVICES",
             replacement: [
                 // Discord's own way to talk to Spotify can't press "next". The marker makes it easy to find
