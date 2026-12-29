@@ -1,19 +1,10 @@
 {
-  "version": "13.0.27",
-  "discord": "13.0.27",
-  "shown": "1.0.27",
+  "version": "13.0.28",
+  "discord": "13.0.28",
+  "shown": "1.0.28",
   "notes": [
-    "Fatal is now april, themed on Your Lie in April. Your settings, themes and saved messages all stay",
-    "New startup: a blossom opens onto Kousei and Kaori under the stars, and piano notes light up the name",
-    "The april theme is new, in pink, violet and sky blue. The home button is a cherry blossom that twirls, and the logo drops petals",
-    "The launcher is simpler: install, update, restart, repair and uninstall. Themes and plugins are inside Discord",
-    "April Users: a blossom on the profiles and names of people who use april too. You choose if others can see yours",
-    "Color anything: 56 things you can color one by one, such as status dots, badges, links, mentions, buttons and switches",
-    "Folder icons: 57 icons or your own picture, with your own colors, for one folder or all of them",
-    "Deleted Messages and Message History are two normal plugins now, and either works without the other",
-    "New downloads start as plain Discord with the plugins off. Nothing changes for you if you already had it",
-    "Plugin settings have a proper settings button",
-    "Personalize is tidier. Weak and double choices are gone from the lists, and one you already use keeps working",
-    "Lyrics for Spotify: joining quick lines is off unless you turn it on"
+    "Fixed: the new startup could freeze on a plain blue screen. It's drawn in a much lighter way now, and a click or any key always closes it",
+    "If a startup ever gets stuck, the next start skips it by itself",
+    "The startup is slower, waits until Discord is really on screen, and the invite stays up long enough to read"
   ]
 }

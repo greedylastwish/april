@@ -9,9 +9,11 @@ import { PluginNative } from "@utils/types";
 import type { Theme } from "./themes";
 
 const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof import("./native")>;
-const LONGEST = 14_000;
-/** When the last of it has landed, and how long the way out takes */
-const LANDED = 5400, OUT = 900;
+const LONGEST = 26_000;
+/** How long the way out takes */
+const OUT = 900;
+/** How fast it all plays, and how long the invite stays up once every letter of it is there */
+const PACE = 0.72, HOLD = 5000;
 const ready = () => !!document.querySelector('nav[class*="guilds"], [class*="sidebarList"], [class*="authBox"]');
 /** The word's picture, where each letter and the blossom that dots the i belong in it (left, top, width, height), in its own pixels */
 const SHEET = [1363, 716], LETTERS = [[25, 252, 342, 289], [316, 247, 372, 443], [671, 239, 272, 307], [931, 249, 173, 290], [1087, 110, 250, 429]], DOT = [1046, 130, 207];
@@ -32,151 +34,235 @@ const NOTES = [
 ];
 const SWEET = ["#ffb3d3", "#ffe1a8", "#a9c6ff", "#d9b8ff", "#ffc9b8"];
 
+/** A blossom, about 90 across, for the hole in the dark that lets the scene in */
+const BLOSSOM = "M-8.2 -11.3C-20.0 -27.5 -21.1 -45.3 -5.5 -44.7L0.0 -38.0L5.5 -44.7C21.1 -45.3 20.0 -27.5 8.2 -11.3C20.0 -27.5 36.6 -34.1 40.8 -19.0L36.1 -11.7L44.2 -8.6C49.6 6.1 32.3 10.5 13.3 4.3C32.3 10.5 43.7 24.2 30.7 32.9L22.3 30.7L21.8 39.4C9.5 49.1 0.0 34.0 0.0 14.0C0.0 34.0 -9.5 49.1 -21.8 39.4L-22.3 30.7L-30.7 32.9C-43.7 24.2 -32.3 10.5 -13.3 4.3C-32.3 10.5 -49.6 6.1 -44.2 -8.6L-36.1 -11.7L-40.8 -19.0C-36.6 -34.1 -20.0 -27.5 -8.2 -11.3Z";
+type Ctx = CanvasRenderingContext2D;
+const clamp = (v: number) => v < 0 ? 0 : v > 1 ? 1 : v;
+const out = (k: number) => 1 - (1 - k) ** 3, soft = (k: number) => k * k * (3 - 2 * k), over = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+/** How far along something is that starts at `at` and takes `time` */
+const part = (t: number, at: number, time: number) => clamp((t - at) / time);
+/** Goes through the numbers given for certain moments */
+const through = (k: number, ...stops: [at: number, value: number][]) => {
+    const i = stops.findIndex(s => s[0] >= k);
+    if (i < 1) return stops[i < 0 ? stops.length - 1 : 0][1];
+    const [a, from] = stops[i - 1], [b, to] = stops[i];
+    return from + (to - from) * soft((k - a) / (b - a));
+};
+const mixed = (colors: number[][], k: number) => {
+    const at = clamp(k) * (colors.length - 1), i = Math.min(colors.length - 2, Math.floor(at)), n = at - i;
+    return `rgb(${colors[i].map((c, x) => Math.round(c + (colors[i + 1][x] - c) * n)).join(" ")})`;
+};
+const surface = (w: number, h: number, draw: (c: Ctx) => void) => { const e = document.createElement("canvas"); e.width = Math.ceil(w); e.height = Math.ceil(h); draw(e.getContext("2d")!); return e; };
+
 /**
- * The opening: in the dark one petal comes down, and where it lands a blossom opens onto the two of them under the trees. Five
- * notes are played, each one lights up a letter of the name as its piano key goes down, and a
- * blossom drifts down and becomes the dot of the i.
- * Once Discord is there, a gust of petals carries it all away. Everything moves by transform and opacity alone and is started in
- * one go, so the graphics card carries it by itself and Discord loading at the same time can't make it stutter.
- * Click or press Escape to skip
+ * The opening: in the dark one petal comes down, and where it lands a blossom opens onto the two of them under the stars. Five
+ * notes are played, each one lights up a letter of the name as its piano key goes down, and a blossom drifts down and becomes
+ * the dot of the i. Then the invite is played in, and once Discord is there a gust carries it all away.
+ *
+ * It's one picture, drawn anew for every frame, so there is only ever one thing for the graphics card to show. Its clock only
+ * runs while frames do: it can't skip ahead while Discord loads, and can't end before you've seen it.
+ * Click or press any key to skip. If the page ever stops drawing, it takes itself away.
  */
-export function playOpening(_: Theme) {
+export function playOpening(_: Theme, settled: () => void = () => { }) {
     document.querySelector(".fatal-opening")?.remove();
-    const el = document.createElement("div");
+    const el = document.createElement("div"), canvas = document.createElement("canvas");
     el.className = "fatal-opening fatal-o-spring";
     el.setAttribute("aria-label", "april");
+    canvas.style.cssText = "display:block;width:100%;height:100%";
+    el.append(canvas);
     document.body.append(el);
 
-    const began = performance.now();
-    let leaving = false, landed = Infinity, urls: string[] = [], last: (() => void) | undefined;
-    const gone = () => { el.remove(); urls.forEach(u => URL.revokeObjectURL(u)); };
-    const leave = (skipped: boolean) => {
-        if (leaving) return;
-        leaving = true;
-        clearInterval(timer);
-        document.removeEventListener("keydown", key, true);
-        el.style.pointerEvents = "none";
-        if (!skipped && last) { last(); return void setTimeout(gone, OUT + 60); }
-        el.animate({ opacity: [1, 0] }, { duration: skipped ? 220 : 500, fill: "forwards" });
-        setTimeout(gone, skipped ? 240 : 520);
+    let urls: string[] = [], over_ = false, t = 0, before = 0, calm = 0, waited = 0, away = -1, beat = performance.now();
+    const gone = () => {
+        if (over_) return;
+        over_ = true;
+        clearInterval(guard);
+        clearTimeout(limit);
+        removeEventListener("keydown", skip, true);
+        removeEventListener("pointerdown", skip, true);
+        el.remove();
+        urls.forEach(u => URL.revokeObjectURL(u));
+        settled();
     };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") leave(true); };
-    // It holds on the name while Discord is still loading, though never for long
-    const timer = setInterval(() => { const now = performance.now(); if (now > landed && ready() || now - began > LONGEST) leave(false); }, 80);
-    el.addEventListener("click", () => leave(true));
-    document.addEventListener("keydown", key, true);
-
-    const plain = () => {
-        const logo = new Image();
-        logo.src = LOGO;
-        el.replaceChildren(logo);
-        logo.animate({ opacity: [0, 1] }, { duration: 500 });
-        landed = performance.now() + 1500;
-    };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return plain();
+    // Taken away on the spot. Nothing here waits for an animation to end
+    const skip = (e: Event) => { e.stopPropagation(); e.preventDefault(); gone(); };
+    const guard = setInterval(() => { if (document.hidden) beat = performance.now(); else if (performance.now() - beat > 3500) gone(); }, 500);
+    const limit = setTimeout(gone, 45_000);
+    addEventListener("keydown", skip, true);
+    addEventListener("pointerdown", skip, true);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return gone();
 
     Native.readOpening().then(async data => {
-        if (!data) return plain();
+        if (!data || over_) return gone();
         urls = data.map(d => URL.createObjectURL(new Blob([d as BlobPart], { type: "image/webp" })));
-        const art = (i: number, name: string) => { const e = new Image(); e.src = urls[i]; e.className = `fatal-o-${name}`; e.draggable = false; return e; };
-        const r01 = random(23), soft = "cubic-bezier(.22,1,.36,1)";
-        const pc = (v: number, of: number) => `${v / of * 100}%`;
-
-        const scene = art(6, "view"), veil = box("veil"), dot = art(5, "dot"), link = box("tag"), ring = box("ring"), glow = box("glow");
-        const chars = [...LINK].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
-        link.append(...chars);
-        dot.style.cssText = `left:${pc(DOT[0] - DOT[2] / 2, SHEET[0])};top:${pc(DOT[1] - DOT[2] / 2, SHEET[1])};width:${pc(DOT[2], SHEET[0])}`;
-        ring.style.cssText = `left:${pc(DOT[0], SHEET[0])};top:${pc(DOT[1], SHEET[1])}`;
-        const letters = LETTERS.map(([x, y, w, h], i) => { const e = art(i, "letter"); e.style.cssText = `left:${pc(x, SHEET[0])};top:${pc(y, SHEET[1])};width:${pc(w, SHEET[0])};height:${pc(h, SHEET[1])}`; return e; });
-        const notes = LETTERS.map(([x, y, w, h], i) => { const e = svgBox("note", "0 0 100 96", NOTES[i % 3]); e.style.cssText = `left:${pc(x + w / 2 - 75, SHEET[0])};top:${pc(y + h * 0.36 - 72, SHEET[1])};width:${pc(150, SHEET[0])};color:${SWEET[i]}`; return e; });
-        const pops = LETTERS.map(([x, y, w, h], i) => { const e = box("pop"); e.style.cssText = `left:${pc(x + w / 2, SHEET[0])};top:${pc(y + h * 0.4, SHEET[1])};border-color:${SWEET[i]}`; return e; });
-        const petal = (name: string, least = 0.8, more = 1.5) => { const e = box("bloom", box("leaf")), w = least + r01() * more; (e.firstChild as HTMLElement).style.cssText = `width:${w}vmax;height:${w * 0.78}vmax`; e.classList.add(`fatal-o-${name}`); return e; };
-        const puffs = LETTERS.map((_, i) => Array.from({ length: 7 }, () => { const e = petal("puff", 0.6, 0.9); e.style.left = pops[i].style.left; e.style.top = pops[i].style.top; return e; }));
-        const burst = Array.from({ length: 16 }, () => { const e = petal("puff"); e.style.left = ring.style.left; e.style.top = ring.style.top; return e; });
-        const hold = box("hold", glow, ...pops, ...letters, ...notes, ...puffs.flat(), ring, dot, ...burst, link);
-        // Each line is its own layer, so they can come in one after the other
-        const threads = [0, 1, 2, 3, 4].map(n => svgBox("staff", "0 0 1200 300", `<path d="${staff(n)}"/>`));
-        const band = box("band", ...threads);
-        const keys = box("keys", ...Array.from({ length: 28 }, (_, i) => { const e = box("key"); e.style.zIndex = `${28 - i}`; if (![2, 6].includes(i % 7) && i < 27) e.append(box("black")); return e; }));
-        const falling = Array.from({ length: 24 }, () => { const e = petal("fall"); e.style.left = `${r01() * 112}%`; return e; });
-        // The dark is a sheet with a hole in it the shape of a blossom. It turns and grows until it's past the edges
-        const dark = svgBox("dark", "-367 -367 734 734", `<path fill-rule="evenodd" d="M-1000000-1000000H1000000V1000000H-1000000ZM-8.2 -11.3C-20.0 -27.5 -21.1 -45.3 -5.5 -44.7L0.0 -38.0L5.5 -44.7C21.1 -45.3 20.0 -27.5 8.2 -11.3C20.0 -27.5 36.6 -34.1 40.8 -19.0L36.1 -11.7L44.2 -8.6C49.6 6.1 32.3 10.5 13.3 4.3C32.3 10.5 43.7 24.2 30.7 32.9L22.3 30.7L21.8 39.4C9.5 49.1 0.0 34.0 0.0 14.0C0.0 34.0 -9.5 49.1 -21.8 39.4L-22.3 30.7L-30.7 32.9C-43.7 24.2 -32.3 10.5 -13.3 4.3C-32.3 10.5 -49.6 6.1 -44.2 -8.6L-36.1 -11.7L-40.8 -19.0C-36.6 -34.1 -20.0 -27.5 -8.2 -11.3Z"/>`), hole = dark.querySelector("path") as unknown as HTMLElement, first = petal("first", 1.5, 0), ripple = box("ripple");
-        await Promise.all([scene, dot, ...letters].map(i => i.decode()));
-        if (leaving) return;
-        // Nothing behind the dark shows until the dark itself has surely been painted
-        const world = box("world", scene, veil, band, keys, ...falling, hold);
-        el.append(world, dark, ripple, first);
-        world.animate([{ visibility: "hidden" }, { visibility: "hidden" }], 520);
-
-        // One petal, down through the dark
-        go(first, [{ transform: "translate(16vmax,-34vmax) rotate(-160deg)", opacity: 0, easing: "ease-in-out" }, { opacity: 1, offset: 0.14 }, { transform: "translate(-9vmax,-17vmax) rotate(20deg)", opacity: 1, offset: 0.5, easing: "ease-in-out" }, { transform: "translate(0,0) rotate(200deg)", opacity: 1, offset: 0.94 }, { transform: "translate(0,0) rotate(200deg) scale(.4)", opacity: 0 }], 820);
-        go(ripple, [{ transform: "scale(.1)", opacity: 0 }, { opacity: 0.8, offset: 0.06 }, { transform: "scale(1)", opacity: 0 }], 700, 740, "cubic-bezier(.1,.7,.2,1)");
-        // It touches the ground, and spring opens
-        go(hole, [{ transform: "scale(.004) rotate(-90deg)", easing: "cubic-bezier(.2,.9,.4,1.2)" }, { transform: "scale(3.4) rotate(-14deg)", offset: 0.42, easing: "cubic-bezier(.65,0,.8,.45)" }, { transform: "scale(52) rotate(50deg)" }], 1250, 760);
-        go(dark, [{ opacity: 1 }, { opacity: 1, offset: 0.96 }, { opacity: 0 }], 1300, 760);
-        go(scene, [{ transform: "scale(1.3)" }, { transform: "scale(1.04)", offset: 0.22, easing: "ease-out" }, { transform: "scale(1)" }], 9000, 760, "cubic-bezier(.2,.7,.2,1)");
-        go(veil, [{ opacity: 0 }, { opacity: 1 }], 800, 1500, "ease-in-out");
-        threads.forEach((e, n) => {
-            go(e, [{ transform: `translateY(${(n - 2) * 34}%) scaleY(.1)`, opacity: 0 }, { transform: "none", opacity: 1 }], 760, 1480 + n * 60, "cubic-bezier(.3,1.5,.5,1)");
-            e.animate([{ transform: "translateY(-1.6%)" }, { transform: "translateY(1.6%)" }], { duration: 1900 + n * 160, delay: 2300, iterations: 8, direction: "alternate", easing: "ease-in-out", composite: "add" });
+        const art = await Promise.all(urls.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; }));
+        if (over_) return;
+        const W = Math.max(320, innerWidth), H = Math.max(240, innerHeight), sharp = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3_000_000 / (W * H)));
+        canvas.width = Math.round(W * sharp);
+        canvas.height = Math.round(H * sharp);
+        const c = canvas.getContext("2d", { alpha: false })!, big = Math.max(W, H) / 100, r01 = random(23), { PI } = Math;
+        c.imageSmoothingQuality = "high";
+        const scene = art[6], cover = Math.max(W / scene.naturalWidth, H / scene.naturalHeight);
+        const w = Math.min(W * 0.52, H * 0.88, 900), one = w / SHEET[0], h = SHEET[1] * one, left = (W - w) / 2, top = (H * 0.98 - h) / 2, X = (x: number) => left + x * one, Y = (y: number) => top + y * one;
+        const veil = surface(W / 4, H / 4, g => {
+            const a = g.createRadialGradient(W / 8, H * 0.12, 0, W / 8, H * 0.12, W * 0.16);
+            a.addColorStop(0, "rgb(12 14 60 / 62%)"); a.addColorStop(0.62, "rgb(14 14 62 / 38%)"); a.addColorStop(1, "rgb(8 10 44 / 14%)");
+            g.fillStyle = a; g.fillRect(0, 0, W / 4, H / 4);
+            const b = g.createLinearGradient(0, H * 0.14, 0, H / 4);
+            b.addColorStop(0, "rgb(10 10 48 / 0%)"); b.addColorStop(1, "rgb(10 10 48 / 66%)");
+            g.fillStyle = b; g.fillRect(0, 0, W / 4, H / 4);
         });
-        [...keys.children].forEach((k, i) => go(k, [{ transform: "translateY(112%)" }, { transform: "none" }], 460, 1380 + Math.abs(i - 13.5) * 22, "cubic-bezier(.3,1.35,.5,1)"));
-
-        const beats = [1980, 2150, 2320, 2490, 2660], hits = [6, 10, 13, 17, 21];
-        beats.forEach((at, i) => {
-            // The note drops onto the lines and lights up its letter, which never moves
-            go(notes[i], [{ transform: "translateY(-170%) rotate(-18deg) scale(.7)", opacity: 0, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, offset: 0.25 }, { transform: "translateY(10%) scale(1.2,.72)", opacity: 1, offset: 0.78 }, { transform: "translateY(0) scale(.5,1.5)", opacity: 0 }], 330, at - 250);
-            go(letters[i], [{ opacity: 0 }, { opacity: 1 }], 300, at, "ease-out");
-            go(pops[i], [{ transform: "translate(-50%,-50%) scale(.1)", opacity: 0 }, { opacity: 0.9, offset: 0.06 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 520, at, "cubic-bezier(.1,.7,.2,1)");
-            puffs[i].forEach((e, n) => {
-                const a = n / 7 * 6.283 + r01(), far = 4 + r01() * 5, x = Math.cos(a) * far, y = Math.sin(a) * far * 0.8 - 2;
-                go(e, [{ transform: "scale(.2)", opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(${x}vmax,${y}vmax) rotate(${220 * r01()}deg)`, opacity: 1, offset: 0.45, easing: "ease-in" }, { transform: `translate(${x * 1.3}vmax,${y + 9}vmax) rotate(${300 + 200 * r01()}deg)`, opacity: 0 }], 1100 + r01() * 400, at, "cubic-bezier(.12,.8,.3,1)");
-            });
-            const k = keys.children[hits[i]], lit = box("lit");
-            lit.style.background = `linear-gradient(transparent, ${SWEET[i]})`;
-            k.append(lit);
-            k.animate([{ transform: "none" }, { transform: "translateY(4%) scaleY(.97)", offset: 0.3 }, { transform: "none" }], { duration: 300, delay: at, easing: "ease-out" });
-            go(lit, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], 620, at);
+        const petal = (tone: string[]) => surface(64, 50, g => {
+            const f = g.createLinearGradient(8, 4, 54, 46);
+            tone.forEach((x, i) => f.addColorStop(i / (tone.length - 1), x));
+            g.fillStyle = f;
+            g.beginPath(); g.moveTo(3, 25); g.bezierCurveTo(18, 2, 46, 1, 61, 16); g.lineTo(54, 25); g.lineTo(61, 34); g.bezierCurveTo(46, 49, 18, 48, 3, 25); g.fill();
         });
-
-        const lands = 3300;
-        // The blossom comes down from side to side, as petals do, and settles
-        go(dot, [
-            { transform: "translate(210%,-330%) rotate(-250deg) scale(.7)", opacity: 0, easing: "ease-in-out" }, { transform: "translate(-90%,-215%) rotate(-150deg) scale(.85)", opacity: 1, offset: 0.36, easing: "ease-in-out" },
-            { transform: "translate(70%,-95%) rotate(-55deg) scale(.95)", opacity: 1, offset: 0.7, easing: "ease-in" }, { transform: "translate(0,6%) rotate(8deg) scale(1.1,.9)", opacity: 1, offset: 0.9, easing: "ease-out" }, { transform: "none", opacity: 1 }
-        ], 1450, lands - 1300);
-        go(ring, [{ transform: "translate(-50%,-50%) scale(.15)", opacity: 0 }, { opacity: 0.9, offset: 0.05 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], 800, lands, "cubic-bezier(.1,.7,.2,1)");
-        go(glow, [{ opacity: 0 }, { opacity: 1 }], 1100, 2100, "ease-in-out");
-        burst.forEach((e, i) => {
-            const a = i / burst.length * 6.283 + r01() * 0.4, far = 6 + r01() * 11, x = Math.cos(a) * far, y = Math.sin(a) * far * 0.8 - 4;
-            go(e, [{ transform: "scale(.2)", opacity: 0 }, { opacity: 1, offset: 0.08 }, { transform: `translate(${x}vmax,${y}vmax) rotate(${200 * r01()}deg)`, opacity: 1, offset: 0.42, easing: "ease-in" }, { transform: `translate(${x * 1.35}vmax,${y + 13}vmax) rotate(${360 + 300 * r01()}deg)`, opacity: 0 }], 1900 + r01() * 700, lands, "cubic-bezier(.12,.8,.3,1)");
-        });
-        // The invite is played in like the name was, letter by letter. After that color and a small wave keep running through it
-        go(link, [{ opacity: 0 }, { opacity: 1 }], 1, lands + 80);
-        chars.forEach((e, i) => {
-            const at = lands + 100 + i * 38, wave = lands + 1050 + i * 55;
-            go(e, [{ transform: "translateY(90%) scale(.2) rotate(-24deg)", opacity: 0, easing: "cubic-bezier(.2,.9,.3,1)" }, { transform: "translateY(-34%) scale(1.2) rotate(6deg)", opacity: 1, offset: 0.5, easing: "ease-in-out" }, { transform: "translateY(6%) scale(.96)", opacity: 1, offset: 0.78, easing: "ease-in-out" }, { transform: "none", opacity: 1 }], 520, at);
-            e.animate([{ transform: "none" }, { transform: "translateY(-24%) scale(1.1)", offset: 0.14 }, { transform: "none", offset: 0.3 }, { transform: "none" }], { duration: 1700, delay: wave, iterations: 10, easing: "ease-in-out", composite: "add" });
-            e.animate([{ color: "#fff0f8" }, { color: "#ff7ec8", offset: 0.12 }, { color: "#c08bff", offset: 0.24 }, { color: "#74c4ff", offset: 0.36 }, { color: "#fff0f8", offset: 0.52 }, { color: "#fff0f8" }], { duration: 1700, delay: wave, iterations: 10 });
-        });
-        falling.forEach(e => {
-            const time = 5200 + r01() * 5200, side = 8 + r01() * 14, late = -r01() * time * 0.9;
-            e.animate([{ transform: "translate(0,-8vh)" }, { transform: `translate(${-side * 1.6}vmax,112vh)` }], { duration: time, delay: late, iterations: 4 });
-            e.firstElementChild!.animate([{ transform: "rotate(0) rotateX(20deg)" }, { transform: `rotate(${160 + r01() * 260}deg) rotateX(200deg)` }], { duration: time * 0.6, delay: late, iterations: 7, direction: "alternate", easing: "ease-in-out" });
-        });
-        landed = performance.now() + LANDED;
-
-        last = () => {
-            // A gust from the left takes the petals, and the name goes up with them
-            const gust = Array.from({ length: 34 }, () => { const e = petal("gust"); e.style.cssText = `left:-6%;top:${r01() * 100}%`; return e; });
-            el.append(...gust);
-            gust.forEach(e => go(e, [{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${116 + r01() * 20}vw,${-26 + r01() * 34}vh) rotate(${400 + r01() * 500}deg)` }], 520 + r01() * 330, r01() * 200, "cubic-bezier(.4,.1,.6,1)"));
-            // The name lets go where it is
-            [...letters, dot].forEach((e, i) => go(e, [{ opacity: 1 }, { opacity: 0 }], 360, 60 + i * 35, "ease-in"));
-            go(link, [{ opacity: 1 }, { opacity: 0 }], 200);
-            go(el, [{ opacity: 1 }, { opacity: 0 }], OUT - 330, 330, "ease-in-out");
+        const petals = [petal(["#fff0f6", "#ffc2da", "#ff93bd"]), petal(["#fff6fb", "#ffd3e8", "#f3a6d8"]), petal(["#ffe3f1", "#ffabd2", "#e08bd0"])];
+        const drop = (kind: number, x: number, y: number, size: number, turn: number, flat: number, alpha: number) => {
+            if (alpha <= 0.01) return;
+            c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(turn); c.scale(1, flat);
+            c.drawImage(petals[kind % 3], -size / 2, -size * 0.39, size, size * 0.78);
+            c.restore();
         };
-    }).catch(plain);
+        const notes = NOTES.map(n => [...n.matchAll(/<path d="([^"]+)"|<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/g)].map(m => { const q = new Path2D(m[1]); if (!m[1]) q.ellipse(+m[2], +m[3], +m[4], +m[5], -0.35, 0, PI * 2); return [q, !m[1]] as const; }));
+
+        const fallen = Array.from({ length: 24 }, () => ({ x: r01() * 1.12, time: 5200 + r01() * 5200, at: r01(), side: (8 + r01() * 14) * 1.6 * big, size: (0.8 + r01() * 1.5) * big, turn: 3 + r01() * 5, kind: Math.floor(r01() * 3) }));
+        const throwing = (n: number, from: number, far: number, up: number, down: number, long: number) => Array.from({ length: n }, (_, i) => { const a = i / n * PI * 2 + r01() * 0.6, d = (from + r01() * far) * big; return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.8 - up * big, down: down * big, time: long * (1 + r01() * 0.36), size: (0.6 + r01()) * big, turn: r01() * 7, kind: i }; });
+        type Thrown = ReturnType<typeof throwing>;
+        const throwOut = (list: Thrown, x: number, y: number, since: number) => { for (const b of list) { const k = part(since, 0, b.time); if (k > 0 && k < 1) { const f = out(Math.min(1, k / 0.45)); drop(b.kind, x + b.x * f, y + b.y * f + b.down * Math.max(0, k - 0.4) ** 2 * 2.8, b.size, b.turn + k * 5, 0.6 + 0.4 * Math.cos(k * 9 + b.turn), Math.min(1, k * 12) * (1 - k) ** 0.6); } } };
+        const puffs = LETTERS.map(() => throwing(7, 4, 5, 2, 9, 1100)), burst = throwing(16, 6, 11, 4, 13, 1900);
+        const gust = Array.from({ length: 34 }, () => ({ y: r01(), rise: -0.26 + r01() * 0.34, at: r01() * 200, time: 520 + r01() * 330, size: (0.8 + r01() * 1.5) * big, turn: 5 + r01() * 9, kind: Math.floor(r01() * 3) }));
+
+        const beats = [1980, 2150, 2320, 2490, 2660], hits = [6, 10, 13, 17, 21], lands = 3300, dotX = X(DOT[0]), dotY = Y(DOT[1]), dotW = DOT[2] * one;
+        const keyH = H * 0.13, keyW = W / 28;
+        // The invite, letter by letter, under the middle of the name
+        const size = Math.min(Math.max(24, Math.min(W * 0.03, H * 0.052)), 52), face = `800 ${size}px Nunito, Quicksand, "Segoe UI Rounded", "Segoe UI", system-ui, sans-serif`;
+        c.font = face;
+        let at = 0;
+        const chars = [...LINK].map(ch => { const wide = c.measureText(ch).width + size * 0.02, o = { ch, x: at + wide / 2 }; at += wide; return o; });
+        const linkX = X(SHEET[0] * 0.496) - at / 2, linkY = Y(SHEET[1]) + size * 0.55;
+        const halo = surface(at + size * 3, size * 4, g => { g.font = face; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ff8fd0"; for (const [blur, color] of [[size * 0.35, "#ff8fd0"], [size * 0.9, "#b88cff"]] as const) { g.shadowBlur = blur; g.shadowColor = color; chars.forEach(o => g.fillText(o.ch, size * 1.5 + o.x, size * 2)); } });
+        const shades = [[255, 240, 248], [255, 126, 200], [192, 139, 255], [116, 196, 255], [255, 240, 248]];
+        const shownAt = lands + 100 + chars.length * 38 + 520, flower = new Path2D(BLOSSOM);
+
+        const paint = () => {
+            c.setTransform(sharp, 0, 0, sharp, 0, 0);
+            c.globalAlpha = 1;
+            const open = part(t, 760, 1250), leaving = away < 0 ? 0 : t - away, stay = 1 - part(leaving, 60, 420);
+            if (open > 0) {
+                const zoom = through(part(t, 760, 6000), [0, 1.3], [0.24, 1.04], [1, 1]) * cover, sw = scene.naturalWidth * zoom, sh = scene.naturalHeight * zoom;
+                c.drawImage(scene, (W - sw) / 2, (H - sh) / 2, sw, sh);
+                c.globalAlpha = soft(part(t, 1500, 800));
+                c.drawImage(veil, 0, 0, W, H);
+
+                // Lines of music
+                c.lineWidth = Math.max(1, H / 640); c.strokeStyle = "#fff";
+                for (let n = 0; n < 5; n++) {
+                    const k = part(t, 1480 + n * 60, 760);
+                    if (!k) continue;
+                    c.globalAlpha = 0.5 * Math.min(1, k * 1.6) * stay;
+                    c.beginPath();
+                    for (let x = 0; x <= 40; x++) { const q = x * 30, y = H * 0.46 + (wave(q) + (n - 2) * 19 * over(k) + Math.sin(t / 620 + n * 0.5 + x / 9) * 3) * W / 1200; c[x ? "lineTo" : "moveTo"](q * W / 1200, y); }
+                    c.stroke();
+                }
+
+                // The piano comes up from the middle outwards
+                c.globalAlpha = 1;
+                const lift = (i: number) => (1 - over(part(t, 1380 + Math.abs(i - 13.5) * 22, 460))) * keyH * 1.12;
+                for (let i = 0; i < 28; i++) {
+                    const hit = hits.indexOf(i), pressed = hit < 0 ? 0 : part(t, beats[hit], 620), y = H - keyH + lift(i) + (pressed && pressed < 0.5 ? Math.sin(pressed * 2 * PI) * keyH * 0.04 : 0);
+                    c.fillStyle = "#f6eefb"; c.fillRect(i * keyW + 1, y, keyW - 2, keyH + 4);
+                    if (pressed && pressed < 1) { const g = c.createLinearGradient(0, y, 0, H); g.addColorStop(0, "#fff0"); g.addColorStop(1, SWEET[hit]); c.globalAlpha = Math.sin(pressed * PI); c.fillStyle = g; c.fillRect(i * keyW + 1, y, keyW - 2, keyH + 4); c.globalAlpha = 1; }
+                }
+                c.fillStyle = "#1d1538";
+                for (let i = 0; i < 27; i++) if (![2, 6].includes(i % 7)) { c.beginPath(); c.roundRect((i + 0.7) * keyW, H - keyH + lift(i), keyW * 0.6, keyH * 0.58, [0, 0, 4, 4]); c.fill(); }
+
+                for (const f of fallen) { const k = (t / f.time + f.at) % 1; drop(f.kind, f.x * W - f.side * k, -0.08 * H + 1.2 * H * k, f.size, f.turn * k, 0.55 + 0.45 * Math.cos(k * f.turn * 2.4), 0.95); }
+
+                // The name. Each note lights its letter up where it is
+                const lit = soft(part(t, 2100, 1100)) * stay;
+                if (lit) { const g = c.createRadialGradient(W / 2, top + h * 0.55, 0, W / 2, top + h * 0.55, w * 0.6); g.addColorStop(0, "rgb(255 150 214 / 26%)"); g.addColorStop(1, "rgb(190 140 255 / 0%)"); c.globalAlpha = lit; c.fillStyle = g; c.fillRect(0, 0, W, H); }
+                LETTERS.forEach(([x, y, lw, lh], i) => {
+                    const mx = X(x + lw / 2), my = Y(y + lh * 0.4), ring = part(t, beats[i], 520);
+                    c.globalAlpha = out(part(t, beats[i], 300)) * stay;
+                    if (c.globalAlpha) c.drawImage(art[i], X(x), Y(y), lw * one, lh * one);
+                    if (ring && ring < 1) { c.globalAlpha = 0.9 * (1 - ring); c.strokeStyle = SWEET[i]; c.lineWidth = 3; c.beginPath(); c.arc(mx, my, w * 0.13 * out(ring), 0, PI * 2); c.stroke(); }
+                    const n = part(t, beats[i] - 250, 330);
+                    if (n && n < 1) {
+                        const s = 150 * one / 100, fall = through(n, [0, -1.7], [0.78, 0.1], [1, 0]);
+                        c.save(); c.globalAlpha = n < 0.25 ? n * 4 : n > 0.78 ? (1 - n) / 0.22 : 1; c.translate(mx, my + fall * 96 * s); c.rotate(-0.3 * (1 - n)); c.scale(s, s); c.translate(-50, -48);
+                        c.fillStyle = c.strokeStyle = SWEET[i]; c.lineWidth = 6; c.lineCap = "round";
+                        for (const [q, solid] of notes[i % 3]) solid ? c.fill(q) : c.stroke(q);
+                        c.restore();
+                    }
+                    throwOut(puffs[i], mx, my, t - beats[i]);
+                });
+
+                // The blossom drifts from side to side and settles on the i
+                const d = part(t, lands - 1300, 1450);
+                if (d) {
+                    c.save(); c.globalAlpha = Math.min(1, d * 5) * stay;
+                    c.translate(dotX + through(d, [0, 2.1], [0.36, -0.9], [0.7, 0.7], [0.9, 0], [1, 0]) * dotW, dotY + through(d, [0, -3.3], [0.36, -2.15], [0.7, -0.95], [0.9, 0.06], [1, 0]) * dotW);
+                    c.rotate(through(d, [0, -4.4], [0.36, -2.6], [0.7, -0.96], [0.9, 0.14], [1, 0])); const s = through(d, [0, 0.7], [0.7, 0.95], [1, 1]) * dotW;
+                    c.drawImage(art[5], -s / 2, -s / 2, s, s * art[5].naturalHeight / art[5].naturalWidth);
+                    c.restore();
+                }
+                const ring = part(t, lands, 800);
+                if (ring && ring < 1) { c.globalAlpha = 0.9 * (1 - ring); c.strokeStyle = "#ffd0e8"; c.lineWidth = 3; c.beginPath(); c.arc(dotX, dotY, w * 0.17 * out(ring), 0, PI * 2); c.stroke(); }
+                throwOut(burst, dotX, dotY, t - lands);
+
+                // The invite
+                const glow = part(t, shownAt - 500, 500) * stay;
+                if (glow) { c.globalAlpha = glow * (0.8 + 0.2 * Math.sin(t / 260)); c.drawImage(halo, linkX - size * 1.5, linkY - size * 2); }
+                c.font = face; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+                chars.forEach((o, i) => {
+                    const k = part(t, lands + 100 + i * 38, 520);
+                    if (!k) return;
+                    const round = Math.max(0, t - lands - 1050 - i * 55) / 1700, hop = t > lands + 1050 + i * 55 ? round % 1 : 1, up = hop < 0.3 ? Math.sin(hop / 0.3 * PI) : 0;
+                    c.save(); c.globalAlpha = Math.min(1, k * 3) * stay;
+                    c.translate(linkX + o.x, linkY + size * (through(k, [0, 0.9], [0.5, -0.34], [0.78, 0.06], [1, 0]) - up * 0.26)); c.rotate(through(k, [0, -0.42], [0.5, 0.1], [1, 0])); const s = through(k, [0, 0.2], [0.5, 1.2], [0.78, 0.96], [1, 1]) + up * 0.1; c.scale(s, s);
+                    c.strokeStyle = "#0b0716"; c.lineWidth = size * 0.13; c.strokeText(o.ch, 0, 0);
+                    c.fillStyle = mixed(shades, hop / 0.52); c.fillText(o.ch, 0, 0);
+                    c.restore();
+                });
+            }
+
+            // The dark on top of it all, until the blossom in it has grown past the edges
+            c.globalAlpha = 1; c.fillStyle = "#070a24";
+            if (!open) c.fillRect(0, 0, W, H);
+            else if (open < 1) {
+                const grow = open < 0.42 ? 0.02 + 3.4 * over(open / 0.42) : 3.4 + 48 * ((open - 0.42) / 0.58) ** 2.6, turn = (-90 + 140 * soft(open)) * PI / 180, s = grow * big * 0.15, hole = new Path2D();
+                hole.rect(0, 0, W, H);
+                hole.addPath(flower, new DOMMatrix().translate(W / 2, H * 0.46).rotate(turn * 180 / PI).scale(s, s));
+                c.fill(hole, "evenodd");
+            }
+            const first = part(t, 0, 820);
+            if (first < 1) drop(0, W / 2 + through(first, [0, 16], [0.5, -9], [0.94, 0], [1, 0]) * big, H * 0.46 + through(first, [0, -34], [0.5, -17], [0.94, 0], [1, 0]) * big, 1.6 * big, through(first, [0, -2.8], [0.5, 0.35], [1, 3.5]), 1, Math.min(1, first * 7) * (first > 0.94 ? (1 - first) / 0.06 : 1));
+            const landing = part(t, 740, 700);
+            if (landing && landing < 1) { c.globalAlpha = 0.8 * (1 - landing); c.strokeStyle = "#ffc6da"; c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H * 0.46, 16 * big * out(landing), 0, PI * 2); c.stroke(); }
+
+            if (away >= 0) {
+                for (const g of gust) { const k = part(leaving, g.at, g.time); if (k > 0 && k < 1) drop(g.kind, (-0.06 + 1.2 * soft(k)) * W, (g.y + g.rise * k) * H, g.size, g.turn * k, 0.7, 1); }
+                el.style.opacity = `${1 - soft(part(leaving, OUT - 330, 330))}`;
+            }
+        };
+
+        const frame = (now: number) => {
+            if (over_) return;
+            const took = before ? Math.min(100, now - before) : 0;
+            before = now;
+            beat = performance.now();
+            // Discord is busiest in its first seconds. This starts once it runs smoothly, or after five seconds of waiting
+            if (calm < 12 && waited < 5000) { waited += took; calm = took && took < 45 ? calm + 1 : 0; }
+            else t += Math.min(50, took) * PACE;
+            if (away < 0 && t > shownAt + HOLD * PACE && (ready() || t > shownAt + 9000)) away = t;
+            if (away >= 0 && t - away > OUT) return gone();
+            try { paint(); } catch { return gone(); }
+            requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+    }).catch(gone);
 }
 
 /** What the other two openings share: a black page that waits for Discord, leaves in its own way and can be skipped */

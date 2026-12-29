@@ -154,6 +154,7 @@ export const settings = definePluginSettings({
     linkColor: { type: OptionType.STRING, description: "Color of links", default: "", hidden: true, onChange: () => apply() },
     own: { type: OptionType.CUSTOM, default: [] as any[], onChange: () => { loadOwn(); apply(); } },
     looks: { type: OptionType.CUSTOM, default: [] as any[] },
+    openingStuck: { type: OptionType.BOOLEAN, description: "Whether the startup animation never got to its end last time", default: false, hidden: true },
     plain: { type: OptionType.BOOLEAN, description: "Keep Discord looking the way it comes", default: false, hidden: true, onChange: (on: boolean) => { wearPlain(on); apply(); } },
     /** Whether the preview beside the themes is open */
     preview: { type: OptionType.BOOLEAN, description: "Show the preview beside the themes", default: true, hidden: true },
@@ -234,7 +235,12 @@ export const playOpen = () => {
         cover.style.cssText = "position:fixed;inset:0;z-index:10001;background:#000";
         document.body.append(cover);
         sceneNow(theme).then(picture => (kind === "glass" ? playGlass : playFilm)(theme, picture)).finally(() => cover.remove());
-    } else playOpening(theme);
+    } else {
+        // Marked before it starts and cleared when it ends. Still marked at the next start means it never ended, so it sits that one out
+        if (settings.store.openingStuck) return void (settings.store.openingStuck = false);
+        settings.store.openingStuck = true;
+        playOpening(theme, () => { settings.store.openingStuck = false; });
+    }
 };
 
 /** Discord's settings sit on your background too. A tiny animation on its menu tells us the moment it opens */
