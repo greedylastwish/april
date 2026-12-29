@@ -42,7 +42,7 @@ function spent(t: number): [times: number[], lasts: number] {
 }
 
 /** Lines that share a change, with a comma between them. One that already ends in a mark doesn't get a second */
-export const inOne = (lines: string[]) => lines.reduce((all, l) => all ? /[?!…]$/.test(all) ? `${all} ${l}` : `${all.replace(/[\s,;.]+$/, "")}, ${l}` : l, "");
+export const inOne = (lines: string[]) => lines.reduce((all, l) => all ? /[?!\u2026]$/.test(all) ? `${all} ${l}` : `${all.replace(/[\s,;.]+$/, "")}, ${l}` : l, "");
 
 export interface Part { at: number; text: string; }
 /** The song as moments worth showing. A breath between two lines keeps the line, and only a real break gets the notes */

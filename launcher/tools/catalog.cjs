@@ -3,6 +3,9 @@
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 const src = path.resolve(process.argv[2]), es = require(path.resolve(process.argv[3])), T = src + "/src/plugins/lunarThemes/";
 const load = f => { const { outputFiles: [o] } = es.buildSync({ entryPoints: [f], bundle: true, format: "cjs", write: false, external: ["@api/*", "@webpack/*"], alias: { "@utils": src + "/src/utils" } }); const m = { exports: {} }; new Function("module", "exports", "require", o.text)(m, m.exports, require); return m.exports; };
+// In Discord the long list comes from april's main script
+const rows = fs.readFileSync(src + "/dist/themes.txt", "utf-8"), byId = new Map(rows.split("\n").map(r => [r.slice(0, r.indexOf("|")), r]));
+globalThis.VencordNative = { themeRows: id => id ? byId.get(id) ?? "" : rows };
 const { allThemes, kindOf, isNew, spot, smallOf, MOVED } = load(T + "themes.ts"), { GONE } = load(T + "gone.data.ts"), { trim } = load(T + "css.ts"), { scene } = load(T + "scenes.ts"), { MOTIFS } = load(src + "/src/utils/lunarMotifs.ts"), { tagsOf, SAME, factsOf, SELECTORS } = load(T + "tags.ts");
 const NAMES = { streak: "falling light", bit: "ones and zeros", flake: "snowflakes", lily: "lilies", leaf: "leaves", maple: "maple leaves", torii: "gates", cross: "crosses", fish: "fish", berry: "strawberries", butterfly: "butterflies", candy: "sweets" };
 const old = JSON.parse(fs.readFileSync(root + "/ui/discord.json"));

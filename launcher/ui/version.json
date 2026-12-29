@@ -1,8 +1,10 @@
 {
-  "version": "13.0.44",
-  "discord": "13.0.44",
-  "shown": "1.0.44",
+  "version": "13.0.45",
+  "discord": "13.0.45",
+  "shown": "1.0.45",
   "notes": [
-    "Quick lyrics that share a change have a comma between them instead of a slash"
+    "Takes less memory: the long theme list is only read while the Themes page is open",
+    "The glowing backgrounds and the moving outlines take a lot less memory on your graphics card and look the same",
+    "Starts a little lighter, and switching chats has less to draw"
   ]
 }

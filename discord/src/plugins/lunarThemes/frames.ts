@@ -26,19 +26,60 @@ export function frameElement(name: string) {
     return frame;
 }
 
+/** The ones that turn. What turns is a square as wide as the panel's diagonal, of which only the thin edge ever shows */
+const TURNING = new Set(["orbit", "chase", "trio", "flow", "counter", "rainbow", "pendulum", "eclipse", "fireflies"]);
+
+/**
+ * Draws a turning frame small and stretches it, since a big square per panel takes a lot of memory on the graphics card.
+ * A hidden copy of the frame knows how it should look, with this theme's colors filled in
+ */
+function shrink(frame: HTMLElement) {
+    let model = frame.querySelector<HTMLElement>(":scope > .lunar-frame-model");
+    if (!model) {
+        model = frameElement(frame.dataset.frame!);
+        model.classList.add("lunar-frame-model");
+        frame.append(model);
+    }
+    const box = frame.getBoundingClientRect(), size = Math.min(512, Math.max(128, Math.ceil(Math.hypot(box.width, box.height) * devicePixelRatio / 192) * 64));
+    [...model.children].forEach((from, i) => {
+        const to = frame.children[i] as HTMLElement, look = getComputedStyle(from).backgroundImage, key = `${size} ${look}`;
+        if (to.dataset.look === key || !look.includes("gradient")) return;
+        to.dataset.look = key;
+        const drawn = new Image();
+        drawn.onload = () => {
+            if (to.dataset.look !== key) return;
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = size;
+            canvas.getContext("2d")!.drawImage(drawn, 0, 0, size, size);
+            to.replaceChildren(canvas);
+            to.style.background = "none";
+        };
+        // Left as it was then, at its full size
+        drawn.onerror = () => { to.style.background = ""; to.replaceChildren(); };
+        drawn.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${size}px;height:${size}px;background:${look.replaceAll('"', "'")}"></div></foreignObject></svg>`)}`;
+    });
+}
+
 /** Puts a frame inside each panel. Discord swaps panels when you move around, so it looks again every second */
 function place() {
     for (const el of document.querySelectorAll(TARGETS)) {
-        const own = [...el.children].find(c => c.className === "lunar-frame") as HTMLElement | undefined;
-        if (own?.dataset.frame === style) continue;
-        own?.remove();
-        if (style !== "none") el.append(frameElement(style));
+        let own = [...el.children].find(c => c.className === "lunar-frame") as HTMLElement | undefined;
+        if (own?.dataset.frame !== style) {
+            own?.remove();
+            own = undefined;
+            if (style !== "none") el.append(own = frameElement(style));
+        }
+        if (own && TURNING.has(style)) shrink(own);
     }
 }
 
 export function drawFrames(name: string) {
     const next = FRAMES[name] ? name : "none";
-    if (next === style && (timer || next === "none")) return;
+    if (next === style && (timer || next === "none")) {
+        // The colors may be new ones
+        if (timer) requestAnimationFrame(place);
+        return;
+    }
     style = next;
     clearInterval(timer);
     timer = undefined;

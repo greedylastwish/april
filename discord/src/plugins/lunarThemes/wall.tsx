@@ -390,8 +390,22 @@ function scatter(size: number, count: number, seed: number, draw: (x: number, y:
 /** A repeating sheet that slides by exactly one repeat, which only takes the graphics card */
 const sheet = (image: string, size: number, x: number, y: number, seconds: number, extra = "") =>
     `<div style='inset:-${size}px;background-image:${image};--x:${x * size}px;--y:${y * size}px;animation:lunar-wall-slide ${seconds}s linear infinite;${extra}'></div>`;
+/** A glow is drawn small and stretched. At its real size, each one takes about eight megabytes on the graphics card */
+function glow(inside: HTMLElement) {
+    for (const el of inside.querySelectorAll<HTMLCanvasElement>("canvas[data-glow]")) {
+        el.width = el.height = 256;
+        const pen = el.getContext("2d")!, fade = pen.createRadialGradient(128, 128, 0, 128, 128, 128);
+        fade.addColorStop(0, "#000");
+        fade.addColorStop(1, "#0000");
+        pen.fillStyle = el.dataset.glow!;
+        pen.fillRect(0, 0, 256, 256);
+        pen.globalCompositeOperation = "destination-in";
+        pen.fillStyle = fade;
+        pen.fillRect(0, 0, 256, 256);
+    }
+}
 const blob = (color: string, x: number, y: number, size: number, seconds: number, dx: number, dy: number, squash = 1) =>
-    `<div style='left:${x}%;top:${y}%;width:${size}vmax;height:${size * squash}vmax;background:radial-gradient(closest-side, ${color}, transparent);--x:${dx}vw;--y:${dy}vh;animation:lunar-wall-slide ${seconds}s ease-in-out infinite alternate'></div>`;
+    `<div style='left:${x}%;top:${y}%;width:${size}vmax;height:${size * squash}vmax;--x:${dx}vw;--y:${dy}vh;animation:lunar-wall-slide ${seconds}s ease-in-out infinite alternate'><canvas class='lunar-glow' data-glow='${color}'></canvas></div>`;
 
 const MOTION: Record<string, (a: string, b: string, c: string, light: boolean) => string> = {
     aurora: (a, b, c) => blob(`${a}99`, -20, -30, 80, 19, 40, 12, 0.5) + blob(`${b}99`, 30, -10, 90, 26, -36, 16, 0.42) + blob(`${c}77`, 10, 20, 70, 23, 34, -14, 0.36),
@@ -488,6 +502,7 @@ function dress(now: WallSettings, tinted: boolean, again = false) {
             div.className = `lunar-wall-over lunar-wall-${kind}`;
             div.style.cssText = css;
             div.innerHTML = inside;
+            glow(div);
             wall!.insertBefore(div, wall!.querySelector(".lunar-wall-shade"));
         };
         if (tinted) layer("tint", `background: linear-gradient(135deg, ${a}, ${b})`);
@@ -604,6 +619,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
     } else {
         // A theme you haven't given a picture yet gets the soft glow
         wall.innerHTML = (MOTION[store.backdrop] ?? MOTION.aurora)(a, b, c, !!theme.light);
+        glow(wall);
     }
     const shade = document.createElement("div");
     shade.className = "lunar-wall-shade";

@@ -101,5 +101,8 @@ export default {
             invoke<CspRequestResult>(IpcEvents.CSP_REQUEST_ADD_OVERRIDE, url, directives, callerName),
     },
 
+    /** One theme's row from the long list, or the whole list */
+    themeRows: (id?: string) => sendSync<string>(IpcEvents.THEME_ROWS, id),
+
     pluginHelpers: PluginHelpers
 };

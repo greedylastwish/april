@@ -1,6 +1,8 @@
 /* Outlines around the panels. Only transform and opacity move, so the graphics card does all the work */
 .lunar-frame { position: absolute; inset: 0; z-index: 5; box-sizing: border-box; padding: var(--lunar-frame-width, 2px); overflow: hidden; border-radius: inherit; pointer-events: none; contain: strict; container-type: size; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); --c1: var(--lunar-line-a, var(--lunar-a, #c7d2fe)); --c2: var(--lunar-line-b, var(--lunar-b, #818cf8)); --c3: var(--lunar-line-c, var(--lunar-line-b, var(--lunar-c, #f5d0fe))); --t: var(--lunar-frame-speed, 6s); --stops: var(--lunar-line-stops, var(--lunar-stops, var(--c1), var(--c2))); opacity: var(--lunar-frame-alpha, 1); }
 .lunar-frame i { position: absolute; will-change: transform, opacity; }
+.lunar-frame i > canvas { display: block; width: 100%; height: 100%; }
+.lunar-frame > .lunar-frame-model { display: none !important; }
 /* A quiet line all the way round, so there's never a gap wherever the moving part is */
 .lunar-frame::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, var(--stops)); opacity: 0.42; }
 .lunar-frame:is([data-frame="still"], [data-frame="breathe"], [data-frame="heartbeat"], [data-frame="flicker"])::before { box-sizing: border-box; border: var(--lunar-frame-width, 2px) solid; border-color: var(--c1) var(--c2) var(--c2) var(--c1); border-radius: inherit; background: none; }

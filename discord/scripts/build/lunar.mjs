@@ -6,7 +6,7 @@ import { createRequire } from "module";
 import { join, relative, resolve } from "path";
 
 const esbuild = createRequire(import.meta.url)(process.env.ESBUILD ?? "esbuild");
-export const VERSION = "13.0.44";
+export const VERSION = "13.0.45";
 const hash = execSync("git rev-parse --short HEAD", { encoding: "utf-8" }).trim();
 const NAME = /definePlugin\(\{\s*(["'])?name\1:\s*(["'`])(.+?)\2/;
 const entry = p => ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].map(e => p + e).find(f => /\.tsx?$/.test(f) && existsSync(f));
@@ -94,5 +94,10 @@ const [, renderer] = await Promise.all([
 writeFileSync("dist/CREDITS.txt", readFileSync("scripts/build/CREDITS.txt"));
 for (const n of ["0", "1", "2", "3", "4", "blossom", "scene"]) writeFileSync(`dist/opening-${n}.webp`, readFileSync(`scripts/build/opening-${n}.webp`));
 writeFileSync("dist/thumbs.bin", readFileSync("scripts/build/thumbs.bin"));
+// The long list of themes is a file of its own, so it isn't in memory while nobody looks at it
+writeFileSync("dist/themes.txt", /`\n[^]*\n(?=`)/.exec(readFileSync("src/plugins/lunarThemes/more.data.ts", "utf-8"))[0].slice(1));
+// One letter outside of Latin would make the whole script take twice the memory
+const script = readFileSync("dist/renderer.js", "utf-8"), odd = /[^\0-\xff]/.exec(script);
+if (odd) throw new Error(`"${odd[0]}" in renderer.js doubles its memory: ${script.slice(odd.index - 60, odd.index + 20)}`);
 writeFileSync("dist/icon.ico", readFileSync("scripts/build/icon.ico"));
 writeFileSync("dist/LICENSE.txt", readFileSync("LICENSE"));

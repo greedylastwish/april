@@ -193,6 +193,21 @@ if (IS_DISCORD_DESKTOP) {
     });
 }
 
+// The long list of themes stays on the drive. It's only read when someone asks, and let go of soon after
+let rows: Buffer | undefined, forget: NodeJS.Timeout | undefined;
+ipcMain.on(IpcEvents.THEME_ROWS, (e, id?: string) => {
+    try {
+        rows ??= readFileSync(join(__dirname, "themes.txt"));
+        clearTimeout(forget);
+        forget = setTimeout(() => rows = undefined, 10_000);
+        if (!id) return void (e.returnValue = rows.toString("utf-8"));
+        const at = rows.indexOf(`\n${id}|`);
+        e.returnValue = at < 0 ? "" : rows.toString("utf-8", at + 1, rows.indexOf("\n", at + 1));
+    } catch {
+        e.returnValue = "";
+    }
+});
+
 ipcMain.on(IpcEvents.SUPPORTS_WINDOWS_MATERIAL, e => {
     e.returnValue = process.platform === "win32" && Number(release().split(".")[2]) >= 22621;
 });

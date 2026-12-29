@@ -178,7 +178,7 @@ html[data-lunar~="ui-home"]:not(#_):not(#_) [data-list-item-id="guildsnav___home
 .lunar-wall > div { position: absolute; will-change: transform; }
 .lunar-wall-art { inset: 0; background: var(--t-scene) center / cover no-repeat; }
 .lunar-wall-moving { inset: -5% !important; animation: lunar-wall-drift 46s ease-in-out infinite alternate; }
-.lunar-wall > canvas { position: absolute; }
+.lunar-wall > canvas { position: absolute; } .lunar-glow { display: block; width: 100%; height: 100%; }
 .lunar-wall-own { position: absolute; inset: 0; width: 100%; height: 100%; object-position: var(--spot, 50% 50%); }
 .lunar-wall[data-near] .lunar-wall-own { transform-origin: var(--spot, 50% 50%); transform: translate3d(var(--px, 0), var(--py, 0), 0) scale(var(--near, 1)); }
 .lunar-wall-over { inset: 0; overflow: hidden; } .lunar-wall .lunar-wall-over { will-change: auto; } .lunar-wall-over > div { position: absolute; will-change: transform; } .lunar-wall-overlay { opacity: var(--over, 0.6); } .lunar-wall-weather { opacity: var(--weather, 0.7); } .lunar-wall-tint { mix-blend-mode: color; }
