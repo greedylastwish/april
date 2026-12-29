@@ -5,7 +5,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { cut, fillIn, now, polite, position, songUrl } from "@utils/fatalSpotify";
-import { broadcast, NOTES, refresh } from "@utils/songBroadcast";
+import { broadcast, inOne, NOTES, refresh } from "@utils/songBroadcast";
 import { SpotifyCheck } from "@utils/spotifyCheck";
 import definePlugin, { OptionType } from "@utils/types";
 import { findStoreLazy } from "@webpack";
@@ -56,7 +56,7 @@ function prepare(line: string | undefined, lines: string[]) {
     if (lyrics.kind !== "loading") since = 0;
     if (plain === "none") return gone();
     // Two quick lines in one change: each gets a row of its own, so the second isn't cut off behind the first
-    const both = !plain && lines.length > 1 && s.first.includes("{line}") && !s.second.includes("{line}") ? lines.slice(1).join(" / ") : "";
+    const both = !plain && lines.length > 1 && s.first.includes("{line}") && !s.second.includes("{line}") ? inOne(lines.slice(1)) : "";
     if (both) line = lines[0];
     const put = (text: string) => { const t = fillIn(text, line).trim(); return t ? cut(s.clean ? polite(t) : t).padEnd(2, "\u2800") : undefined; };
     const start = Math.round(Date.now() - position()), name = put(s.title) || "Spotify", details = put(plain === "both" ? "{song} — {artist}" : plain ? "{song}" : s.first), state = plain ? undefined : both ? cut(s.clean ? polite(both) : both) : put(s.second);

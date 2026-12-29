@@ -41,6 +41,9 @@ function spent(t: number): [times: number[], lasts: number] {
     return [sent, 20_500];
 }
 
+/** Lines that share a change, with a comma between them. One that already ends in a mark doesn't get a second */
+export const inOne = (lines: string[]) => lines.reduce((all, l) => all ? /[?!…]$/.test(all) ? `${all} ${l}` : `${all.replace(/[\s,;.]+$/, "")}, ${l}` : l, "");
+
 export interface Part { at: number; text: string; }
 /** The song as moments worth showing. A breath between two lines keeps the line, and only a real break gets the notes */
 export function momentsOf(list: { at: number; text: string; }[], end: number): Part[] {
@@ -76,7 +79,7 @@ export function planFrom(list: Part[], from: number, start: number, past: number
             if (round && (at! - way.times.at(-1)! < space || way.times.length >= MOST && at! - way.times.at(-MOST)! < lasts)) continue;
             for (let to = way.next; to < Math.min(list.length, way.next + 6); to++) {
                 const words = wordsOf(list, way.next, to), shared = Math.max(0, words.length - 1), quiet = item.text === NOTES && words.length;
-                const cost = shared ** 1.7 + (words.join(" / ").length > 125 ? 6 : 0) + (quiet ? 3 : 0) + (to - way.next - shared) * 0.15;
+                const cost = shared ** 1.7 + (inOne(words).length > 125 ? 6 : 0) + (quiet ? 3 : 0) + (to - way.next - shared) * 0.15;
                 then.push({ next: to + 1, times: [...way.times, at!].slice(-MOST), cost: way.cost + cost, first: round ? way.first : to });
             }
         }
@@ -109,7 +112,7 @@ function go() {
         words = wordsOf(list, group.from, group.to);
         if (!words.length) words = [NOTES];
     }
-    const ready = all(s => s.prepare(words.length ? cut(s.join() ? words.join(" / ") : words[0]) : undefined, words)).filter(f => !!f);
+    const ready = all(s => s.prepare(words.length ? cut(s.join() ? inOne(words) : words[0]) : undefined, words)).filter(f => !!f);
     if (ready.length) {
         // Always at once, even when Discord has no room left: it then holds on to the newest one and sends it as soon as it can.
         // Waiting here instead could mean waiting forever, when something else takes every free place

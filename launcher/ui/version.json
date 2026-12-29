@@ -1,9 +1,8 @@
 {
-  "version": "13.0.43",
-  "discord": "13.0.43",
-  "shown": "1.0.43",
+  "version": "13.0.44",
+  "discord": "13.0.44",
+  "shown": "1.0.44",
   "notes": [
-    "Watching a screenshare: tabbing out and back no longer switches april's animations and background off and on, which could make the stream glitch. They hold still the whole time you watch",
-    "Streams are drawn together with the rest of the window, which avoids flickering and black pictures on some graphics drivers when you tab"
+    "Quick lyrics that share a change have a comma between them instead of a slash"
   ]
 }
