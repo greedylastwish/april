@@ -16,9 +16,9 @@ import { ChannelStore, Constants, RelationshipStore, RestAPI, showToast, Tooltip
 
 /*
  * Who else uses april. There is no list and no server: someone who wants to be seen has "april" written in invisible
- * letters at the end of their own About Me. april reads that in every profile you open, and looks up your friends and the
- * people you have DMs with by itself: one every few seconds, the ones on screen first. Only who has a blossom, and when
- * someone was last looked up, is kept on this PC so a restart doesn't mean asking again.
+ * letters at the end of their own About Me. april reads that in every profile you open, and looks up your friends, your DMs
+ * and whoever writes in the chat you have open: one every few seconds, the ones on screen first, and only so many an hour.
+ * Only who has a blossom is kept on this PC, and when a friend was last looked up. Nothing about strangers without one.
  */
 const TAGS = [..."april"].map(c => String.fromCodePoint(0xE0000 + c.charCodeAt(0))).join("");
 /** The same in other invisible signs, for when Discord doesn't keep the first kind */
@@ -36,17 +36,27 @@ const tell = () => watching.forEach(f => f());
 let busy = false;
 
 // ---------- Looking up friends ----------
-const KEY = "AprilUsers2", GAP = 3500, HOUR = 3_600_000, MOST_AT_ONCE = 120;
-/** When each was looked up, and since when they have a blossom */
-let looked: Record<string, number> = {}, waiting: string[] = [], asking: ReturnType<typeof setTimeout> | undefined, done = 0, running = false;
-let keeping: ReturnType<typeof setTimeout> | undefined;
-const keep = () => { clearTimeout(keeping); keeping = setTimeout(() => void DataStore.set(KEY, { looked, seen: [...seen] }).catch(() => { }), 1500); };
+const KEY = "AprilUsers3", GAP = 3500, MINUTE = 60_000, HOUR = 60 * MINUTE;
+/** How many an hour at most, and how many of those can be people you don't know. Discord notices anyone who asks for more */
+const MOST_AN_HOUR = 150, STRANGERS_AN_HOUR = 60;
+/** When each was looked up, and who has a blossom */
+let looked: Record<string, number> = {}, waiting: string[] = [], asking: ReturnType<typeof setTimeout> | undefined, running = false;
+let asked: { at: number; stranger: boolean; }[] = [], keeping: ReturnType<typeof setTimeout> | undefined;
+/** Whether Discord has your own mark. Your own blossom only shows once it does, so seeing it means others can too */
+let saved = false;
+const keep = () => {
+    clearTimeout(keeping);
+    keeping = setTimeout(() => {
+        const known = circle();
+        void DataStore.set(KEY, { looked: Object.fromEntries(Object.entries(looked).filter(([id]) => seen.has(id) || known.has(id))), seen: [...seen], saved }).catch(() => { });
+    }, 1500);
+};
 const marked = (id: string, yes: boolean) => {
     looked[id] = Date.now();
     if (yes !== seen.has(id)) { yes ? seen.add(id) : seen.delete(id); tell(); }
     keep();
 };
-/** Friends, and whoever you have a DM with. Nobody else is looked up */
+/** Friends, and whoever you have a DM with */
 let mine = new Set<string>(), mineAt = 0;
 function circle() {
     // Names on screen ask often, and this hardly changes
@@ -57,39 +67,51 @@ function circle() {
     mineAt = Date.now();
     return mine = ids;
 }
-const due = (id: string) => Date.now() - (looked[id] ?? 0) > (seen.has(id) ? 24 : 3) * HOUR;
-/** Someone on screen goes to the front, if they're one of yours and it has been a while */
+/** Whose name is on screen right now, and how many times */
+const onScreen = new Map<string, number>();
+/** A "no" is only trusted for a while, since someone can switch theirs on at any moment. Someone you're looking at is asked again sooner */
+const due = (id: string) => Date.now() - (looked[id] ?? 0) > (seen.has(id) ? 12 * HOUR : !circle().has(id) ? 2 * HOUR : onScreen.has(id) ? 10 * MINUTE : 3 * HOUR);
+const spent = (strangers: boolean) => {
+    asked = asked.filter(a => Date.now() - a.at < HOUR);
+    return strangers ? asked.filter(a => a.stranger).length >= STRANGERS_AN_HOUR : asked.length >= MOST_AN_HOUR;
+};
+const may = (id: string) => settings.store.friends && id !== me() && (circle().has(id) || settings.store.everyone && !UserStore.getUser(id)?.bot);
+/** Someone on screen goes to the front, if it has been a while */
 function want(id: string) {
-    if (!running || !settings.store.friends || id === me() || waiting[0] === id || !due(id)) return;
-    if (!waiting.includes(id) && !circle().has(id)) return;
-    waiting = [id, ...waiting.filter(x => x !== id)];
+    if (!running || waiting[0] === id || !may(id) || !due(id)) return;
+    waiting = [id, ...waiting.filter(x => x !== id)].slice(0, MOST_AN_HOUR);
     next();
 }
+/** Whoever is still on screen is asked about again when it's time, without opening the chat anew */
+let round: ReturnType<typeof setInterval> | undefined;
 function next(wait = GAP) {
-    if (asking || !running || !waiting.length || done >= MOST_AT_ONCE) return;
+    if (asking || !running || !waiting.length || spent(false)) return;
     asking = setTimeout(async () => {
-        const id = waiting.shift();
         let pause = GAP;
+        // People you know first, then strangers who are still on screen
+        const known = circle();
+        waiting = waiting.filter(id => known.has(id) || onScreen.has(id));
+        const at = waiting.findIndex(id => known.has(id) || !spent(true)), id = at < 0 ? undefined : waiting.splice(at, 1)[0];
         if (id && settings.store.friends) {
-            done++;
+            asked.push({ at: Date.now(), stranger: !known.has(id) });
             try {
                 const bio = await about(id);
                 if (typeof bio === "string") marked(id, isMarked(bio));
+                else looked[id] = Date.now();
             } catch (e: any) {
-                // Discord asks for a break: take a long one. Someone whose profile can't be read is left for later
-                if (e?.status === 429) pause = Math.max(60_000, (e.body?.retry_after ?? 60) * 2000);
-                looked[id] = Date.now();
+                // Discord asks for a break: take a long one, and that person's turn comes again. Anyone else who can't be read is left for later
+                if (e?.status === 429) { pause = Math.max(MINUTE, (e.body?.retry_after ?? 60) * 2000); waiting.push(id); }
+                else looked[id] = Date.now();
             }
         }
         asking = undefined;
         tellCount();
-        next(pause);
+        if (id) next(pause);
     }, wait);
 }
 const counting = new Set<() => void>(), tellCount = () => counting.forEach(f => f());
 function lookAll(again = false) {
-    if (again) done = 0;
-    waiting = [...new Set([...waiting, ...[...circle()].filter(id => again || due(id))])].slice(0, MOST_AT_ONCE);
+    waiting = [...new Set([...waiting, ...[...circle()].filter(id => again || due(id))])].slice(0, MOST_AN_HOUR);
     tellCount();
     next(again ? 300 : GAP);
 }
@@ -119,7 +141,7 @@ function LookNow() {
     return (
         <div className="fatal-april-look">
             {settings.store.share && <p><span><b>Yours:</b> {own || "not checked since Discord started"}</span><button className="lunar-button" disabled={busy} onClick={() => write(true)}>Check mine</button></p>}
-            <p><span>{others.length ? `${others.length} of the people you know ${others.length === 1 ? "has" : "have"} a blossom: ${others.slice(0, 6).map(id => UserStore.getUser(id)?.username).filter(Boolean).join(", ")}` : "Nobody you know has one yet"}</span><button className="lunar-button" disabled={!!waiting.length} onClick={() => lookAll(true)}>{waiting.length ? `Looking, ${waiting.length} to go` : "Look for them now"}</button></p>
+            <p><span>{others.length ? `${others.length} ${others.length === 1 ? "person has" : "people have"} a blossom: ${others.slice(0, 6).map(id => UserStore.getUser(id)?.username).filter(Boolean).join(", ")}` : "Nobody found yet"}</span><button className="lunar-button" disabled={!!waiting.length} onClick={() => lookAll(true)}>{waiting.length ? `Looking, ${waiting.length} to go` : "Look for them now"}</button></p>
             <div className="fatal-april-one"><span>Check one friend</span><div><Picker label="Which friend" placeholder="Pick someone" options={people} value={who} set={async id => { setWho(id); setSaid("Asking Discord"); setSaid(await check(id)); }} /></div></div>
             {said && <p role="status"><span>{said}</span></p>}
         </div>
@@ -128,7 +150,8 @@ function LookNow() {
 
 const settings = definePluginSettings({
     share: { type: OptionType.BOOLEAN, description: "Let other april users see that you use it. This adds a few invisible letters to the end of your About Me", default: false, onChange: (on: boolean) => { if (!busy) void write(on); } },
-    friends: { type: OptionType.BOOLEAN, description: "Look up your friends and DMs by itself, one every few seconds. Without this, someone's blossom shows once you've opened their profile", default: true, onChange: (on: boolean) => { if (on) lookAll(); else waiting = []; } },
+    friends: { type: OptionType.BOOLEAN, description: "Look people up by itself, one every few seconds: your friends and DMs. Without this, someone's blossom shows once you've opened their profile", default: true, onChange: (on: boolean) => { if (on) lookAll(); else waiting = []; } },
+    everyone: { type: OptionType.BOOLEAN, description: "Also look up people you aren't friends with, when they write in a chat you have open. At most 60 an hour, so Discord doesn't mind", default: true, onChange: (on: boolean) => { if (on) for (const id of onScreen.keys()) want(id); } },
     look: { type: OptionType.COMPONENT, component: LookNow },
     chat: { type: OptionType.BOOLEAN, description: "Show the blossom next to names in chats", default: true, onChange: tell },
     members: { type: OptionType.BOOLEAN, description: "Show it in the member list", default: true, onChange: tell },
@@ -139,7 +162,7 @@ const settings = definePluginSettings({
 const me = () => UserStore.getCurrentUser()?.id;
 function uses(id?: string) {
     if (!id) return false;
-    if (id === me()) return settings.store.share;
+    if (id === me()) return settings.store.share && saved;
     const bio = UserProfileStore?.getUserProfile(id)?.bio;
     // A profile you have open says it best. Otherwise it's what was found last time
     if (isMarked(bio) && !seen.has(id)) { seen.add(id); looked[id] = Date.now(); keep(); }
@@ -147,7 +170,7 @@ function uses(id?: string) {
 }
 
 /** What Discord itself says about your own mark, in words */
-let own = "";
+let own = "", tries = 0;
 /** Puts the mark into your About Me, or takes it out, and reads it back from Discord to be sure. Nothing else in it changes */
 async function write(on: boolean, quiet = false) {
     const id = me();
@@ -180,11 +203,17 @@ async function write(on: boolean, quiet = false) {
                 }
             }
         }
+        saved = on;
+        keep();
+        tries = 0;
         own = on ? "Others can see your blossom. Discord has it saved" : "";
         if (!quiet) showToast({ text: on ? "Saved. Other april users can see your blossom" : "Your blossom is gone from your profile", variant: "success" });
     } catch (e: any) {
         own = typeof e === "string" ? e : `Discord said no${e?.status ? ` (${e.status}${e.body?.message ? `, ${e.body.message}` : ""})` : ""}. Try again later`;
         if (!quiet || typeof e === "string") showToast({ text: own, variant: "critical" });
+        saved = saved && typeof e !== "string";
+        // Discord being busy at a start isn't the end of it: it's tried again a little later
+        if (on && quiet && typeof e !== "string" && tries++ < 6) { clearTimeout(timer); timer = setTimeout(() => void write(true, true), tries * 2 * MINUTE); }
         // Left as it was when it's only Discord being busy at a start
         if (!quiet || typeof e === "string") settings.store.share = !on;
         if (typeof e !== "string") new Logger("AprilUsers").error("Couldn't change the About Me", e);
@@ -195,10 +224,16 @@ async function write(on: boolean, quiet = false) {
     }
 }
 
-function Blossom({ id, size, side = "right" }: { id: string; size: number; side?: "right" | "left"; }) {
+function Blossom({ id, size, side = "right", ask = true }: { id: string; size: number; side?: "right" | "left"; ask?: boolean; }) {
     const [, again] = useReducer((n: number) => n + 1, 0);
-    useEffect(() => { watching.add(again); want(id); return () => void watching.delete(again); }, [id]);
-    return uses(id) ? <Tooltip position={side} text={<span className="fatal-april-tip"><img src={APRIL_USER} alt="april user" draggable={false} /></span>}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
+    useEffect(() => {
+        watching.add(again);
+        if (!ask && !circle().has(id)) return () => void watching.delete(again);
+        onScreen.set(id, (onScreen.get(id) ?? 0) + 1);
+        want(id);
+        return () => { watching.delete(again); const left = onScreen.get(id)! - 1; left > 0 ? onScreen.set(id, left) : onScreen.delete(id); };
+    }, [id]);
+    return uses(id) ? <Tooltip position={side} text={<span className="fatal-april-tip" style={{ "--p": `url("${APRIL_USER}")` } as any}><img src={APRIL_USER} alt="april user" draggable={false} /></span>}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
 }
 
 const badge: ProfileBadge = {
@@ -240,7 +275,7 @@ export default definePlugin({
 
     userProfileBadge: badge,
     renderMessageDecoration: ({ message }) => settings.store.chat && message?.author ? <Blossom id={message.author.id} size={21} /> : null,
-    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={19} side="left" /> : null,
+    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={19} side="left" ask={false} /> : null,
 
     flux: {
         USER_PROFILE_FETCH_SUCCESS({ userProfile }: any) {
@@ -252,9 +287,11 @@ export default definePlugin({
     },
     async start() {
         running = true;
+        clearInterval(round);
+        round = setInterval(() => { if (!document.hidden) for (const id of [...onScreen.keys()].reverse()) want(id); }, 2 * MINUTE);
         const had = await DataStore.get(KEY).catch(() => undefined);
-        if (had) { looked = { ...had.looked, ...looked }; had.seen?.forEach((id: string) => seen.add(id)); tell(); }
+        if (had) { looked = { ...had.looked, ...looked }; saved ||= !!had.saved; had.seen?.forEach((id: string) => seen.add(id)); tell(); }
         if (me()) { ask(); lookAll(); }
     },
-    stop() { running = false; clearTimeout(timer); clearTimeout(asking); card?.remove(); asking = undefined; waiting = []; }
+    stop() { running = false; clearInterval(round); clearTimeout(timer); clearTimeout(asking); card?.remove(); asking = undefined; waiting = []; }
 });

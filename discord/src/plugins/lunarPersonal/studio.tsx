@@ -37,14 +37,14 @@ import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useRef, useState, UserStore } from "@webpack/common";
 
 import { CLICKS, EXTRAS, FONT_KINDS, FONTS, FRAME_REACH, frameImage, LOOK_KINDS, PAIRS, PIC_FRAMES, PIECES, piecesOf, pointerImages, pointerOf, POINTERS, PRESETS, SHAPES, shapeOf } from "./choices";
-import { IconsPage, PartsPage } from "./demos";
+import { Demo, DemoCss, IconArt, IconsPage, PartsPage } from "./demos";
 import { clean } from "./clean";
 import { FOLLOW } from "./follow";
 import { burstAt, copyLook, FILE, googleUrl, loadFile, PairPicker, roundness, TextColors, useLook } from "./index";
 import { FoldersPage } from "./folders";
 import { isRetired, offered } from "./retired";
 import { PAINT_WORDS, PaintsPage } from "./paints";
-import { iconStyle, PACKS as ICONS, PARTS } from "./parts";
+import { iconStyle, PACKS as ICONS, PARTS, realPack } from "./parts";
 import { currentTheme, playOpen } from "@plugins/lunarThemes";
 import { BUBBLE_KEYS, bubbleOf, BUBBLES, USUAL } from "./bubbles";
 import { MANAGE, PlaceBar } from "./manage";
@@ -182,6 +182,7 @@ type Sub = [id: string, name: string, about: string, icon: string];
 const GROUPED: [heading: string, list: [icon: string, name: string, pages: Sub[]][]][] = [
     ["Whole look", [
         ["wand", "Ready-made looks", [["Whole looks", "Ready-made looks", "", "wand"]]],
+        ["search", "Every pack", [["Packs", "Every pack", "", "search"]]],
         ["refresh", "Mix and lock", [["Mix", "Mix and lock", "", "refresh"]]],
         ["archive", "Setups", [["Setups", "Setups", "", "archive"]]],
         ["share", "Share", [["Share", "Share", "", "share"]]],
@@ -264,7 +265,7 @@ const INDEX = (): Hit[] => [
     ...TRAILS.filter(t => !isRetired("Trail", t.value)).map((t): Hit => [t.label, "cursor trail pointer mouse", "Pointer effects", t.value]), ...words(live("Click effect", CLICKS), "Pointer effects", "click effect"), ...words(FOLLOW, "Pointer effects", "follows the pointer cursor"),
     ...TYPING.filter(t => !isRetired("Typing animation", t.value)).map((t): Hit => [t.name, "typing animation letters", "Typing", t.value]), ...Object.entries(CARETS).map(([id, n]): Hit => [n, "text cursor caret blinking typing", "Typing", id]), ...FONTS.map(([n, kind]): Hit => [n, `font typeface ${kind}`, "Typography"]),
     ...Object.values(EXTRAS).flatMap(([t, list]) => list.map(([id, n, about]): Hit => [n, `${t} ${about}`, extraHome(id)])),
-    ["A look for one server, channel or chat", "per server different theme dm place own look", "Places"], ["Undo history", "undo redo go back previous versions restore", "History"], ["Your own icons", "custom icon upload svg png picture button server folder channel pack", "Icons"], ["Day and night looks", "schedule automatic time rotate rotation", "By time"], ["Mix me a look", "random randomizer surprise shuffle roulette", "Mix"], ["Lock pieces", "keep protect overwrite", "Mix"], ["Setups", "profiles gaming work plugins preset manager", "Setups"], ["Saved pieces", "components part fonts only", "Setups"],
+    ["A look for one server, channel or chat", "per server different theme dm place own look", "Places"], ["Every pack in one place", "packs library all icons cursors pointers trails decorations frames borders browse favorites collection", "Packs"], ["Undo history", "undo redo go back previous versions restore", "History"], ["Your own icons", "custom icon upload svg png picture button server folder channel pack", "Icons"], ["Day and night looks", "schedule automatic time rotate rotation", "By time"], ["Mix me a look", "random randomizer surprise shuffle roulette", "Mix"], ["Lock pieces", "keep protect overwrite", "Mix"], ["Setups", "profiles gaming work plugins preset manager", "Setups"], ["Saved pieces", "components part fonts only", "Setups"],
     ["How menus appear", "entrance animation popup transition", "Appearing"], ["When you point at buttons", "hover animation effect", "Pointing"], ["Pressing a button", "click press animation", "Pointing"], ["When you right-click", "right click effect burst", "Pointer effects"],
     ["Clock in the title bar", "time", "Window looks"], ["Quieter message box", "fade buttons", "Box look"], ["Panel style", "shape layout islands glass bubbles neon crystal terminal", "Panel style"], ["Startup animation", "intro opening blossom piano", "Startup"], ["Hide the ads above my name", "quest promotion", "Hide"], ["Matching statuses", "online idle dots theme color", "Member looks"], ["Calm mode", "stop animations motion", "Motion"], ["How fast menus open", "speed animation duration transition", "Motion"], ["New messages slide in", "animation entrance", "Appearing"], ["Server icons lift", "animation hover", "Pointing"], ["Light around what you point at", "hover edge", "Pointing"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all pointer effects", "disable cursor", "Pointer effects"], ["Roundness", "corners radius", "Outlines"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
 ];
@@ -373,6 +374,56 @@ function resetAll() {
 const Group = ({ title, about, big, children }: { title: string; about?: string; big?: boolean; children?: any; }) => <section className="lunar-group" aria-label={title}><header>{big ? <h2>{title}</h2> : <h3>{title}</h3>}{about && <p>{about}</p>}</header>{children}</section>;
 const Chips = ({ list, value, set }: { list: readonly (readonly [string, any])[]; value: any; set(v: any): void; }) => <div className="lunar-chips" style={{ margin: 0 }}>{list.map(([label, v]) => <button key={label} className="lunar-chip" aria-pressed={value === v} onClick={() => set(v)}>{label}</button>)}</div>;
 
+// ---------- Every pack in one place ----------
+interface Pack { key: string; kind: string; id: string; name: string; about: string; section: string; find: string; on: boolean; use(): void; off(): void; preview(): any; }
+/** The same lists, previews and switches as the pages they're from, so a pack behaves the same wherever you pick it */
+function allPacks({ s, themes, trail, typing, decor }: any): Pack[] {
+    const me = (UserStore.getCurrentUser() as any)?.getAvatarURL?.(undefined, 128) ?? pictureUrl("lilypond", { ...themes, backdrop: "own" });
+    const runs = (plugin: string, store: any) => isPluginEnabled(plugin) && store.enabled !== false, decorOn = runs("SeasonalDecor", decor), art: Paint = decor.themed || decor.tints || false;
+    const pointer = pointerOf(s.cursor)?.[0];
+    const row = (kind: string, section: string, label: string, list: [id: string, name: string, about: string][], now: string | undefined, set: (id: string) => void, none: string, preview: (id: string) => any, part = ""): Pack[] =>
+        list.filter(([id]) => id === now || !isRetired(label, id)).map(([id, name, about]) => ({ key: `${kind}/${part}${id}`, kind, id, name, about, section, find: part ? `${part}${id}` : id, on: id === now, use: () => set(id), off: () => set(none), preview: () => preview(id) }));
+    const pairs = (o: Record<string, any>) => Object.entries(o).filter(([id]) => id !== "none").map(([id, v]): [string, string, string] => [id, Array.isArray(v) ? v[0] : v.name, (Array.isArray(v) ? typeof v[1] === "string" ? v[1] : "" : v.about) ?? ""]);
+    return [
+        ...row("Icons", "Icons", "Icon pack", pairs(ICONS), realPack(s.iconPack ?? ""), id => { s.iconPack = id; }, "", id => <IconArt id={id} paint={s.iconPaint ?? {}} move={s.iconMove ?? ""} />),
+        ...row("Pointers", "Pointers", "Pointer", pairs(POINTERS), pointer && Object.keys(POINTERS).find(k => POINTERS[k] === pointer), id => { s.cursor = id; if (id !== "normal") s.noCursor = false; }, "normal", id => <CursorArt p={POINTERS[id]} fill={s.cursorFill || undefined} edge={s.cursorEdge || undefined} size={s.cursorSize || 32} />),
+        ...row("Trails", "Pointer effects", "Trail", TRAILS.map(t => [t.value, t.label, "Follows the pointer"]), runs("CursorTrails", trail) ? trail.shape ?? "sparkle" : "none", id => use("CursorTrails", "shape", id), "none", id => <TrailArt shape={id} />),
+        ...row("Clicks", "Pointer effects", "Click effect", pairs(CLICKS).map(([id, name]) => [id, name, "When you click"]), s.click, id => { s.click = id; }, "none", id => <ClickArt kind={id} />),
+        ...row("Typing", "Typing", "Typing animation", TYPING.map(t => [t.value, t.name, t.about]), runs("TypingAnimations", typing) && typing.letters !== false ? typing.effect ?? "fade" : "none", id => { if (id === "none" && (typing.caret ?? "none") !== "none") typing.letters = false; else { typing.letters = true; use("TypingAnimations", "effect", id); } }, "none", id => <TypeArt effect={id} />),
+        ...row("Corners", "Decorations", "Corner ornaments", pairs(CORNERS), decorOn ? decor.corner ?? "none" : "none", id => id === "none" ? void (decor.corner = id) : use("SeasonalDecor", "corner", id), "none", id => <DecorArt corner={id} paint={art} spot={decor.spot} />),
+        ...row("Strips", "Decorations", "Border", pairs(BORDERS), decorOn ? decor.border ?? "none" : "none", id => id === "none" ? void (decor.border = id) : use("SeasonalDecor", "border", id), "none", id => <DecorArt border={id} paint={art} />),
+        ...row("Garlands", "Decorations", "Garland", pairs(GARLANDS).map(([id, name]) => [id, name, "Along the top of the window"]), decorOn ? decor.kind ?? "auto" : "none", id => id === "none" ? void (decor.kind = id) : use("SeasonalDecor", "kind", id), "none", id => <GarlandArt kind={id} />),
+        ...row("Outlines", "Outlines", "Outline", pairs(FRAMES).map(([id, name]) => [id, name, "Around the panels"]), themes.frame ?? "orbit", id => { themes.frame = id; }, "none", id => <FrameArt name={id} />),
+        ...row("Picture frames", "Profile pictures", "Picture frame", pairs(PIC_FRAMES), s.avatarFrame ?? "none", id => { s.avatarFrame = id; }, "none", id => <FramePic style={() => picStyle(s.avatar, id, 72, me, s.frameTint)} />),
+        ...row("Picture shapes", "Profile pictures", "Picture shape", pairs(SHAPES).filter(([id]) => id !== "circle"), s.avatar, id => { s.avatar = id; }, "circle", id => <i className="lp-pic" style={picStyle(id, "none", 66, me)} />),
+        ...Object.entries(PARTS).flatMap(([part, p]) => row("Small looks", partHome(part), p.title, p.looks.map(([look, name, about]) => [look, `${p.title}: ${name}`, about]), s.parts?.[part] || undefined, id => { const { [part]: _, ...rest } = s.parts ?? {}; s.parts = id ? { ...rest, [part]: id } : rest; }, "", id => <Demo part={part} look={id} />, `${part}/`))
+    ];
+}
+const PAGE = 48;
+function PacksPage(props: any) {
+    const { themes, go } = props, [kind, setKind] = useState("All"), [text, setText] = useState(""), [shown, setShown] = useState(PAGE);
+    const list = allPacks(props), stars: string[] = themes.packStars ?? [], kinds = [...new Set(list.map(p => p.kind))];
+    const found = list.filter(p => (kind === "All" || kind === "Favorites" && stars.includes(p.key) || kind === "In use" && p.on || p.kind === kind) && (!text.trim() || finds(text, `${p.name} ${p.about} ${p.kind}`)));
+    const pick = (k: string) => { setKind(k); setShown(PAGE); };
+    const star = (key: string) => { themes.packStars = stars.includes(key) ? stars.filter(k => k !== key) : [...stars, key]; };
+    return (
+        <Group big title="Every pack" about="All packs in one place. Press one to use it, and press it again to take it off. Point at the ones that move.">
+            <input className="lunar-input" type="search" aria-label="Search packs" placeholder="Search packs, such as petals or gold" value={text} onChange={e => { setText(e.currentTarget.value); setShown(PAGE); }} />
+            <div className="lunar-chips" role="group" aria-label="Which packs" style={{ margin: 0 }}>{["All", "In use", "Favorites", ...kinds].map(k => <button key={k} className="lunar-chip" aria-pressed={k === kind} onClick={() => pick(k)}>{k}</button>)}</div>
+            <p className="lunar-quiet" role="status">{found.length ? `${found.length} ${found.length === 1 ? "pack" : "packs"}` : kind === "Favorites" && !text ? "No favorites yet. Press the star on a pack to keep it here." : kind === "In use" && !text ? "None in use." : "Nothing found. Try another word, or All."}</p>
+            <DemoCss ids={[...new Set(found.slice(0, shown).filter(p => p.kind === "Small looks").map(p => p.key.split("/")[1]))]} />
+            <div className="fatal-packs">{found.slice(0, shown).map(p => (
+                <div key={p.key} className="fatal-pack lunar-tilegrid">
+                    <button type="button" aria-pressed={p.on} onClick={() => withUndo(p.on ? `${p.name} taken off` : `${p.name} put on`, p.on ? p.off : p.use)}><div className="lunar-tile-art">{p.preview()}</div><b>{p.name}</b>{p.about && <small>{p.about}</small>}</button>
+                    <div><span>{p.kind}</span><button className="lunar-mini" onClick={() => go(p.section, p.find)}>Options</button></div>
+                    <button className="fatal-star" aria-label={stars.includes(p.key) ? `Remove ${p.name} from favorites` : `Add ${p.name} to favorites`} aria-pressed={stars.includes(p.key)} onClick={() => star(p.key)}><LunarIcon name="star" size={17} /></button>
+                </div>
+            ))}</div>
+            {found.length > shown && <div><button className="lunar-button" onClick={() => setShown(shown + PAGE)}>Show more</button></div>}
+        </Group>
+    );
+}
+
 function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
     const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
     /** Two colors kept as one text, "#aabbcc,#ddeeff" */
@@ -413,6 +464,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
             </div>
         </Group>
     );
+    if (section === "Packs") return <PacksPage {...{ s, themes, trail, typing, decor, go }} />;
     if (section === "Share") return (<>
         <Group big title="Share your look" about="Copies your theme, colors, font, packs and pointer as a code. Your own pictures and font files stay with you.">
             <div className="lunar-wall-link">

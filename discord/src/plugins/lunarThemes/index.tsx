@@ -21,6 +21,7 @@ import SettingsPlugin from "@plugins/_core/settings";
 import { addPanel, removePanel } from "@utils/lunarDock";
 import { motifName, MOTIFS, motifUrl } from "@utils/lunarMotifs";
 import { contrast } from "@utils/lunarColor";
+import { leaveTips, watchTips } from "@utils/lunarTips";
 import { setFlag, setVar, isPlain, setPlain } from "@utils/lunarRoot";
 import { onSettingsComing } from "@utils/lunarSettings";
 import { removeFromArray } from "@utils/misc";
@@ -137,6 +138,7 @@ export const settings = definePluginSettings({
     pieces: { type: OptionType.CUSTOM, default: [] as any[] },
     setups: { type: OptionType.CUSTOM, default: [] as any[] },
     lookStars: { type: OptionType.CUSTOM, default: [] as string[] },
+    packStars: { type: OptionType.CUSTOM, default: [] as string[] },
     auto: { type: OptionType.SELECT, description: "Changes the look by itself", hidden: true, options: [{ label: "Off", value: "off", default: true }, { label: "Day and night, by the clock", value: "time" }, { label: "Day and night, with Windows", value: "system" }, { label: "A new one at every start", value: "start" }, { label: "A new one every hour", value: "hour" }, { label: "A new one every day", value: "day" }], onChange: () => { (settings.store as any).autoNow = ""; checkTime(); } },
     autoNow: { type: OptionType.STRING, description: "What that did last", default: "", hidden: true },
     autoAt: { type: OptionType.NUMBER, description: "When", default: 0, hidden: true },
@@ -501,6 +503,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
 
     start() {
         running = true;
+        watchTips();
         watchPickers();
         startSideProfile();
         startSlash(() => !isPlain() && !document.documentElement.matches('[data-lunar~="calm"]') && !matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -527,6 +530,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
 
     stop() {
         running = false;
+        leaveTips();
         leavePickers();
         stopSideProfile();
         stopSlash();

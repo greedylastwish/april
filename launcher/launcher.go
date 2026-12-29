@@ -254,7 +254,7 @@ func (l *launcher) health() []object {
 	add("Discord", "Discord", err == nil, "Regular Discord is installed", "Regular Discord isn't installed")
 	if err == nil {
 		st := d.state()
-		why := map[string]string{"clean": "Discord is set to start without april. Press Repair", "broken": "Discord's files look damaged. Reinstall it", "ember": "Ember is still installed. Press Repair to replace it"}[st]
+		why := map[string]string{"clean": "Discord is set to start without april. Press Repair", "broken": "Discord's files look damaged. Reinstall it", "ember": "An older version is still installed. Press Repair to replace it"}[st]
 		if why == "" {
 			why = "Another client mod is loaded. Press Repair to replace it"
 		}
@@ -334,13 +334,13 @@ func (l *launcher) installDiscord() error {
 }
 
 // freshen updates the copies of this program that desktop shortcuts run, so none of them
-// can bring an older Fatal back.
+// can bring an older version back.
 func (l *launcher) freshen() {
 	me, err := os.Executable()
 	if err != nil {
 		return
 	}
-	for _, p := range []string{filepath.Join(l.data, "Lunar Client.exe"), filepath.Join(l.data, "Fatal.exe")} {
+	for _, p := range []string{filepath.Join(l.data, "Lunar Client.exe"), filepath.Join(l.data, "Fatal.exe"), filepath.Join(l.data, "April.exe")} {
 		if exists(p) && !strings.EqualFold(p, me) {
 			if b, err := os.ReadFile(me); err == nil {
 				replace(p, b)
@@ -879,7 +879,7 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(l.state())
 	case p == "/health":
 		reply(l.health())
-	case p == "/open": // another Fatal.exe asks if this one is still here
+	case p == "/open": // another April.exe asks if this one is still here
 		l.mu.Lock()
 		l.left = time.Now().Add(20 * time.Second) // time for its window to open
 		l.mu.Unlock()

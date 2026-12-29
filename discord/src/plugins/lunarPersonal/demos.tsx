@@ -67,7 +67,7 @@ const SAMPLES: Record<string, () => any> = {
 const shown = (css: string, part: string) => css.replace(/:hover(?=[^{}]*\{)/g, part === "hover" || part === "messages" ? ":is(:hover, .ld-over)" : ":is(:hover, button:hover *)");
 
 /** What a choice really does, on a small copy of that part. It runs the same CSS Discord gets, so it can't be wrong about it */
-function Demo({ part, look }: { part: string; look: string; }) {
+export function Demo({ part, look }: { part: string; look: string; }) {
     if (part === "arrange" || part === "gaps") return <Wire part={part} look={look} />;
     if (part === "select") return <div className="lunar-demo lunar-demo-select" aria-hidden="true"><div className="sel-s" data-select={look || undefined} style={{ "--so": "var(--lunar-a)", "--son": "var(--lu-on)", padding: 0, display: "contents" } as any}>{["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>)}</div></div>;
     // Movement only shows if it starts again now and then
@@ -111,13 +111,15 @@ function Wire({ part, look }: { part: string; look: string; }) {
     return <div className="lp-plan" data-line={line} data-back={back} data-pic={pic} style={{ ...style, gridTemplateAreas: `"${areas}" "${areas.replace(/m/g, "b")}"` } as any} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
 }
 
+/** What the samples of these parts need */
+export const DemoCss = ({ ids }: { ids: string[]; }) => <style>{ids.filter(id => PARTS[id] && id !== "arrange" && id !== "gaps").map(id => PARTS[id].looks.map(l => l[3] ? shown(sampleCss(l[3], `[data-demo="${id}-${l[0]}"]`), id) : "").join("\n")).join("\n")}</style>;
 export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: Record<string, string>; set(v: Record<string, string>): void; find?: string; }) {
     const list = ids.map(id => [id, PARTS[id]] as const).filter(([, p]) => p), used = ids.some(id => chosen[id]);
     const [where, which] = find?.split("/") ?? [];
     return (
         <>
             {used && <div><button className="lunar-mini" onClick={() => set(Object.fromEntries(Object.entries(chosen).filter(([k]) => !ids.includes(k))))}>Put these back to normal</button></div>}
-            <style>{list.map(([id, { looks }]) => looks.map(l => l[3] && id !== "arrange" && id !== "gaps" ? shown(sampleCss(l[3], `[data-demo="${id}-${l[0]}"]`), id) : "").join("\n")).join("\n")}</style>
+            <DemoCss ids={list.map(l => l[0])} />
             {list.map(([id, { title, about, looks }]) => (
                 <section key={id} className="lunar-group" aria-label={title}>
                     <header><h3>{title}</h3><p>{about}</p></header>
@@ -132,7 +134,7 @@ export function PartsPage({ ids, chosen, set, find }: { ids: string[]; chosen: R
     );
 }
 
-function IconArt({ id, paint, move }: { id: string; paint: IconPaint; move: string; }) {
+export function IconArt({ id, paint, move }: { id: string; paint: IconPaint; move: string; }) {
     const [ref, seen] = useSeen<HTMLDivElement>();
     return <div ref={ref} className="lp-iconart" aria-hidden="true">{seen && <>
         <div className="lp-icons">{LINES.map((_, i) => <i key={i} style={iconStyle(i, id, false, paint, move)} />)}</div>

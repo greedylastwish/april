@@ -16,7 +16,7 @@ const PARTS = ["LunarThemes", "LunarLook", "LunarPersonal", "CursorTrails", "Typ
 /** These are switched on and off as a whole. The other parts never are */
 export const SWITCHED = ["CursorTrails", "TypingAnimations", "SeasonalDecor"];
 /** Lists and bookkeeping, not the look itself */
-const SKIP = new Set(["own", "looks", "stars", "recent", "redrawn", "tags", "walls", "wall", "preview", "renamed", "places", "base", "here", "locks", "pieces", "setups", "auto", "autoNow", "autoAt", "dayLook", "nightLook", "dayFrom", "nightFrom", "pool", "lookStars", "enhance", "hideAds"]);
+const SKIP = new Set(["own", "looks", "stars", "packStars", "recent", "redrawn", "tags", "walls", "wall", "preview", "renamed", "places", "base", "here", "locks", "pieces", "setups", "auto", "autoNow", "autoAt", "dayLook", "nightLook", "dayFrom", "nightFrom", "pool", "lookStars", "enhance", "hideAds"]);
 const MOST = 60, FILE = "FatalHistory";
 
 type Values = Record<string, any>;

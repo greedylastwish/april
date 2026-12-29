@@ -25,7 +25,7 @@ To remove it, open `April.exe` and press **Uninstall**. Your settings stay on yo
 
 ## Good to know
 
-- april was called Fatal until version 1.0.27. An older `Fatal.exe` keeps working and updates like before.
+- Launchers from before version 1.0.27 keep working and update like before.
 - Client mods are against Discord's terms of service. Use it at your own risk.
 - april isn't affiliated with Discord or Vencord.
 - The backgrounds and their previews are other people's art. The license covers the code, not the pictures.

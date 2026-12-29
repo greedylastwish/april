@@ -1,8 +1,16 @@
 {
-  "version": "13.0.34",
-  "discord": "13.0.34",
-  "shown": "1.0.34",
+  "version": "13.0.35",
+  "discord": "13.0.35",
+  "shown": "1.0.35",
   "notes": [
-    "april user text sits lower, in the gap between the message above and the icons next to a name"
+    "Fixed: a friend who looked you up before you switched your blossom on didn't see it for hours. april asks again while you're on screen",
+    "You don't have to be friends to see someone's blossom. People who write in a chat you have open are looked up too, slowly. This can be switched off",
+    "You only see your own blossom once Discord has saved it, so if you see yours, others can too",
+    "april user text is bigger, glows in its own colors and shimmers",
+    "Hover text is always readable: its letters and box are checked on every theme",
+    "All cursor trails are redrawn, with a new one called Melody",
+    "Typing animations are redrawn, with two new ones: Piano and Bloom",
+    "New page: Personalize, Every pack. Icons, pointers, trails, frames and more in one place, with search and favorites",
+    "Old names are gone from the launcher, the desktop shortcut's program and the download page"
   ]
 }

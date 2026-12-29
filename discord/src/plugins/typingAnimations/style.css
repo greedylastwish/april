@@ -7,6 +7,8 @@
 .lunar-type-ring { translate: -70% 0; width: 26px; height: 26px !important; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--lunar-a, #c7d2fe); }
 .lunar-type-dot { translate: -6px 0; width: 5px; height: 5px !important; border-radius: 50%; background: var(--lunar-a, #c7d2fe); box-shadow: 0 0 8px var(--lunar-b, #818cf8); }
 .lunar-type-dot:nth-child(2n) { background: var(--lunar-b, #818cf8); }
+.lunar-type-ivory { translate: -90% 0; width: 13px; height: 24px !important; border-radius: 0 0 3px 3px; background: linear-gradient(#fff, #e9e2f6); box-shadow: inset 0 0 0 1px #2a1f45, inset 0 -4px 0 color-mix(in srgb, var(--lunar-a, #c7d2fe) 75%, #fff), 0 2px 5px #0006; transform-origin: 50% 0; }
+.lunar-type-ebony { width: 9px; height: 17px !important; background: linear-gradient(#3a3050, #120c20); box-shadow: inset 0 0 0 1px #0a0614, inset 0 -3px 0 var(--lunar-b, #818cf8), 0 2px 5px #0007; }
 .lunar-type-hot { background: #fdba74 !important; box-shadow: 0 0 8px #ef4444; }
 .lunar-type-streak { translate: -100% 0; width: 110px; background: linear-gradient(90deg, transparent, var(--lunar-b, #818cf8), var(--lunar-a, #c7d2fe)) center / 100% 3px no-repeat; }
 .lunar-type-blot { translate: -60% 0; width: 15px; height: 15px !important; border-radius: 58% 42% 55% 45%; background: linear-gradient(135deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); }

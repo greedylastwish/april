@@ -153,13 +153,13 @@ func tidy() {
 	}
 }
 
-// shortcut points at a copy of this exe in Fatal's folder, so moving the download is fine.
+// shortcut points at a copy of this exe in april's own folder, so moving the download is fine.
 func (l *launcher) shortcut(app string) error {
 	me, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	exe := filepath.Join(l.data, "Fatal.exe")
+	exe := filepath.Join(l.data, "April.exe")
 	if !strings.EqualFold(me, exe) {
 		b, err := os.ReadFile(me)
 		if err != nil {
@@ -182,6 +182,10 @@ func (l *launcher) shortcut(app string) error {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 	if c.Run() != nil {
 		return errors.New("Windows wouldn't add the shortcut")
+	}
+	// The shortcut now runs April.exe, so the copy under the old name isn't used by anything
+	if old := filepath.Join(l.data, "Fatal.exe"); !strings.EqualFold(me, old) {
+		os.Remove(old)
 	}
 	return nil
 }
