@@ -1,10 +1,22 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "file": "April Macro.exe",
-  "at": "af12def3acffbc3070dead0d63ecc4cb15f4bd08",
-  "sha256": "22cc65324bba1d30e9b556bef1295101ded4e140a5085633410fee3f72c638f4",
-  "size": 10314240,
+  "at": "1f893a4bfca55ca545c4bfe18ad4eb97c39be6ad",
+  "sha256": "dcd45b8813607842c40187dd071f4247538450eb181ef57b3692d9b83ab59324",
+  "size": 10318848,
   "changes": [
+    {
+      "version": "1.0.2",
+      "date": "December 30, 2026",
+      "notes": [
+        "Works with today's Anime Guardians X update. april didn't recognize matches anymore, so it couldn't record or play",
+        "If an update moves the match buttons again, april can go by the wave counter instead",
+        "No longer gets stuck on the stage page while Matchmaking is greyed out",
+        "If a match already ended and its results were closed, april opens them again and repeats the stage",
+        "Opens Roblox again after it closed, also with Multi Roblox on, as long as no other Roblox is open",
+        "Says so when it doesn't recognize a screen, and saves a picture of it"
+      ]
+    },
     {
       "version": "1.0.1",
       "date": "December 30, 2026",
