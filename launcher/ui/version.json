@@ -1,8 +1,10 @@
 {
-  "version": "13.0.49",
+  "version": "13.0.50",
   "discord": "13.0.49",
-  "shown": "1.0.49",
+  "shown": "1.0.50",
   "notes": [
-    "Installing and updating no longer stops with \"Access is denied\" when Windows is slow to let go of Discord's files. For this one, download April.exe again"
+    "April: Macro is in the launcher now, on a page of its own. Download it, open it, keep it up to date and read what changed, all in one place. For this one, download the launcher again",
+    "What's new shows the changelog of april in Discord or of the macro",
+    "New names: April: Launcher, April: Discord and April: Macro"
   ]
 }

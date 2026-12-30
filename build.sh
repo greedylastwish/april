@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds April.exe. Needs Node 22+, Go 1.22+ and esbuild (npm i -g esbuild, or point ESBUILD at a copy).
+# Builds April Launcher.exe. Needs Node 22+, Go 1.22+ and esbuild (npm i -g esbuild, or point ESBUILD at a copy).
 set -e
 cd "$(dirname "$0")"
 ESBUILD="${ESBUILD:-$(npm root -g)/esbuild}"
@@ -8,6 +8,6 @@ export ESBUILD
 (cd launcher && node tools/catalog.cjs ../discord "$ESBUILD")
 rm -rf launcher/dist
 cp -r discord/dist launcher/dist
-(cd launcher && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../April.exe .)
+(cd launcher && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o "../April Launcher.exe" .)
 (cd launcher && go run ./tools/release ..)
-echo "April.exe, april.zip and update.json are ready"
+echo "April Launcher.exe, april.zip and update.json are ready"

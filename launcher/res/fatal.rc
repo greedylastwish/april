@@ -8,10 +8,10 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "april"
+   VALUE "FileDescription", "April: Launcher"
    VALUE "FileVersion", "12.12.1"
-   VALUE "ProductName", "april"
-   VALUE "OriginalFilename", "April.exe"
+   VALUE "ProductName", "April: Launcher"
+   VALUE "OriginalFilename", "April Launcher.exe"
   END
  END
  BLOCK "VarFileInfo"

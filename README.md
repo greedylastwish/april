@@ -4,15 +4,19 @@ A Discord mod for Windows with its own launcher: thousands of themes, a full loo
 
 ## Install
 
-1. Download `April.exe` from the [latest release](https://github.com/greedylastwish/april/releases/latest).
-2. Close Discord, open `April.exe` and press **Install**.
+1. Download `April.Launcher.exe` from the [latest release](https://github.com/greedylastwish/april/releases/latest).
+2. Close Discord, open `April.Launcher.exe` and press **Install**.
 3. In Discord, click the april logo in the server list. Everything is in that window.
 
 Windows may warn you about the file, because it isn't signed. You can also build it yourself, see below.
 
 When a new version is out, april says so when you open it. Press **Update now** and it updates itself and Discord. You keep the same file, and your settings stay.
 
-To remove it, open `April.exe` and press **Uninstall**. Your settings stay on your PC in case you come back.
+To remove it, open `April.Launcher.exe` and press **Uninstall**. Your settings stay on your PC in case you come back.
+
+## April: Macro
+
+The launcher also has a **Macro** page. It downloads, updates and opens April: Macro, a separate program that records your setup in Anime Guardians X (or any other game) and plays it for you, with auto rejoin. You can also get only the macro [here](https://github.com/greedylastwish/april/raw/macro/April%20Macro.exe).
 
 ## What's in it
 

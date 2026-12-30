@@ -12,6 +12,9 @@ import (
 	"path/filepath"
 )
 
+// discordExe is the copy a desktop shortcut runs to open Discord. Older shortcuts run one called April.exe.
+const discordExe = "April Discord.exe"
+
 //go:embed dist ui
 var embedded embed.FS
 

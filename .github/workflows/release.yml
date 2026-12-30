@@ -49,5 +49,5 @@ jobs:
           VERSION: ${{ steps.new.outputs.version }}
         run: |
           jq -r '.notes[]? | "- " + .' launcher/ui/version.json > notes.md
-          printf '\nNew here? Download **April.exe**, open it and press Install. Already have it? Open your launcher and press **Update now**.\n' >> notes.md
-          gh release create "v$VERSION" April.exe april.zip update.json --target "$GITHUB_SHA" --title "april $VERSION" --latest --notes-file notes.md
+          printf '\nNew here? Download **April.Launcher.exe**, open it and press Install. Already have it? Open your launcher and press **Update now**.\n' >> notes.md
+          gh release create "v$VERSION" "April Launcher.exe" april.zip update.json --target "$GITHUB_SHA" --title "april $VERSION" --latest --notes-file notes.md

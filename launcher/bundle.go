@@ -20,7 +20,7 @@ import (
 const engine = 1
 
 // exe goes up with every change to this program, so the window knows what it can ask for.
-const exe = 2
+const exe = 3
 
 // bundle is everything that updates: dist (Discord's half) and ui (this window). One is
 // built into the exe. Newer ones are downloaded to Fatal's folder, so the exe stays the same file.

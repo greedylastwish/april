@@ -13,11 +13,11 @@ import (
 	"unsafe"
 )
 
-var process = map[string]string{"discord": "Discord.exe", "spotify": "Spotify.exe"}
+var process = map[string]string{"discord": "Discord.exe", "spotify": "Spotify.exe", "macro": macroExe}
 
 func box(text string) {
 	t, _ := syscall.UTF16PtrFromString(text)
-	c, _ := syscall.UTF16PtrFromString("april")
+	c, _ := syscall.UTF16PtrFromString("April: Launcher")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x40)
 }
 
@@ -53,8 +53,8 @@ func running(app string) bool {
 }
 
 func stop(app string) bool {
-	// Spotify saves settings as it closes, so ask nicely first.
-	if app == "spotify" && running(app) {
+	// These save things as they close, so ask nicely first.
+	if app != "discord" && running(app) {
 		run("taskkill.exe", "/IM", process[app])
 		for i := 0; i < 12 && running(app); i++ {
 			time.Sleep(250 * time.Millisecond)
@@ -102,7 +102,18 @@ func start(app, discordRoot string) error {
 		}
 		c = exec.Command(filepath.Join(filepath.Dir(res), "Discord.exe"))
 	}
-	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000008 | 0x00000200} // lives on after Fatal closes
+	return detach(c)
+}
+
+// launch opens a program by its path.
+func launch(path string) error {
+	c := exec.Command(path)
+	c.Dir = filepath.Dir(path)
+	return detach(c)
+}
+
+func detach(c *exec.Cmd) error {
+	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000008 | 0x00000200} // lives on after april closes
 	if err := c.Start(); err != nil {
 		return err
 	}
@@ -159,7 +170,7 @@ func (l *launcher) shortcut(app string) error {
 	if err != nil {
 		return err
 	}
-	exe := filepath.Join(l.data, "April.exe")
+	exe := filepath.Join(l.data, discordExe)
 	if !strings.EqualFold(me, exe) {
 		b, err := os.ReadFile(me)
 		if err != nil {
@@ -172,10 +183,10 @@ func (l *launcher) shortcut(app string) error {
 			return err
 		}
 	}
-	title, icon := "Discord (april)", filepath.Join(l.discordRoot, "app.ico")
+	title, icon := "April Discord", filepath.Join(l.discordRoot, "app.ico")
 	// Values go in through the environment, so nothing needs quoting.
 	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-Command",
-		`$d=[Environment]::GetFolderPath('Desktop');foreach($n in 'Fatal','Lunar','Ember'){Remove-Item -LiteralPath (Join-Path $d ('Discord ('+$n+').lnk')) -ErrorAction SilentlyContinue};`+
+		`$d=[Environment]::GetFolderPath('Desktop');foreach($n in 'april','Fatal','Lunar','Ember'){Remove-Item -LiteralPath (Join-Path $d ('Discord ('+$n+').lnk')) -ErrorAction SilentlyContinue};`+
 			`$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($env:LUNAR_TITLE+'.lnk')));`+
 			`$s.TargetPath=$env:LUNAR_EXE;$s.Arguments='launch '+$env:LUNAR_APP;$s.IconLocation=$env:LUNAR_ICON+',0';$s.Save()`)
 	c.Env = append(os.Environ(), "LUNAR_TITLE="+title, "LUNAR_EXE="+exe, "LUNAR_ICON="+icon, "LUNAR_APP="+app)
@@ -183,9 +194,26 @@ func (l *launcher) shortcut(app string) error {
 	if c.Run() != nil {
 		return errors.New("Windows wouldn't add the shortcut")
 	}
-	// The shortcut now runs April.exe, so the copy under the old name isn't used by anything
+	// The shortcut now runs April Discord.exe, so the copy under the old name isn't used by anything
 	if old := filepath.Join(l.data, "Fatal.exe"); !strings.EqualFold(me, old) {
 		os.Remove(old)
+	}
+	return nil
+}
+
+// desktopLink puts a shortcut on the desktop, or takes it away when there's nothing to point at.
+func desktopLink(title, target, args string) error {
+	script := `$p=Join-Path ([Environment]::GetFolderPath('Desktop')) ($env:LUNAR_TITLE+'.lnk');`
+	if target == "" {
+		script += `Remove-Item -LiteralPath $p -ErrorAction SilentlyContinue`
+	} else {
+		script += `$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$s.TargetPath=$env:LUNAR_EXE;$s.Arguments=$env:LUNAR_APP;$s.WorkingDirectory=Split-Path $env:LUNAR_EXE;$s.Description='April: Macro';$s.Save()`
+	}
+	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-Command", script)
+	c.Env = append(os.Environ(), "LUNAR_TITLE="+title, "LUNAR_EXE="+target, "LUNAR_APP="+args)
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	if c.Run() != nil {
+		return errors.New("Windows wouldn't add the shortcut")
 	}
 	return nil
 }

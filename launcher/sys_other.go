@@ -18,6 +18,8 @@ func running(app string) bool             { return exists(flag(app)) }
 func stop(app string) bool                { os.Remove(flag(app)); return true }
 func start(app, _ string) error           { return os.WriteFile(flag(app), nil, 0o644) }
 func shell(string) error                  { return nil }
+func launch(string) error                 { return start("macro", "") }
+func desktopLink(_, _, _ string) error    { return nil }
 func tidy()                               {}
 func (l *launcher) shortcut(string) error { return nil }
 func openWindow(url string) error         { fmt.Println(url); return nil }

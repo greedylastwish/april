@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -26,6 +27,7 @@ type launcher struct {
 	discordRoot, data string
 	key, host         string
 	source            string // where updates come from
+	macroSource       string // and April: Macro
 
 	busy    sync.Mutex // one change at a time
 	mu      sync.Mutex // guards what follows
@@ -33,6 +35,7 @@ type launcher struct {
 	clients map[chan string]bool
 	left    time.Time // when the last window went away
 	update  *release
+	macro   *macroRelease // the newest April: Macro
 
 	saving sync.Mutex // guards launcher.json
 }
@@ -230,7 +233,7 @@ func (l *launcher) state() object {
 		"theme": look["theme"], "backdrop": look["backdrop"], "plugins": on,
 		"archive": size(filepath.Join(l.data, "archive")), "disk": size(l.data),
 		"previews": size(filepath.Join(l.data, "previews")) + l.spare(false), "pictures": l.pictures(), "backups": l.backups(), "data": l.data, "look": l.prefs()["look"], "sets": l.prefs()["sets"], "stars": l.prefs()["stars"], "own": look["own"],
-		"music": musicLeft(), "musicOpen": running("spotify"), "tune": l.tune(look),
+		"music": musicLeft(), "musicOpen": running("spotify"), "tune": l.tune(look), "macro": l.macroState(),
 	}
 	if d, err := l.target(); err == nil {
 		s["status"], s["discord"] = d.state(), strings.TrimPrefix(filepath.Base(filepath.Dir(d.res)), "app-")
@@ -276,6 +279,11 @@ func (l *launcher) health() []object {
 	}
 	if b, err := os.ReadFile(l.settingsFile()); err == nil {
 		add("Discord", "Your settings", json.Valid(b), "They read fine", "The settings file is damaged. Restore a backup")
+	}
+	if have := readMacro(l.macroFile("installed.json")); have != nil {
+		b, _ := os.ReadFile(l.macroFile(macroExe))
+		sum := sha256.Sum256(b)
+		add("Macro", "April: Macro", hex.EncodeToString(sum[:]) == strings.ToLower(have.Sum), "Its file is whole and is version "+have.Version, "Its file is missing or was changed. Download it again on the Macro page")
 	}
 	test := filepath.Join(l.data, ".check")
 	os.MkdirAll(l.data, 0o755)
@@ -340,7 +348,7 @@ func (l *launcher) freshen() {
 	if err != nil {
 		return
 	}
-	for _, p := range []string{filepath.Join(l.data, "Lunar Client.exe"), filepath.Join(l.data, "Fatal.exe"), filepath.Join(l.data, "April.exe")} {
+	for _, p := range []string{filepath.Join(l.data, "Lunar Client.exe"), filepath.Join(l.data, "Fatal.exe"), filepath.Join(l.data, "April.exe"), filepath.Join(l.data, discordExe)} {
 		if exists(p) && !strings.EqualFold(p, me) {
 			if b, err := os.ReadFile(me); err == nil {
 				replace(p, b)
@@ -456,6 +464,8 @@ func (l *launcher) do(name string, r request) (string, error) {
 			return "Version " + u.Version + " is out", nil
 		}
 		return "You have the newest april", nil
+	case "macro":
+		return l.doMacro(r.What)
 	case "update":
 		return "april is up to date", l.fetchUpdate()
 	}
@@ -762,7 +772,7 @@ func newKey() string {
 
 func (l *launcher) load() {
 	l.clients = map[chan string]bool{}
-	l.source = home
+	l.source, l.macroSource = home, macroHome
 	l.newest()
 }
 
@@ -798,7 +808,7 @@ func (l *launcher) run() error {
 	l.load()
 	l.key, l.host = newKey(), ln.Addr().String()
 	l.left = time.Now().Add(25 * time.Second) // time for the window to open
-	l.say("april %s is ready", files().version)
+	l.say("April: Launcher %s is ready", files().version)
 	if musicLeft() && !running("spotify") {
 		if err := musicRestore(); err != nil {
 			l.say("Spotify couldn't be put back: %v", err)
@@ -807,8 +817,15 @@ func (l *launcher) run() error {
 		}
 	}
 	go func() {
-		pause := time.Minute
+		pause, macro := time.Minute, ""
 		for told := ""; ; time.Sleep(pause) {
+			if l.checkMacro() == nil {
+				have := readMacro(l.macroFile("installed.json"))
+				if m := l.macroLatest(); have != nil && compare(m.Version, have.Version) > 0 && m.Version != macro {
+					macro = m.Version
+					l.say("April: Macro %s is out", m.Version)
+				}
+			}
 			if l.check() != nil { // offline, most likely: look again soon
 				pause = min(pause*2, 30*time.Minute)
 				continue
@@ -879,7 +896,7 @@ func (l *launcher) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(l.state())
 	case p == "/health":
 		reply(l.health())
-	case p == "/open": // another April.exe asks if this one is still here
+	case p == "/open": // another launcher asks if this one is still here
 		l.mu.Lock()
 		l.left = time.Now().Add(20 * time.Second) // time for its window to open
 		l.mu.Unlock()
@@ -958,7 +975,7 @@ func (l *launcher) events(w http.ResponseWriter, r *http.Request) {
 	tick := time.NewTicker(3 * time.Second)
 	defer tick.Stop()
 	live := func() {
-		b, _ := json.Marshal(object{"running": running("discord"), "memory": memory("discord"), "update": l.newer()})
+		b, _ := json.Marshal(object{"running": running("discord"), "memory": memory("discord"), "update": l.newer(), "macro": l.macroState()})
 		fmt.Fprintf(w, "event: live\ndata: %s\n\n", b)
 		flush.Flush()
 	}
