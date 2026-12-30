@@ -1,8 +1,8 @@
 {
-  "version": "13.0.48",
-  "discord": "13.0.48",
-  "shown": "1.0.48",
+  "version": "13.0.49",
+  "discord": "13.0.49",
+  "shown": "1.0.49",
   "notes": [
-    "april has its own address on GitHub now, and the download is called april.zip. Older launchers find it by themselves"
+    "Installing and updating no longer stops with \"Access is denied\" when Windows is slow to let go of Discord's files. For this one, download April.exe again"
   ]
 }

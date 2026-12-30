@@ -8,8 +8,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
+	"time"
 )
 
 // discord is one install: res is Discord's resources folder, data is Fatal's folder.
@@ -21,13 +24,45 @@ func (d discord) prev() string { return filepath.Join(d.data, "previous-loader.a
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
+// rename is swapped out in tests
+var rename = os.Rename
+
+// busy is how long to keep trying a file that Windows won't let go of
+var busy = 10 * time.Second
+
+// patient tries again while something else has the file open. Discord's files can stay locked for a few seconds after it
+// closes, and antivirus programs like to look at a file that just changed.
+func patient(f func() error) error {
+	for end := time.Now().Add(busy); ; time.Sleep(250 * time.Millisecond) {
+		err := f()
+		if err == nil || !held(err) {
+			return err
+		}
+		if time.Now().After(end) {
+			return errors.New("Windows is still holding on to one of Discord's files. Close Discord completely (also by the clock), wait a few seconds, then try again. If it keeps happening, your antivirus may be blocking april")
+		}
+	}
+}
+
+// held is true for "Access is denied" and for a file that's open somewhere else
+func held(err error) bool {
+	var n syscall.Errno
+	return errors.Is(err, fs.ErrPermission) || runtime.GOOS == "windows" && errors.As(err, &n) && (n == 32 || n == 33)
+}
+
 // replace writes a file in one step, so a crash can't leave half of it.
 func replace(path string, b []byte) error {
+	// Nothing to do if it's the same already, and then it doesn't matter who has it open
+	if i, err := os.Stat(path); err == nil && i.Size() == int64(len(b)) {
+		if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, b) {
+			return nil
+		}
+	}
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, b, 0o644); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := patient(func() error { return rename(tmp, path) }); err != nil {
 		os.Remove(tmp)
 		return err
 	}
@@ -96,11 +131,11 @@ func (d discord) install() error {
 	case "clean":
 		os.Remove(d.prev())
 		os.Remove(d.orig())
-		if err := os.Rename(d.app(), d.orig()); err != nil {
+		if err := patient(func() error { return rename(d.app(), d.orig()) }); err != nil {
 			return err
 		}
 		if err := replace(d.app(), load); err != nil {
-			os.Rename(d.orig(), d.app())
+			patient(func() error { return rename(d.orig(), d.app()) })
 			return err
 		}
 		return nil
@@ -138,10 +173,10 @@ func (d discord) uninstall() error {
 	if !exists(d.orig()) {
 		return errors.New("Discord's original file is missing. Reinstall Discord to fix it")
 	}
-	if err := os.Remove(d.app()); err != nil {
+	if err := patient(func() error { return os.Remove(d.app()) }); err != nil {
 		return err
 	}
-	return os.Rename(d.orig(), d.app())
+	return patient(func() error { return rename(d.orig(), d.app()) })
 }
 
 // newest finds the resources folder of the newest Discord version under root.
