@@ -1,4 +1,4 @@
-// release packs what the launcher downloads as an update: fatal.zip, and update.json, which
+// release packs what the launcher downloads as an update: april.zip, and update.json, which
 // names it. Run it from launcher/ after a build: go run ./tools/release <folder>
 package main
 
@@ -46,7 +46,7 @@ func main() {
 		}))
 	}
 	must(z.Close())
-	must(os.WriteFile(filepath.Join(out, "fatal.zip"), b.Bytes(), 0o644))
+	must(os.WriteFile(filepath.Join(out, "april.zip"), b.Bytes(), 0o644))
 	var v struct {
 		Version string   `json:"version"`
 		Discord string   `json:"discord"` // the half that goes in Discord, which has a number of its own
@@ -56,7 +56,7 @@ func main() {
 	must(err)
 	must(json.Unmarshal(data, &v))
 	sum := sha256.Sum256(b.Bytes())
-	j, _ := json.MarshalIndent(map[string]any{"version": v.Version, "discord": v.Discord, "notes": v.Notes, "file": "fatal.zip", "sha256": hex.EncodeToString(sum[:]), "needs": 1}, "", "  ")
+	j, _ := json.MarshalIndent(map[string]any{"version": v.Version, "discord": v.Discord, "notes": v.Notes, "file": "april.zip", "sha256": hex.EncodeToString(sum[:]), "needs": 1}, "", "  ")
 	must(os.WriteFile(filepath.Join(out, "update.json"), append(j, '\n'), 0o644))
-	log.Printf("Fatal %s, %d MB", v.Version, b.Len()>>20)
+	log.Printf("april %s, %d MB", v.Version, b.Len()>>20)
 }

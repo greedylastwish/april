@@ -10,4 +10,4 @@ rm -rf launcher/dist
 cp -r discord/dist launcher/dist
 (cd launcher && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o ../April.exe .)
 (cd launcher && go run ./tools/release ..)
-echo "April.exe, fatal.zip and update.json are ready"
+echo "April.exe, april.zip and update.json are ready"

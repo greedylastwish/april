@@ -5,7 +5,7 @@
 
 import { IpcMainInvokeEvent } from "electron";
 
-const AGENT = "april for Discord (https://github.com/greedylastwish/fatal)";
+const AGENT = "april for Discord (https://github.com/greedylastwish/april)";
 interface Found { syncedLyrics?: string; plainLyrics?: string; instrumental?: boolean; duration: number; }
 
 async function ask(path: string, query: Record<string, string>): Promise<any> {

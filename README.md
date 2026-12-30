@@ -4,7 +4,7 @@ A Discord mod for Windows with its own launcher: thousands of themes, a full loo
 
 ## Install
 
-1. Download `April.exe` from the [latest release](https://github.com/greedylastwish/fatal/releases/latest).
+1. Download `April.exe` from the [latest release](https://github.com/greedylastwish/april/releases/latest).
 2. Close Discord, open `April.exe` and press **Install**.
 3. In Discord, click the april logo in the server list. Everything is in that window.
 

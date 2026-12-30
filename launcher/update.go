@@ -17,8 +17,8 @@ import (
 	"time"
 )
 
-// home is where Fatal's own releases are.
-const home = "https://github.com/greedylastwish/fatal/releases/latest/download/update.json"
+// home is where april's own releases are.
+const home = "https://github.com/greedylastwish/april/releases/latest/download/update.json"
 
 // release is update.json. Needs is the engine an update wants, see bundle.go.
 type release struct {
@@ -141,7 +141,7 @@ func (l *launcher) check() error {
 var wait = 3 * time.Second
 
 // fetchUpdate downloads the new bundle and switches to it, then puts its Discord half in
-// Discord if Fatal is there. This exe isn't touched.
+// Discord if april is there. This exe isn't touched.
 func (l *launcher) fetchUpdate() error {
 	base, err := url.Parse(l.source)
 	if err != nil {

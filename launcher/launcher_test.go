@@ -24,9 +24,9 @@ func TestReleaseInBetween(t *testing.T) {
 		if strings.HasSuffix(r.URL.Path, "json") {
 			asked++
 			if asked < 3 { // the old one is still named the first time Update looks
-				fmt.Fprintf(w, `{"version":"99.5.0","file":"fatal.zip","sha256":"%s","needs":1}`, sumOf(a))
+				fmt.Fprintf(w, `{"version":"99.5.0","file":"april.zip","sha256":"%s","needs":1}`, sumOf(a))
 			} else {
-				fmt.Fprintf(w, `{"version":"99.6.0","file":"fatal.zip","sha256":"%s","needs":1}`, sumOf(b))
+				fmt.Fprintf(w, `{"version":"99.6.0","file":"april.zip","sha256":"%s","needs":1}`, sumOf(b))
 			}
 			return
 		}

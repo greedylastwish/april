@@ -48,8 +48,8 @@ func TestUpdate(t *testing.T) {
 		case "/latest/update.json":
 			http.Redirect(w, r, "/v/update.json", 302)
 		case "/v/update.json":
-			fmt.Fprintf(w, `{"version":"%s","file":"fatal.zip","sha256":"%s","needs":1}`, ver, sum)
-		case "/latest/fatal.zip":
+			fmt.Fprintf(w, `{"version":"%s","file":"april.zip","sha256":"%s","needs":1}`, ver, sum)
+		case "/latest/april.zip":
 			w.Write(body)
 		default:
 			w.WriteHeader(404)
