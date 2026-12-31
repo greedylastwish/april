@@ -1,10 +1,20 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "file": "April Macro.exe",
-  "at": "11478bacd47ad7521a77e55b46d1a5aefb81642c",
-  "sha256": "ec88c4ab2c0039927a04c307ebf226b48b7ae268f29b3fbad1e4b7c4626a797e",
-  "size": 10700288,
+  "at": "b3a858cf9519c000edd2fb88ceecd0c6263609b6",
+  "sha256": "154015ac0ce71dab818d6ea10e646f493a3298a5090e8dff92ff7ac1ae5a3328",
+  "size": 10769920,
   "changes": [
+    {
+      "version": "1.4.0",
+      "date": "2026-12-30",
+      "notes": [
+        "AI testing now walks from the spawn to the enemies' path in all four story maps before it places anything",
+        "It knows the path by its sandy colour, so the floor at the spawn isn't mistaken for it anymore",
+        "It looks for the red portal and favours places on that side",
+        "Setups that AI testing made at the spawn are thrown away and made again"
+      ]
+    },
     {
       "version": "1.3.0",
       "date": "December 30, 2026",
