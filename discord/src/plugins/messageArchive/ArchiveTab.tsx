@@ -5,14 +5,16 @@
 
 import "./style.css";
 
+import { isPluginEnabled, plugins } from "@api/PluginManager";
 import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { LunarIcon } from "@components/lunar/icons";
+import { openFatal } from "@components/lunar/window";
 import { PluginNative } from "@utils/types";
 import { Alerts, NavigationRouter, Select, TextInput, useEffect, useState } from "@webpack/common";
 
-import { forget } from "./kept";
+import { forget, health } from "./kept";
 import type { ArchiveEntry } from "./native";
 
 const Native = VencordNative.pluginHelpers.MessageArchive as PluginNative<typeof import("./native")>;
@@ -96,11 +98,16 @@ function ArchiveTab() {
 
     const [stats, setStats] = useState<Awaited<ReturnType<typeof Native.stats>>>();
 
-    useEffect(() => { Native.stats().then(setStats); }, [version]);
+    const [no, setNo] = useState("");
+    useEffect(() => { Native.stats().then(s => { setStats(s); setNo(""); }, e => setNo(String(e?.message ?? e))); }, [version]);
+    const trouble = no || health.trouble, chat = isPluginEnabled("MessageLogger"), rules = plugins.MessageLogger.settings!.store as any;
+    const skips = ([["ignoreBots", "bots"], ["ignoreSelf", "your own messages"], ["ignoreUsers", "some people"], ["ignoreChannels", "some channels"], ["ignoreGuilds", "some servers"]] as const).filter(([k]) => rules[k]).map(([, n]) => n);
+    if (rules.logDeletes === false) skips.push("all deleted messages");
+    if (rules.logEdits === false) skips.push("all edited messages");
 
     useEffect(() => {
         let gone = false;
-        const id = setTimeout(() => Native.search(query, kind, limit).then(r => gone || setResult(r)), query ? 200 : 0);
+        const id = setTimeout(() => Native.search(query, kind, limit).then(r => gone || setResult(r), e => gone || setNo(String(e?.message ?? e))), query ? 200 : 0);
         return () => {
             gone = true;
             clearTimeout(id);
@@ -114,6 +121,8 @@ function ArchiveTab() {
                     <div key={label}><b>{value ?? "–"}</b><span>{label}</span></div>
                 ))}
             </div>
+            <p className="la-health" data-bad={!!trouble || undefined} role="status"><LunarIcon name={trouble ? "warn" : "check"} size={18} /><span>{trouble ? `Something is wrong with the file, so nothing new is kept: ${trouble}` : `Saving since ${new Date(health.since || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Discord only tells april about messages that are deleted while it's running, and the text is only known if Discord had loaded the message.${skips.length ? ` Skipped, as set in Deleted Messages: ${skips.join(", ")}.` : ""}`}</span></p>
+            {!chat && <p className="la-health"><LunarIcon name="info" size={18} /><span>They're kept here, but not shown in chats, because Deleted Messages is off.</span><button className="lunar-mini" onClick={() => openFatal("lunar_personal", "Deleted")}>Open it</button></p>}
             <div className="lunar-archive-bar">
                 <TextInput placeholder="Search text, people or channels" value={query} onChange={setQuery} />
                 <Select options={KINDS} select={setKind} isSelected={v => v === kind} serialize={String} />

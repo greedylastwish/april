@@ -126,7 +126,7 @@ function save(id: string, kind: ArchiveEntry["kind"], m: Recent, extra: Partial<
         ...extra
     };
     if (kind === "deleted") kept.index({ ...entry, images: [] });
-    Native.add(entry).catch(e => logger.error("Could not save a message", e));
+    Native.add(entry).then(() => { kept.health.trouble = ""; }, e => { kept.health.trouble = String(e?.message ?? e); logger.error("Could not save a message", e); });
 }
 
 function saveImages(id: string, m: Recent) {
@@ -168,8 +168,10 @@ function rebuild({ id, channelId, author, authorId, avatar, text, raw, images }:
     };
 }
 
-/** Runs before Discord sees a page of messages, and adds the deleted ones that belong between them */
+/** Runs before Discord sees what happens. Deleted messages are read while they're still there, and put back into the pages they belong on */
 function putBack(action: any) {
+    if (active && (action.type === "MESSAGE_DELETE" || action.type === "MESSAGE_DELETE_BULK") && !action.mlDeleted)
+        try { for (const id of action.ids ?? [action.id]) lookUp(action.channelId, id); } catch (e) { logger.error("Could not read a message before it went", e); }
     if (action.type !== "LOAD_MESSAGES_SUCCESS" || !active || !settings.store.inChat || !isPluginEnabled("MessageLogger")) return false;
     // Its messages are still being read, which takes a moment the first time a chat is opened. This page comes back right after
     if (!kept.isReady(action.channelId) && !waited.has(action)) {
@@ -263,7 +265,9 @@ export default definePlugin({
             listening = true;
             FluxDispatcher.addInterceptor(putBack);
         }
-        kept.start().catch(e => logger.error("Could not read the archive", e));
+        kept.health.since = Date.now();
+        kept.health.trouble = "";
+        kept.start().catch(e => { kept.health.trouble = String(e?.message ?? e); logger.error("Could not read the archive", e); });
         SettingsPlugin.customEntries.push(entry);
         addPanel({ id: "archive", icon: "archive", name: "Archive", open: () => openFatal("lunar_archive") });
         const prune = () => Native.prune(settings.store.totalImageMb).catch(e => logger.warn("Could not tidy images", e));

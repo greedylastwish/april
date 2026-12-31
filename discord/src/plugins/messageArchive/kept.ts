@@ -20,6 +20,8 @@ const loading = new Map<string, Promise<void>>();
 /** Every chat that has something to put back */
 let known = new Set<string>();
 let listed = false, listing: Promise<void> | undefined;
+/** For the page: whether saving works, in the words of what went wrong */
+export const health = { since: 0, trouble: "" };
 
 export const start = () => listing = Native.channels().then(list => { known = new Set([...known, ...list]); }).finally(() => { listed = true; });
 export function stop() {

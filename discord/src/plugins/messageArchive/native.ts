@@ -73,7 +73,9 @@ async function* walk(): AsyncGenerator<{ entry: ArchiveEntry; at: number; line: 
 }
 const spotOf = (e: ArchiveEntry, at: number, size: number): Spot => ({ at, size, id: e.id, kind: e.kind, channelId: e.channelId, time: e.time, hidden: !!e.hidden });
 
-const load = () => loading ??= serial(async () => {
+// If the file was in use for a moment, the next message tries again instead of nothing being kept until a restart
+const load = () => loading ??= serial(readAll).catch(e => { loading = undefined; throw e; });
+async function readAll() {
     await mkdir(IMAGES, { recursive: true });
     const file = await open(FILE, "a+");
     try {
@@ -85,7 +87,7 @@ const load = () => loading ??= serial(async () => {
     }
     spots = [];
     for await (const { entry, at, line } of walk()) spots.push(spotOf(entry, at, line.length));
-});
+}
 
 async function readSpots(list: Spot[]): Promise<ArchiveEntry[]> {
     if (!list.length) return [];

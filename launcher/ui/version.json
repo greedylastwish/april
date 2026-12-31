@@ -3,6 +3,8 @@
   "discord": "13.0.52",
   "shown": "1.0.52",
   "notes": [
-    "Deleted Message History is a plugin of its own again. Use it with Deleted Messages, or leave it off and nothing is kept after a restart"
+    "Deleted Message History is a plugin of its own again. Use it with Deleted Messages, or leave it off and nothing is kept after a restart",
+    "It also keeps older messages when Deleted Messages is off, and starts saving again by itself if its file was in use",
+    "The Archive page says whether saving works, what's skipped, and what went wrong if something did"
   ]
 }
