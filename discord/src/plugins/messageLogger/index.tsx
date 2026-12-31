@@ -267,7 +267,7 @@ export default definePlugin({
     description: "Temporarily logs deleted and edited messages.",
     tags: ["Chat", "Utility"],
     authors: [Devs.rushii, Devs.Ven, Devs.AutumnVN, Devs.Nickyux, Devs.Kyuuhachi, Devs.sadan, Devs.f3tch],
-    dependencies: ["MessageUpdaterAPI", "MessageArchive"],
+    dependencies: ["MessageUpdaterAPI"],
     settings,
     contextMenus: {
         "message": patchMessageContextMenu,

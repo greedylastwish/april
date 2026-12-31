@@ -7,7 +7,6 @@ import { finds } from "@utils/lunarSearch";
 import { BuiltIn } from "@components/lunar/extras";
 import { APP_AREA, AreaPage, areaOf, BUILT_IN, nowCalled, whereIs } from "@components/lunar/areas";
 import { Features } from "@components/lunar/features";
-import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { openFatal, useSection } from "@components/lunar/window";
 import { promptToRestart } from "@utils/promptToRestart";
 import * as DataStore from "@api/DataStore";
@@ -318,8 +317,8 @@ function DeletedPage() {
     const set = (key: string, v: any) => { s[key] = v; applyLook(); };
     return <>
         {!isPluginEnabled("MessageLogger") && <div className="lunar-tip" role="status">Discord removes deleted messages until you turn on Deleted Messages here. What you pick below then applies to them.</div>}
-        <Features list={BUILT_IN.Deleted} title="Keep them" about="Shows deleted and edited messages in the chat, and keeps them on this PC so they're still there after a restart. Nothing is uploaded." />
-        {isPluginEnabled("MessageArchive") && <div className="lunar-tools"><button className="lunar-button" onClick={() => openFatal("lunar_archive")}>See everything it kept</button><button className="lunar-button" onClick={() => openPluginModal(plugins.MessageArchive, undefined, "")}>What gets saved</button></div>}
+        <Features list={[...BUILT_IN.Deleted, "MessageArchive"]} title="Keep them" about="The first shows deleted and edited messages in the chat. The second is a plugin that also keeps them on this PC after a restart. Nothing is uploaded." />
+        {isPluginEnabled("MessageArchive") && <div className="lunar-tools"><button className="lunar-button" onClick={() => openFatal("lunar_archive")}>See everything it kept</button></div>}
         <Group big title="Deleted messages" about="How a message looks once someone deletes it.">
             <LookEditor />
             <label className="lunar-field"><span>Where the color goes</span><Picker label="Where the color goes" options={d.deletedStyle.options} value={s.deletedStyle ?? "letters"} set={v => set("deletedStyle", v)} /></label>
