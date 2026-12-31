@@ -1,10 +1,25 @@
 {
-  "version": "1.0.2",
+  "version": "1.1.0",
   "file": "April Macro.exe",
-  "at": "1f893a4bfca55ca545c4bfe18ad4eb97c39be6ad",
-  "sha256": "dcd45b8813607842c40187dd071f4247538450eb181ef57b3692d9b83ab59324",
-  "size": 10318848,
+  "at": "37863a7f88aef07fbcfe28711ca5e2b4da54795a",
+  "sha256": "c135c81163af58dfd7b493ad43ac902b21531fb245d133bfdcf59d27443ef323",
+  "size": 10496000,
   "changes": [
+    {
+      "version": "1.1.0",
+      "date": "December 30, 2026",
+      "notes": [
+        "New Smart AI page.",
+        "Smart placements: april moves units over 5 matches (or as many as you set), times each one and keeps the places that win faster.",
+        "AI gameplay: pick Gem Farm, Trait Farm, Raiden Farm or any other item. april times the best stages and farms the fastest one.",
+        "No recording for a stage? april looks at it from above and makes its own setup.",
+        "AI testing: april plays every story act in order and learns from each loss.",
+        "Reads your units: passives, abilities, range and how many you can place.",
+        "AI learning: april can watch the matches you play yourself.",
+        "Abilities moved to the Smart AI page.",
+        "Switches no longer have text on both sides."
+      ]
+    },
     {
       "version": "1.0.2",
       "date": "December 30, 2026",
