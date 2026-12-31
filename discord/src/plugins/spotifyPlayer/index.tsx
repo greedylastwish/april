@@ -23,7 +23,7 @@ const settings = definePluginSettings({
     width: { type: OptionType.SLIDER, displayName: "Width while floating", description: "In pixels", markers: [220, 260, 300, 340, 380, 420], default: 300, stickToMarkers: false },
     back: { type: OptionType.SELECT, displayName: "Background", description: "What's behind it", options: [{ label: "The cover, blurred", value: "cover", default: true }, { label: "Your theme's colors", value: "theme" }, { label: "Plain", value: "none" }] },
     extras: { type: OptionType.BOOLEAN, displayName: "Extra buttons", description: "Show shuffle, repeat, volume and the heart", default: true },
-    hide: { type: OptionType.SELECT, displayName: "While paused", description: "While paused", options: [{ label: "Stay", value: 0 }, { label: "Go away after a minute", value: 1, default: true }, { label: "Go away after 5 minutes", value: 5 }, { label: "Go away at once", value: -1 }] }
+    hide: { type: OptionType.SELECT, displayName: "While paused", description: "What it does when the music stops", options: [{ label: "Stay", value: 0 }, { label: "Go away after a minute", value: 1, default: true }, { label: "Go away after 5 minutes", value: 5 }, { label: "Go away at once", value: -1 }] }
 }).withPrivateSettings<{ /** How far from the left and the top, from 0 to 1, so it's still on screen in a smaller window */ x?: number; y?: number; }>();
 const open = (url: string) => VencordNative.native.openExternal(url);
 

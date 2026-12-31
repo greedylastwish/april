@@ -162,9 +162,9 @@ Mist Wood|Old gates, fog and one quiet light|mistwood|Marcellus|sharp|circle|nee
 Opera Ghost|Velvet and candlelight|crimsoncitadel|Cinzel|sharp|circle|s_gothic|bats|heartbeat|inkline|float|gold|velvet|headers:caps,dividers:fade
 The Last Duel|Ink, blades and no wasted space|whj3gv2w|Zen Maru Gothic|sharp|square|katana|crossflash|still|none|stamp|samurai|paper|input:line,select:bracket,headers:rule
 Moon Tree|Deep blue, quiet and round|moontree|Nunito|soft|circle|s_celestial|softring|orbit|moondust|fade|lunar|glass|select:fade
-Star Chart|Old serif letters under a night sky|openstars|Cormorant Garamond|soft|circle|crescent|minispark|starlight|zodiac|reveal|stars|outline|headers:caps,dividers:dots,select:underline
+Star Chart|Old serif letters and a ship under the moon|mb6382|Cormorant Garamond|soft|circle|crescent|minispark|starlight|zodiac|reveal|stars|outline|headers:caps,dividers:dots,select:underline
 Falling Stars|Cut corners and falling stars|meteorfall|Exo 2|soft|circle|a_star|starfall|starfall|shooting|glow|sapphire|crystal|input:pill,select:plate
-Green Night|An aurora over nothing at all|greenaurora|Manrope|soft|circle|glass|rippleglow|aurora|aurora|shimmer|emerald|glass|gaps:normal,select:pill
+Green Night|Still green water and a slow glow|mp880031583439473844|Manrope|soft|circle|glass|rippleglow|aurora|aurora|shimmer|emerald|glass|gaps:normal,select:pill
 Wisteria|Pink branches, petals on everything|nightblossom|Kiwi Maru|soft|scallop|b-blossom|petalburst|drift|petal|petals|garden|bubbles|input:pill,select:pill,tips:pill
 Shrine Visit|Bamboo, one lantern and leaves|bamboolantern|Zen Maru Gothic|soft|circle|ribbon|leaves|cascade|maple|ink|origami|paper|select:underline,headers:rule
 Snowed In|A temple roof, red leaves, soft snow|snowtemple|Quicksand|round|circle|b-snow|snow|twinkle|snowfall|snow|glass|islands|gaps:normal,dividers:dots

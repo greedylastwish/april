@@ -24,7 +24,7 @@ const Group = ({ title, about, children }: { title: string; about?: string; chil
 const SPEEDS: [id: string, name: string, about: string, does: string[]][] = [
     ["normal", "Normal", "Everything as you set it", ["All animations play", "Blur and shadows stay on", "Small backgrounds are sharpened"]],
     ["performance", "Performance", "Looks nearly the same, costs less", ["Your background, cursor, typing and the chat's outline keep moving", "Outlines on the lists, garlands and icons hold still", "Half as many floating things, and no sharpening"]],
-    ["lite", "Lite", "For slow PCs and while gaming", ["Nothing of april's moves, moving backgrounds included", "No blur, no shadows, no floating things", "The lowest use of memory and graphics"]]
+    ["lite", "Lite", "For slow PCs and while gaming", ["Nothing of april's moves, moving backgrounds included", "No blur, no shadows, no floating things", "The lowest use of memory and graphics. Restart Discord once after switching for all of it"]]
 ];
 export function SpeedPage() {
     const all = useSettings(["plugins.LunarPersonal.speed", "plugins.LunarPersonal.calm", "plugins.LunarThemes.enhance", "plugins.LunarBoost.*"] as any).plugins as any, me = all.LunarPersonal, themes = all.LunarThemes;

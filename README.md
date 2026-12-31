@@ -25,7 +25,9 @@ The launcher also has a **Macro** page. It downloads, updates and opens April: M
 - **Themes**: still and moving backgrounds, filtered by color, type, anime or game, and genre. You can add your own.
 - **Your own look**: colors, fonts, icons, cursors, layouts, menus and whole looks to start from, each on its own page with previews.
 - **Performance**: three modes, from everything on to nothing moving.
-- **Plugins**: everything starts switched off, and Discord looks the way it comes until you pick a theme.
+- **Plugins**: nearly everything starts switched off, and Discord looks the way it comes until you pick a theme.
+- **Safety**: files are looked at before you download them, with warnings for known scams, look-alike links and secrets you're about to send.
+- **Music and video**: a Spotify player you can put anywhere, and the YouTube video you're watching as your activity.
 - **Deleted messages**: keeps deleted and edited messages, only on your PC.
 - **Link Protection and Translate**: cleaner links, warnings about dangerous ones, and messages in your language.
 - **Discord's own look**: one switch for plain Discord, without uninstalling.
