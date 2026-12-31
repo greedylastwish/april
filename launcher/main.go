@@ -100,7 +100,7 @@ func (l *launcher) openDiscord() error {
 	if st == "nodiscord" {
 		return errors.New("Regular Discord isn't on this PC. Install it from discord.com, then open this again")
 	}
-	if st == "lunar" && (running("discord") || compare(files().discord, l.installed()) <= 0) {
+	if st == "lunar" && (running("discord") || compare(files().discord, l.installed()) <= 0 && !l.otherBuild()) {
 		return start("discord", l.discordRoot)
 	}
 	err := l.quietly("discord", true, l.installDiscord)

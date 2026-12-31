@@ -41,6 +41,9 @@ func (b *bundle) file(name string) []byte {
 
 var current atomic.Pointer[bundle]
 
+// build names exactly this april, where a version number can stand for several test builds.
+func (b *bundle) build() string { return firstLine(b.file("dist/renderer.js")) }
+
 func files() *bundle {
 	if b := current.Load(); b != nil {
 		return b

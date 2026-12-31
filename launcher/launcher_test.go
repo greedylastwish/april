@@ -173,12 +173,16 @@ func TestAlready(t *testing.T) {
 	if l.already() {
 		t.Fatal("nothing is open")
 	}
-	os.WriteFile(l.openFile(), []byte(l.host+" wrong"), 0o600)
+	os.WriteFile(l.openFile(), []byte(l.host+" wrong "+files().build()), 0o600)
 	if l.already() {
 		t.Fatal("wrong key")
 	}
-	os.WriteFile(l.openFile(), []byte(l.host+" k"), 0o600)
+	os.WriteFile(l.openFile(), []byte(l.host+" k "+files().build()), 0o600)
 	if !l.already() {
 		t.Fatal("not found")
+	}
+	os.WriteFile(l.openFile(), []byte(l.host+" k"), 0o600)
+	if l.already() {
+		t.Fatal("showed the window of another build")
 	}
 }

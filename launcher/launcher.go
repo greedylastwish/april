@@ -78,6 +78,25 @@ func (l *launcher) discordStatus() string {
 
 var inFile = regexp.MustCompile(`(?:Fatal|Lunar) (\d+\.\d+\.\d+)`)
 
+// firstLine is what a build of april's Discord half says about itself: its version, and the exact code it was made from.
+func firstLine(b []byte) string {
+	line, _, _ := bytes.Cut(b, []byte("\n"))
+	return strings.TrimSpace(string(line))
+}
+
+// otherBuild tells whether what's in Discord has the same number as this one, but isn't the same april. Test builds of one
+// version are like that.
+func (l *launcher) otherBuild() bool {
+	f, err := os.Open(filepath.Join(l.data, "dist", "renderer.js"))
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	b := make([]byte, 200)
+	n, _ := f.Read(b)
+	return l.installed() == files().discord && firstLine(b[:n]) != files().build()
+}
+
 // installed reads the version of the Discord files on disk from their first line.
 func (l *launcher) installed() string {
 	f, err := os.Open(filepath.Join(l.data, "dist", "renderer.js"))
@@ -227,7 +246,7 @@ func (l *launcher) state() object {
 	have := l.installed()
 	s := object{
 		"exe": exe, "launcher": files().version, "update": l.newer(),
-		"version": files().discord, "installed": have, "older": have != "" && compare(have, files().discord) > 0,
+		"version": files().discord, "installed": have, "otherBuild": l.otherBuild(), "older": have != "" && compare(have, files().discord) > 0,
 		"fresh": have == "", "off": set["lunarStart"] == "off" || !exists(l.settingsFile()), "status": "nodiscord", "discord": "",
 		"running": running("discord"), "memory": memory("discord"),
 		"theme": look["theme"], "backdrop": look["backdrop"], "plugins": on,
@@ -779,7 +798,11 @@ func (l *launcher) load() {
 // already shows the window of a Fatal that's still open, instead of starting a second one next to it.
 func (l *launcher) already() bool {
 	b, err := os.ReadFile(l.openFile())
-	host, key, ok := strings.Cut(strings.TrimSpace(string(b)), " ")
+	host, rest, ok := strings.Cut(strings.TrimSpace(string(b)), " ")
+	key, build, _ := strings.Cut(rest, " ")
+	if build != files().build() {
+		return false // a different april is still open. Showing its window would hide this one
+	}
 	if err != nil || !ok || !strings.HasPrefix(host, "127.0.0.1:") {
 		return false
 	}
@@ -805,6 +828,7 @@ func (l *launcher) run() error {
 	if err != nil {
 		return err
 	}
+	mine := files().build()
 	l.load()
 	l.key, l.host = newKey(), ln.Addr().String()
 	l.left = time.Now().Add(25 * time.Second) // time for the window to open
@@ -839,8 +863,13 @@ func (l *launcher) run() error {
 	}()
 	go http.Serve(ln, l)
 	if os.MkdirAll(l.data, 0o755) == nil {
-		os.WriteFile(l.openFile(), []byte(l.host+" "+l.key), 0o600)
-		defer os.Remove(l.openFile())
+		os.WriteFile(l.openFile(), []byte(l.host+" "+l.key+" "+mine), 0o600)
+		defer func() {
+			// Another april may have written its own by now
+			if b, _ := os.ReadFile(l.openFile()); strings.HasPrefix(string(b), l.host+" ") {
+				os.Remove(l.openFile())
+			}
+		}()
 	}
 	if err := openWindow("http://" + l.host + "/?k=" + l.key); err != nil {
 		return err

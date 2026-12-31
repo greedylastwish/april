@@ -146,7 +146,7 @@ func (l *launcher) fetchUpdate() error {
 	if err := l.download(); err != nil {
 		return err
 	}
-	if l.discordStatus() == "lunar" && compare(files().discord, l.installed()) > 0 {
+	if l.discordStatus() == "lunar" && (compare(files().discord, l.installed()) > 0 || l.otherBuild()) {
 		return l.quietly("discord", true, l.installDiscord)
 	}
 	return nil

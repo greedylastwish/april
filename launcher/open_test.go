@@ -49,6 +49,17 @@ func TestOpenDiscord(t *testing.T) {
 	if l.installed() != files().discord {
 		t.Fatal("not updated", l.installed())
 	}
+	// The same number, made from other code
+	stop("discord")
+	b, _ = os.ReadFile(js)
+	os.WriteFile(js, []byte(strings.Replace(string(b), "Vencord ", "Vencord 0", 1)), 0o644)
+	if !l.otherBuild() || l.state()["otherBuild"] != true {
+		t.Fatal("another build looks the same")
+	}
+	must("another build")
+	if l.otherBuild() {
+		t.Fatal("other build stayed")
+	}
 	// Discord updated itself: a new folder without april
 	stop("discord")
 	res = filepath.Join(root, "app-1.0.9001", "resources")

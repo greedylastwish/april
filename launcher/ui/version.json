@@ -24,6 +24,7 @@
     "Built in now, without a switch: your stats with an all time count, the character counter, server info and full quality pictures and video covers. Deleted Messages also keeps them after a restart",
     "The april user badge is a small, readable tag",
     "Removed: Message Frames, Better Folders, Plain Folder Icon, Moon Clock, Daily Fortune, Cute Commands, Emoji Effects, Bookmarks, Quick Notes, Reminders, Voice Messages, Keyword Alerts, Unread List, Hide Channels, Pin DMs, Search Helper, Edit Users, My Badges, User Messages Pronouns, Call Timer, Voice Download, Streamer Mode On Stream, Focus Timer, Night Light, april Palette, Message Click Actions, Quick Reply, corner ornaments, chat borders, Mix and lock, and Every pack",
-    "April: Discord is a download of its own now, called April.Discord.exe. It has no window: it puts april in Discord and opens it"
+    "April: Discord is a download of its own now, called April.Discord.exe. It has no window: it puts april in Discord and opens it",
+    "The launcher notices a newer build with the same number, and opens even while an older one is still open"
   ]
 }
