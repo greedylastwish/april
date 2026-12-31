@@ -22,6 +22,7 @@ import { addPanel, removePanel } from "@utils/lunarDock";
 import { motifName, MOTIFS, motifUrl } from "@utils/lunarMotifs";
 import { contrast } from "@utils/lunarColor";
 import { leaveTips, watchTips } from "@utils/lunarTips";
+import { pace } from "@utils/lunarPace";
 import { setFlag, setVar, isPlain, setPlain } from "@utils/lunarRoot";
 import { onSettingsComing } from "@utils/lunarSettings";
 import { removeFromArray } from "@utils/misc";
@@ -215,6 +216,7 @@ function drift(theme?: Theme) {
         sky.append(bit);
     }
     document.body.append(sky);
+    pace(sky);
 }
 
 /** Your background as it is on screen, or its preview while that's still loading */

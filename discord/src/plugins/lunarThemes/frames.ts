@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { pace } from "@utils/lunarPace";
+import { hasFlag } from "@utils/lunarRoot";
+
 /** Every outline animation: its name, how many moving layers it needs, what it does, and which shelf it's on. The motion itself is in frames.css */
 export const FRAMES: Record<string, [name: string, layers: number, about: string, group: string]> = {
     chase: ["Light chase", 1, "One bright piece goes all the way round", "Moving light"], dual: ["Dual chase", 2, "Two pieces, going opposite ways", "Moving light"], comet: ["Comet trail", 1, "A bright head with a long, fading tail", "Moving light"], sweep: ["Light sweep", 1, "A wide, soft reflection", "Moving light"],
@@ -68,16 +71,21 @@ function shrink(frame: HTMLElement) {
 
 /** Puts a frame inside each panel. Discord swaps panels when you move around, so it looks again every second */
 function place() {
-    for (const el of document.querySelectorAll(TARGETS)) {
+    for (const el of document.querySelectorAll<HTMLElement>(TARGETS)) {
         // The small copies in april's previews have the same names, but aren't panels
         if (el.closest(".ld")) continue;
-        let own = [...el.children].find(c => c.className === "lunar-frame") as HTMLElement | undefined;
+        let own = [...el.children].find(c => c.classList.contains("lunar-frame")) as HTMLElement | undefined;
         if (own?.dataset.frame !== style) {
             own?.remove();
             own = undefined;
             if (style !== "none") el.append(own = frameElement(style));
         }
-        if (own && TURNING.has(style)) shrink(own);
+        if (!own) continue;
+        const line = hasFlag("thrifty") || hasFlag("calm");
+        if (own.classList.contains("lunar-frame-line") !== line) own.classList.toggle("lunar-frame-line", line);
+        if (line) continue;
+        if (TURNING.has(style)) shrink(own);
+        pace(own);
     }
 }
 
@@ -91,7 +99,10 @@ export function drawFrames(name: string) {
     style = next;
     clearInterval(timer);
     timer = undefined;
+    // Another speed shows right away instead of at the next look
+    window.removeEventListener("lunar-soft", place);
     if (!document.body) return;
+    if (style !== "none") window.addEventListener("lunar-soft", place);
     place();
     if (style !== "none") timer = setInterval(() => { if (!document.hidden) place(); }, 1500);
 }

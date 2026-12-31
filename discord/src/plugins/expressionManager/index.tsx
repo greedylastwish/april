@@ -357,8 +357,9 @@ export default definePlugin({
     patches: [
         {
             find: '"emoji-picker-categories"',
+            all: true,
             replacement: {
-                match: /return.{0,30}?value:\i,children:\i(?<=intention:(\i),.{0,400}?)/,
+                match: /return.{0,30}?value:\i,children:\S(?<=intention:(\i),.{0,900}?)/,
                 replace: "$self.intention=$1;$&"
             }
         }

@@ -23,7 +23,7 @@ const Group = ({ title, about, children }: { title: string; about?: string; chil
 /** Name, what it's for and what it really changes */
 const SPEEDS: [id: string, name: string, about: string, does: string[]][] = [
     ["normal", "Normal", "Everything as you set it", ["All animations play", "Blur and shadows stay on", "Small backgrounds are sharpened"]],
-    ["performance", "Performance", "Looks nearly the same, costs less", ["Your background, cursor, typing and the chat's outline keep moving", "Outlines on the lists, garlands and icons hold still", "Half as many floating things, and no sharpening"]],
+    ["performance", "Performance", "Looks nearly the same, costs less", ["Your background, cursor and typing keep moving", "Outlines, garlands and icons hold still", "Half as many floating things, and no sharpening"]],
     ["lite", "Lite", "For slow PCs and while gaming", ["Nothing of april's moves, moving backgrounds included", "No blur, no shadows, no floating things", "The lowest use of memory and graphics, with smaller pictures in chat. Restart Discord once after switching for all of it"]]
 ];
 export function SpeedPage() {

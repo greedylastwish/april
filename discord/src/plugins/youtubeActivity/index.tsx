@@ -69,7 +69,7 @@ async function look() {
         const title = await Native.inFront(), changed = title !== front;
         front = title;
         if (!title && !seen) return;
-        if (!changed && last && Date.now() - asked < 45_000) return;
+        if (!changed && last && Date.now() - asked < 90_000) return;
         // A title that's there but not playing yet is asked for again soon
         if (!changed && Date.now() - asked < 12_000) return;
         asked = Date.now();
@@ -108,6 +108,6 @@ export default definePlugin({
     searchTerms: ["YouTube", "rpc", "rich presence", "watching", "video", "thumbnail", "youtube music", "subscribers"],
     authors: [{ name: "april", id: 0n }],
     settings,
-    start() { on = true; timer = setInterval(look, 8000); void look(); },
+    start() { on = true; timer = setInterval(look, 15_000); void look(); },
     stop() { on = false; clearInterval(timer); clear(); seen = by = front = undefined; asked = 0; }
 });

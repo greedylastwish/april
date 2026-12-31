@@ -271,10 +271,11 @@ let repeatTimer: ReturnType<typeof setInterval> | undefined;
 let style: HTMLStyleElement | undefined, flat: HTMLStyleElement | undefined;
 /**
  * No blur and no shadows. Some shadows aren't decoration but a line that tells you something, and those stay: the ring around
- * whoever is talking, what's picked, and where the keyboard is
+ * whoever is talking, which Discord writes on the element itself, what's picked, and where the keyboard is.
+ * Every part of this may only look at the element itself. One that looks at what's around it ("[class*=x] *") has the browser go
+ * over the whole page at nearly every change, in every mode, even while this is off
  */
-const TELLS = '[class*="peaking"], [class*="peaking"] *, [class*="callContainer_"] *, [class*="callAvatar"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current], :focus-visible, [class*="focusRing"]';
-const FLAT = `[data-lunar~="flat"] * { backdrop-filter: none !important; text-shadow: none !important; } [data-lunar~="flat"] :not(${TELLS}) { box-shadow: none !important; }`;
+const FLAT = '[data-lunar~="flat"] * { backdrop-filter: none !important; text-shadow: none !important; } [data-lunar~="flat"] :not([style*="--status-speaking"], [style*="--brand-500"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :focus-visible) { box-shadow: none !important; }';
 
 let paused: Animation[] = [], stopRest: (() => void) | undefined;
 let awayTimer: ReturnType<typeof setInterval> | undefined;
@@ -309,7 +310,10 @@ function updateClasses() {
         paused = [];
     }
     const lite = (Settings.plugins.LunarPersonal as any)?.speed === "lite" && !isPlain(), was = hasFlag("soft");
-    setFlag("flat", settings.store.reduceEffects || !graphicsOn || lite);
+    const bare = settings.store.reduceEffects || !graphicsOn || lite;
+    if (bare && !flat) { flat = document.createElement("style"); flat.textContent = FLAT; document.head.append(flat); }
+    else if (!bare) { flat?.remove(); flat = undefined; }
+    setFlag("flat", bare);
     setFlag("soft", !graphicsOn || lite);
     // The background and what floats over it have to be drawn again to start or stop
     if (was !== hasFlag("soft") || thrifty !== hasFlag("thrifty")) { thrifty = hasFlag("thrifty"); window.dispatchEvent(new Event("lunar-soft")); }
@@ -361,7 +365,8 @@ async function tidy() {
     const before = await Native.getUsage();
     if (!fresh && before.mb < (BUSY[mode] ?? 1000)) return;
     tidied = performance.now();
-    if (light) trimMessages();
+    // Chats it lets go of load again when you open them, so only when it's really needed
+    if (light && before.mb > 900) trimMessages();
     VencordNative.memory.clearCache();
     await Native.freeMemory().catch(() => { });
     await new Promise(r => setTimeout(r, 4000));
@@ -417,12 +422,8 @@ export default definePlugin({
     start() {
         style = document.createElement("style");
         // Left out completely while that setting is off, as it goes for every element there is
-        setCss(style, '[data-lunar~="thrifty"] :is([class*="sidebarList_"], section[class*="panels_"]) > .lunar-frame i, [data-lunar~="thrifty"] :is(.lunar-decor i, .fatal-logo:not(:hover) *) { animation-play-state: paused !important; } [data-lunar~="thrifty"] .lunar-sky i:nth-child(even) { display: none; }');
+        setCss(style, '[data-lunar~="thrifty"] :is(.lunar-decor i, .fatal-logo:not(:hover) *) { animation-play-state: paused !important; } [data-lunar~="thrifty"] .lunar-sky i:nth-child(even) { display: none; }');
         document.head.append(style);
-        // Written as it is: the names below come with the call screen, which Discord only loads for your first call
-        flat = document.createElement("style");
-        flat.textContent = FLAT;
-        document.head.append(flat);
 
         document.addEventListener("visibilitychange", onVisibility);
         stopRest = onRest(updateClasses);
@@ -472,5 +473,6 @@ export default definePlugin({
         if (style) dropCss(style);
         style?.remove();
         flat?.remove();
+        flat = undefined;
     }
 });

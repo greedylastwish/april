@@ -100,3 +100,5 @@
 [data-lunar~="calm"] .lunar-frame::before, [data-lunar~="soft"] .lunar-frame::before { opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) { .lunar-frame i { display: none; } .lunar-frame::before { opacity: 0.9; } }
 .lunar-frame-demo { position: relative; height: 62px; border-radius: 14px; }
+/* Performance and Lite: a plain line in the same colors. Even held still, the cut-out above is made anew whenever anything near it moves */
+.lunar-frame.lunar-frame-line { mask: none; padding: 0; isolation: auto; } .lunar-frame.lunar-frame-line i { display: none; } .lunar-frame.lunar-frame-line::before { box-sizing: border-box; border: var(--lunar-frame-width, 2px) solid; border-color: var(--c1) var(--c2) var(--c2) var(--c1); border-radius: inherit; background: none; opacity: 0.7; }
