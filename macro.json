@@ -1,10 +1,17 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "file": "April Macro.exe",
-  "at": "37863a7f88aef07fbcfe28711ca5e2b4da54795a",
-  "sha256": "c135c81163af58dfd7b493ad43ac902b21531fb245d133bfdcf59d27443ef323",
+  "at": "75930e1bd1f4f0a8beadafdc3d3b15cdb33e1650",
+  "sha256": "2d70599f75c50bb388f56f86d689c1d3a6f4728511f2b7a6174560ae450474bd",
   "size": 10496000,
   "changes": [
+    {
+      "version": "1.1.1",
+      "date": "December 30, 2026",
+      "notes": [
+        "Every switch now sits right next to its text."
+      ]
+    },
     {
       "version": "1.1.0",
       "date": "December 30, 2026",
