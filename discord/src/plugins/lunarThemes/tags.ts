@@ -70,13 +70,15 @@ export const tagText = (tag: string) => seen.get(tag) ?? (seen.set(tag, plain(ta
 /** Whether a tag begins with what was typed: "sci-fi", "scifi" and "sci fi" are the same */
 export const tagStarts = (tag: string, typed: string) => tagText(tag).split("\n").some(t => t.startsWith(typed));
 
+/** Your own tags and favorites as plain lists, for going through all themes with. Asking the settings for each of 12,000 is slow */
+export const marksOf = (store: any) => ({ tags: { ...store.tags ?? {} } as Record<string, string[]>, stars: [...store.stars ?? []] as string[] });
 /** Everything a theme can be found by, its own tags last */
 export function tagsOf(theme: Theme, store: any): string[] {
     const f = factsOf(theme);
     return [...new Set([...f.colors, f.type.toLowerCase(), f.genre.toLowerCase(), f.motion, f.tone, ...f.words, ...theme.id.startsWith("own") ? ["my themes"] : [], ...store.tags?.[theme.id] ?? [], ...store.stars?.includes(theme.id) ? ["favorites"] : []])];
 }
 export function countTags(themes: Theme[], store: any) {
-    const n = new Map<string, number>();
-    for (const t of themes) for (const tag of tagsOf(t, store)) n.set(tag, (n.get(tag) ?? 0) + 1);
+    const n = new Map<string, number>(), marks = marksOf(store);
+    for (const t of themes) for (const tag of tagsOf(t, marks)) n.set(tag, (n.get(tag) ?? 0) + 1);
     return n;
 }

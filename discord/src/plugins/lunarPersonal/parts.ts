@@ -77,7 +77,7 @@ export const PARTS: Record<string, Part> = {
     messages: {
         title: "Messages", about: "Works with every theme", page: "Layout", looks: [
             ["cards", "Cards", "Each message in its own box", `${MSG} > [class*="message_"] { margin: 4px 12px !important; border-radius: 14px; background: color-mix(in srgb, var(--t-back, #111) 46%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lunar-a) 20%, transparent); }`],
-            ["focus", "Focus", "Dims the rest while you point at one", `ol:has(${MSG}:hover) ${MSG}:not(:hover) { opacity: 0.42; } ${MSG} { transition: opacity 0.14s; }`],
+            ["focus", "Focus", "Dims the rest while you point at one", `ol:hover > ${MSG}:not(:hover) { opacity: 0.42; } ${MSG} { transition: opacity 0.14s; }`],
             ["bar", "Colored bar", "A line down the side", `${MSG} > [class*="message_"] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--lunar-a) 60%, transparent); }`],
             ["line", "Zebra", "Every other message is tinted", `${MSG}:nth-of-type(even) > [class*="message_"] { background: ${HOVER}; }`]
         ]

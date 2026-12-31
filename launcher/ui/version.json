@@ -7,6 +7,7 @@
     "It also keeps older messages when Deleted Messages is off, and starts saving again by itself if its file was in use",
     "The Archive page says whether saving works, what's skipped, and what went wrong if something did",
     "Chats open faster: Deleted Message History no longer holds messages back, the scam warnings take under a millisecond instead of 50, and april tidies memory only while you're away, without throwing out what the next chat needs",
+    "The Themes page opens more than twice as fast",
     "Much lighter while nothing happens: what april moves takes 30 steps a second instead of as many as your monitor shows. In Performance the outline is a plain line, which was most of the work",
     "The green ring around whoever is talking shows again, in every mode",
     "Less memory in every mode: Discord's engine keeps less of what it's done with. Lite is also easier on the processor, and shows Discord's small pictures in chat",

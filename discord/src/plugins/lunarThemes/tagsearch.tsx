@@ -20,10 +20,11 @@ const Dot = ({ tag }: { tag: string; }) => DOT[tag] ? <i className="lunar-tag-do
 export function TagSearch({ all, store, tags, setTags, query, setQuery, left }: { all: Theme[]; store: any; tags: string[]; setTags(t: string[]): void; query: string; setQuery(q: string): void; left: Theme[]; }) {
     const [open, setOpen] = useState(false), [at, setAt] = useState(0);
     const input = useRef<HTMLInputElement>(null);
-    const every = useMemo(() => countTags(all, store), [all.length, store.stars, store.tags]);
+    const not = query.trimStart().startsWith("-"), word = bare(query.trim().replace(/^-/, "")), typed = !!word;
+    // Only once something is typed. Counting them for every theme there is made the page slow to open
+    const every = useMemo(() => typed ? countTags(all, store) : new Map<string, number>(), [typed, all.length, store.stars, store.tags]);
     // Only tags that still lead somewhere with what's picked already
-    const now = useMemo(() => countTags(left, store), [left, every]);
-    const not = query.trimStart().startsWith("-"), word = bare(query.trim().replace(/^-/, ""));
+    const now = useMemo(() => typed ? countTags(left, store) : every, [left, every]);
     const found = useMemo(() => {
         if (!word) return [];
         const same = tagFor(word), score = (t: string) => t === same || tagText(t).split("\n").includes(word) ? 0 : tagStarts(t, word) ? 1 : tagText(t).split(/\s/).some(p => p.startsWith(word)) ? 2 : 9;
@@ -49,16 +50,23 @@ export function TagSearch({ all, store, tags, setTags, query, setQuery, left }: 
     );
 }
 
+/** Many times faster than localeCompare for a long list */
+const ORDER = new Intl.Collator();
 const title = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** Five dropdowns, each saying what it filters. The numbers are what you'd be left with */
 export function Filters({ all, picks, set, extra }: { all: Theme[]; picks: Picks; set(p: Picks): void; extra?: any; }) {
+    const shown = SELECTORS.filter(s => !s.after || picks[s.after] && picks[s.after] !== NONE);
+    // Counted again when a filter changes, and not each time you press a theme
+    const counts = useMemo(() => shown.map(s => {
+        const n = new Map<string, number>();
+        for (const t of all) if (passes(t, picks, s.id)) for (const v of s.of(factsOf(t), t)) n.set(v, (n.get(v) ?? 0) + 1);
+        const list = [...n.keys()].sort((a, b) => s.order ? s.order.indexOf(a) - s.order.indexOf(b) : s.id === "series" ? Number(b === NONE) - Number(a === NONE) || ORDER.compare(a, b) : n.get(b)! - n.get(a)!);
+        return [n, list] as const;
+    }), [all.length, JSON.stringify(picks)]);
     return (
         <div className="lunar-selects">
-            {SELECTORS.filter(s => !s.after || picks[s.after] && picks[s.after] !== NONE).map(s => {
-                const n = new Map<string, number>();
-                for (const t of all) if (passes(t, picks, s.id)) for (const v of s.of(factsOf(t), t)) n.set(v, (n.get(v) ?? 0) + 1);
-                const chosen = picks[s.id] ?? "";
-                const list = [...n.keys()].sort((a, b) => s.order ? s.order.indexOf(a) - s.order.indexOf(b) : s.id === "series" ? Number(b === NONE) - Number(a === NONE) || a.localeCompare(b) : n.get(b)! - n.get(a)!);
+            {shown.map((s, i) => {
+                const [n, all] = counts[i], list = [...all], chosen = picks[s.id] ?? "";
                 if (chosen && !n.has(chosen)) list.unshift(chosen);
                 return (
                     <label key={s.id}><span>{s.label}</span>

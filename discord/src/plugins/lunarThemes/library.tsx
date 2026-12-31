@@ -25,7 +25,7 @@ import { showToast, useEffect, useMemo, useRef, useState } from "@webpack/common
 import { check, codeFor, copyOf, differences, Look, lookCode, looks, lookNow, MOVES, PATTERNS, put, readLook, readTheme, remove, saveLooks, SHAPES, TYPEFACES, wear } from "./own";
 import { Section, SECTIONS, Stage } from "./stage";
 import { SELECTS } from "./select";
-import { passes, Picks, saysIt, tagFor, tagsOf, tagStarts } from "./tags";
+import { passes, Picks, saysIt, tagFor, marksOf, tagsOf, tagStarts } from "./tags";
 import { Filters, fits, TagList, TagSearch } from "./tagsearch";
 import { allThemes, anyNew, byId, isNew, kindOf, OWN, spot, Theme, THEMES } from "./themes";
 import { withUndo } from "./undo";
@@ -101,6 +101,7 @@ function NameField({ value, set, label }: { value: string; set(v: string): void;
 }
 
 // ---------- Library ----------
+const ORDER = new Intl.Collator();
 const CARD = 206, GAP = 12, FOOT = 46;
 /**
  * Only the rows near the screen exist. With hundreds of themes, the rest is empty space of the right height,
@@ -156,14 +157,14 @@ function Library({ store, edit, start }: { store: any; edit(t: Theme): void; sta
     const theme = byId(look), inUse = store.theme === theme.id && !store.plain;
     const everything = allThemes();
     // Everything the tags leave, before any typed words
-    const tagged = useMemo(() => everything.filter(t => passes(t, picks) && fits(tagsOf(t, store), tags)), [picks, tags.join(), stars.join(), store.tags, everything.length, store.redrawn]);
+    const tagged = useMemo(() => { const marks = marksOf(store), any = Object.values(picks).some(Boolean); return !any && !tags.length ? everything : everything.filter(t => (!any || passes(t, picks)) && (!tags.length || fits(tagsOf(t, marks), tags))); }, [picks, tags.join(), stars.join(), store.tags, everything.length, store.redrawn]);
     const list = useMemo(() => {
         // "-red" being typed is on its way to becoming a tag
         const phrase = q[0] === "-" ? "" : bare(q), alike = new Map<string, string>(), like = (w: string) => alike.get(w) ?? (alike.set(w, bare(tagFor(w))), alike.get(w)!), closest = new Map<Theme, number>();
-        const shown = phrase ? tagged.filter(t => { const own = tagsOf(t, store); let text = texts.get(t); if (!text) texts.set(t, text = plain(`${t.name} ${t.blurb}`)); const yes = everyWord(q, w => saysIt(text!, w) || own.some(x => tagStarts(x, like(w)))); if (yes) closest.set(t, rank(text, phrase, t.name.length)); return yes; }) : [...tagged];
-        const from = (t: Theme) => split(t.name)[1] ?? "~", worn: string[] = store.recent ?? [];
+        const marks = marksOf(store), shown = phrase ? tagged.filter(t => { const own = tagsOf(t, marks); let text = texts.get(t); if (!text) texts.set(t, text = plain(`${t.name} ${t.blurb}`)); const yes = everyWord(q, w => saysIt(text!, w) || own.some(x => tagStarts(x, like(w)))); if (yes) closest.set(t, rank(text, phrase, t.name.length)); return yes; }) : [...tagged];
+        const from = (t: Theme) => split(t.name)[1] ?? "~", mine = new Set(OWN), worn: string[] = store.recent ?? [];
         if (sort === "used") return shown.filter(t => worn.includes(t.id)).sort((a, b) => worn.indexOf(a.id) - worn.indexOf(b.id));
-        return (sort === "new" ? shown.filter(isNew) : shown).sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "series" ? from(a).localeCompare(from(b)) || a.name.localeCompare(b.name) : (closest.get(a) ?? 0) - (closest.get(b) ?? 0) || Number(OWN.includes(b)) - Number(OWN.includes(a)) || spot(a.id) - spot(b.id));
+        return (sort === "new" ? shown.filter(isNew) : shown).sort((a, b) => sort === "name" ? ORDER.compare(a.name, b.name) : sort === "series" ? ORDER.compare(from(a), from(b)) || ORDER.compare(a.name, b.name) : (closest.get(a) ?? 0) - (closest.get(b) ?? 0) || Number(mine.has(b)) - Number(mine.has(a)) || spot(a.id) - spot(b.id));
     }, [tagged, sort, q, (store.recent ?? []).join()]);
 
     const card = (t: Theme) => {

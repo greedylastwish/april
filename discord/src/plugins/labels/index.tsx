@@ -40,14 +40,16 @@ const settings = definePluginSettings({
     look: { type: OptionType.SELECT, description: "How a labelled or highlighted message stands out", options: [{ label: "A line at the side", value: "line", default: true }, { label: "Filled with its color", value: "fill" }, { label: "Framed", value: "frame" }, { label: "Only the label", value: "none" }], onChange: () => draw() },
     inChat: { type: OptionType.BOOLEAN, description: "Show people's labels beside their names in chats", default: true },
     inLists: { type: OptionType.BOOLEAN, description: "Show people's labels in member lists and DMs", default: true },
-    peopleGlow: { type: OptionType.BOOLEAN, description: "Color the messages of people with a label", default: false },
+    peopleGlow: { type: OptionType.BOOLEAN, description: "Color the messages of people with a label", default: false, onChange: () => draw() },
     whole: { type: OptionType.BOOLEAN, description: "Only light up whole words", default: true }
 });
 
 /** Each color is one rule, whatever it's for. The marks themselves are empty and hidden */
 function draw() {
     if (!style) return;
-    const { look } = settings.store, all = new Set([...kept.labels.map(l => l.color), ...kept.words.map(w => w.color)]);
+    const { look } = settings.store, people = settings.store.peopleGlow ? Object.values(kept.people) : [], used = new Set([...Object.values(kept.messages), ...people].map(x => x.label));
+    // Only the colors that are in use. Each one has the browser look inside every message again when anything in it changes
+    const all = new Set([...kept.labels.filter(l => used.has(l.id)).map(l => l.color), ...kept.words.map(w => w.color)]);
     style.textContent = look === "none" ? "" : [...all].filter(c => /^#[\da-f]{6}$/i.test(c)).map(c => `li[id^="chat-messages-"]:has(.fatal-mark-${c.slice(1)}) > [class*="message_"] { ${look === "line" ? `box-shadow: inset 4px 0 0 ${c}; background: linear-gradient(90deg, ${c}26, transparent 60%)` : look === "fill" ? `background: ${c}38` : `box-shadow: inset 0 0 0 1.5px ${c}; border-radius: 8px`} !important; }`).join("\n");
 }
 
