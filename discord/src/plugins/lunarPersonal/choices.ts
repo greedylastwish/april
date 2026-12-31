@@ -6,6 +6,7 @@
 import { FRAMES, frameSvg } from "@utils/art/frames";
 import { PALS, palFrom, svgUrl } from "@utils/art/kit";
 import { LIBRARY } from "@utils/art/library.data";
+import { ARROWS } from "@utils/art/arrows";
 import { ART, friendSvg, pointerSvg } from "@utils/art/pointers";
 
 const GOOGLE = `Rounded: Nunito, Quicksand, Varela Round, M PLUS Rounded 1c, Dongle, Rubik, Mali
@@ -113,6 +114,8 @@ export const frameImage = (id: string, a: string, b: string, tint?: string) => {
 export const FRAME_REACH = 0.3;
 
 // ---------- Pointers ----------
+/** The outline when you haven't picked one. Cursors with an edge of their own use that instead */
+const USUAL_EDGE = "#17181f";
 type Point = (fill: string, edge: string) => string;
 export interface Pointer { name: string; about: string; kind: string; draw: Point; link?: Point; at?: [number, number]; fill?: string; by?: string; }
 const e = (edge: string, w = 5) => `stroke='${edge}' stroke-width='${w}' stroke-linejoin='round'`;
@@ -121,17 +124,18 @@ const simple = (name: string, about: string, kind: string, draw: Point, extra: P
 const friend = (name: string, id: string): Pointer => ({ name, about: "Walks beside a small arrow, and lights up over links", kind: "Companions", draw: (f, x) => friendSvg(id, f, x, false), link: (f, x) => friendSvg(id, f, x, true) });
 /** Which shelf the drawn ones are on */
 const SHELVES: Record<string, string> = {
-    katana: "Blades and points", blade: "Blades and points", needle: "Blades and points", thorn: "Blades and points", spire: "Blades and points", rosestem: "Flowers and leaves", fern: "Flowers and leaves", lilyPoint: "Flowers and leaves",
-    crystalPoint: "Glass, metal and magic", prism: "Glass, metal and magic", chrome: "Glass, metal and magic", scrollwork: "Glass, metal and magic", crescent: "Glass, metal and magic", wand: "Glass, metal and magic",
-    clockhand: "Machines and keys", winder: "Machines and keys", gearbit: "Machines and keys", probe: "Machines and keys", quill: "Paper, ink and ribbon", nib: "Paper, ink and ribbon", brush: "Paper, ink and ribbon", crane: "Paper, ink and ribbon", ribbon: "Paper, ink and ribbon"
+    pencil: "Tools", nib: "Tools", paintbrush: "Tools", feather: "Tools", quill: "Tools", brush: "Tools", katana: "Blades and points", needle: "Blades and points", thorn: "Blades and points", rosestem: "Flowers and leaves", fern: "Flowers and leaves", lilyPoint: "Flowers and leaves",
+    crystalPoint: "Glass, metal and magic", prism: "Glass, metal and magic", chrome: "Glass, metal and magic", crescent: "Glass, metal and magic", wand: "Glass, metal and magic", crane: "Paper and ribbon", ribbon: "Paper and ribbon"
 };
 const shelf = Object.keys(SHELVES);
 export const POINTERS: Record<string, Pointer> = {
+    // An arrow, and a hand of the same material over things you can click
+    ...Object.fromEntries(Object.entries(ARROWS).map(([id, [name, about, kind, draw, link]]) => [id, { name, about, kind, fill: "", draw: (f, x) => draw(f, x === USUAL_EDGE ? "" : x), link: (f, x) => link(f, x === USUAL_EDGE ? "" : x) } satisfies Pointer])),
     classic: simple("Classic", "The arrow you know, in your colors", "Simple", hand("M7 5V74L25 58 38 87 51 81 38 53H62Z")),
     slim: simple("Slim", "Narrow, no tail", "Simple", hand("M7 5 24 78 34 47 64 40Z")),
     soft: simple("Soft", "A round, friendly arrow", "Simple", (f, x) => `<path stroke='${x}' stroke-width='16' stroke-linejoin='round' fill='none' d='M14 12 72 42 45 50 34 76Z'/><path stroke='${f}' stroke-width='7' stroke-linejoin='round' fill='${f}' d='M14 12 72 42 45 50 34 76Z'/>`),
     outline: simple("Outline", "Hollow, only the edge", "Simple", (f, x) => `<path fill='none' stroke='${x}' stroke-width='13' stroke-linejoin='round' d='M9 7V70L25 56H58Z'/><path fill='none' stroke='${f}' stroke-width='5' stroke-linejoin='round' d='M9 7V70L25 56H58Z'/>`),
-    pixel: simple("Stepped", "Built from square blocks", "Simple", (f, x) => `<path shape-rendering='crispEdges' fill='${x}' d='M4 4h7v7h7v7h7v7h7v7h7v7h7v7h7v7H46v7h7v14h-7v7H32v-7h-7V67h-7v7h-7v7H4Z'/><path shape-rendering='crispEdges' fill='${f}' d='M11 18h7v7h7v7h7v7h7v7H32v14h7v14h7v7h-7V74h-7V60h-7v0h-7v7h-7Z'/>`),
+    pixel: simple("Pixel arrow", "The one from old computers", "Arrows", (f, x) => `<path shape-rendering='crispEdges' fill='${x}' d='M3 3h5.5v5.5h-5.5zM3 8.5h11v5.5h-11zM3 14h16.5v5.5h-16.5zM3 19.5h22v5.5h-22zM3 25h27.5v5.5h-27.5zM3 30.5h33v5.5h-33zM3 36h38.5v5.5h-38.5zM3 41.5h44v5.5h-44zM3 47h49.5v5.5h-49.5zM3 52.5h55v5.5h-55zM3 58h60.5v5.5h-60.5zM3 63.5h38.5v5.5h-38.5zM3 69h16.5v5.5h-16.5zM25 69h22v5.5h-22zM3 74.5h11v5.5h-11zM25 74.5h22v5.5h-22zM3 80h5.5v5.5h-5.5zM30.5 80h22v5.5h-22zM30.5 85.5h22v5.5h-22zM36 91h11v5.5h-11z'/><path shape-rendering='crispEdges' fill='${f}' d='M8.5 14h5.5v5.5h-5.5zM8.5 19.5h11v5.5h-11zM8.5 25h16.5v5.5h-16.5zM8.5 30.5h22v5.5h-22zM8.5 36h27.5v5.5h-27.5zM8.5 41.5h33v5.5h-33zM8.5 47h38.5v5.5h-38.5zM8.5 52.5h44v5.5h-44zM8.5 58h27.5v5.5h-27.5zM8.5 63.5h11v5.5h-11zM25 63.5h11v5.5h-11zM8.5 69h5.5v5.5h-5.5zM30.5 69h11v5.5h-11zM30.5 74.5h11v5.5h-11zM36 80h11v5.5h-11zM36 85.5h11v5.5h-11z'/>`),
     cross: simple("Crosshair", "Four lines and an open center", "Precise", (f, x) => `<g stroke='${x}' stroke-width='11'><path d='M50 6V36M50 64V94M6 50H36M64 50H94'/></g><g stroke='${f}' stroke-width='5'><path d='M50 8V36M50 64V92M8 50H36M64 50H92'/></g>`, { at: [16, 16], link: (f, x) => `<g stroke='${x}' stroke-width='11'><path d='M50 6V30M50 70V94M6 50H30M70 50H94'/></g><g stroke='${f}' stroke-width='5'><path d='M50 8V30M50 70V92M8 50H30M70 50H92'/></g><circle cx='50' cy='50' r='7' fill='${f}' stroke='${x}' stroke-width='4'/>` }),
     dot: simple("Dot", "A small dot that turns into a ring", "Precise", (f, x) => `<circle cx='50' cy='50' r='13' fill='${f}' stroke='${x}' stroke-width='5'/>`, { at: [16, 16], link: (f, x) => `<circle cx='50' cy='50' r='27' fill='none' stroke='${x}' stroke-width='13'/><circle cx='50' cy='50' r='27' fill='none' stroke='${f}' stroke-width='6'/>` }),
     hud: simple("Reticle", "Corners around a point", "Precise", (f, x) => ["15", "6"].map((w, i) => `<path d='M20 34V20H34M66 20H80V34M80 66V80H66M34 80H20V66' fill='none' stroke='${i ? f : x}' stroke-width='${w}'/>`).join("") + `<circle cx='50' cy='50' r='6' fill='${f}' stroke='${x}' stroke-width='4'/>`, { at: [16, 16], link: (f, x) => ["15", "6"].map((w, i) => `<path d='M30 40V30H40M60 30H70V40M70 60V70H60M40 70H30V60' fill='none' stroke='${i ? f : x}' stroke-width='${w}'/>`).join("") + `<circle cx='50' cy='50' r='6' fill='${f}' stroke='${x}' stroke-width='4'/>` }),
@@ -142,7 +146,7 @@ export const POINTERS: Record<string, Pointer> = {
     "b-moon": friend("Moon", "moon"), "b-blossom": friend("Blossom", "blossom"), "b-rose": friend("Rose", "rose"), "b-strawberry": friend("Strawberry", "berry"), "b-snow": friend("Snowflake", "flake"), "b-pumpkin": friend("Pumpkin", "pumpkin")
 };
 /** Pointers from before, and what draws them now */
-const POINTER_MOVED: Record<string, [string, string?]> = { arrow: ["soft", "#f9a8d4"], glow: ["soft", "#93c5fd"], lilac: ["soft", "#c4b5fd"], mint: ["soft", "#a7f3d0"], red: ["soft", "#fca5a5"], gold: ["soft", "#fde68a"], black: ["soft", "#3f3f4a"], neoncross: ["cross", "#4ade80"], halo: ["dot"], paw: ["soft"], blackpaw: ["soft", "#3f3f4a"], sword: ["blade"], redsword: ["blade", "#ef4444"], pencil: ["quill", "#facc15"], heart: ["soft", "#fb7185"], star: ["wand"], moon: ["b-moon"], "b-voidcat": ["b-cat", "#4a4760"], "b-bow": ["ribbon"], "b-tulip": ["b-blossom"], "b-leaf": ["slim"], "b-crown": ["classic", "#f3dc8a"], "b-planet": ["b-moon"], "b-star": ["wand"] };
+const POINTER_MOVED: Record<string, [string, string?]> = { arrow: ["soft", "#f9a8d4"], glow: ["soft", "#93c5fd"], lilac: ["soft", "#c4b5fd"], mint: ["soft", "#a7f3d0"], red: ["soft", "#fca5a5"], gold: ["soft", "#fde68a"], black: ["soft", "#3f3f4a"], neoncross: ["cross", "#4ade80"], halo: ["dot"], paw: ["soft"], blackpaw: ["soft", "#3f3f4a"], blade: ["katana"], spire: ["thorn"], scrollwork: ["nib"], clockhand: ["needle"], winder: ["rw-magic-key"], gearbit: ["pencil"], probe: ["chromearrow"], sword: ["katana"], redsword: ["katana", "#ef4444"], heart: ["a_heart"], star: ["a_star"], moon: ["a_moon"], "b-voidcat": ["b-cat", "#4a4760"], "b-bow": ["a_bow"], "b-tulip": ["b-blossom"], "b-leaf": ["slim"], "b-crown": ["classic", "#f3dc8a"], "b-planet": ["b-moon"], "b-star": ["wand"] };
 export const pointerOf = (id: string): [Pointer, string?] | undefined => {
     if (!id || id === "normal") return;
     const [now, fill] = POINTERS[id] ? [id] : POINTER_MOVED[id] ?? ["soft"];
@@ -156,7 +160,7 @@ export function pointerImages(p: Pointer, fill?: string, edge?: string, size = 3
     const key = [p.name, p.kind, fill, edge, size, light].join();
     let got = images.get(key);
     if (!got) {
-        const [x, y] = (p.at ?? [2, 2]).map(v => Math.round(v * size / 32)), [tx, ty] = [x, y].map(v => v / size * 100), f = fill || (p.fill ?? "#ffffff"), rim = edge || "#17181f";
+        const [x, y] = (p.at ?? [2, 2]).map(v => Math.round(v * size / 32)), [tx, ty] = [x, y].map(v => v / size * 100), f = fill || (p.fill ?? "#ffffff"), rim = edge || USUAL_EDGE;
         const normal = p.draw(f, rim), link = p.link && p.kind !== "Companions" ? p.link(f, rim) : lit((p.link ?? p.draw)(f, rim), light), down = `<g transform='translate(${tx} ${ty}) scale(.86) translate(${-tx} ${-ty})'>${link}</g>`;
         got = [normal, link, down].map(b => `${svg(b, size)} ${x} ${y}`) as [string, string, string];
         if (images.size > 150) images.clear();
