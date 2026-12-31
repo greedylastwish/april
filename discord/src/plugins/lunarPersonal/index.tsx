@@ -35,8 +35,8 @@ import { motionCss } from "./motion";
 import { fontsIn, sectionsCss, Styles } from "./sections";
 import { previewVars } from "./preview";
 import { IconPaint, iconsCss, realPack, partsCss } from "./parts";
-import { CHARM_SETS, charmUrl } from "@utils/art/charms";
-import { clickOf, EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
+import { clickOf, playClick } from "./clicks";
+import { EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
 import { Folders, foldersCss } from "./folders";
 import { iconMenus, onIcons, startIcons, stopIcons } from "./ownIcons";
@@ -97,6 +97,10 @@ const settings = definePluginSettings({
     frameTint: text("Colors of the picture frame. Empty keeps its own, theme uses your theme's, or a color of yours", ""),
     cursorSize: number("Size of the cursor in pixels", 32),
     follow: text("What follows the cursor", "none"),
+    clickSize: number("How big click effects are. 1 is normal", 1),
+    clickTime: number("How long they last. 1 is normal", 1),
+    clickAlpha: number("How solid they are. 1 is fully", 1),
+    clickAmount: number("How many pieces fly out. 1 is normal", 1),
     clickColors: text("Two colors for what bursts out. Empty follows the theme", ""),
     cursorLight: text("Rim of the cursor over something you can click. Empty follows the theme", ""),
     clickRight: text("What bursts out on a right-click. Empty is the same as nothing", "none"),
@@ -263,50 +267,20 @@ function pictureCss(shape: string, frame: string, tint?: string) {
 }
 
 // ---------- Clicks ----------
-/** Throws a few shapes out from a point. The previews use the same thing inside their own box */
-/** How things move after a click: how fast they leave, how much they rise, how strongly they fall, how much they sway */
-const AIR: Record<string, [out: number, rise: number, weight: number, sway: number, time: number]> = {
-    petals: [30, 26, 46, 9, 1150], leaves: [34, 28, 54, 12, 1200], snow: [30, 14, 34, 7, 1300], roses: [34, 34, 80, 0, 900], hearts: [22, 38, -14, 7, 1000], bubbles: [22, 22, -34, 6, 1100], notes: [24, 34, -16, 8, 1000], butterflies: [30, 34, -26, 14, 1250],
-    bats: [44, 34, -30, 10, 900], fire: [18, 26, -46, 5, 760], moons: [30, 16, -4, 0, 900], bolts: [40, 0, 0, 0, 340], slash: [40, 0, 0, 0, 380], shards: [46, 26, 96, 0, 780], sparkles: [40, 14, 26, 0, 700]
-};
-const CHARMS_AIR = [40, 46, 104, 0, 1050] as const;
-export function burstAt(x: number, y: number, kind: string, into: HTMLElement = document.body, scale = 1) {
-    const [, shapes] = clickOf(kind) ?? [];
-    if (!shapes) return;
-    const ring = kind === "ring", pulse = kind === "pulse", ticks = kind === "ticks", charms = kind in CHARM_SETS, [a, b] = (settings.store.clickColors || accents().join()).split(",");
-    const [out, rise, weight, sway, time] = charms ? CHARMS_AIR : AIR[kind] ?? [36, 20, 40, 0, 760];
-    const count = ring ? 2 : pulse ? 1 : charms ? 5 : ticks ? 8 : 9;
-    for (let i = 0; i < count; i++) {
-        // Three depths: the far ones are smaller, paler and slower
-        const depth = ticks || ring || pulse ? 1 : [1, 0.72, 0.5][i % 3], bit = document.createElement("i"), size = (pulse ? 60 : ticks ? 15 : charms ? 21 + Math.random() * 6 : 12 + Math.random() * 8) * scale * (charms ? 0.7 + depth * 0.3 : depth);
-        bit.className = ring ? "lunar-click lunar-click-ring" : pulse ? "lunar-click lunar-click-pulse" : "lunar-click";
-        const art = charms ? charmUrl(shapes[i % shapes.length]) : motifUrl(shapes[i % shapes.length], i % 3 === 2 ? b : a);
-        bit.style.cssText = `left:${x}px;top:${y}px;${into === document.body ? "" : "position:absolute;"}${ring ? "" : `width:${size}px;height:${size}px;${pulse ? "" : `background:${art} center / contain no-repeat;`}`}`;
-        into === document.body ? onStage(bit) : into.append(bit);
-        const angle = i / count * 6.28 + (ticks ? 0 : Math.random() * 0.7), spin = ticks ? angle * 57.3 + 90 : (Math.random() - 0.5) * (kind === "bats" || kind === "butterflies" ? 30 : 320), start = ticks ? 0 : Math.random() * 50 - 25;
-        let frames: Keyframe[];
-        if (ring) frames = [{ transform: "translate(-50%, -50%) scale(0.2)", opacity: 1 }, { transform: "translate(-50%, -50%) scale(2.4)", opacity: 0 }];
-        else if (pulse) frames = [{ transform: "translate(-50%, -50%) scale(0.2)", opacity: 0.55 }, { transform: "translate(-50%, -50%) scale(1.3)", opacity: 0 }];
-        else if (ticks) frames = [0.45, 1].map((k, n) => ({ transform: `translate(calc(-50% + ${Math.cos(angle) * 26 * scale * k}px), calc(-50% + ${Math.sin(angle) * 26 * scale * k}px)) rotate(${spin}deg) scaleY(${n ? 1 : 0.4})`, opacity: n ? 0 : 1 }));
-        else {
-            const far = out * (0.7 + Math.random() * 0.6) * scale * (0.55 + depth * 0.45), up = rise * (0.6 + Math.random() * 0.7) * scale, phase = Math.random() * 6.28;
-            // Air slows it down sideways, weight pulls it down more and more
-            frames = Array.from({ length: 13 }, (_, n) => {
-                const t = n / 12, drag = 1 - (1 - t) ** 2.4;
-                const dx = Math.cos(angle) * far * drag + Math.sin(phase + t * 7) * sway * t * scale, dy = Math.sin(angle) * far * 0.62 * drag - up * drag + weight * scale * t * t;
-                return { transform: `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) rotate(${(start + spin * drag).toFixed(0)}deg) scale(${Math.min(1, 0.3 + t * 6).toFixed(2)})`, opacity: (t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45) * (0.55 + depth * 0.45), offset: t };
-            });
-        }
-        const still = ring || pulse || ticks;
-        const animation = bit.animate(frames, { duration: ring ? 460 : pulse ? 420 : ticks ? 320 : time * (0.85 + Math.random() * 0.3), delay: ring ? i * 90 : 0, easing: still ? "cubic-bezier(0.23, 1, 0.32, 1)" : "linear", fill: "both" });
-        animation.onfinish = () => bit.remove();
-    }
+const clickLook = () => { const s = settings.store, own = (s.clickColors || accents().join()).split(",").map(c => c.trim()); return { size: s.clickSize, time: s.clickTime, alpha: s.clickAlpha, amount: s.clickAmount, colors: own }; };
+/** One click effect at a spot. The previews use the same thing inside their own box */
+export function burstAt(x: number, y: number, kind: string, into: HTMLElement = document.body, at?: number) {
+    const look = clickLook();
+    playClick(kind, x, y, look, into, at);
+    if (into === document.body && at === undefined && into.lastElementChild?.className === "lunar-click") onStage(into.lastElementChild as HTMLElement);
 }
 function burst(e: PointerEvent) {
     if (!running) return;
     const s = settings.store;
-    if (e.button !== 0 && e.button !== 2 || still() || s.noCursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    burstAt(e.clientX, e.clientY, e.button === 2 ? s.clickRight : s.click);
+    if (e.button !== 0 && e.button !== 2 || still() || s.noCursor) return;
+    const kind = e.button === 2 ? s.clickRight : s.click;
+    // With fewer animations in Windows, all that's left is a spot that fades
+    burstAt(e.clientX, e.clientY, matchMedia("(prefers-reduced-motion: reduce)").matches && clickOf(kind) ? "fadecircle" : kind);
 }
 /** Blurring the chat while you're away is about where you are. Everything else that uses this only wants to hold still */
 const away = () => document.body.classList.toggle("lunar-away", settings.store.extras?.blurchat ? !document.hasFocus() : isResting());

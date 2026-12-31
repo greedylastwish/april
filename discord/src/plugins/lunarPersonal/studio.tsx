@@ -23,11 +23,11 @@ import { addEntries, Entry } from "@components/lunar/finder";
 import { LunarIcon } from "@components/lunar/icons";
 import { jump, usePlace, useTrail } from "@components/lunar/places";
 import { SettingsTab } from "@components/settings/tabs/BaseTab";
-import { previewTrail, TRAILS } from "@plugins/cursorTrails";
+import { previewTrail, TRAIL_GROUPS, TRAILS } from "@plugins/cursorTrails";
 import { PingOptions } from "@plugins/loudPings";
-import { applyLook, colorsOf, LookEditor } from "@plugins/messageLogger/look";
+import { ALSO, applyLook, COLOR_NAMES, colorsOf, EDGES, edgeNow, LookEditor } from "@plugins/messageLogger/look";
 import { pair as gradientPair } from "@plugins/lunarLook";
-import { frameElement, FRAMES } from "@plugins/lunarThemes/frames";
+import { frameElement, frameNow, FRAMES } from "@plugins/lunarThemes/frames";
 import { GROUPS } from "@plugins/lunarThemes/groups";
 import { Stage } from "@plugins/lunarThemes/stage";
 import { byId } from "@plugins/lunarThemes/themes";
@@ -39,7 +39,8 @@ import { accents } from "@utils/lunarRoot";
 import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useRef, useState, UserStore } from "@webpack/common";
 
-import { CLICKS, EXTRAS, FONT_KINDS, FONTS, FRAME_REACH, frameImage, LOOK_KINDS, PAIRS, PIC_FRAMES, PIECES, piecesOf, pointerImages, pointerOf, POINTERS, PRESETS, SHAPES, shapeOf } from "./choices";
+import { CLICKS, CLICK_MOVED } from "./clicks";
+import { EXTRAS, FONT_KINDS, FONTS, FRAME_REACH, frameImage, LOOK_KINDS, PAIRS, PIC_FRAMES, PIECES, piecesOf, pointerImages, pointerOf, POINTERS, PRESETS, SHAPES, shapeOf } from "./choices";
 import { IconsPage, PartsPage } from "./demos";
 import { clean } from "./clean";
 import { FOLLOW } from "./follow";
@@ -66,8 +67,8 @@ function TrailArt({ shape }: { shape: string; }) {
     const store = useSettings(["plugins.CursorTrails.*"]).plugins.CursorTrails as any;
     useEffect(() => {
         if (seen && ref.current) return previewTrail(ref.current, shape, active);
-    }, [seen, active, shape, store.color, store.size, store.length, store.alpha, store.speed]);
-    return <canvas ref={ref} width={300} height={192} aria-hidden="true" />;
+    }, [seen, active, shape, store.color, store.size, store.length, store.alpha, store.speed, store.extra]);
+    return <canvas ref={ref} width={200} height={128} aria-hidden="true" />;
 }
 function TypeArt({ effect }: { effect: string; }) {
     const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref);
@@ -75,29 +76,16 @@ function TypeArt({ effect }: { effect: string; }) {
     return <div ref={ref} className="lp-type"><span>say it</span></div>;
 }
 function ClickArt({ kind }: { kind: string; }) {
-    const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref);
+    const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref), s = useSettings(["plugins.LunarPersonal.clickSize", "plugins.LunarPersonal.clickTime", "plugins.LunarPersonal.clickAlpha", "plugins.LunarPersonal.clickAmount", "plugins.LunarPersonal.clickColors"] as any).plugins.LunarPersonal as any, how = [s.clickSize, s.clickTime, s.clickAlpha, s.clickAmount, s.clickColors];
+    useLoop(ref, active, Math.max(1100, (CLICKS[kind]?.[2] ?? 600) * (s.clickTime ?? 1) + 380), box => { box.querySelectorAll("[data-held]").forEach(c => c.remove()); burstAt(box.clientWidth / 2, box.clientHeight / 2, kind, box); }, how);
+    // While it isn't playing, one moment of it stays
     useEffect(() => {
         const box = ref.current;
-        if (!active || !box) return;
-        const go = () => burstAt(box.clientWidth / 2, box.clientHeight / 2 - 4, kind, box, 0.95);
-        go();
-        const timer = setInterval(go, 900);
-        return () => clearInterval(timer);
-    }, [active]);
-    // Before you point at it, the same burst stopped where it's widest
-    useEffect(() => {
-        const box = ref.current;
-        if (!box || !seen) return;
-        burstAt(box.clientWidth / 2, box.clientHeight / 2 + 4, kind, box, 1.25);
-        const now = [...box.children].flatMap(c => c.getAnimations());
-        now.forEach((a, i) => { a.pause(); a.currentTime = kind === "ring" ? 110 + i * 100 : kind === "pulse" ? 70 : kind === "ticks" ? 60 : (a.effect!.getComputedTiming().duration as number) * 0.46; });
-        // Some rise and some fall, so what there is goes to the middle
-        const all = [...box.children].map(c => c.getBoundingClientRect()), own = box.getBoundingClientRect(), mid = (Math.min(...all.map(r => r.top)) + Math.max(...all.map(r => r.bottom))) / 2;
-        const off = (own.top + own.height / 2 - mid) / (own.width / (box.offsetWidth || 1) || 1);
-        for (const c of box.children) (c as HTMLElement).style.marginTop = `${off}px`;
-        return () => box.replaceChildren();
-    }, [seen]);
-    useEffect(() => { if (active) [...ref.current!.children].forEach(c => c.getAnimations().some(a => a.playState === "paused") && c.remove()); }, [active]);
+        if (!box || !seen || active) return;
+        burstAt(box.clientWidth / 2, box.clientHeight / 2, kind, box, 0.32);
+        (box.lastElementChild as HTMLElement | null)?.setAttribute("data-held", "");
+        return () => box.querySelectorAll("[data-held]").forEach(c => c.remove());
+    }, [seen, active, ...how]);
     return <div ref={ref} className="lp-click" aria-hidden="true" />;
 }
 function FrameArt({ name }: { name: string; }) {
@@ -135,6 +123,8 @@ function FramePic({ style }: { style(): any; }) {
     const [ref, seen] = useSeen<HTMLSpanElement>();
     return <span ref={ref} className="lp-frame-pic">{seen && <i className="lp-pic" style={style()} />}</span>;
 }
+/** Ready-made amounts, for any trail */
+const TRAIL_KINDS: Record<string, Record<string, number>> = { Normal: { length: 1, amount: 3, alpha: 100 }, Short: { length: 0.4, amount: 3, alpha: 100 }, Long: { length: 2.2, amount: 3, alpha: 100 }, Dense: { length: 1, amount: 5, alpha: 100 }, Light: { length: 1, amount: 1, alpha: 50 } };
 const FRAME_SHELVES: [string, string][] = [["Simple rings", "none line solid double broken ticks beads orbit corners"], ["Carved and built", "victorian cathedral portrait points rays gears"], ["Flowers", "wreath laurel petals nouveau thorn"], ["Glass, lace and porcelain", "glass crystal lace porcelain shards ribbon"], ["Sky and creatures", "astrolabe stars moth crown cat bear bunny"]];
 const FRAMES_OF = (id: string) => FRAME_SHELVES.find(([, ids]) => ids.split(" ").includes(id))?.[0];
 
@@ -300,8 +290,8 @@ const OF: Record<string, Record<string, string[]>> = {
 "Panel style": { LunarThemes: ["layout"] }, Corners: { LunarPersonal: ["corners", "round"], LunarTheme: ["menus", "chat"] }, Outlines: { LunarThemes: ["frame", "frameSpeed", "frameWidth"] }, Pointing: { LunarPersonal: ["hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed", "servers"] }, Appearing: { LunarPersonal: ["enter", "enterTime", "enterDelay", "pace"], LunarLook: ["entrance"] }, Startup: { LunarThemes: ["intro", "opening"] },
     Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack", "iconPaint", "iconMove"] }, "Title bar": { SeasonalDecor: ["kind", "garlandSize", "garlandCount", "garlandMove"], LunarPersonal: ["clock", "seconds"] },
     "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize", "noCursor"] },
-    Trails: { LunarPersonal: ["follow"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }, Clicks: { LunarPersonal: ["click", "clickRight", "clickColors"] },
-    Deleted: { MessageLogger: ["deletedColor", "customColors", "deletedStyle", "deletedOutline", "deletedMotion", "rainbowSpeed", "deletedFade"] },
+    Trails: { LunarPersonal: ["follow"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color", "extra"] }, Clicks: { LunarPersonal: ["click", "clickRight", "clickColors", "clickSize", "clickTime", "clickAlpha", "clickAmount"] },
+    Deleted: { MessageLogger: ["deletedColor", "customColors", "deletedStyle", "deletedOutline", "deletedEdge", "deletedAlso", "deletedBack", "deletedTurn", "deletedStrength", "deletedMotion", "rainbowSpeed", "deletedFade"] },
     
 };
 const usual = (o: any) => o.default ?? o.options?.find((x: any) => x.default)?.value;
@@ -336,7 +326,13 @@ function DeletedPage() {
         <Group big title="Deleted messages" about="How a message looks once someone deletes it.">
             <LookEditor />
             <label className="lunar-field"><span>Where the color goes</span><Picker label="Where the color goes" options={d.deletedStyle.options} value={s.deletedStyle ?? "letters"} set={v => set("deletedStyle", v)} /></label>
-            <BuiltIn name="MessageLogger" only={["deletedOutline"]} />
+            <div><b className="lunar-label">Also color</b><div className="lunar-chips" style={{ margin: 0 }}>{ALSO.map(([id, name, about]) => { const now = (s.deletedAlso ?? "").split(",").filter(Boolean); return <button key={id} className="lunar-chip" title={about} aria-pressed={now.includes(id)} onClick={() => set("deletedAlso", (now.includes(id) ? now.filter((x: string) => x !== id) : [...now, id]).join(","))}>{name}</button>; })}</div></div>
+            <div><b className="lunar-label">Outline</b><Chips list={EDGES.map(([id, name]) => [name, id] as const)} value={edgeNow(s)} set={v => set("deletedEdge", v)} /></div>
+            {(s.deletedStyle === "tint" || (s.deletedAlso ?? "").includes("back")) && <>
+                <label className="lunar-field"><span>Color of the background</span><Picker label="Color of the background" options={[{ label: "The same", value: "" }, ...COLOR_NAMES.map(([value, label]) => ({ value, label }))]} value={s.deletedBack ?? ""} set={v => set("deletedBack", v)} /></label>
+                <Range title="How strong the background is" value={s.deletedStrength ?? 20} min={5} max={60} step={5} show={v => `${v}%`} set={v => set("deletedStrength", v)} />
+            </>}
+            {blends && s.deletedMotion === "never" && <Range title="Which way the colors run" value={s.deletedTurn ?? 90} min={0} max={180} step={15} show={v => v === 90 ? "Across" : v === 0 || v === 180 ? "Up and down" : `${v}\u00b0`} set={v => set("deletedTurn", v)} />}
             <Range title="How solid they are" value={s.deletedFade ?? 1} min={0.2} max={1} step={0.05} show={v => `${Math.round(v * 100)}%`} set={v => set("deletedFade", v)} />
             {blends && <label className="lunar-field"><span>Movement<small>For colors that blend, like rainbow and gold</small></span><Picker label="Movement" options={d.deletedMotion.options} value={s.deletedMotion ?? "once"} set={v => set("deletedMotion", v)} /></label>}
             {blends && s.deletedMotion !== "never" && <Range title="Seconds for the colors to go around" value={s.rainbowSpeed ?? 6} min={1} max={15} step={1} show={v => `${v} s`} set={v => set("rainbowSpeed", v)} />}
@@ -346,7 +342,7 @@ function DeletedPage() {
 }
 
 function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
-    const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [over, setOver] = useState("hoverButtons"), [lit, setLit] = useState("edge"), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
+    const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [over, setOver] = useState("hoverButtons"), [lit, setLit] = useState("edge"), [button, setButton] = useState("click"), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
     /** Two colors kept as one text, "#aabbcc,#ddeeff" */
     const pair = (id: string, value: string, set: (v: string) => void, names: [string, string]) => value.split(",").slice(0, 2).map((hex, i, both) => (
         <ColorField key={id + i} label={names[i]} value={hex.trim()} open={open === id + i} onOpen={o => setOpen(o ? id + i : "")} set={v => set(both.map((x, n) => n === i ? v : x.trim()).join())} />
@@ -599,7 +595,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     if (section === "Outlines") return (
             <Group title="Outlines" about="The line around the channel list, the chat and the message box.">
                 {still() && <div className="lunar-tip">Animations are off, so outlines hold still. <button className="lunar-chip" onClick={() => go("Speed")}>Performance</button></div>}
-                <Tiles label="Outline" value={themes.frame ?? "orbit"} find={find} set={v => { themes.frame = v; }} list={Object.entries({ none: ["None", 0] as [string, number], ...FRAMES }).map(([id, [name]]) => ({ id, name, preview: <FrameArt name={id} /> }))} />
+                <Tiles label="Outline" value={frameNow(themes.frame ?? "chase")} find={find} set={v => { themes.frame = v; }} list={[{ id: "none", name: "None", preview: null }, ...Object.entries(FRAMES).map(([id, [name, , about, group]]): Tile => ({ id, name, about, group, preview: <FrameArt name={id} /> }))]} />
                 {slider(themes, "frameSpeed", "Seconds for one round", 2, 20, 1, v => `${v}`, 6)}
                 {slider(themes, "frameWidth", "Thickness", 1, 6, 0.5, v => `${v} px`, 2)}
                 <div><button className="lunar-mini" onClick={() => go("Transparency")}>How see-through they are</button></div>
@@ -642,10 +638,12 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         const shape = on("CursorTrails", "shape", trail, "sparkle"), own = (trail.color ?? "").match(/#[\da-f]{6}/i)?.[0];
         return (
             <>
-                <Group big title="Cursor trails" about="Point at one to see it move. Nothing runs while your mouse is still.">
+                <Group big title="Cursor trails" about="They follow your mouse exactly, and nothing runs while it's still.">
                     {off}
-                    <Tiles label="Trail" value={shape} find={find} set={v => use("CursorTrails", "shape", v)} list={[{ id: "none", name: "No trail", preview: null }, ...TRAILS.map(({ label, value }): Tile => ({ id: value, name: label, preview: <TrailArt shape={value} /> }))]} />
+                    <Tiles label="Trail" value={shape} find={find} set={v => use("CursorTrails", "shape", v)} list={[{ id: "none", name: "No trail", preview: null }, ...TRAIL_GROUPS.flatMap(g => TRAILS.filter(t => t.group === g)).map(({ label, value, group }): Tile => ({ id: value, name: label, group, preview: <TrailArt shape={value} /> }))]} />
                     {shape !== "none" && <>
+                        <div><b className="lunar-label">Kind of trail</b><Chips list={Object.entries(TRAIL_KINDS).map(([name, v]) => [name, name] as const)} value={Object.keys(TRAIL_KINDS).find(n => Object.entries(TRAIL_KINDS[n]).every(([k, v]) => (trail[k] ?? (k === "amount" ? 3 : k === "alpha" ? 100 : 1)) === v))} set={n => Object.assign(trail, TRAIL_KINDS[n])} /></div>
+                        <div><b className="lunar-label">Added to it</b><Chips list={def("CursorTrails", "extra").map(o => [o.label, o.value] as const)} value={trail.extra ?? "none"} set={v => { trail.extra = v; }} /></div>
                         {slider(trail, "length", "Length and fade time", 0.3, 2.5, 0.1, percent)}
                         {slider(trail, "amount", "Density", 1, 5, 1, v => ["Sparse", "Light", "Normal", "Close", "Dense"][Math.round(v) - 1], 3)}
                         {slider(trail, "size", "Size", 0.4, 2, 0.1, percent)}
@@ -660,8 +658,17 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     }
     if (section === "Clicks") return (
             <>
-                <Group big title="When you click">{off}<Tiles label="Click effect" size="small" value={CLICKS[s.click] ? s.click : "none"} find={find} set={v => { s.click = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
-                <Group title="When you right-click" about="Its own effect, next to the menu that opens."><Tiles label="Click effect" size="small" value={CLICKS[s.clickRight] ? s.clickRight : "none"} set={v => { s.clickRight = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
+                <Group big title="Click effects" about="Pick one for each mouse button. All of them play right here.">
+                    {off}
+                    <Chips list={[["When I click", "click"], ["When I right-click", "clickRight"]]} value={button} set={setButton} />
+                    <Tiles label="Click effect" size="small" value={CLICKS[s[button]] ? s[button] : CLICK_MOVED[s[button]] ?? "none"} find={find} set={v => { s[button] = v; if (v !== "none") s.noCursor = false; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name, group]]): Tile => ({ id, name, group, preview: <ClickArt kind={id} /> }))]} />
+                </Group>
+                <Group title="Size and speed">
+                    <div><b className="lunar-label">Size</b><Chips list={[["Small", 0.7], ["Medium", 1], ["Large", 1.5]]} value={s.clickSize ?? 1} set={v => { s.clickSize = v; }} /></div>
+                    <div><b className="lunar-label">Speed</b><Chips list={[["Quick", 0.6], ["Normal", 1], ["Slow", 1.6]]} value={s.clickTime ?? 1} set={v => { s.clickTime = v; }} /></div>
+                    {slider(s, "clickAmount", "How many pieces", 0.4, 2, 0.1, percent)}
+                    {slider(s, "clickAlpha", "How solid", 0.2, 1, 0.05, percent)}
+                </Group>
                 <Group title="Colors of clicks">
                     <Chips list={[["My theme's", ""], ["Colors I pick", "own"]]} value={s.clickColors ? "own" : ""} set={v => { s.clickColors = v ? accents().slice(0, 2).join() : ""; }} />
                     {!!s.clickColors && pair("clicks", s.clickColors, v => { s.clickColors = v; }, ["First color", "Second color"])}

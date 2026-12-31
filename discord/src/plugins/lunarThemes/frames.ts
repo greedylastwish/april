@@ -3,21 +3,27 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/** Every outline animation: its name and how many moving layers it needs. The motion itself is in frames.css */
-export const FRAMES: Record<string, [string, number]> = {
-    still: ["Still outline", 1],
-    orbit: ["Orbit", 1], chase: ["Chase", 1], trio: ["Three lights", 1], flow: ["Flow", 1], counter: ["Crossing lights", 2], rainbow: ["Rainbow", 1],
-    dashes: ["Stitches", 1], pixels: ["Pixel march", 1], pendulum: ["Pendulum", 1], eclipse: ["Dark sun", 1], breathe: ["Breathe", 1], heartbeat: ["Heartbeat", 1],
-    flicker: ["Neon flicker", 1], sunrise: ["Sunrise", 1], sweep: ["Sweep", 1], scanner: ["Scanner", 1], waterfall: ["Waterfall", 1], lift: ["Rising bands", 1],
-    barber: ["Barber pole", 1], candy: ["Candy cane", 1], shine: ["Shine", 1], corners: ["Corner swap", 2], twinkle: ["Twinkle", 3], ripple: ["Ripple", 2],
-    fireflies: ["Fireflies", 3], tide: ["Tide", 2], glitch: ["Glitch", 2], morse: ["Morse code", 1], aurora: ["Aurora", 2], confetti: ["Confetti", 2]
+/** Every outline animation: its name, how many moving layers it needs, what it does, and which shelf it's on. The motion itself is in frames.css */
+export const FRAMES: Record<string, [name: string, layers: number, about: string, group: string]> = {
+    chase: ["Light chase", 1, "One bright piece goes all the way round", "Moving light"], dual: ["Dual chase", 2, "Two pieces, going opposite ways", "Moving light"], comet: ["Comet trail", 1, "A bright head with a long, fading tail", "Moving light"], sweep: ["Light sweep", 1, "A wide, soft reflection", "Moving light"],
+    orbit: ["Orbit", 3, "Small lights, each at its own speed", "Moving light"], crossfade: ["Crossfade", 2, "One part fades out as another fades in", "Moving light"], runner: ["Edge runner", 1, "A thin line that races along", "Moving light"], prism: ["Prism sweep", 1, "A rainbow reflection travels round", "Moving light"],
+    current: ["Current", 1, "A smooth stream of your colors", "Flowing"], drift: ["Drift", 1, "A soft light that wanders back and forth", "Flowing"], ripple: ["Ripple", 2, "Brightness spreads out and fades", "Flowing"], undertow: ["Undertow", 2, "Two colors flow past each other", "Flowing"],
+    cascade: ["Cascade", 1, "Light falls down both sides", "Flowing"], tide: ["Tidal", 2, "Bright and dim, in a slow wave", "Flowing"], flow: ["Gradient loop", 1, "All your colors turn round and round", "Flowing"],
+    still: ["Still", 1, "A plain line that never moves", "Quiet"], twinkle: ["Twinkle", 3, "Small pieces light up now and then", "Quiet"], glimmer: ["Glimmer", 3, "Tiny points come and go", "Quiet"], shine: ["Shimmer", 1, "A narrow band crosses, then rests", "Quiet"], starlight: ["Starlight drift", 3, "Points of light glide along", "Quiet"],
+    flicker: ["Flicker fade", 1, "Gently and unevenly brighter and dimmer", "Quiet"], heartbeat: ["Heartbeat", 1, "Two quick beats, then a rest", "Quiet"], breathe: ["Breathing glow", 1, "The glow grows and shrinks", "Quiet"],
+    interference: ["Interference", 2, "Two bands cross, and light up where they meet", "Special"], refraction: ["Refraction", 3, "One light splits into red, green and blue", "Special"], electric: ["Electric trace", 3, "Short bursts, here and there", "Special"], afterimage: ["Afterimage", 4, "A light with faint copies behind it", "Special"],
+    relay: ["Segment relay", 4, "Each side hands the light to the next", "Special"], chromatic: ["Chromatic orbit", 4, "Four colors, four speeds", "Special"], prismatic: ["Prismatic pulse", 2, "A wave of rainbow goes round", "Special"], starfall: ["Starfall trace", 4, "Sparks trail behind a moving light", "Special"], aurora: ["Aurora", 2, "Slow clouds of color", "Special"], candy: ["Candy cane", 1, "Moving stripes", "Special"]
 };
+/** Outlines from before, and what they became */
+const MOVED: Record<string, string> = { trio: "orbit", counter: "dual", rainbow: "prismatic", dashes: "glimmer", pixels: "candy", pendulum: "drift", eclipse: "comet", sunrise: "cascade", scanner: "runner", waterfall: "current", lift: "cascade", barber: "candy", corners: "crossfade", fireflies: "starlight", glitch: "electric", morse: "electric", confetti: "starfall" };
+export const frameNow = (id: string) => FRAMES[id] ? id : MOVED[id] ?? "none";
 
 const TARGETS = '[class*="sidebarList_"], [class*="page_"][data-collapsed], section[class*="panels_"], [class*="channelTextArea_"]';
 let style = "none";
 let timer: ReturnType<typeof setInterval> | undefined;
 
 export function frameElement(name: string) {
+    name = frameNow(name);
     const frame = document.createElement("div");
     frame.className = "lunar-frame";
     frame.dataset.frame = name;
@@ -27,7 +33,7 @@ export function frameElement(name: string) {
 }
 
 /** The ones that turn. What turns is a square as wide as the panel's diagonal, of which only the thin edge ever shows */
-const TURNING = new Set(["orbit", "chase", "trio", "flow", "counter", "rainbow", "pendulum", "eclipse", "fireflies"]);
+const TURNING = new Set(["chase", "dual", "comet", "orbit", "runner", "prism", "drift", "undertow", "flow", "starlight", "interference", "refraction", "afterimage", "chromatic", "prismatic", "starfall"]);
 
 /**
  * Draws a turning frame small and stretches it, since a big square per panel takes a lot of memory on the graphics card.
@@ -76,7 +82,7 @@ function place() {
 }
 
 export function drawFrames(name: string) {
-    const next = FRAMES[name] ? name : "none";
+    const next = frameNow(name);
     if (next === style && (timer || next === "none")) {
         // The colors may be new ones
         if (timer) requestAnimationFrame(place);

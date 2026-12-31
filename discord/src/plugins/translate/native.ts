@@ -57,7 +57,7 @@ export async function makeKagiTranslateRequest(_: IpcMainInvokeEvent, token: str
 export async function makeGoogleTranslateRequest(_: IpcMainInvokeEvent, text: string, sourceLang: string, targetLang: string) {
     if (!/^[\w-]{2,12}$/.test(sourceLang) || !/^[\w-]{2,12}$/.test(targetLang)) return { status: -1, data: "Unknown language" };
     try {
-        const res = await fetch("https://translate.googleapis.com/translate_a/single?" + new URLSearchParams({ client: "gtx", dt: "t", dj: "1", sl: sourceLang, tl: targetLang }), {
+        const res = await fetch("https://translate.googleapis.com/translate_a/single?" + new URLSearchParams([["client", "gtx"], ["dt", "t"], ["dt", "at"], ["dj", "1"], ["sl", sourceLang], ["tl", targetLang]]), {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: new URLSearchParams({ q: text })
@@ -65,5 +65,16 @@ export async function makeGoogleTranslateRequest(_: IpcMainInvokeEvent, text: st
         return { status: res.status, data: res.ok ? await res.json() : await res.text() };
     } catch (e) {
         return { status: -1, data: String(e) };
+    }
+}
+
+/** Google's other translator, the one its browser extension uses */
+export async function askOtherGoogle(_: IpcMainInvokeEvent, text: string, sourceLang: string, targetLang: string) {
+    if (!/^[\w-]{2,12}$/.test(sourceLang) || !/^[\w-]{2,12}$/.test(targetLang)) return { status: -1, data: "Unknown language" };
+    try {
+        const res = await fetch("https://translate-pa.googleapis.com/v1/translate?" + new URLSearchParams({ "params.client": "gtx", dataTypes: "TRANSLATION", key: "AIzaSyDLEeFI5OtFBwYBIoK_jj5m32rZK5CkCXA", "query.sourceLanguage": sourceLang, "query.targetLanguage": targetLang, "query.text": text }));
+        return { status: res.status, data: res.ok ? await res.json() : null };
+    } catch (e) {
+        return { status: -1, data: null };
     }
 }

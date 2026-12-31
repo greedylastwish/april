@@ -67,7 +67,12 @@ export const settings = definePluginSettings({
         ],
         onChange: applyLook
     },
-    deletedOutline: { type: OptionType.BOOLEAN, description: "An outline around the message, in the same color", default: true, onChange: applyLook },
+    deletedOutline: { type: OptionType.BOOLEAN, description: "An outline around the message, in the same color", default: true, hidden: true, onChange: applyLook },
+    deletedEdge: { type: OptionType.STRING, description: "What the outline around it is like", default: "", hidden: true, onChange: applyLook },
+    deletedAlso: { type: OptionType.STRING, description: "What else gets the color", default: "", hidden: true, onChange: applyLook },
+    deletedBack: { type: OptionType.STRING, description: "Another color for the background. Empty uses the same", default: "", hidden: true, onChange: applyLook },
+    deletedTurn: { type: OptionType.NUMBER, description: "Which way a blend runs, in degrees", default: 90, hidden: true, onChange: applyLook },
+    deletedStrength: { type: OptionType.NUMBER, description: "How strong the background is, in percent", default: 20, hidden: true, onChange: applyLook },
     deletedMotion: {
         type: OptionType.SELECT,
         description: "For colors that blend, like rainbow and gold",

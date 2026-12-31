@@ -52,6 +52,8 @@ export interface TranslationValue {
     /** Its short name, when the translator says so */
     code?: string;
     text: string;
+    /** Other ways to say it. Only for a few words, which can mean several things without the rest of a sentence */
+    others?: string[];
 }
 
 export const getLanguages = () => {
@@ -92,6 +94,7 @@ export async function translate(kind: "received" | "sent", text: string, quiet =
         const { bare, back } = shelter(text), got = await one(bare, from, to);
         if (!got.text) throw "The translator sent nothing back. Try again in a moment";
         const done = { ...got, text: back(got.text) };
+        done.others = pickOthers(done.text, got.others?.map(back) ?? []);
         if (known.size > 300) known.delete(known.keys().next().value!);
         known.set(key, done);
         return done;
@@ -102,12 +105,22 @@ export async function translate(kind: "received" | "sent", text: string, quiet =
     }
 }
 
+const plain = (t: string) => t.toLowerCase().replace(/[.!?\u2026"']+$/g, "").trim();
+function pickOthers(text: string, all: string[]) {
+    const had = new Set([plain(text)]);
+    return all.map(t => t.trim()).filter(t => t && !had.has(plain(t)) && had.add(plain(t))).slice(0, 3);
+}
 /** Two of Google's doors, one after the other. The first is quick but sometimes closed */
 async function googleTranslate(text: string, sourceLang: string, targetLang: string): Promise<TranslationValue> {
     if (!IS_WEB) {
         const { status, data } = await Native.makeGoogleTranslateRequest(text, sourceLang || "auto", targetLang);
         const words = status === 200 ? data?.sentences?.map((x: any) => x.trans ?? "").join("") : "";
-        if (words) return { sourceLanguage: GoogleLanguages[data.src] ?? data.src, code: data.src, text: words };
+        if (words) {
+            const others: string[] = data.alternative_translations?.length === 1 ? data.alternative_translations[0].alternative?.map((x: any) => x.word_postproc).filter(Boolean) ?? [] : [];
+            // Its two translators don't always agree on something this short, so the other one is asked as well
+            if (text.trim().split(/\s+/).length <= 6) await Native.askOtherGoogle(text, data.src ?? "auto", targetLang).then((o: any) => { if (o?.data?.translation) others.unshift(o.data.translation); }).catch(() => { });
+            return { sourceLanguage: GoogleLanguages[data.src] ?? data.src, code: data.src, text: words, others };
+        }
         if (status === 429) throw "Google asks for a break. Try again in a few minutes";
     }
     return googlePage(text, sourceLang, targetLang);

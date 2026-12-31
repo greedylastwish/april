@@ -88,7 +88,7 @@ export const settings = definePluginSettings({
     frame: {
         type: OptionType.SELECT,
         description: "Animated outline around the panels",
-        options: [...Object.entries(FRAMES).map(([value, [label]]) => ({ label, value, default: value === "orbit" })), { label: "No outline animation", value: "none" }],
+        options: [...Object.entries(FRAMES).map(([value, [label]]) => ({ label, value, default: value === "chase" })), { label: "No outline animation", value: "none" }],
         onChange: () => apply()
     },
     frameSpeed: { type: OptionType.SLIDER, description: "Seconds for one round of the outline", markers: [2, 4, 6, 10, 20], default: 6, stickToMarkers: false, onChange: () => apply() },

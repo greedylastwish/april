@@ -68,7 +68,7 @@ export function LivePreview({ lit = [], near, scene, pick, note }: { lit?: strin
                 <button className="lunar-mini" onClick={e => peek(e)}>Peek at Discord</button>
                 <button className="lunar-mini" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"}</button>
             </div>
-            {open && <Mini frame={t.frame ?? "orbit"} lit={marked ? near ? [near] : lit : []} scene={scene} pick={pick} />}
+            {open && <Mini frame={t.frame ?? "chase"} lit={marked ? near ? [near] : lit : []} scene={scene} pick={pick} />}
         </div>
     );
 }

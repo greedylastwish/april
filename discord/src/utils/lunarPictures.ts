@@ -17,7 +17,7 @@ function sprite(name: string, color: string, paint: (ctx: Ctx, color: string) =>
     const key = name + color;
     let made = sprites.get(key);
     if (!made) {
-        if (sprites.size > 60) sprites.clear();
+        if (sprites.size > 140) sprites.clear();
         made = document.createElement("canvas");
         made.width = made.height = SIDE;
         const ctx = made.getContext("2d")!;
@@ -27,6 +27,7 @@ function sprite(name: string, color: string, paint: (ctx: Ctx, color: string) =>
     }
     return made;
 }
+export { sprite as pictureOf };
 /** Draws a picture that's "s" big from its middle to its edge */
 export const stamp = (ctx: Ctx, picture: HTMLCanvasElement, s: number) => ctx.drawImage(picture, -s, -s, s * 2, s * 2);
 const soft = (stops: [number, string][]) => (ctx: Ctx) => {

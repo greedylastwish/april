@@ -9,11 +9,11 @@ export const GROUPS: Record<string, [name: string, icon: string, keys: Record<st
     theme: ["Theme", "palette", { LunarThemes: ["theme", "tint", "hue", "swap"] }],
     background: ["Background", "image", { LunarThemes: ["backdrop", "dim", "focusX", "focusY", "wallZoom", "wallTone", "overlay", "overlayAlpha", "weather", "weatherAlpha", "parallax"] }],
     colors: ["Colors", "brush", { LunarThemes: ["lineColors", "boxColors", "textColor", "quietColor", "linkColor", "statuses"], LunarLook: ["colors", "customColors"] }],
-    fonts: ["Fonts and text", "type", { LunarThemes: ["fonts"], LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "codeFont", "chatWidth"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"] }],
+    fonts: ["Fonts and text", "type", { LunarThemes: ["fonts"], LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "codeFont", "chatWidth"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "wait", "way", "shine", "pieces"] }],
     shape: ["Shape and outlines", "panel", { LunarThemes: ["layout", "clear", "frame", "frameSpeed", "frameWidth", "lineAlpha"], LunarPersonal: ["corners", "round", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"] }],
     parts: ["Part by part", "sliders", { LunarPersonal: ["sections", "parts"] }],
     icons: ["Icons and pictures", "face", { LunarPersonal: ["iconPack", "iconPaint", "iconMove", "avatar", "avatarFrame", "frameTint"] }],
-    pointer: ["Cursor", "pointer", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "click", "clickRight"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"] }],
+    pointer: ["Cursor", "pointer", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "clickSize", "clickTime", "clickAlpha", "clickAmount", "cursorSize", "follow", "click", "clickRight"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color", "extra"] }],
     motion: ["Movement", "sparkle", { LunarPersonal: ["pace", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed"] }],
     decor: ["Decorations", "star", { LunarThemes: ["trim", "drift", "floaters"], SeasonalDecor: ["kind", "garlandSize", "garlandCount", "garlandMove"] }]
 };

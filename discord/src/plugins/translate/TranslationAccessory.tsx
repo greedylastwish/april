@@ -83,6 +83,7 @@ export function TranslationAccessory({ message }: { message: Message; }) {
     return (
         <div className={cl("accessory")} data-instead={show === "instead" || undefined}>
             <div>{Parser.parse(shown.text)}</div>
+            {!!shown.others?.length && <small className={cl("others")}>Or: {shown.others.join(", ")}</small>}
             <small><TranslateIcon width={14} height={14} />From {shown.sourceLanguage}<button className={cl("dismiss")} onClick={() => { closed.add(message.id); setShown(undefined); }}>{show === "instead" ? "Show original" : "Hide"}</button></small>
         </div>
     );

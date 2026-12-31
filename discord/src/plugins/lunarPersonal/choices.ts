@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { CHARM_SETS } from "@utils/art/charms";
 import { FRAMES, frameSvg } from "@utils/art/frames";
 import { PALS, palFrom, svgUrl } from "@utils/art/kit";
 import { LIBRARY } from "@utils/art/library.data";
@@ -165,16 +164,6 @@ export function pointerImages(p: Pointer, fill?: string, edge?: string, size = 3
     }
     return got;
 }
-
-// ---------- Clicks ----------
-/** What bursts out when you click: a name and the shapes it throws */
-export const CLICKS: Record<string, [string, string[]]> = {
-    ring: ["Ring", ["ring"]], slash: ["Slashes", ["slash"]], pulse: ["Soft pulse", ["dot"]], ticks: ["Tick marks", ["streak"]], sparkles: ["Sparks", ["spark"]], dots: ["Dots", ["dot"]], shards: ["Shards", ["triangle", "diamond"]], hearts: ["Hearts", ["heart"]], stars: ["Stars", ["star", "spark"]], petals: ["Petals", ["petal", "blossom"]], roses: ["Roses", ["rose", "petal"]],
-    snow: ["Snow", ["flake"]], leaves: ["Leaves", ["leaf", "maple"]], bubbles: ["Bubbles", ["bubble"]], notes: ["Notes", ["note"]], paws: ["Paw prints", ["paw"]], butterflies: ["Butterflies", ["butterfly"]], bats: ["Bats", ["bat"]], moons: ["Moons", ["moon", "spark"]], fire: ["Glowing ash", ["flame", "dot"]], bolts: ["Lightning", ["bolt"]], bows: ["Bows", ["bow", "heart"]], berries: ["Strawberries", ["berry"]], cards: ["Card suits", ["spade", "heart", "club", "diamond"]], gems: ["Gems", ["gem"]],
-    ...Object.fromEntries(Object.entries(CHARM_SETS).map(([id, [name, ids]]) => [id, [name, ids] as [string, string[]]]))
-};
-const CLICK_MOVED: Record<string, string> = { ghosts: "bats", pumpkins: "leaves", space: "stars", clovers: "leaves", coins: "dots", cats: "paws", bunnies: "paws", ducks: "dots", candy: "bows", confetti: "shards", gifts: "stars", frogs: "leaves" };
-export const clickOf = (id: string) => CLICKS[id] ?? CLICKS[CLICK_MOVED[id]];
 
 type Values = Record<string, any>;
 /** What a look is made of, so you can take only some of it. Each is a name, and the settings that belong to it */
