@@ -8,6 +8,8 @@ import { LIBRARY } from "@utils/art/library.data";
 import { ARROWS } from "@utils/art/arrows";
 import { ART, friendSvg, pointerSvg } from "@utils/art/pointers";
 
+import { RARE } from "./rareFonts";
+
 const GOOGLE = `Rounded: Nunito, Quicksand, Varela Round, M PLUS Rounded 1c, Dongle, Rubik, Mali
 Cute: Fredoka, Baloo 2, Comfortaa, Chewy, Sniglet, Grandstander, Bubblegum Sans, Gluten, Itim, Boogaloo, Cherry Bomb One, Coiny, Titan One
 Anime: Mochiy Pop One, Kiwi Maru, Zen Maru Gothic, Hachi Maru Pop, Yusei Magic, DotGothic16, Potta One, RocknRoll One, Reggae One, Dela Gothic One, Rampart One, Stick
@@ -22,19 +24,20 @@ Pixels: Pixelify Sans, VT323, Press Start 2P, Silkscreen, Jersey 10
 Sci-fi: Orbitron, Audiowide, Exo 2, Rajdhani, Oxanium
 Code: JetBrains Mono, Fira Code, Space Mono`;
 
-/** Name, what it's like, and whether it comes from Google Fonts. The rest are part of Windows */
+/** Name, what it's like, and whether it comes from Google Fonts. The rest are part of Windows, or in rareFonts.ts */
 export const FONTS: [string, string, boolean][] = [
     ...GOOGLE.split("\n").flatMap(line => {
         const [kind, names] = line.split(": ");
         return names.split(", ").map(n => [n, kind, true] as [string, string, boolean]);
     }),
+    ...[...RARE].map(([n, x]) => [n, x.kind, false] as [string, string, boolean]),
     ...["Segoe UI", "Comic Sans MS", "Georgia", "Consolas", "Ink Free", "Segoe Print", "Gabriola", "Bahnschrift"].map(n => [n, "Windows", false] as [string, string, boolean])
 ];
-export const FONT_KINDS = [...new Set(FONTS.map(f => f[1]))];
+export const FONT_KINDS = ["Rare", ...new Set(FONTS.map(f => f[1]))];
 
 /** Fonts that go together: name, headings, everything else, and when it suits */
 export const PAIRS: [name: string, head: string, body: string, about: string][] = [
-    ["Editorial", "Playfair Display", "Inter", "A magazine headline over plain text"], ["Cathedral", "Cinzel", "EB Garamond", "Carved capitals and an old book"],
+    ["Editorial", "Playfair Display", "Inter", "A magazine headline over plain text"], ["Night paper", "Chomsky", "Bagnard", "A newspaper's title over its story"], ["Ink and curl", "Sinistre Dark", "Apfel Grotezk", "Odd, inky headings and quiet text"], ["Terminal", "Departure Mono", "Monaspace Radon", "Pixels up top, handwriting below"], ["Old office", "ChunkFive", "TT2020", "A typewriter under a wood-type title"], ["Cathedral", "Cinzel", "EB Garamond", "Carved capitals and an old book"],
     ["Blackletter", "UnifrakturCook", "Lora", "Gothic titles you can still read past"], ["Signal", "Oxanium", "Manrope", "Angular titles, calm text"],
     ["Terminal", "Space Mono", "Space Grotesk", "Typewriter titles, a relative for the text"], ["Paper lantern", "Dela Gothic One", "Zen Maru Gothic", "Heavy Japanese poster type, soft text"],
     ["Storybook", "Almendra", "Philosopher", "A fairy tale, start to finish"], ["Soft", "Fredoka", "Nunito", "Round, and friendly to read"],

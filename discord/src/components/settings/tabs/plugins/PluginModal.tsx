@@ -76,12 +76,12 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                         })}
                     />
                 </ErrorBoundary>
-                {(HINTS[id] || setting.restartNeeded || pinnable(setting) || isChanged(name, key)) && (
+                {pinnable(setting) && <button className="fp-pin" aria-pressed={kept.includes(id)} aria-label={`Pin ${title}`} title={kept.includes(id) ? "Pinned. Press to take it off your quick settings" : "Pin it to your quick settings"} onClick={() => pin(id, title)}><LunarIcon name="bookmark" size={16} /></button>}
+                {(HINTS[id] || setting.restartNeeded || isChanged(name, key)) && (
                     <div className="fp-under">
                         {HINTS[id] && <span>{HINTS[id]}</span>}
                         {setting.restartNeeded && <span className="fp-tag">Needs a restart</span>}
                         {isChanged(name, key) && <button onClick={() => { putBack(name, [key]); if (setting.restartNeeded) onRestartNeeded(key); }}><LunarIcon name="undo" size={14} />Put back</button>}
-                        {pinnable(setting) && <button aria-pressed={kept.includes(id)} onClick={() => pin(id, title)}><LunarIcon name="target" size={14} />{kept.includes(id) ? "Pinned" : "Pin"}</button>}
                     </div>
                 )}
             </div>

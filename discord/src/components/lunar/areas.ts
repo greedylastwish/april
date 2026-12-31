@@ -40,11 +40,11 @@ export const whereIs = (section: string) => { const a = areaOf(section), s = sub
  */
 export const BUILT_IN: Record<string, string[]> = {
     "Message looks": ["TimeFormat"], "Message marks": ["MentionAvatars"], "Box look": ["TypingTweaks"], "Server looks": ["ServerListIndicators"], "Channel looks": ["TypingIndicator"], "Member looks": ["MemberCount"],
-    "People plugins": ["AprilUsers", "ShowMeYourName", "RoleColorEverywhere", "PlatformIndicators", "AlwaysExpandRoles"],
+    "People plugins": ["AprilUsers", "OwnProfile", "ShowMeYourName", "RoleColorEverywhere", "PlatformIndicators", "AlwaysExpandRoles"],
     Alerts: ["RelationshipNotifier", "OnePingPerDM", "NotificationVolume", "ReadAllNotificationsButton"], Privacy: ["FileCheck", "ClearURLs", "StrangerSafety", "SecretGuard", "SilentTyping", "BlurNSFW"], Deleted: ["MessageLogger"]
 };
 /** The plugin behind each tool. A tool that's off is still on the Tools page, with a switch */
-export const TOOL_OF: Record<string, string> = { quickjump: "QuickJump", labels: "Labels", voices: "VolumeBooster", sounds: "AmbientSounds", music: "SpotifyBrowser", diary: "SpotifyDiary", countdowns: "Countdowns", pet: "LunarPet", quicksettings: "QuickSettings" };
+export const TOOL_OF: Record<string, string> = { quickjump: "QuickJump", labels: "Labels", voices: "VolumeBooster", sounds: "AmbientSounds", music: "SpotifyBrowser", diary: "SpotifyDiary", countdowns: "Countdowns", cosmetics: "CosmeticPreview", pet: "LunarPet", quicksettings: "QuickSettings" };
 const placed = new Map<string, string>(Object.entries(BUILT_IN).flatMap(([section, list]) => list.map(n => [n, section] as const)));
 /** The section a built-in feature is in, or nothing if it's a plugin like any other */
 export const builtInAt = (plugin: string) => placed.get(plugin);

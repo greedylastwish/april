@@ -46,6 +46,7 @@ import { clean } from "./clean";
 import { FOLLOW } from "./follow";
 import { burstAt, copyLook, FILE, googleUrl, loadFile, PairPicker, roundness, still, TextColors, useLook } from "./index";
 import { FoldersPage } from "./folders";
+import { RARE, rareCss } from "./rareFonts";
 import { isRetired, offered } from "./retired";
 import { PAINT_WORDS, PaintsPage } from "./paints";
 import { iconStyle, PACKS as ICONS, PARTS } from "./parts";
@@ -418,7 +419,8 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         return (
             <>
                 <link rel="stylesheet" href={googleUrl(FONTS.filter(x => x[2]).map(x => x[0]).concat("Nunito"))} />
-                <Group big title="Typography" about="Every name below is set in its own font. All but the Windows ones come from Google Fonts.">
+                <style>{rareCss(RARE.keys())}</style>
+                <Group big title="Typography" about="Every name below is set in its own font. Rare holds the ones Google Fonts doesn't have, straight from their makers.">
                     <div className="lunar-font-sample">The quick brown fox jumps over 13 lazy dogs. Good night, moon!</div>
                     <div className="lunar-wall-link">
                         <input className="lunar-input" aria-label="Find a font" placeholder="Search, or type the name of any font on your PC" value={query} onChange={e => setQuery(e.currentTarget.value)} />
@@ -429,7 +431,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                     <div className="lunar-fonts">
                         <button aria-pressed={!current} onClick={() => { s.font = ""; }}><b>Theme's own</b><small>Changes with the theme</small></button>
                         <button aria-pressed={s.fontFrom === "file" && !!current} onClick={ownFont}><b>A font file</b><small>TTF, OTF or WOFF</small></button>
-                        {FONTS.filter(([n, k]) => (kind === "All" || k === kind) && (!f || finds(`${n} ${k}`, f))).map(([name, k, web]) => <button key={name} aria-pressed={current === name} style={{ fontFamily: `"${name}"` }} onClick={() => { s.fontFrom = web ? "web" : "pc"; s.font = name; }}><b>{name}</b><small>{k}</small></button>)}
+                        {FONTS.filter(([n, k]) => (kind === "All" || k === kind || kind === "Rare" && RARE.has(n)) && (!f || finds(`${n} ${k}`, f))).map(([name, k, web]) => <button key={name} aria-pressed={current === name} style={{ fontFamily: `"${name}"` }} onClick={() => { s.fontFrom = web ? "web" : "pc"; s.font = name; }}><b>{name}</b><small>{k}{RARE.has(name) && kind !== "Rare" ? ", rare" : ""}</small></button>)}
                     </div>
                 </Group>
                 <Group title="Pairs" about="One font for headings, another for everything you read. Picking a single font above keeps your heading font.">
@@ -445,7 +447,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                     {slider(s, "letterGap", "Space between letters", -4, 16, 1, v => v ? `${v > 0 ? "+" : ""}${v}` : "Normal")}
                     {slider(s, "chatWidth", "Widest messages can be", 0, 1600, 100, v => v ? `${v} px, centered` : "No limit")}
                 </Group>
-                <Group title="Font for code"><div className="lunar-chips" style={{ margin: 0 }}>{["", "JetBrains Mono", "Fira Code", "Space Mono", "VT323", "Pixelify Sans", "Consolas"].map(name => <button key={name} className="lunar-chip" aria-pressed={s.codeFont === name} style={name ? { fontFamily: `"${name}"` } : undefined} onClick={() => { s.codeFont = name; }}>{name || "Normal"}</button>)}</div></Group>
+                <Group title="Font for code"><div className="lunar-chips" style={{ margin: 0 }}>{["", "JetBrains Mono", "Fira Code", "Space Mono", "VT323", "Pixelify Sans", "Departure Mono", "Monaspace Radon", "Monaspace Krypton", "Commit Mono", "Maple Mono", "Comic Mono", "0xProto", "Consolas"].map(name => <button key={name} className="lunar-chip" aria-pressed={s.codeFont === name} style={name ? { fontFamily: `"${name}"` } : undefined} onClick={() => { s.codeFont = name; }}>{name || "Normal"}</button>)}</div></Group>
             </>
         );
     }

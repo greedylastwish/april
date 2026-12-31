@@ -15,10 +15,16 @@ Icon packs. The symbols are by the people below. The coins, stars, moons and the
   Geometric, Silver, Samurai, Gothic: Ionicons, MIT, https://ionic.io/ionicons
   Theme gradient, Gold, Bakery, Deep sea, Night sky: Material Icons by Google, Apache 2.0, https://fonts.google.com/icons
   Blocky, Arcade: Pixelarticons by Gerrit Halfmann, MIT, https://pixelarticons.com
-  App tiles: Iconoir by Luca Burgio, MIT, https://iconoir.com
   Animated: Lucide, ISC, https://lucide.dev
-  Two colors: Solar by 480 Design, CC BY 4.0, https://github.com/480-Design/Solar-Icon-Set
-  Oxygen: the KDE Oxygen team, LGPL 3, https://invent.kde.org/frameworks/oxygen-icons. Made smaller
+Fonts under Rare. They're downloaded from their makers' own pages on GitHub, unchanged, and only when used
+  SIL Open Font License 1.1: Departure Mono by Helena Zhang, Monocraft by Idrees Hassan, Fairfax HD by Rebecca Bettencourt, Monaspace by GitHub Next,
+    Commit Mono by Eigil Nikolajsen, Mononoki by Matthias Tellen, 0xProto by 0xType, Agave by blobject, Maple Mono by subframe7536, Sudo UI by Jens Kutilek,
+    Steps Mono by Jean-Baptiste Morizot and Raphael Bastide, Old Timey Mono by Darren Embry, TT2020 and American Cursive and Chomsky by Fredrick R. Brennan,
+    iA Writer Quattro by Information Architects, Bagnard and Bagnard Sans by Sebastien Sanfilippo, Junius X by Peter S. Baker, OpenDyslexic by Abbie Gonzalez,
+    OCR-PBI by Raphael Bastide and others, Junction, Ostrich Sans, Blackout and ChunkFive from The League of Moveable Type,
+    Apfel Grotezk, Aujournuit, Coconat, Halibut, Mattone, Mazius Display, Ortica, Ribes, Sinistre and Sprat from Collletttivo
+  MIT License: Comic Shanns by Shannon Miwa, Comic Mono by dtinth
+  CC BY-SA 4.0: IBM BIOS and IBM MDA by VileR, https://int10h.org/oldschool-pc-fonts. Public domain: Modern DOS by Jayvee Enaguas
 Pointers "From the Open Cursor Library"
   Given to the public domain on https://www.rw-designer.com by the people named on each card
 

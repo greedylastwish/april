@@ -108,6 +108,8 @@
 .lunar-stack .lunar-chips { margin-bottom: 4px; }
 .lunar-chip, .lunar-button { all: unset; box-sizing: border-box; min-height: 34px; padding: 7px 13px; border-radius: var(--lu-ctl); background: var(--background-mod-normal); color: var(--text-default); font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; text-align: center; transition: background var(--lu-ease), filter var(--lu-ease); }
 .lunar-button { min-height: 38px; padding: 9px 16px; font-weight: 600; }
+/* An icon and its words sit on one line, whatever the button */
+:is(.lunar-button, .lunar-mini, .lunar-chip):has(> svg.lunar-icon) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; } :is(.lunar-button, .lunar-mini, .lunar-chip) > svg.lunar-icon { flex: none; margin: 0; }
 .lunar-chip[aria-pressed="true"], .lunar-button-main { color: var(--lu-on, #101114); background: var(--lunar-a, #c7d2fe); text-shadow: none; }
 :is(.lunar-chip, .lunar-button):not(:disabled):hover { filter: brightness(1.12); }
 :is(.lunar-chip, .lunar-button):not(:disabled):active { filter: brightness(0.94); }

@@ -39,6 +39,7 @@ import { clickOf, playClick } from "./clicks";
 import { EXTRAS, FONTS, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
 import { Folders, foldersCss } from "./folders";
+import { RARE, rareCss } from "./rareFonts";
 import { iconMenus, onIcons, startIcons, stopIcons } from "./ownIcons";
 import { Paints, paintsCss } from "./paints";
 import { SAFE } from "@utils/fatalSafe";
@@ -123,6 +124,7 @@ const roundness = () => settings.store.round >= 0 ? settings.store.round : ROUND
 export const still = () => settings.store.calm || settings.store.speed === "lite";
 let style: HTMLStyleElement | undefined;
 let link: HTMLLinkElement | undefined;
+const rareStyle = document.createElement("style");
 let clock: HTMLElement | undefined;
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 let running = false, quietIcons: (() => void) | undefined;
@@ -173,7 +175,10 @@ function apply() {
     const css: string[] = [];
     const font = running ? clean(s.font) : "";
     const codeFont = running ? clean(s.codeFont) : "", headFont = running ? clean(s.headFont) : "";
-    const web = [FONTS.some(f => f[0] === headFont && f[2]) && headFont, font && s.fontFrom === "web" && font, FONTS.some(f => f[0] === codeFont && f[2]) && codeFont, ...(running ? fontsIn(s.sections).filter(f => FONTS.some(x => x[0] === f && x[2])) : [])].filter(Boolean) as string[];
+    const web = [FONTS.some(f => f[0] === headFont && f[2]) && headFont, font && s.fontFrom === "web" && !RARE.has(font) && font, FONTS.some(f => f[0] === codeFont && f[2]) && codeFont, ...(running ? fontsIn(s.sections).filter(f => FONTS.some(x => x[0] === f && x[2])) : [])].filter(Boolean) as string[];
+    const rare = running ? rareCss([font, headFont, codeFont, ...fontsIn(s.sections)]) : "";
+    if (rare !== rareStyle.textContent) rareStyle.textContent = rare;
+    if (!rareStyle.isConnected) document.head.append(rareStyle);
     setLink(web.length ? googleUrl([...new Set(web)]) : undefined);
 
     if (!running) {
