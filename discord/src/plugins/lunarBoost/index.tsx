@@ -268,7 +268,13 @@ const settings = definePluginSettings({
 
 let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
 let repeatTimer: ReturnType<typeof setInterval> | undefined;
-let style: HTMLStyleElement | undefined;
+let style: HTMLStyleElement | undefined, flat: HTMLStyleElement | undefined;
+/**
+ * No blur and no shadows. Some shadows aren't decoration but a line that tells you something, and those stay: the ring around
+ * whoever is talking, what's picked, and where the keyboard is
+ */
+const TELLS = '[class*="peaking"], [class*="peaking"] *, [class*="callContainer_"] *, [class*="callAvatar"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [aria-current], :focus-visible, [class*="focusRing"]';
+const FLAT = `[data-lunar~="flat"] * { backdrop-filter: none !important; text-shadow: none !important; } [data-lunar~="flat"] :not(${TELLS}) { box-shadow: none !important; }`;
 
 let paused: Animation[] = [], stopRest: (() => void) | undefined;
 let awayTimer: ReturnType<typeof setInterval> | undefined;
@@ -411,8 +417,12 @@ export default definePlugin({
     start() {
         style = document.createElement("style");
         // Left out completely while that setting is off, as it goes for every element there is
-        setCss(style, '[data-lunar~="flat"] * { backdrop-filter: none !important; box-shadow: none !important; text-shadow: none !important; } [data-lunar~="thrifty"] :is([class*="sidebarList_"], section[class*="panels_"]) > .lunar-frame i, [data-lunar~="thrifty"] :is(.lunar-decor i, .fatal-logo:not(:hover) *) { animation-play-state: paused !important; } [data-lunar~="thrifty"] .lunar-sky i:nth-child(even) { display: none; }');
+        setCss(style, '[data-lunar~="thrifty"] :is([class*="sidebarList_"], section[class*="panels_"]) > .lunar-frame i, [data-lunar~="thrifty"] :is(.lunar-decor i, .fatal-logo:not(:hover) *) { animation-play-state: paused !important; } [data-lunar~="thrifty"] .lunar-sky i:nth-child(even) { display: none; }');
         document.head.append(style);
+        // Written as it is: the names below come with the call screen, which Discord only loads for your first call
+        flat = document.createElement("style");
+        flat.textContent = FLAT;
+        document.head.append(flat);
 
         document.addEventListener("visibilitychange", onVisibility);
         stopRest = onRest(updateClasses);
@@ -461,5 +471,6 @@ export default definePlugin({
         setFlag("soft", false);
         if (style) dropCss(style);
         style?.remove();
+        flat?.remove();
     }
 });
