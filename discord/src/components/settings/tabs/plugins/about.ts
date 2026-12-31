@@ -30,7 +30,10 @@ export const ABOUT: Record<string, About> = {
     SendTimestamps: a("calendar", "Writing", "Sends times that everyone sees in their own time zone.", "Pick a date from the message box|Or type a time in backticks, like `3:30 PM`", "The message box"),
     SilentMessageToggle: a("bell", "Writing", "Sends messages that don't make a sound for the other side.", "One button to switch it|Can turn itself off after one message", "The message box", "SilentTyping"),
     SilentTyping: a("hidden", "Privacy", "Nobody sees that you're typing.", "Can still show it in channels you pick|Optional button to switch it", "The message box", "SilentMessageToggle"),
-    ClearURLs: a("shield", "Privacy", "Cleans tracking out of links and warns you about dangerous ones.", "Removes tracking from links you send and links others send you|Warns before opening known IP grabbers and look-alikes of Discord, Steam and others|Marks files that can run programs, which is how most accounts get stolen", "On messages with links or files"),
+    ClearURLs: a("shield", "Privacy", "Cleans tracking out of links and warns you about dangerous ones.", "Removes tracking from links you send and links others send you|Asks before opening known IP grabbers and look-alikes of Discord, Steam and others", "On messages with links", "FileCheck"),
+    FileCheck: a("target", "Privacy", "Looks inside files before you download them, and lists what's wrong with them.", "Takes the place of Discord's \"potentially dangerous\" question|Ordinary programs download without a question. It only stops for things it really found|Finds disguised programs, login stealers, scripts that hide what they do, and what's inside ZIP files|Can ask Windows Defender too", "Files in chats", "ClearURLs"),
+    SecretGuard: a("hidden", "Privacy", "Asks before you send a login token, key, card number or backup codes by accident.", "Tells you what it found in your message|Can also watch for your own email and phone number|Nothing you type is kept", "The message box"),
+    StrangerSafety: a("person", "Privacy", "Warns about known scams, and about people who copy a friend's name.", "Names the trick right under the message|Notices DMs from someone with nearly the same name as a friend|Blurs pictures from people who aren't friends until you press them", "Chats and DMs"),
     NoReplyMention: a("bell", "Writing", "Replies don't ping people unless you want them to.", "Lists of people and roles that are treated differently", "Replies"),
     // ---------- Pings ----------
     ReadAllNotificationsButton: a("check", "Pings", "Marks everything as read in one go.", "A button in the server list|A shortcut you choose|Can include DMs", "Server list"),
@@ -58,7 +61,7 @@ export const ABOUT: Record<string, About> = {
     TypingTweaks: a("type", "Writing", "A nicer line for who's typing.", "Their pictures and role colors|Names a few people when there are many", "Under the message box", "TypingIndicator"),
     // ---------- Calls ----------
     DisableCallIdle: a("power", "Calls", "Discord won't take you out of a quiet call.", "No kick after 3 minutes alone|No move to the AFK channel", "Calls"),
-    SpotifyPlayer: a("play", "Music", "A Spotify player above your account.", "The cover, the buttons and the volume|Three sizes, and the cover blurred behind it|/song sends a link to what you're hearing", "Above your account", "SpotifyBrowser"),
+    SpotifyPlayer: a("play", "Music", "A Spotify player above your account, or floating wherever you drag it.", "Four designs: a slim row, a card, a poster and a record that turns|Drag it out by its cover, and double-click it to send it back|All the buttons, volume, and a heart to keep songs|/song sends a link to what you're hearing", "Above your account, or anywhere", "SpotifyBrowser"),
     SpotifyLyricsActivity: a("pulse", "Music", "The line you're hearing, in your activity.", "With the cover and how far the song is|Or only the song name, with or without the artist|Quick lines sit under each other, so none is skipped|You choose the words of every row|Can star out swear words", "Your profile", "SpotifyLyricsStatus"),
     SpotifyLyricsStatus: a("face", "Music", "Your status follows the song, line by line.", "Your own status comes back when the music stops|Right when each line starts|Nothing is saved to your account", "Your status", "SpotifyLyricsActivity"),
     SpotifyBrowser: a("search", "Music", "Search Spotify and your queue without leaving Discord.", "Play what a friend is hearing|Keep songs you like in a list", "Music under Tools", "SpotifyPlayer"),
@@ -75,7 +78,7 @@ export const ABOUT: Record<string, About> = {
     ExpressionManager: a("copy", "Pictures and files", "Copies emoji and stickers into your own servers.", "Right-click any emoji or sticker, then Clone|Pick the server and the name|Works on any you can see", "Menu of an emoji or sticker"),
     DirectFileDownload: a("folder", "Pictures and files", "Saves files right away, without opening your browser.", "", "Files in chats"),
     OpenInApp: a("link", "Links", "Opens links in their own app instead of the browser.", "Steam, Epic, Tidal, Apple Music and others|Each on its own switch", "Links"),
-    AlwaysTrust: a("warn", "Links", "No more warnings before links and files. Be careful with it.", "Links and downloads each have a switch|Without it, Discord asks before sites it doesn't know", "Links and files"),
+    AlwaysTrust: a("warn", "Links", "Opens links without Discord asking first.", "Link Protection still asks before the dangerous ones|Without it, Discord asks before every site it doesn't know", "Links"),
     BlurNSFW: a("hidden", "Privacy", "Blurs pictures in age-restricted channels until you point at them.", "You choose how strong|Leave out channels", "Those channels", "HideMedia"),
     // ---------- Status ----------
     CustomRPC: a("play", "Your activity", "Your own activity under your name.", "Several profiles to switch between|Pictures, buttons and a timer|Shows how it will look while you type|Ideas to start from, codes to share|{time}, {date} and more fill themselves in|Can go through your profiles by itself", "Your profile"),
@@ -132,7 +135,7 @@ export const HINTS: Record<string, string> = {
 
 /** Things that go well together, switched on in one press */
 export const COLLECTIONS: [name: string, icon: string, about: string, plugins: string[]][] = [
-    ["Safer chatting", "shield", "Cleaner links, warnings and no typing sign", ["ClearURLs", "SilentTyping", "BlurNSFW"]],
+    ["Safer chatting", "shield", "Checked files, links and strangers, and no leaks", ["FileCheck", "ClearURLs", "StrangerSafety", "SecretGuard"]],
     ["Peace and quiet", "calm", "Fewer sounds, less on screen", ["OnePingPerDM", "NoReplyMention", "NotificationVolume", "FocusMode"]],
     ["Always in a call", "headphones", "Louder voices, who's where, and no idle kick", ["VolumeBooster", "UserVoiceShow", "DisableCallIdle"]],
     ["Running a server", "shield", "Permissions, numbers and timeouts", ["PermissionsViewer", "MemberCount", "ShowTimeoutDuration", "BetterRoleContext", "ExpressionManager"]],

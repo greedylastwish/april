@@ -7,7 +7,7 @@
 const NAMES: Record<string, string> = {
     "Settings.includeLunarInfoWhenCopying": "Include april's version when copying",
     "AprilUsers.share": "Let others see that I use april", "AprilUsers.friends": "Find friends who use it", "AprilUsers.look": "Your friends", "AprilUsers.chat": "Next to names in chats", "AprilUsers.members": "In the member list",
-    "AlwaysTrust.domain": "Open links without asking", "AlwaysTrust.file": "Save files without asking", "AmbientSounds.volume": "Volume", "AutoDNDWhilePlaying.statusToSet": "Status while playing",
+    "AlwaysTrust.domain": "Open links without asking", "FileCheck.scan": "Ask Windows Defender too", "FileCheck.notes": "Things that are good to know", "SecretGuard.mine": "My email and phone number", "StrangerSafety.scams": "Known scams", "StrangerSafety.copies": "People who copy a friend", "StrangerSafety.blur": "Blur strangers' pictures", "AmbientSounds.volume": "Volume", "AutoDNDWhilePlaying.statusToSet": "Status while playing",
    
     "BetterRoleContext.roleIconFileFormat": "Type of picture", "BlurNSFW.blurAmount": "How blurry", "BlurNSFW.ignoredChannels": "Channels to leave clear",
     "CharacterCounter.colorEffects": "Yellow and red near the limit", "CustomRPC.enablePresence": "Show my activity", "ExpressionManager.editAndDelete": "Edit and delete", "ExpressionManager.stickerCopyAndOpen": "Copy and open stickers", "ExpressionManager.recents": "Remove from recents", "FixImagesQuality.originalImagesInChat": "In chats too",

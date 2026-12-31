@@ -76,8 +76,6 @@ export function dangerOf(link: string): string | undefined {
         if (host.replace(/-/g, "").includes(brand) && BAIT.test(host.replaceAll(brand, ""))) return why;
     }
 }
-const RUNS = /\.(exe|scr|com|bat|cmd|ps1|vbs|vbe|js|jse|jar|msi|msix|lnk|hta|pif|reg|wsf|cpl|appref-ms)$/i, DOUBLE = /\.(png|jpe?g|gif|webp|mp4|mp3|pdf|txt|docx?)\.\w{2,4}$/i;
-export function dangerOfFile(name: string): string | undefined {
-    if (!RUNS.test(name)) return;
-    return DOUBLE.test(name) ? "This pretends to be a picture or document, but it's a program. Don't open it." : "This file can run programs on your PC. Most stolen accounts start with one, so only open it if you're sure who made it.";
-}
+const PRETENDS = /\.(png|jpe?g|gif|webp|mp4|mp3|pdf|txt|docx?)\s*\.(exe|scr|com|bat|cmd|ps1|vbs|vbe|js|jse|jar|msi|msix|lnk|hta|pif|reg|wsf|cpl|appref-ms)$/i;
+/** Only what a name alone gives away. Being a program isn't wrong by itself, and Download Check looks inside the rest */
+export const dangerOfFile = (name: string) => PRETENDS.test(name) || /[\u202A-\u202E\u2066-\u2069]/.test(name) ? "This pretends to be a picture or document, but it's a program. Don't open it." : undefined;

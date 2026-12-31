@@ -19,7 +19,7 @@ const settings = definePluginSettings({
     mine: { type: OptionType.BOOLEAN, description: "Clean the links I send", default: true },
     theirs: { type: OptionType.BOOLEAN, description: "Clean the links others send. Messages you've already loaded stay as they are", default: true },
     warn: { type: OptionType.BOOLEAN, description: "Warn me about dangerous links, and ask before one opens", default: true },
-    files: { type: OptionType.BOOLEAN, description: "Mark files that can run programs", default: true }
+    files: { type: OptionType.BOOLEAN, description: "Mark programs that pretend to be a picture or document", default: true }
 });
 
 /** Every message passes here before Discord shows it, so the link you see is the one you'd open and copy */

@@ -20,7 +20,7 @@ export const USE_AREAS: AreaPage[] = [
     { key: "april_speed", name: "Performance", icon: "gauge", about: "Memory, graphics and how much april animates", words: "fps lag ram gpu lite calm slow speed", subs: [["Speed", "Performance"]] },
     { key: "april_motion", name: "Animations", icon: "play", about: "How things open, move and react to you", words: "movement motion transition", subs: [["Appearing", "Opening menus"], ["Pointing", "Hover and press"], ["Motion", "Discord's animations"], ["Startup", "Startup"]] },
     { key: "april_notify", name: "Notifications", icon: "bell", about: "Pings, alerts and the pop-ups april shows", words: "ping sound alert unread badge", subs: [["Pings", "Pings and unread"], ["Alerts", "Alerts"], ["Notices", "april's pop-ups"]] },
-    { key: "april_privacy", name: "Privacy", icon: "shield", about: "What others can see, and what Discord can send", words: "tracking blur stream typing hidden", subs: [["Privacy", "Privacy"]] },
+    { key: "april_privacy", name: "Privacy and safety", icon: "shield", about: "Dangerous files, scams, leaks, and what others can see", words: "security virus scam download token safety tracking blur stream typing hidden", subs: [["Privacy", "Privacy"]] },
     { key: "april_hide", name: "Hide elements", icon: "hidden", about: "Take buttons and sections you don't use out of Discord", words: "remove nitro shop quests gift clean tidy", subs: [["Hide", "Hide elements"]] }
 ];
 export const APP_AREA: AreaPage = { key: "april_app", name: "Settings", icon: "gear", about: "The window, backups, custom CSS and updates", words: "update version window backup css", subs: [["App", "Window and updates"], ["vencord_backup_restore", "Backup"], ["vencord_themes", "Custom CSS"]] };
@@ -41,7 +41,7 @@ export const whereIs = (section: string) => { const a = areaOf(section), s = sub
 export const BUILT_IN: Record<string, string[]> = {
     "Message looks": ["TimeFormat"], "Message marks": ["MentionAvatars"], "Box look": ["TypingTweaks"], "Server looks": ["ServerListIndicators"], "Channel looks": ["TypingIndicator"], "Member looks": ["MemberCount"],
     "People plugins": ["AprilUsers", "ShowMeYourName", "RoleColorEverywhere", "PlatformIndicators", "AlwaysExpandRoles"],
-    Alerts: ["RelationshipNotifier", "OnePingPerDM", "NotificationVolume", "ReadAllNotificationsButton"], Privacy: ["ClearURLs", "SilentTyping", "BlurNSFW"], Deleted: ["MessageLogger"]
+    Alerts: ["RelationshipNotifier", "OnePingPerDM", "NotificationVolume", "ReadAllNotificationsButton"], Privacy: ["FileCheck", "ClearURLs", "StrangerSafety", "SecretGuard", "SilentTyping", "BlurNSFW"], Deleted: ["MessageLogger"]
 };
 /** The plugin behind each tool. A tool that's off is still on the Tools page, with a switch */
 export const TOOL_OF: Record<string, string> = { quickjump: "QuickJump", labels: "Labels", voices: "VolumeBooster", sounds: "AmbientSounds", music: "SpotifyBrowser", diary: "SpotifyDiary", countdowns: "Countdowns", pet: "LunarPet", quicksettings: "QuickSettings" };

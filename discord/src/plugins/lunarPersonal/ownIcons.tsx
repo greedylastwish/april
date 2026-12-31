@@ -200,7 +200,7 @@ const items = (key: string, name: string) => [
 ];
 export const iconMenus: Record<string, NavContextMenuPatchCallback> = {
     "guild-context": (children, props: any) => {
-        if (props.folderId != null) children.push(<Menu.MenuItem id="fatal-folder-look" key="fatal-folder-look" label="Folder icon and color" action={() => jump({ page: "lunar_personal", section: "Folder icons", find: `${props.folderId}` })} />);
+        if (props.folderId != null) children.push(<Menu.MenuItem id="fatal-folder-look" key="fatal-folder-look" label="Folder name, icon and color" action={() => jump({ page: "lunar_personal", section: "Folder icons", find: `${props.folderId}` })} />);
         else if (props.guild) children.push(...items(`g:${props.guild.id}`, props.guild.name));
     },
     "channel-context": (children, { channel }: any) => { if (channel?.guild_id && channel.type !== 4) children.push(...items(`c:${channel.id}`, channel.name)); }
