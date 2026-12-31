@@ -12,7 +12,18 @@ const watched = new WeakSet<Element>();
 let on = false, probe: HTMLElement | undefined;
 
 /** How light a color is, from 0 to 1. The browser reads it, since it can be written in any way */
+const known = new Map<string, number | undefined>();
 function lightness(color: string) {
+    if (!known.has(color)) {
+        if (known.size > 300) known.clear();
+        known.set(color, measure(color));
+    }
+    return known.get(color);
+}
+function measure(color: string) {
+    // Nearly all are plain hex. Asking the browser means working out the whole page, right while a DM opens
+    const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})(?:[\da-f]{2})?$/i.exec(color), rgb = hex ? hex.slice(1).map(x => parseInt(x, 16)) : /^rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(color)?.slice(1).map(Number);
+    if (rgb) return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
     probe ??= document.createElement("i");
     probe.style.color = "";
     probe.style.color = color;

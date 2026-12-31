@@ -39,7 +39,9 @@ const settings = definePluginSettings({
 });
 
 const two = (n: number) => `${n}`.padStart(2, "0");
-const names = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString([], o);
+const writers = new Map<string, Intl.DateTimeFormat>();
+/** Making one of these takes longer than using it a hundred times */
+const names = (d: Date, o: Intl.DateTimeFormatOptions) => { const k = JSON.stringify(o); let w = writers.get(k); if (!w) writers.set(k, w = new Intl.DateTimeFormat([], o)); return w.format(d); };
 function ago(d: Date) {
     const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
     for (const [unit, size] of [["y", 31_536_000], ["mo", 2_592_000], ["d", 86_400], ["h", 3600], ["min", 60]] as const) if (s >= size) return `${Math.floor(s / size)} ${unit} ago`;

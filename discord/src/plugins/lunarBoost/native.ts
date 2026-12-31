@@ -123,6 +123,18 @@ export async function deepLook({ sender }: IpcMainInvokeEvent, what: "work" | "m
     }
 }
 
+/** Only what nobody needs anymore. Pictures and prepared code stay, so what you do next isn't slower for it */
+export async function tidy({ sender }: IpcMainInvokeEvent) {
+    const { debugger: dbg } = sender;
+    if (dbg.isAttached()) return;
+    try {
+        dbg.attach("1.3");
+        await dbg.sendCommand("HeapProfiler.collectGarbage");
+    } finally {
+        if (dbg.isAttached()) dbg.detach();
+    }
+}
+
 /** Collects unused memory now, instead of whenever Chromium gets around to it */
 export async function freeMemory({ sender }: IpcMainInvokeEvent) {
     const { debugger: dbg } = sender;

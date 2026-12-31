@@ -94,7 +94,15 @@ async function readSpots(list: Spot[]): Promise<ArchiveEntry[]> {
     const file = await open(FILE, "r");
     try {
         const out: ArchiveEntry[] = [];
-        for (const s of list) out.push(JSON.parse((await file.read(Buffer.alloc(s.size), 0, s.size, s.at)).buffer.toString("utf-8")));
+        // Neighbours are read in one go. A chat can have hundreds, and asking the disk for each took longer than all the rest
+        for (let i = 0; i < list.length;) {
+            const from = list[i].at;
+            let j = i, end = from;
+            while (j < list.length && list[j].at >= end && list[j].at - end < 65_536 && list[j].at + list[j].size - from < 4 << 20) { end = list[j].at + list[j].size; j++; }
+            if (j === i) { end = from + list[i].size; j++; }
+            const piece = (await file.read(Buffer.alloc(end - from), 0, end - from, from)).buffer;
+            for (; i < j; i++) out.push(JSON.parse(piece.toString("utf-8", list[i].at - from, list[i].at - from + list[i].size)));
+        }
         return out;
     } finally {
         await file.close();
@@ -129,15 +137,19 @@ async function rewrite(change: (e: ArchiveEntry) => ArchiveEntry | undefined) {
     length = at;
 }
 
-const imagesOf = (files: string[], id: string) => files.filter(f => f.startsWith(id + "-"));
-const imageList = () => readdir(IMAGES).catch(() => [] as string[]);
+/** Every saved picture by its message. The folder can hold thousands, so it's read once and kept up to date after that */
+let pictures: Map<string, string[]> | undefined;
+const nameIn = (map: Map<string, string[]>, f: string) => { const id = f.split("-")[0], had = map.get(id); had ? had.includes(f) || had.push(f) : map.set(id, [f]); };
+async function pictureMap() {
+    if (pictures) return pictures;
+    const map = new Map<string, string[]>();
+    for (const f of await readdir(IMAGES).catch(() => [] as string[])) nameIn(map, f);
+    return pictures = map;
+}
+const imageList = async () => [...(await pictureMap()).values()].flat();
 async function withImages(list: ArchiveEntry[]) {
-    const images = new Map<string, string[]>(), wanted = new Set(list.filter(e => e.kind === "deleted").map(e => e.id));
-    for (const f of wanted.size ? await imageList() : []) {
-        const id = f.split("-")[0];
-        if (wanted.has(id)) images.set(id, [...images.get(id) ?? [], f]);
-    }
-    return list.map(e => ({ ...e, images: e.kind === "deleted" ? images.get(e.id) ?? [] : [] }));
+    const map = list.some(e => e.kind === "deleted") ? await pictureMap() : new Map<string, string[]>();
+    return list.map(e => ({ ...e, images: e.kind === "deleted" ? [...map.get(e.id) ?? []] : [] }));
 }
 
 /** Everything is kept for good. Only you can remove things, from the archive page */
@@ -207,11 +219,15 @@ export async function remove(_: IpcMainInvokeEvent, id: string | null, time?: nu
         if (id === null) {
             await rm(IMAGES, { recursive: true, force: true });
             await mkdir(IMAGES, { recursive: true });
+            pictures = undefined;
             return rewrite(() => undefined);
         }
         await rewrite(e => e.id !== id || e.time !== time ? e : undefined);
         if (!spots.some(e => e.id === id))
-            for (const f of imagesOf(await imageList(), id)) await rm(join(IMAGES, f), { force: true });
+            {
+            for (const f of (await pictureMap()).get(id) ?? []) await rm(join(IMAGES, f), { force: true });
+            pictures?.delete(id);
+        }
     });
 }
 
@@ -232,6 +248,7 @@ export async function saveImage(_: IpcMainInvokeEvent, url: string, id: string, 
     const data = Buffer.from(await res.arrayBuffer());
     if (data.length > max) return;
     await writeFile(path, data);
+    if (pictures) nameIn(pictures, basename(path));
     return basename(path);
 }
 
@@ -256,6 +273,7 @@ export async function prune(_: IpcMainInvokeEvent, totalMb: number) {
         await rm(join(IMAGES, f.name), { force: true });
         total -= f.size;
     }
+    pictures = undefined;
 }
 
 export async function openFolder() {

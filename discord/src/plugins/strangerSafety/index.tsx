@@ -18,6 +18,17 @@ const settings = definePluginSettings({
     blur: { type: OptionType.BOOLEAN, description: "Blur pictures in DMs from people who aren't friends, until I press them", default: true }
 });
 
+/** The answer for one person, kept for a minute, since all of their messages ask the same thing */
+const answers = new Map<string, { at: number; name: string; real: any; }>();
+function realOne(author: any) {
+    const name = `${author.username}\n${author.globalName}`, had = answers.get(author.id);
+    if (had && had.name === name && Date.now() - had.at < 60_000) return had.real;
+    const real = copyOf(author, RelationshipStore.getFriendIDs().map(id => UserStore.getUser(id)).filter(Boolean) as any[]);
+    if (answers.size > 200) answers.clear();
+    answers.set(author.id, { at: Date.now(), name, real });
+    return real;
+}
+
 function Watch({ message }: { message: any; }) {
     const { scams, copies, blur } = settings.use(["scams", "copies", "blur"]), ref = useRef<HTMLSpanElement>(null), { author } = message, me = author.id === UserStore.getCurrentUser()?.id;
     const dm = ChannelStore.getChannel(message.channel_id)?.isDM?.() ?? false, stranger = dm && !me && !author.bot && !RelationshipStore.isFriend(author.id);
@@ -25,7 +36,7 @@ function Watch({ message }: { message: any; }) {
         if (me) return [];
         const out: string[] = [], trick = scams && message.content ? scamIn(message.content) : undefined;
         if (trick) out.push(trick);
-        const real = copies && stranger ? copyOf(author, RelationshipStore.getFriendIDs().map(id => UserStore.getUser(id)).filter(Boolean) as any[]) : undefined;
+        const real = copies && stranger ? realOne(author) : undefined;
         if (real) out.push(`This isn't your friend ${real.globalName || real.username}. The name is nearly the same, but it's another account, and you aren't friends with it.`);
         return out;
     }, [message.content, scams, copies, stranger]);

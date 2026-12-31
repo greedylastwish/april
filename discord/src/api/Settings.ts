@@ -232,7 +232,9 @@ export function useSettings(paths?: UseSettings<Settings>[]) {
             SettingsStore.addGlobalChangeListener(forceUpdate);
             return () => SettingsStore.removeGlobalChangeListener(forceUpdate);
         }
-    }, [paths]);
+        // By what's in it. Most lists are written where they're used, so they're new ones each time something is drawn, and every message
+        // on screen would sign off and on again
+    }, [paths?.join("\n")]);
 
     return SettingsStore.store;
 }

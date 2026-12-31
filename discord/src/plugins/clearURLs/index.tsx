@@ -30,7 +30,8 @@ function tidy(m: any) {
 }
 let running = false, listening = false;
 function onEvent(e: any) {
-    if (!running || !settings.store.theirs) return false;
+    // Everything Discord does passes here, hundreds of things a minute, so the name comes first
+    if (e.type !== "MESSAGE_CREATE" && e.type !== "MESSAGE_UPDATE" && e.type !== "LOAD_MESSAGES_SUCCESS" || !running || !settings.store.theirs) return false;
     try {
         if (e.type === "MESSAGE_CREATE" || e.type === "MESSAGE_UPDATE") tidy(e.message);
         else if (e.type === "LOAD_MESSAGES_SUCCESS") e.messages?.forEach(tidy);
@@ -40,7 +41,15 @@ function onEvent(e: any) {
     return false;
 }
 
-const allowed = new Set<string>();
+const allowed = new Set<string>(), judged = new Map<string, string | undefined>();
+/** The same link is asked about each time its message is drawn */
+function judge(link: string) {
+    if (!judged.has(link)) {
+        if (judged.size > 1000) judged.clear();
+        judged.set(link, dangerOf(link));
+    }
+    return judged.get(link);
+}
 function onClick(e: MouseEvent) {
     const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="http"]');
     if (!link || !settings.store.warn || e.button > 1 || !link.closest('li[id^="chat-messages-"], [class*="layer_"], [class*="userProfile"]')) return;
@@ -53,7 +62,7 @@ function onClick(e: MouseEvent) {
 
 function Warning({ message }: { message: any; }) {
     const { warn, files } = settings.use(["warn", "files"]), found = new Set<string>();
-    if (warn) for (const l of message.content?.match(LINKS) ?? []) { const why = dangerOf(l); if (why) found.add(why); }
+    if (warn) for (const l of message.content?.match(LINKS) ?? []) { const why = judge(l); if (why) found.add(why); }
     if (files) for (const a of message.attachments ?? []) { const why = dangerOfFile(a.filename ?? ""); if (why) found.add(why); }
     return found.size ? <div className="april-danger" role="note">{[...found].map(w => <p key={w}><LunarIcon name="warn" size={18} /><span>{w}</span></p>)}</div> : null;
 }

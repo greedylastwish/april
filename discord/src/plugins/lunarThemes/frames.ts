@@ -42,6 +42,14 @@ const TURNING = new Set(["chase", "dual", "comet", "orbit", "runner", "prism", "
  * Draws a turning frame small and stretches it, since a big square per panel takes a lot of memory on the graphics card.
  * A hidden copy of the frame knows how it should look, with this theme's colors filled in
  */
+const pictures = new Map<string, HTMLCanvasElement>();
+function show(to: HTMLElement, from: HTMLCanvasElement) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = from.width;
+    canvas.getContext("2d")!.drawImage(from, 0, 0);
+    to.replaceChildren(canvas);
+    to.style.background = "none";
+}
 function shrink(frame: HTMLElement) {
     let model = frame.querySelector<HTMLElement>(":scope > .lunar-frame-model");
     if (!model) {
@@ -54,14 +62,18 @@ function shrink(frame: HTMLElement) {
         const to = frame.children[i] as HTMLElement, look = getComputedStyle(from).backgroundImage, key = `${size} ${look}`;
         if (to.dataset.look === key || !look.includes("gradient")) return;
         to.dataset.look = key;
+        // Discord makes new panels at every chat you open, and they all look the same
+        const had = pictures.get(key);
+        if (had) return show(to, had);
         const drawn = new Image();
         drawn.onload = () => {
             if (to.dataset.look !== key) return;
             const canvas = document.createElement("canvas");
             canvas.width = canvas.height = size;
             canvas.getContext("2d")!.drawImage(drawn, 0, 0, size, size);
-            to.replaceChildren(canvas);
-            to.style.background = "none";
+            if (pictures.size > 11) pictures.delete(pictures.keys().next().value!);
+            pictures.set(key, canvas);
+            show(to, canvas);
         };
         // Left as it was then, at its full size
         drawn.onerror = () => { to.style.background = ""; to.replaceChildren(); };
@@ -104,5 +116,5 @@ export function drawFrames(name: string) {
     if (!document.body) return;
     if (style !== "none") window.addEventListener("lunar-soft", place);
     place();
-    if (style !== "none") timer = setInterval(() => { if (!document.hidden) place(); }, 1500);
+    if (style !== "none") timer = setInterval(() => { if (!document.hidden) requestIdleCallback(() => { if (timer) place(); }, { timeout: 1000 }); }, 1500);
 }

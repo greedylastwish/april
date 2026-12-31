@@ -13,7 +13,7 @@ import { addPanel, removePanel } from "@utils/lunarDock";
 import { removeFromArray } from "@utils/misc";
 import { openFatal } from "@components/lunar/window";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
-import { ChannelStore, FluxDispatcher, GuildStore, MessageStore, UserStore } from "@webpack/common";
+import { ChannelStore, FluxDispatcher, GuildStore, MessageStore, SelectedChannelStore, UserStore } from "@webpack/common";
 
 import ArchiveTab from "./ArchiveTab";
 import * as kept from "./kept";
@@ -176,8 +176,14 @@ function putBack(action: any) {
     // Its messages are still being read, which takes a moment the first time a chat is opened. This page comes back right after
     if (!kept.isReady(action.channelId) && !waited.has(action)) {
         waited.add(action);
-        const again = () => { FluxDispatcher.dispatch(action); };
-        Promise.race([kept.ready(action.channelId), new Promise(r => setTimeout(r, 1500))]).then(again, again);
+        const again = () => { FluxDispatcher.dispatch(action); }, page = [...action.messages ?? []];
+        let late = false;
+        const wait = setTimeout(() => { late = true; again(); }, 60);
+        kept.ready(action.channelId).then(() => {
+            if (!late) { clearTimeout(wait); return again(); }
+            // Discord didn't have to wait for it. The page goes in once more with the deleted ones, if you're still there and there are any
+            if (SelectedChannelStore.getChannelId() === action.channelId && kept.chats.get(action.channelId)?.size) FluxDispatcher.dispatch({ ...action, messages: page });
+        }, () => { if (!late) { clearTimeout(wait); again(); } });
         return true;
     }
     const saved = kept.chats.get(action.channelId);

@@ -128,7 +128,11 @@ function mark() {
     // Rows that scrolled away keep their number, so they don't pulse again when they come back
     before = new Map([...before, ...now]);
 }
-const soon = () => { timer ??= setTimeout(mark, 400); };
+/** In a quiet moment, so it never comes in between while a chat opens */
+const soon = () => { timer ??= setTimeout(() => requestIdleCallback(mark, { timeout: 1500 }), 400); };
+/** Only rows of the lists matter. Messages coming and going, typing dots and menus are none of its business */
+const LISTS = 'nav, [class*="sidebar"], [class*="guilds_"], [class*="privateChannels_"]';
+const onChange = (all: MutationRecord[]) => { if (!timer && all.some(m => (m.target as Element).closest?.(LISTS) || [...m.addedNodes].some(n => n instanceof HTMLElement && n.querySelector("[data-list-item-id]")))) soon(); };
 const stores = () => [ReadStateStore, GuildReadStateStore, UserGuildSettingsStore, SortedGuildStore] as any[];
 
 export default definePlugin({
@@ -143,7 +147,7 @@ export default definePlugin({
         running = true;
         apply();
         for (const store of stores()) store?.addChangeListener?.(soon);
-        watcher = new MutationObserver(soon);
+        watcher = new MutationObserver(onChange);
         watcher.observe(document.getElementById("app-mount") ?? document.body, { childList: true, subtree: true });
         mark();
         // What was waiting before Discord opened doesn't all pulse at once

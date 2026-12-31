@@ -24,8 +24,18 @@ export const scamIn = (text: string) => TRICKS.find(([all]) => all.every(r => r.
 
 const like = (name: string) => name.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "").replace(/[\u0430\u0251]/g, "a").replace(/\u0435/g, "e").replace(/\u043e/g, "o").replace(/\u0440/g, "p").replace(/\u0441/g, "c").replace(/\u0445/g, "x").replace(/[0]/g, "o").replace(/[1|l!]/g, "i").replace(/3/g, "e").replace(/5/g, "s").replace(/rn/g, "m").replace(/[^\p{L}\p{N}]/gu, "");
 interface Person { id: string; username: string; globalName?: string | null; }
+const alike = new Map<string, string>();
+/** Worked out once for each name, as it's a lot of small steps and there can be hundreds of friends */
+function plain(name: string) {
+    let l = alike.get(name);
+    if (l === undefined) {
+        if (alike.size > 4000) alike.clear();
+        alike.set(name, l = like(name));
+    }
+    return l;
+}
 /** A friend whose name this person nearly has. Short names are left out, since many people really share those */
 export function copyOf(them: Person, friends: Person[]): Person | undefined {
-    const theirs = [them.username, them.globalName].filter(Boolean).map(n => like(n!)).filter(n => n.length > 4);
-    return friends.find(f => f.id !== them.id && [f.username, f.globalName].filter(Boolean).some(n => { const l = like(n!); return l.length > 4 && theirs.includes(l); }));
+    const theirs = [them.username, them.globalName].filter(Boolean).map(n => plain(n!)).filter(n => n.length > 4);
+    return friends.find(f => f.id !== them.id && [f.username, f.globalName].filter(Boolean).some(n => { const l = plain(n!); return l.length > 4 && theirs.includes(l); }));
 }

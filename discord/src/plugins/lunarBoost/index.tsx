@@ -238,7 +238,7 @@ const settings = definePluginSettings({
     },
     freeMemory: {
         type: OptionType.BOOLEAN,
-        description: "Clean up memory in quiet moments: after starting and whenever Discord goes over 1 GB, only while you're in Discord. Never during a call",
+        description: "Clean up memory while you're away from Discord for a moment, if it uses a lot. Never during a call or a stream",
         default: true
     },
     pauseAnimations: {
@@ -344,11 +344,12 @@ function free() {
 }
 
 /**
- * Starting up leaves a pile of memory behind that Discord only clears much later, and so does a long evening.
- * This clears it while you're using Discord too, but only in a moment when you aren't touching anything
+ * A long evening leaves a pile of memory behind that Discord only clears much later. Clearing it stops everything for up to a
+ * second, so it only happens once you've left Discord alone for a while, and rarely. It used to come after eight quiet
+ * seconds, as often as every minute, and threw away pictures and prepared code as well: the next chat you opened was slow
  */
-const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 550 };
-let touched = 0, tidied = 0, pause = 60_000, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
+const BUSY: Record<string, number> = { normal: 1500, performance: 1200, lite: 900 }, AWAY = 45_000;
+let touched = 0, tidied = 0, wait = 600_000, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
 const onKey = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.key === "Escape") onPress(); };
 let warmTimer: ReturnType<typeof setTimeout> | undefined;
 const onTouch = () => { touched = performance.now(); };
@@ -358,21 +359,19 @@ async function tidy() {
     const now = performance.now();
     if (speedTimer && now - startedAt > 90_000 && now - touched > 4000 && !document.hidden) void lookAt(hasFlag("fatal-open") ? "fatal" : hasFlag("settings-open") ? "settings" : "chat");
     if (speedTimer && now - touched > 6000) lookDeeper("memory");
-    const mode = pace(), light = mode === "lite";
-    if (!settings.store.freeMemory || !light && !document.hasFocus() || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
-    const fresh = now - startedAt < 180_000;
-    if (tidied && now - tidied < (fresh ? 60_000 : Math.max(pause, mode === "performance" ? 150_000 : light ? 60_000 : 300_000))) return;
+    const mode = pace();
+    if (!settings.store.freeMemory || document.hasFocus() && now - touched < AWAY || SelectedChannelStore.getVoiceChannelId() || isWatching()) return;
+    if (now - startedAt < 180_000 || now - tidied < wait) return;
     const before = await Native.getUsage();
-    if (!fresh && before.mb < (BUSY[mode] ?? 1000)) return;
+    if (before.mb < (BUSY[mode] ?? 1500)) return;
+    // You may have come back in the meantime
+    if (document.hasFocus() && performance.now() - touched < AWAY) return;
     tidied = performance.now();
-    // Chats it lets go of load again when you open them, so only when it's really needed
-    if (light && before.mb > 900) trimMessages();
-    VencordNative.memory.clearCache();
-    await Native.freeMemory().catch(() => { });
+    await Native.tidy().catch(() => { });
     await new Promise(r => setTimeout(r, 4000));
     const after = await Native.getUsage();
     // What's left is in use, so asking again right away is only work. Each time little comes of it, the next one waits longer
-    if (!fresh) pause = before.mb - after.mb > 80 ? 60_000 : Math.min(pause * 2, 900_000);
+    wait = before.mb - after.mb > 150 ? 600_000 : Math.min(wait * 2, 3_600_000);
     memory = [...memory, { time: new Date().toLocaleTimeString(), before: before.mb, after: after.mb, parts: Object.fromEntries(after.parts.map(p => [p.name, p.mb])) }].slice(-12);
 }
 
@@ -440,7 +439,7 @@ export default definePlugin({
         // Getting pages ready early makes them open faster, but holds on to memory for all of them
         warmTimer = setTimeout(() => { if (pace() === "normal") void warmUp(() => performance.now() - touched > 1500).catch(() => { }); }, 20_000);
         for (const t of TOUCHES) window.addEventListener(t, onTouch, { capture: true, passive: true });
-        tidyTimer = setInterval(() => void tidy().catch(() => { }), 10_000);
+        tidyTimer = setInterval(() => void tidy().catch(() => { }), 20_000);
         Native.graphics().then(g => {
             graphicsOn = g.on;
             updateClasses();

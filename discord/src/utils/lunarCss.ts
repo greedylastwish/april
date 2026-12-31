@@ -396,12 +396,19 @@ export function setCssFlags(now: Set<string>) {
     queue();
 }
 
+/** Reading a new stylesheet can mean writing all of april's again. That waits for a gap in opening whatever needed it */
+let reading = false;
+function later() {
+    if (reading) return;
+    reading = true;
+    requestIdleCallback(() => { reading = false; readSheets(); }, { timeout: 400 });
+}
 export function watchSheets() {
     readSheets();
     new MutationObserver(changes => {
         for (const { addedNodes } of changes)
             for (const node of addedNodes)
-                if (node instanceof HTMLLinkElement && node.rel === "stylesheet") node.addEventListener("load", readSheets, { once: true });
+                if (node instanceof HTMLLinkElement && node.rel === "stylesheet") node.addEventListener("load", later, { once: true });
     }).observe(document.head, { childList: true });
     // Some are there before their contents are
     addEventListener("load", readSheets, { once: true });
