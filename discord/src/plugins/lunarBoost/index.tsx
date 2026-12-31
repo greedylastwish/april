@@ -96,6 +96,8 @@ function Usage() {
                 </Button>
             </div>
             {note && <Paragraph>{note}</Paragraph>}
+            {!!usage && usage.kept > usage.mb + 50 && <Paragraph>This is what's really in your PC's memory. Windows has set aside up to {usage.kept} MB for Discord, and other programs can use what's left of that.</Paragraph>}
+            <Paragraph>This window adds to it while it's open, up to about 200 MB with a lot of previews.</Paragraph>
             {usage?.parts.map(p => (
                 <div key={p.name} className="lunar-boost-part">
                     <span>{readableName(p.name)}</span>
@@ -234,12 +236,6 @@ const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
-    smallHeap: {
-        type: OptionType.BOOLEAN,
-        description: "Also tune Discord's engine for memory over speed. Saves a little more, but makes Discord feel slower",
-        default: false,
-        restartNeeded: true
-    },
     freeMemory: {
         type: OptionType.BOOLEAN,
         description: "Clean up memory in quiet moments: after starting and whenever Discord goes over 1 GB, only while you're in Discord. Never during a call",
@@ -342,7 +338,7 @@ function free() {
  * This clears it while you're using Discord too, but only in a moment when you aren't touching anything
  */
 const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 550 };
-let touched = 0, tidied = 0, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
+let touched = 0, tidied = 0, pause = 60_000, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
 const onKey = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.key === "Escape") onPress(); };
 let warmTimer: ReturnType<typeof setTimeout> | undefined;
 const onTouch = () => { touched = performance.now(); };
@@ -355,7 +351,7 @@ async function tidy() {
     const mode = pace(), light = mode === "lite";
     if (!settings.store.freeMemory || !light && !document.hasFocus() || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
     const fresh = now - startedAt < 180_000;
-    if (tidied && now - tidied < (fresh || light ? 60_000 : mode === "performance" ? 150_000 : 300_000)) return;
+    if (tidied && now - tidied < (fresh ? 60_000 : Math.max(pause, mode === "performance" ? 150_000 : light ? 60_000 : 300_000))) return;
     const before = await Native.getUsage();
     if (!fresh && before.mb < (BUSY[mode] ?? 1000)) return;
     tidied = performance.now();
@@ -364,6 +360,8 @@ async function tidy() {
     await Native.freeMemory().catch(() => { });
     await new Promise(r => setTimeout(r, 4000));
     const after = await Native.getUsage();
+    // What's left is in use, so asking again right away is only work. Each time little comes of it, the next one waits longer
+    if (!fresh) pause = before.mb - after.mb > 80 ? 60_000 : Math.min(pause * 2, 900_000);
     memory = [...memory, { time: new Date().toLocaleTimeString(), before: before.mb, after: after.mb, parts: Object.fromEntries(after.parts.map(p => [p.name, p.mb])) }].slice(-12);
 }
 

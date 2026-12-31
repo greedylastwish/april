@@ -24,7 +24,7 @@ const Group = ({ title, about, children }: { title: string; about?: string; chil
 const SPEEDS: [id: string, name: string, about: string, does: string[]][] = [
     ["normal", "Normal", "Everything as you set it", ["All animations play", "Blur and shadows stay on", "Small backgrounds are sharpened"]],
     ["performance", "Performance", "Looks nearly the same, costs less", ["Your background, cursor, typing and the chat's outline keep moving", "Outlines on the lists, garlands and icons hold still", "Half as many floating things, and no sharpening"]],
-    ["lite", "Lite", "For slow PCs and while gaming", ["Nothing of april's moves, moving backgrounds included", "No blur, no shadows, no floating things", "The lowest use of memory and graphics. Restart Discord once after switching for all of it"]]
+    ["lite", "Lite", "For slow PCs and while gaming", ["Nothing of april's moves, moving backgrounds included", "No blur, no shadows, no floating things", "The lowest use of memory and graphics, with smaller pictures in chat. Restart Discord once after switching for all of it"]]
 ];
 export function SpeedPage() {
     const all = useSettings(["plugins.LunarPersonal.speed", "plugins.LunarPersonal.calm", "plugins.LunarThemes.enhance", "plugins.LunarBoost.*"] as any).plugins as any, me = all.LunarPersonal, themes = all.LunarThemes;
@@ -41,7 +41,7 @@ export function SpeedPage() {
                 {now === "normal" && <FormSwitch title="Sharpen small pictures and videos" description="For your background. Uses your graphics card" value={themes.enhance ?? true} hideBorder onChange={v => { themes.enhance = v; }} />}
             </Group>}
             <Group title="Memory"><Usage /><BuiltIn name="LunarBoost" only={["lowMemory", "freeMemory", "pauseAnimations", "reduceEffects"]} /></Group>
-            <details className="lunar-fold"><summary><LunarIcon name="sliders" size={20} /><span>Advanced<small>For tracking down lag, and trade-offs most people don't need</small></span><LunarIcon name="chevron" size={18} /></summary><div className="lunar-fold-in"><BuiltIn name="LunarBoost" only={["smallHeap", "trimMessages", "measure"]} /></div></details>
+            <details className="lunar-fold"><summary><LunarIcon name="sliders" size={20} /><span>Advanced<small>For tracking down lag, and trade-offs most people don't need</small></span><LunarIcon name="chevron" size={18} /></summary><div className="lunar-fold-in"><BuiltIn name="LunarBoost" only={["trimMessages", "measure"]} /></div></details>
         </>
     );
 }

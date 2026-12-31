@@ -30,14 +30,19 @@ const NAMES: Record<string, string> = { Browser: "Main process", Tab: "Discord's
 
 export function getUsage() {
     const parts: Record<string, number> = {};
-    let cpu = 0;
+    let cpu = 0, kept = 0;
     for (const m of app.getAppMetrics()) {
         const name = NAMES[m.type] ?? "Other";
-        parts[name] = (parts[name] ?? 0) + (m.memory.privateBytes ?? m.memory.workingSetSize) / 1024;
+        // "Private" also counts what was asked for and never touched, or is long out of memory, which is a lot for the graphics part.
+        // The working set is what's really in memory, but shared files are in it once for every process. The smaller one is closest
+        const own = m.memory.privateBytes ?? m.memory.workingSetSize;
+        parts[name] = (parts[name] ?? 0) + Math.min(own, m.memory.workingSetSize) / 1024;
+        kept += own / 1024;
         cpu += m.cpu.percentCPUUsage;
     }
     return {
         mb: Math.round(Object.values(parts).reduce((a, b) => a + b, 0)),
+        kept: Math.round(kept),
         cpu: Math.round(cpu * 10) / 10,
         parts: Object.entries(parts).map(([name, mb]) => ({ name, mb: Math.round(mb) })).sort((a, b) => b.mb - a.mb)
     };

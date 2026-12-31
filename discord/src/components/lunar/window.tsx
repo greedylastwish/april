@@ -165,6 +165,8 @@ function Window({ shut }: { shut(): void; }) {
             sheets = [];
             // The long list of themes isn't needed until next time
             setTimeout(() => { if (!close) closeRows(); }, 1200);
+            // Every icon, cursor and preview here is a small drawing the browser would hold on to for minutes, about 40 MB of them
+            setTimeout(() => { if (!close) VencordNative.memory?.clearCache(); }, 4000);
             watching.delete(again);
             dockListeners.delete(again);
             setFlag("settings-open", false);

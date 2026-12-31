@@ -11,7 +11,7 @@ import definePlugin from "@utils/types";
 
 /** Below this, everything is shown at its full size. Above it, more pixels than a screen can show only cost memory */
 const MOST = 2560 * 1440, LIGHT = 1600 * 1000;
-const isLight = () => (Settings.plugins.LunarBoost as any)?.lowMemory !== false || (Settings.plugins.LunarPersonal as any)?.speed === "lite";
+const isLight = () => (Settings.plugins.LunarBoost as any)?.lowMemory !== false;
 
 export default definePlugin({
     name: "FixImagesQuality",
@@ -32,7 +32,8 @@ export default definePlugin({
     ],
 
     getSrc(props: { src: string; width: number; height: number; contentType: string; mosaicStyleAlt?: boolean; trigger?: string; }, freeze?: boolean) {
-        if (!props?.src) return;
+        // Discord's own small copies, unless you open one
+        if (!props?.src || !props.trigger && (Settings.plugins.LunarPersonal as any)?.speed === "lite") return;
 
         try {
             const { contentType, height, src, width, mosaicStyleAlt, trigger } = props;

@@ -136,6 +136,7 @@ async function fetchMessage(channelId: string, messageId: string) {
     const cached = messageCache.get(cacheKey);
     if (cached) return cached.message;
 
+    if (messageCache.size > 150) messageCache.delete(messageCache.keys().next().value!);
     messageCache.set(cacheKey, { fetched: false });
 
     const res = await RestAPI.get({

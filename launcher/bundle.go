@@ -41,9 +41,6 @@ func (b *bundle) file(name string) []byte {
 
 var current atomic.Pointer[bundle]
 
-// build names exactly this april, where a version number can stand for several test builds.
-func (b *bundle) build() string { return firstLine(b.file("dist/renderer.js")) }
-
 func files() *bundle {
 	if b := current.Load(); b != nil {
 		return b
@@ -177,3 +174,6 @@ func (l *launcher) keep(u *release, b []byte) error {
 	current.Store(fresh) // the last one stays open until Fatal closes, in case the window still reads it
 	return nil
 }
+
+// build names exactly this april, where a version number can stand for several test builds.
+func (b *bundle) build() string { return firstLine(b.file("dist/renderer.js")) }

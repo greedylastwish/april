@@ -5,6 +5,9 @@
   "notes": [
     "Deleted Message History is a plugin of its own again. Use it with Deleted Messages, or leave it off and nothing is kept after a restart",
     "It also keeps older messages when Deleted Messages is off, and starts saving again by itself if its file was in use",
-    "The Archive page says whether saving works, what's skipped, and what went wrong if something did"
+    "The Archive page says whether saving works, what's skipped, and what went wrong if something did",
+    "Less memory in every mode: Discord's engine keeps less of what it's done with. Lite is also easier on the processor now, and shows Discord's small pictures in chat",
+    "The memory number shows what's really in your PC's memory. Before, it also counted what Windows only set aside",
+    "april cleans up after itself when you close its window, and stops tidying every minute when there's nothing left to free"
   ]
 }
