@@ -7,7 +7,7 @@ import * as DataStore from "@api/DataStore";
 import { overlayCss, TONES } from "./overlay";
 import { Range } from "@components/lunar/colors";
 import { isResting, onRest } from "@utils/lunarRest";
-import { hasFlag, setVar } from "@utils/lunarRoot";
+import { hasFlag } from "@utils/lunarRoot";
 import { PluginNative } from "@utils/types";
 import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useReducer, useState } from "@webpack/common";
@@ -454,20 +454,40 @@ const resume = () => {
     if (!calm()) wall?.querySelector("video")?.play().catch(() => { });
 };
 
-/** The pages in settings show a still of the video */
-function poster(video: HTMLVideoElement) {
-    video.addEventListener("loadeddata", () => {
-        const canvas = document.createElement("canvas");
-        [canvas.width, canvas.height] = [640, Math.round(640 * video.videoHeight / video.videoWidth)];
-        canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(blob => {
-            if (!blob || !video.isConnected && !playing) return;
-            if (still) URL.revokeObjectURL(still);
-            setVar("--lunar-wall-url", `url("${still = URL.createObjectURL(blob)}")`);
-        }, "image/jpeg", 0.8);
-    }, { once: true });
+const SMALLER = "AprilSmallerWall";
+/** A picture no bigger than this window needs, or a still moment of a video. The full size only costs memory */
+async function lighter(file: Blob, url: string, video: boolean, id: string): Promise<Blob | undefined> {
+    const need = Math.round(innerWidth * devicePixelRatio), key = `${id}-${file.size}-${video}-${need}`;
+    // The last one is kept, so the big original is only opened once
+    const kept = await DataStore.get<{ key: string; data: Blob; }>(SMALLER).catch(() => undefined);
+    if (kept?.key === key) return kept.data;
+    let source: ImageBitmap | HTMLVideoElement | undefined;
+    try {
+        let wide = 0, high = 0;
+        if (video) {
+            const v = source = Object.assign(document.createElement("video"), { muted: true, preload: "auto", src: url });
+            await new Promise<void>((done, stop) => { v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 0) / 3); }; v.onseeked = () => done(); v.onerror = stop; setTimeout(stop, 8000); });
+            [wide, high] = [v.videoWidth, v.videoHeight];
+        } else {
+            if (/gif|webp|apng|svg/.test(file.type)) return;
+            source = await createImageBitmap(file);
+            [wide, high] = [source.width, source.height];
+            if (wide < need * 1.3) return;
+        }
+        const w = Math.min(wide, need), flat = new OffscreenCanvas(w, Math.round(high * w / wide)), pen = flat.getContext("2d")!;
+        pen.imageSmoothingQuality = "high";
+        pen.drawImage(source, 0, 0, flat.width, flat.height);
+        const made = await flat.convertToBlob({ type: "image/jpeg", quality: 0.94 });
+        flat.width = flat.height = 1;
+        DataStore.set(SMALLER, { key, data: made }).catch(() => { });
+        return made;
+    } catch {
+        // It's shown the way it is
+    } finally {
+        if (source instanceof HTMLVideoElement) { source.removeAttribute("src"); source.load(); } else source?.close();
+    }
 }
-let still = "";
+let light = "";
 
 /** Dimming and blurring only touch what's there. Loading the picture again for every step made those sliders stutter */
 export function tuneWall(now: WallSettings) {
@@ -558,7 +578,8 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
         sway(0);
         wall?.remove();
         wall = undefined;
-        setVar("--lunar-wall-url", null);
+        if (light) URL.revokeObjectURL(light);
+        light = "";
         stopRest?.();
         stopRest = undefined;
         return;
@@ -579,24 +600,28 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
 
     const chosen = store.backdrop === "own" ? pictureOf(theme.id, store) : undefined;
     if (chosen?.link && opened?.id !== chosen.id) await standIn(chosen, id);
-    const file = chosen && await open(chosen);
+    const file = chosen && await open(chosen), frozen = !!chosen && isVideo(chosen) && calm();
+    const small = file && (frozen || !isVideo(chosen!)) ? await lighter(file.file, file.url, frozen, chosen!.id) : undefined;
     if (id !== turn || !wall) return;
     // It couldn't be fetched just now. The preview stays up, and the next time you use the theme it tries again
     if (chosen?.link && !file && wall.querySelector(".lunar-wall-own")) return;
     const own = file && chosen;
-    setVar("--lunar-wall-url", own && !isVideo(own) ? `url("${file!.url}")` : null);
+    if (light) URL.revokeObjectURL(light);
+    light = small ? URL.createObjectURL(small) : "";
+    // The big original isn't kept open next to the small one
+    if (small && opened && opened.file === file!.file) { const { url } = opened; opened = undefined; setTimeout(() => URL.revokeObjectURL(url), 4000); }
     const [a, b, c] = theme.accent;
     colors = [a, b, c, !!theme.light];
     wall.replaceChildren();
     if (own) {
-        const art = document.createElement(isVideo(own) ? "video" : "img") as HTMLVideoElement & HTMLImageElement;
-        if (isVideo(own)) Object.assign(art, { muted: true, loop: true, autoplay: !calm(), playsInline: true });
-        art.src = file!.url;
+        const moves = isVideo(own) && !small;
+        const art = document.createElement(moves ? "video" : "img") as HTMLVideoElement & HTMLImageElement;
+        if (moves) Object.assign(art, { muted: true, loop: true, autoplay: !calm(), playsInline: true });
+        art.src = light || file!.url;
         art.className = "lunar-wall-own";
         art.style.objectFit = store.fit === "fit" ? "contain" : "cover";
         wall.append(art);
-        if (isVideo(own)) poster(art);
-        if (store.enhance !== false && !hasFlag("soft") && !hasFlag("thrifty"))
+        if (!small && store.enhance !== false && !hasFlag("soft") && !hasFlag("thrifty"))
             enhance(file!.file, file!.url, !calm(), own.id).then(sharp => {
                 if (!sharp) return;
                 if (id !== turn || !art.isConnected) return sharp.stop();

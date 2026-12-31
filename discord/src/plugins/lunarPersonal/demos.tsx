@@ -12,11 +12,11 @@ import { pictureUrl } from "@plugins/lunarThemes/wall";
 import { charmUrl } from "@utils/art/charms";
 import { mix } from "@utils/art/kit";
 import { accents } from "@utils/lunarRoot";
-import { useLayoutEffect, useRef, useState } from "@webpack/common";
+import { useEffect, useLayoutEffect, useRef, useState } from "@webpack/common";
 
 import { OwnIcons } from "./ownIcons";
 import { ICON_MOVES, iconColors, IconPaint, iconStyle, LINES, PACKS, PARTS, realPack, sampleCss } from "./parts";
-import { Tiles, useSeen } from "./tiles";
+import { Tiles, useActive, useSeen } from "./tiles";
 
 const charm = (id: string) => charmUrl(id).slice(5, -2);
 const PICTURE = () => pictureUrl("lilypond", { ...Settings.plugins.LunarThemes, backdrop: "own" } as any);
@@ -64,15 +64,32 @@ const SAMPLES: Record<string, () => any> = {
     motion: () => <div className="ld-moves"><div className="sidebarList_d"><ul><li>welcome</li><li>general</li><li>pictures</li></ul></div><div className="ld-menu" data-role="menu"><div data-role="menuitem">Reply</div><div data-role="menuitem">Copy</div></div><ol><li data-id="chat-messages-ld-m"><div className="message_d">hey!</div></li></ol></div>
 };
 /** Pointing anywhere at a card shows what a look does when you point at that part. For rows and messages, one is always shown that way */
-const shown = (css: string, part: string) => css.replace(/:hover(?=[^{}]*\{)/g, part === "hover" || part === "messages" ? ":is(:hover, .ld-over)" : ":is(:hover, button:hover *)");
+const shown = (css: string, part: string) => css.replace(/:hover(?=[^{}]*\{)/g, part === "hover" || part === "messages" ? ":is(:hover, .ld-over)" : ":is(:hover, button:hover *, button[data-over] *)");
 
 /** What a choice really does, on a small copy of that part. It runs the same CSS Discord gets, so it can't be wrong about it */
 export function Demo({ part, look }: { part: string; look: string; }) {
     if (part === "arrange" || part === "gaps") return <Wire part={part} look={look} />;
     if (part === "select") return <div className="lunar-demo lunar-demo-select" aria-hidden="true"><div className="sel-s" data-select={look || undefined} style={{ "--so": "var(--lunar-a)", "--son": "var(--lu-on)", padding: 0, display: "contents" } as any}>{["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>)}</div></div>;
-    // Movement only shows if it starts again now and then
-    const [turn, setTurn] = useState(0), box = useFit(`${turn}`);
-    return <div key={turn} ref={box} className={`ld ldx-${part}`} data-demo={`${part}-${look}`} aria-hidden="true" onPointerEnter={part === "motion" ? () => setTurn(turn + 1) : undefined}>{SAMPLES[part]?.()}</div>;
+    return <Sample part={part} look={look} />;
+}
+const HELD = new Set(["hover", "messages"]);
+function Sample({ part, look }: { part: string; look: string; }) {
+    // Things that only move once start again now and then, and what needs pointing at gets pointed at
+    const [turn, setTurn] = useState(0), box = useFit(`${turn}`), active = useActive(box);
+    useEffect(() => {
+        const host = box.current?.closest("button"), css = PARTS[part]?.looks.find(l => l[0] === look)?.[3] ?? "";
+        if (!active || !host) return;
+        if (part === "motion" || part === "loading" && !look) { const timer = setInterval(() => setTurn(t => t + 1), 2000); return () => clearInterval(timer); }
+        if (part === "scroll") {
+            const list = box.current!.querySelector<HTMLElement>(".ld-scroll")!, from = performance.now();
+            const timer = setInterval(() => { list.scrollTop = (list.scrollHeight - list.clientHeight) * (0.5 - Math.cos((performance.now() - from) / 1300) / 2); }, 33);
+            return () => clearInterval(timer);
+        }
+        if (!css.includes(":hover") || HELD.has(part)) return;
+        const timer = setInterval(() => host.toggleAttribute("data-over"), 1100);
+        return () => { clearInterval(timer); host.removeAttribute("data-over"); };
+    }, [active]);
+    return <div ref={box} className={`ld ldx-${part}`} data-demo={`${part}-${look}`} aria-hidden="true"><div key={turn} className="ld-in">{SAMPLES[part]?.()}</div></div>;
 }
 /** Makes what's inside smaller until all of it fits. Fonts and pictures change its size once they're there, so then it looks again */
 function useFit(again: string) {

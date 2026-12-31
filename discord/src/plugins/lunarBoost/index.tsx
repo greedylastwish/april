@@ -28,7 +28,7 @@ const ChannelMessages = findLazy(m => m?.getOrCreate && m.commit && m.forEach &&
 /** Clears caches and collects garbage. Returns how many MB that saved */
 export async function freeNow() {
     const before = (await Native.getUsage()).mb;
-    if (settings.store.trimMessages) trimMessages();
+    if (settings.store.trimMessages || pace() !== "normal") trimMessages();
     VencordNative.memory.clearCache();
     await Native.freeMemory();
     await new Promise(r => setTimeout(r, 1500));
@@ -49,6 +49,13 @@ const HINTS: Hint[] = [
     { title: "Window transparency is on", text: "Stops Windows pausing Discord when another window covers it.", active: () => Settings.transparent, fix: () => { Settings.transparent = false; } }
 ];
 
+/** What Discord's own page holds, from the browser's own count. The rest is Discord's code and what's being drawn */
+function inside() {
+    const kinds: [string, string][] = [["images", "Pictures"], ["fonts", "Fonts"], ["cssStyleSheets", "Styles"], ["scripts", "Code files"]], use = VencordNative.memory.usage() as any;
+    const heap = (performance as any).memory?.usedJSHeapSize ?? 0;
+    return [["Discord and april's data", heap / 1048576] as const, ...kinds.map(([k, name]) => [name, (use?.[k]?.size ?? 0) / 1048576] as const)].filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]);
+}
+
 function Usage() {
     const [usage, setUsage] = useState<Awaited<ReturnType<typeof Native.getUsage>>>();
     const [busy, setBusy] = useState(false);
@@ -62,6 +69,7 @@ function Usage() {
         return () => clearInterval(id);
     }, []);
 
+    const parts = usage ? inside() : [];
     const hints = HINTS.filter(h => !fixed.includes(h.title) && h.active());
 
     return (
@@ -95,6 +103,10 @@ function Usage() {
                     <span>{p.mb} MB</span>
                 </div>
             ))}
+            <div className="lunar-boost-in">
+                <strong>Inside Discord's interface</strong>
+                {parts.map(([name, mb]) => <span key={name}>{name} <b>{Math.round(mb)} MB</b></span>)}
+            </div>
             {hints.map(h => (
                 <div key={h.title} className="lunar-boost-hint">
                     <div><strong>{h.title}</strong><p>{h.text}</p></div>
@@ -280,6 +292,7 @@ function freeze() {
     }
 }
 
+const pace = () => (Settings.plugins.LunarPersonal as any)?.speed ?? "normal";
 let thrifty = false;
 function updateClasses() {
     // Pausing the animations directly avoids restyling the whole page every time you switch windows
@@ -328,7 +341,7 @@ function free() {
  * Starting up leaves a pile of memory behind that Discord only clears much later, and so does a long evening.
  * This clears it while you're using Discord too, but only in a moment when you aren't touching anything
  */
-const BUSY = 1000;
+const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 550 };
 let touched = 0, tidied = 0, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
 const onKey = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.key === "Escape") onPress(); };
 let warmTimer: ReturnType<typeof setTimeout> | undefined;
@@ -339,12 +352,14 @@ async function tidy() {
     const now = performance.now();
     if (speedTimer && now - startedAt > 90_000 && now - touched > 4000 && !document.hidden) void lookAt(hasFlag("fatal-open") ? "fatal" : hasFlag("settings-open") ? "settings" : "chat");
     if (speedTimer && now - touched > 6000) lookDeeper("memory");
-    if (!settings.store.freeMemory || !document.hasFocus() || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
+    const mode = pace(), light = mode === "lite";
+    if (!settings.store.freeMemory || !light && !document.hasFocus() || now - touched < 8000 || SelectedChannelStore.getVoiceChannelId()) return;
     const fresh = now - startedAt < 180_000;
-    if (tidied && now - tidied < (fresh ? 60_000 : 300_000)) return;
+    if (tidied && now - tidied < (fresh || light ? 60_000 : mode === "performance" ? 150_000 : 300_000)) return;
     const before = await Native.getUsage();
-    if (!fresh && before.mb < BUSY) return;
+    if (!fresh && before.mb < (BUSY[mode] ?? 1000)) return;
     tidied = performance.now();
+    if (light) trimMessages();
     VencordNative.memory.clearCache();
     await Native.freeMemory().catch(() => { });
     await new Promise(r => setTimeout(r, 4000));
@@ -413,7 +428,8 @@ export default definePlugin({
         startedAt = performance.now();
         window.addEventListener("pointerdown", onPress, { capture: true, passive: true });
         window.addEventListener("keydown", onKey, { capture: true, passive: true });
-        warmTimer = setTimeout(() => void warmUp(() => performance.now() - touched > 1500).catch(() => { }), 20_000);
+        // Getting pages ready early makes them open faster, but holds on to memory for all of them
+        warmTimer = setTimeout(() => { if (pace() === "normal") void warmUp(() => performance.now() - touched > 1500).catch(() => { }); }, 20_000);
         for (const t of TOUCHES) window.addEventListener(t, onTouch, { capture: true, passive: true });
         tidyTimer = setInterval(() => void tidy().catch(() => { }), 10_000);
         Native.graphics().then(g => {

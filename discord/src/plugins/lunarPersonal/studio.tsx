@@ -56,7 +56,7 @@ import { ENTER, HOVER, MOVES, PRESS, TARGETS } from "./motion";
 import { LivePreview } from "./preview";
 import { SECTIONS } from "./sections";
 import { SectionsPage } from "./sectionsPage";
-import { Tile, Tiles, useActive, useSeen } from "./tiles";
+import { Tile, Tiles, useActive, useLoop, useSeen } from "./tiles";
 
 // ---------- Previews ----------
 const image = (css: string) => css.slice(0, css.lastIndexOf(")") + 1);
@@ -158,12 +158,52 @@ function use(plugin: string, setting: string, value: string, off = "none") {
     else if (p && !on && p.started) stopPlugin(p);
 }
 
-const MoveArt = ({ values }: { values: Record<string, any>; }) => { const h = HOVER[values.hoverButtons]?.[2](values.force / 100) ?? ""; return <div className="fatal-move" style={Object.fromEntries(h.split("; ").filter(r => /^(translate|scale|rotate|--)/.test(r)).map(r => { const at = r.indexOf(":"); return [`--m-${r.slice(0, at).replace("--", "")}`, r.slice(at + 1).trim()]; })) as any}><span>{values.enter ? ENTER[values.enter][0] : "Normal"}</span></div>; };
-function EnterDemo({ way, time }: { way: string; time: number; }) {
-    const ref = useRef<HTMLDivElement>(null), [n, again] = useState(0);
-    useEffect(() => { const [, , from, ease] = ENTER[way] ?? ENTER[""]; if (from) ref.current?.animate([Object.fromEntries(from.split("; ").map(r => { const at = r.indexOf(":"); return [r.slice(0, at).replace(/-(\w)/g, (_, c) => c.toUpperCase()), r.slice(at + 1).trim()]; })), {}], { duration: time, easing: ease ?? "cubic-bezier(0.2, 0.9, 0.3, 1)" }); }, [way, time, n]);
-    return <div className="fatal-enter-demo"><div ref={ref}><b>Mark as read</b><span>Mute channel</span><span>Copy link</span></div><button className="lunar-button" onClick={() => again(n + 1)}>Play it</button></div>;
+/** Puts the CSS of a hover or press choice on something, or takes it off again */
+const wear = (el: HTMLElement, rules: string) => { el.removeAttribute("style"); for (const r of rules.split("; ").filter(Boolean)) { const at = r.indexOf(":"); el.style.setProperty(r.slice(0, at), r.slice(at + 1).trim()); } };
+/** Plays one way of appearing on an element */
+function enter(el: Element, way: string, time: number, delay = 0) {
+    const [, , from, ease] = ENTER[way] ?? ENTER[""];
+    if (from) el.animate([Object.fromEntries(from.split("; ").map(r => { const at = r.indexOf(":"); return [r.slice(0, at).replace(/-(\w)/g, (_, c) => c.toUpperCase()), r.slice(at + 1).trim()]; })), {}], { duration: time, delay, easing: ease ?? "cubic-bezier(0.2, 0.9, 0.3, 1)", fill: "backwards" });
 }
+const Hand = () => <svg className="lp-hand" viewBox="0 0 24 24"><path d="M4 2v17l4.600-4.200 3 7 3.400-1.500-3-6.800H18.500Z" fill="#fff" stroke="#111" strokeWidth="1.5" strokeLinejoin="round" /></svg>;
+const Menu = () => <div className="lp-menu"><span>Reply</span><span>Copy text</span><span>Pin</span></div>;
+function EnterArt({ way, time, delay }: { way: string; time: number; delay: number; }) {
+    const ref = useRef<HTMLDivElement>(null), active = useActive(ref);
+    // Gone for a moment, then it opens again
+    useLoop(ref, active, Math.max(1600, time + delay + 1000), el => { const menu = el.firstElementChild!; menu.animate([{ opacity: 0 }, { opacity: 0 }], 260); setTimeout(() => enter(menu, way, time, delay), 260); }, [way, time, delay]);
+    return <div ref={ref} className="lp-act" aria-hidden="true"><Menu /></div>;
+}
+const THINGS: Record<string, any> = { hoverButtons: "Button", hoverRows: "# general", hoverServers: "A", hoverMessages: () => <><b>Kaori</b><span>hey, you up?</span></> };
+/** Something small that gets pointed at, and pressed if there's a rule for that */
+function HoverArt({ kind, over, down = "" }: { kind: string; over: string; down?: string; }) {
+    const ref = useRef<HTMLDivElement>(null), active = useActive(ref);
+    useLoop(ref, active, 1900, el => {
+        const thing = el.firstElementChild as HTMLElement;
+        el.toggleAttribute("data-over", true);
+        const later = (ms: number, f: () => void) => setTimeout(() => el.isConnected && f(), ms);
+        later(260, () => wear(thing, over));
+        if (down) { later(760, () => { el.toggleAttribute("data-down", true); wear(thing, down); }); later(1060, () => { el.removeAttribute("data-down"); wear(thing, over); }); }
+        later(1420, () => { wear(thing, ""); el.removeAttribute("data-over"); });
+    }, [over, down]);
+    return <div ref={ref} className="lp-act" aria-hidden="true"><div data-kind={kind}>{typeof THINGS[kind] === "function" ? THINGS[kind]() : THINGS[kind]}</div><Hand /></div>;
+}
+/** A whole set: its menu opens, then its button is pointed at and pressed */
+function MoveArt({ values }: { values: Record<string, any>; }) {
+    const ref = useRef<HTMLDivElement>(null), active = useActive(ref), f = (values.force ?? 100) / 100, over = HOVER[values.hoverButtons]?.[2](f) ?? "", down = PRESS[values.pressed]?.[1](f) ?? "";
+    useLoop(ref, active, 2700, el => {
+        const [menu, button] = el.children as any as HTMLElement[], later = (ms: number, g: () => void) => setTimeout(() => el.isConnected && g(), ms);
+        menu.animate([{ opacity: 0 }, { opacity: 0 }], 260);
+        later(260, () => enter(menu, values.enter, values.enterTime));
+        later(1000, () => { el.toggleAttribute("data-over", true); });
+        later(1200, () => wear(button, over));
+        later(1650, () => { el.toggleAttribute("data-down", true); wear(button, down || over); });
+        later(1900, () => { el.removeAttribute("data-down"); wear(button, over); });
+        later(2300, () => { wear(button, ""); el.removeAttribute("data-over"); });
+    });
+    return <div ref={ref} className="lp-act lp-set" aria-hidden="true"><div className="lp-menu"><span>Reply</span><span>Copy</span></div><div data-kind="hoverButtons">Button</div><Hand /></div>;
+}
+/** The light that runs around what you point at, on a small row. It's the same light the page uses */
+function LightArt({ kind }: { kind: string; }) { return <div className="lp-light" style={{ "--k": `lunar-edge-${kind}` } as any} aria-hidden="true"># general</div>; }
 
 // ---------- What is on which page ----------
 /** Which small looks are on which page */
@@ -306,7 +346,7 @@ function DeletedPage() {
 }
 
 function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: any) {
-    const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
+    const [query, setQuery] = useState(""), [kind, setKind] = useState("All"), [keep, setKeep] = useState(Object.keys(PIECES)), [over, setOver] = useState("hoverButtons"), [lit, setLit] = useState("edge"), [share, setShare] = useState(Object.keys(GROUPS)), [code, setCode] = useState(""), [open, setOpen] = useState("");
     /** Two colors kept as one text, "#aabbcc,#ddeeff" */
     const pair = (id: string, value: string, set: (v: string) => void, names: [string, string]) => value.split(",").slice(0, 2).map((hex, i, both) => (
         <ColorField key={id + i} label={names[i]} value={hex.trim()} open={open === id + i} onOpen={o => setOpen(o ? id + i : "")} set={v => set(both.map((x, n) => n === i ? v : x.trim()).join())} />
@@ -523,23 +563,26 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         <>
             <Group title="How menus and windows appear" about="Right-click menus, tooltips, dropdowns and small windows.">
                 <div><b className="lunar-label">How fast april's own menus open</b><Chips list={[["At once", 0], ["Quick", 60], ["Normal", 100], ["Slow", 200]]} value={s.pace ?? 100} set={v => { s.pace = v; }} /></div>
-                <Chips list={offered("Appearing", ENTER, s.enter).map(([k, v]) => [v[0], k] as const)} value={s.enter ?? ""} set={v => { s.enter = v; }} />
-                {!!s.enter && <>{slider(s, "enterTime", "How long it takes", 60, 900, 20, v => `${v} ms`, 180)}{slider(s, "enterDelay", "Wait before that", 0, 400, 20, v => v ? `${v} ms` : "None", 0)}<div><b className="lunar-label">Try it</b><EnterDemo way={s.enter} time={s.enterTime ?? 180} /></div></>}
+                <Tiles label="Appearing" value={s.enter ?? ""} find={find} set={v => { s.enter = v; }} list={Object.entries(ENTER).map(([id, [name, about]]): Tile => ({ id, name, about, preview: <EnterArt way={id} time={s.enterTime ?? 180} delay={s.enterDelay ?? 0} /> }))} />
+                {!!s.enter && <>{slider(s, "enterTime", "How long it takes", 60, 900, 20, v => `${v} ms`, 180)}{slider(s, "enterDelay", "Wait before that", 0, 400, 20, v => v ? `${v} ms` : "None", 0)}</>}
             </Group>
             <Group title="New messages">{flag(gradient, "entrance", "New messages slide in", "In the chat you have open", true)}</Group>
         </>
     );
     if (section === "Pointing") return (
         <>
-            <Group title="When you point at things" about="Each kind has its own. For a single part of Discord, see Layout, Style one part.">
-                {Object.entries(TARGETS).map(([key, [name, about]]) => <label key={key} className="lunar-field"><span>{name}<small>{about}</small></span><Picker label={name} options={offered("Pointing", HOVER, s[key]).map(([k, v]) => ({ label: v[0], value: k, hint: v[1] }))} value={s[key] ?? ""} set={v => { s[key] = v; }} /></label>)}
-                <label className="lunar-field"><span>Pressing a button<small>While you hold it down</small></span><Picker label="Pressing a button" options={offered("Pressing", PRESS, s.pressed).map(([k, v]) => ({ label: v[0], value: k }))} value={s.pressed ?? ""} set={v => { s.pressed = v; }} /></label>
+            <Group title="When you point at things" about="Pick what it's for, then how it moves. Each kind has its own.">
+                <Chips list={Object.entries(TARGETS).map(([key, [name]]) => [name, key] as const)} value={over} set={setOver} />
+                <Tiles label="Pointing" value={s[over] ?? ""} find={find} set={v => { s[over] = v; }} list={Object.entries(HOVER).map(([id, [name, about, css]]): Tile => ({ id, name, about, preview: <HoverArt kind={over} over={css((s.force ?? 100) / 100)} /> }))} />
                 {slider(s, "force", "How strong", 20, 250, 10, v => `${v}%`, 100)}
             </Group>
+            <Group title="When you press a button" about="While you hold it down. How strong it is follows the slider above.">
+                <Tiles label="Pressing" value={s.pressed ?? ""} find={find} set={v => { s.pressed = v; }} list={Object.entries(PRESS).map(([id, [name, css]]): Tile => ({ id, name, preview: <HoverArt kind="hoverButtons" over={HOVER[s.hoverButtons]?.[2]((s.force ?? 100) / 100) ?? ""} down={css((s.force ?? 100) / 100) || "opacity: 1"} /> }))} />
+            </Group>
             <Group title="Light when you point at something">
-                <label className="lunar-field"><span>Rows, buttons and menus<small>A light that runs around whatever is under your cursor</small></span><Picker label="Light on rows" options={def("LunarLook", "edge")} value={gradient.edge ?? "theme"} set={v => { gradient.edge = v; }} /></label>
+                <Chips list={[["Rows, buttons and menus", "edge"], ["Messages in chat", "messageEdge"]]} value={lit} set={setLit} />
+                <Tiles label="Light" size="small" value={gradient[lit] ?? "theme"} find={find} set={v => { gradient[lit] = v; }} list={def("LunarLook", lit).map(({ label, value }): Tile => { const [name, about] = label.split(": "); return { id: value, name, about: about && about[0].toUpperCase() + about.slice(1), preview: value === "none" ? null : <LightArt kind={value === "theme" ? lit === "messageEdge" && gradient.edge !== "theme" ? gradient.edge ?? "run" : currentTheme()?.edge ?? "run" : value} /> }; })} />
                 {slider(gradient, "edgeSpeed", "Seconds for one lap", 1, 8, 0.5, v => `${v} s`, 3)}
-                <label className="lunar-field"><span>Messages<small>The same, for messages in chat</small></span><Picker label="Light on messages" options={def("LunarLook", "messageEdge")} value={gradient.messageEdge ?? "theme"} set={v => { gradient.messageEdge = v; }} /></label>
             </Group>
             <Group title="Servers">{flag(gradient, "servers", "Server icons lift when you point at them", "On the left", true)}</Group>
         </>
@@ -618,7 +661,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
     if (section === "Clicks") return (
             <>
                 <Group big title="When you click">{off}<Tiles label="Click effect" size="small" value={CLICKS[s.click] ? s.click : "none"} find={find} set={v => { s.click = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
-                <Group title="When you right-click"><Chips list={[["Nothing", "none"], ...offered("Click effect", CLICKS, s.clickRight).map(([id, [name]]) => [name, id] as const)]} value={s.clickRight ?? "none"} set={v => { s.clickRight = v; }} /></Group>
+                <Group title="When you right-click" about="Its own effect, next to the menu that opens."><Tiles label="Click effect" size="small" value={CLICKS[s.clickRight] ? s.clickRight : "none"} set={v => { s.clickRight = v; }} list={[{ id: "none", name: "Nothing", preview: null }, ...Object.entries(CLICKS).map(([id, [name]]): Tile => ({ id, name, preview: <ClickArt kind={id} /> }))]} /></Group>
                 <Group title="Colors of clicks">
                     <Chips list={[["My theme's", ""], ["Colors I pick", "own"]]} value={s.clickColors ? "own" : ""} set={v => { s.clickColors = v ? accents().slice(0, 2).join() : ""; }} />
                     {!!s.clickColors && pair("clicks", s.clickColors, v => { s.clickColors = v; }, ["First color", "Second color"])}

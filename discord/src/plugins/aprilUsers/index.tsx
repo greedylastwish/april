@@ -236,7 +236,7 @@ function Blossom({ id, size, side = "top", ask = true, tag }: { id: string; size
         return () => { watching.delete(again); const left = onScreen.get(id)! - 1; left > 0 ? onScreen.set(id, left) : onScreen.delete(id); };
     }, [id]);
     if (!uses(id)) return null;
-    return <Tooltip position={side} text="Uses april too">{p => <span {...p} className="april-user" data-tag={tag || undefined} style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="" draggable={false} />{tag && <b>april</b>}</span>}</Tooltip>;
+    return <Tooltip position={side} text="April user">{p => <span {...p} className="april-user" data-tag={tag || undefined} style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="" draggable={false} />{tag && <b>april</b>}</span>}</Tooltip>;
 }
 
 const badge: ProfileBadge = {

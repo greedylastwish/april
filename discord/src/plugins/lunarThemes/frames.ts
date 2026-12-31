@@ -63,6 +63,8 @@ function shrink(frame: HTMLElement) {
 /** Puts a frame inside each panel. Discord swaps panels when you move around, so it looks again every second */
 function place() {
     for (const el of document.querySelectorAll(TARGETS)) {
+        // The small copies in april's previews have the same names, but aren't panels
+        if (el.closest(".ld")) continue;
         let own = [...el.children].find(c => c.className === "lunar-frame") as HTMLElement | undefined;
         if (own?.dataset.frame !== style) {
             own?.remove();

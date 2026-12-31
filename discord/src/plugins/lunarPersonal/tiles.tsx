@@ -5,11 +5,14 @@
 
 import "./tiles.css";
 
+import { hasFlag } from "@utils/lunarRoot";
+import { isResting, onRest } from "@utils/lunarRest";
 import { showIn } from "@utils/lunarScroll";
 import { useEffect, useRef, useState } from "@webpack/common";
 
 import { isRetired } from "./retired";
 
+const LIVE = "april-live";
 export interface Tile { id: string; name: string; about?: string; preview?: any; group?: string; style?: any; }
 
 /** One set of choices, each with a preview of what it really does. Works like radio buttons: arrow keys move between them */
@@ -19,6 +22,16 @@ export function Tiles({ label, list: all, value, set, size = "medium", find }: {
     useEffect(() => {
         if (find) showIn(box.current?.querySelector(`[data-id="${CSS.escape(find)}"]`), "center");
     }, [find]);
+    // The ones on screen play. Not while you're in another window, and not in Performance or Lite
+    const watch = useRef<IntersectionObserver>(), inView = useRef(new Set<Element>());
+    useEffect(() => {
+        const tell = () => { const on = !isResting() && !hasFlag("thrifty") && !hasFlag("calm") && !hasFlag("soft"); for (const b of box.current?.querySelectorAll("[role=radio]") ?? []) if (b.hasAttribute("data-live") !== (on && inView.current.has(b))) { b.toggleAttribute("data-live"); b.dispatchEvent(new Event(LIVE)); } };
+        const w = watch.current = new IntersectionObserver(all => { for (const e of all) e.isIntersecting ? inView.current.add(e.target) : inView.current.delete(e.target); tell(); }, { threshold: 0.35 });
+        const stop = onRest(tell);
+        return () => { stop(); w.disconnect(); inView.current.clear(); };
+    }, []);
+    const shownIds = list.map(l => l.id).join();
+    useEffect(() => { for (const b of box.current?.querySelectorAll("[role=radio]") ?? []) watch.current?.observe(b); }, [shownIds]);
     const kinds = [...new Set(list.map(t => t.group))];
     const at = Math.max(0, list.findIndex(t => t.id === value));
     return (
@@ -56,16 +69,28 @@ export function useSeen<T extends Element>() {
     }, []);
     return [ref, seen] as const;
 }
-/** Animated previews hold still until you point at them or reach them with the keyboard, so a page of them costs nothing */
+/** Previews play while you can see them. In Performance they wait until you point at them, and in Lite they never move */
 export function useActive(ref: { current: Element | null; }) {
     const [on, setOn] = useState(false);
     useEffect(() => {
         const host = ref.current?.closest("button");
-        if (!host) return;
-        const yes = () => setOn(true), no = () => setOn(false);
-        const list = [["pointerenter", yes], ["focus", yes], ["pointerleave", no], ["blur", no]] as const;
+        if (!host || hasFlag("calm") || hasFlag("soft")) return;
+        let near = false;
+        const look = () => setOn(near || host.hasAttribute("data-live")), yes = () => { near = true; look(); }, no = () => { near = false; look(); };
+        const list = [["pointerenter", yes], ["focus", yes], ["pointerleave", no], ["blur", no], [LIVE, look]] as const;
         for (const [name, f] of list) host.addEventListener(name, f);
+        look();
         return () => { for (const [name, f] of list) host.removeEventListener(name, f); };
     }, []);
     return on;
+}
+/** Runs something over and over while its preview is in view */
+export function useLoop(ref: { current: Element | null; }, active: boolean, every: number, f: (el: HTMLElement) => void, again: any[] = []) {
+    useEffect(() => {
+        const el = ref.current as HTMLElement | null;
+        if (!active || !el) return;
+        f(el);
+        const timer = setInterval(() => f(el), every);
+        return () => clearInterval(timer);
+    }, [active, ...again]);
 }

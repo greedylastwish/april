@@ -199,7 +199,7 @@ export const THEMES: Theme[] = [
     // Dark
     t("wmaple54", "Maple — Bofuri", "gear", "Dark", "Maple aiming a cannon bigger than she is. With soft velvet panels.", "#3e8fff #db6781 #c5ddff", "#05080e #0a0e18 #151b2a", "#edf2f7", "#a0aab8", "velvet", "none", "plain", "crescent", "run", "spark gear", "float", "curtain", { font: ENGRAVED, picture: "wmaple54", select: "double" }),
     // Fantasy
-    t("wmaple56", "Maple II — Bofuri", "feather", "Fantasy", "Maple with her white wings open. With clear glass panels.", "#a3a6ff #db6a9c #e3e4ff", "#07070e #0d0d18 #19192a", "#edeef7", "#a0a0b8", "glass", "none", "plain", "gilded", "run", "ring feather", "rise", "fall", { font: SERIF, picture: "wmaple56", select: "ring" }),
+    t("wmaple56", "Maple with White Wings — Bofuri", "feather", "Fantasy", "Maple with her white wings open. With clear glass panels.", "#a3a6ff #db6a9c #e3e4ff", "#07070e #0d0d18 #19192a", "#edeef7", "#a0a0b8", "glass", "none", "plain", "gilded", "run", "ring feather", "rise", "fall", { font: SERIF, picture: "wmaple56", select: "ring" }),
     // Minimal
     // Cinematic
     t("wkayanonagisaandk60", "Kayano, Nagisa and Karma — Assassination Classroom", "spark", "Cinematic", "Watching the sparks fly from behind. With clear glass panels.", "#ffc498 #d393db #ffede0", "#0e090c #181016 #2a1e26", "#f7f2ed", "#b8aaa0", "glass", "none", "plain", "horizon", "run", "star spark", "fall", "curtain", { font: NARROW, picture: "wkayanonagisaandk60", select: "invert" }),
@@ -290,7 +290,7 @@ export const THEMES: Theme[] = [
     // Cute
     // Dark
     // Crimson
-    t("wluxarcadia456", "Lux Arcadia II — Undefeated Bahamut Chronicle", "eye", "Crimson", "Two red eyes in the dark. With floating panels.", "#ff3843 #db9757 #ffc3c7", "#0e0707 #180e0e #2a1a1a", "#f7edee", "#b8a0a1", "islands", "none", "plain", "bloodmoon", "run", "flame eye", "rise", "glitch", { font: NARROW, picture: "wluxarcadia456", select: "double" }),
+    t("wluxarcadia456", "Lux Arcadia with a Red Glow — Undefeated Bahamut Chronicle", "eye", "Crimson", "Two red eyes in the dark. With floating panels.", "#ff3843 #db9757 #ffc3c7", "#0e0707 #180e0e #2a1a1a", "#f7edee", "#b8a0a1", "islands", "none", "plain", "bloodmoon", "run", "flame eye", "rise", "glitch", { font: NARROW, picture: "wluxarcadia456", select: "double" }),
     // Fantasy
     // Scenery
     // Crimson
@@ -298,7 +298,7 @@ export const THEMES: Theme[] = [
     // Scenery
     t("wruitachibana481", "Rui Tachibana — Domestic Girlfriend", "leaf", "Scenery", "Rui with a coffee by the lake. With clear glass panels.", "#ffbba3 #a493db #ffebe3", "#0e090c #181015 #2a1e26", "#f7f0ed", "#b8a6a0", "glass", "none", "plain", "forest", "run", "wave leaf", "twinkle", "glitch", { font: HUMANIST, picture: "wruitachibana481", select: "bracket" }),
     // Melancholic
-    t("wruitachibana488", "Rui Tachibana II — Domestic Girlfriend", "book", "Melancholic", "Rui by the library window. With thin lines.", "#a3afff #dbc29e #e3e7ff", "#0a090e #111118 #1f1f2a", "#edeff7", "#a0a3b8", "outline", "none", "plain", "storm", "run", "drop book", "fall", "glitch", { font: NARROW, picture: "wruitachibana488", select: "ring" }),
+    t("wruitachibana488", "Rui Tachibana in the Library — Domestic Girlfriend", "book", "Melancholic", "Rui by the library window. With thin lines.", "#a3afff #dbc29e #e3e7ff", "#0a090e #111118 #1f1f2a", "#edeff7", "#a0a3b8", "outline", "none", "plain", "storm", "run", "drop book", "fall", "glitch", { font: NARROW, picture: "wruitachibana488", select: "ring" }),
     // Cinematic
     // Dreamy
     // Cinematic
@@ -331,19 +331,19 @@ export const THEMES: Theme[] = [
     // Celestial
     t("kuroyukihime10", "Kuroyukihime — Accel World", "butterfly", "Celestial", "Kuroyukihime at the festival, with a paper fan. With floating panels.", "#4d82ff #db6965 #cadaff", "#0a090e #111018 #1f1d2a", "#edf0f7", "#a0a7b8", "islands", "none", "plain", "galaxy", "run", "star butterfly", "fall", "glitch", { font: SERIF, picture: "kuroyukihime10", select: "notch" }),
     // Cyberpunk
-    t("kuroyukihime11", "Kuroyukihime II — Accel World", "butterfly", "Cyberpunk", "Kuroyukihime in a storm of violet sparks. With glowing edges.", "#e66eff #8199db #f8d3ff", "#07090e #0e1018 #1a1d2a", "#f6edf7", "#b4a0b8", "neon", "none", "plain", "circuit", "run", "spark butterfly", "fall", "rise", { font: NARROW, picture: "kuroyukihime11", select: "plate" }),
+    t("kuroyukihime11", "Kuroyukihime in Pink Petals — Accel World", "butterfly", "Cyberpunk", "Kuroyukihime in a storm of violet sparks. With glowing edges.", "#e66eff #8199db #f8d3ff", "#07090e #0e1018 #1a1d2a", "#f6edf7", "#b4a0b8", "neon", "none", "plain", "circuit", "run", "spark butterfly", "fall", "rise", { font: NARROW, picture: "kuroyukihime11", select: "plate" }),
     // Cute
     // Dreamy
     // Dark
     t("kanadetachibana16", "Kanade Tachibana — Angel Beats!", "feather", "Dark", "Angel standing in falling blue light. With soft velvet panels.", "#6d85ff #82c1db #d3daff", "#05060e #0a0c18 #15182a", "#edeff7", "#a0a4b8", "velvet", "none", "plain", "crescent", "run", "streak feather", "fall", "curtain", { font: ENGRAVED, picture: "kanadetachibana16", select: "notch" }),
     // Fantasy
-    t("kanadetachibana17", "Kanade Tachibana II — Angel Beats!", "note", "Fantasy", "Angel at a piano in the open field, one wing out. With cut-glass corners.", "#6382ff #dbc485 #d0daff", "#05070e #0a0c18 #15182a", "#edeff7", "#a0a5b8", "crystal", "none", "plain", "gilded", "run", "feather note", "float", "fall", { font: SERIF, picture: "kanadetachibana17", select: "invert" }),
+    t("kanadetachibana17", "Kanade Tachibana at the Piano in the Meadow — Angel Beats!", "note", "Fantasy", "Angel at a piano in the open field, one wing out. With cut-glass corners.", "#6382ff #dbc485 #d0daff", "#05070e #0a0c18 #15182a", "#edeff7", "#a0a5b8", "crystal", "none", "plain", "gilded", "run", "feather note", "float", "fall", { font: SERIF, picture: "kanadetachibana17", select: "invert" }),
     // Dark
     // Dreamy
     // Dark
     t("meimisaki21", "Mei Misaki — Another", "eye", "Dark", "Mei, her eyepatch and one red eye. With thin lines.", "#f4f5ff #dbd4d3 #fcfcff", "#0d0d0e #171618 #28272a", "#edeff7", "#a0a3b8", "outline", "none", "plain", "crescent", "run", "feather eye", "rise", "bloom", { font: HUMANIST, picture: "meimisaki21", select: "underline" }),
     // Cinematic
-    t("meimisaki22", "Mei Misaki II — Another", "feather", "Cinematic", "Mei on the roof at dusk while the others stand apart. With floating panels.", "#fad595 #d0db9d #fff4e0", "#0e0b0a #181311 #2a2320", "#f7f4ed", "#b8afa0", "islands", "none", "plain", "horizon", "run", "feather", "rise", "fall", { font: HUMANIST, picture: "meimisaki22", select: "double" }),
+    t("meimisaki22", "Mei Misaki on the Pier — Another", "feather", "Cinematic", "Mei on the roof at dusk while the others stand apart. With floating panels.", "#fad595 #d0db9d #fff4e0", "#0e0b0a #181311 #2a2320", "#f7f4ed", "#b8afa0", "islands", "none", "plain", "horizon", "run", "feather", "rise", "fall", { font: HUMANIST, picture: "meimisaki22", select: "double" }),
     // Scenery
     t("sho24", "Sho — Arrietty", "leaf", "Scenery", "Sho reading in the wildflowers. With floating panels.", "#cffa8f #dbc19a #f2ffde", "#0b0e0a #141812 #242a20", "#f3f7ed", "#aeb8a0", "islands", "none", "plain", "forest", "run", "petal leaf", "fall", "rise", { font: BOOK, picture: "sho24", select: "underline" }),
     t("arriettyandsho25", "Arrietty and Sho — Arrietty", "petal", "Scenery", "A tiny girl and a boy among the poppies. With clear glass panels.", "#9bddff #b0db8d #e1f5ff", "#0a0e09 #121811 #202a1f", "#edf4f7", "#a0b0b8", "glass", "none", "plain", "forest", "run", "leaf petal", "float", "rise", { font: HUMANIST, picture: "arriettyandsho25", select: "ring" }),
@@ -438,7 +438,7 @@ export const THEMES: Theme[] = [
     // Celestial
     t("isakiandganta136", "Isaki and Ganta — Insomniacs After School", "star", "Celestial", "Under star trails with their uniforms on. With floating panels.", "#a396ff #d29edb #e3dfff", "#07090e #0d1018 #191d2a", "#efedf7", "#a3a0b8", "islands", "none", "plain", "galaxy", "run", "streak star", "fall", "rise", { font: NARROW, picture: "isakiandganta136", select: "plate" }),
     // Dreamy
-    t("isakiandganta137", "Isaki and Ganta II — Insomniacs After School", "star", "Dreamy", "On the pier as the sun goes down. With soft velvet panels.", "#877bff #db9eb9 #dbd7ff", "#07070e #0c0d18 #18192a", "#eeedf7", "#a2a0b8", "velvet", "none", "plain", "clouds", "run", "wave star", "float", "bloom", { font: SERIF, picture: "isakiandganta137", select: "fade" }),
+    t("isakiandganta137", "Isaki and Ganta on the Pier — Insomniacs After School", "star", "Dreamy", "On the pier as the sun goes down. With soft velvet panels.", "#877bff #db9eb9 #dbd7ff", "#07070e #0c0d18 #18192a", "#eeedf7", "#a2a0b8", "velvet", "none", "plain", "clouds", "run", "wave star", "float", "bloom", { font: SERIF, picture: "isakiandganta137", select: "fade" }),
     // Fantasy
     t("josee139", "Josee — Josee, the Tiger and the Fish", "fish", "Fantasy", "Josee as the mermaid from her own picture. With soft velvet panels.", "#7cceff #db968d #d8f0ff", "#080b0e #0f1318 #1c222a", "#edf4f7", "#a0afb8", "velvet", "none", "plain", "gilded", "run", "bubble fish", "float", "glitch", { font: BOOK, picture: "josee139", select: "pill" }),
     // Dreamy
@@ -510,14 +510,14 @@ export const THEMES: Theme[] = [
     // Crimson
     t("shanks211", "Shanks — One Piece", "bolt", "Crimson", "Shanks and the crack of his haki. With floating panels.", "#ff5e68 #79dbc8 #ffcfd2", "#0e070d #180d17 #2a1928", "#f7edee", "#b8a0a1", "islands", "none", "plain", "bloodmoon", "run", "blade bolt", "fall", "rise", { font: SERIF, picture: "shanks211", select: "pill" }),
     // Fantasy
-    t("shanks212", "Shanks II — One Piece", "flame", "Fantasy", "Shanks with a hand over his scar. With cut-glass corners.", "#ff5951 #dbc286 #ffcdcb", "#0e0506 #180a0c #2a1517", "#f7eeed", "#b8a1a0", "crystal", "none", "plain", "gilded", "run", "eye flame", "rise", "rise", { font: BOOK, picture: "shanks212", select: "pill" }),
+    t("shanks212", "Shanks Behind His Hand — One Piece", "flame", "Fantasy", "Shanks with a hand over his scar. With cut-glass corners.", "#ff5951 #dbc286 #ffcdcb", "#0e0506 #180a0c #2a1517", "#f7eeed", "#b8a1a0", "crystal", "none", "plain", "gilded", "run", "eye flame", "rise", "rise", { font: BOOK, picture: "shanks212", select: "pill" }),
     // Melancholic
     // Dark
     t("xerxesbreak217", "Xerxes Break — Pandora Hearts", "ring", "Dark", "Break behind the bars, smiling. With double frames.", "#a3bfff #ac9edb #e3ecff", "#06070e #0c0d18 #18192a", "#edf0f7", "#a0a7b8", "gilded", "none", "plain", "crescent", "run", "eye ring", "rise", "glitch", { font: SERIF, picture: "xerxesbreak217", select: "double" }),
     // Minimal
     // Dreamy
     // Melancholic
-    t("isla222", "Isla II — Plastic Memories", "spark", "Melancholic", "Isla and the fireworks. With flat, quiet panels.", "#bba3ff #db9c9f #ebe3ff", "#0c0c0e #151418 #25242a", "#f0edf7", "#a6a0b8", "paper", "none", "plain", "storm", "run", "star spark", "fall", "bloom", { font: NARROW, picture: "isla222", select: "pill" }),
+    t("isla222", "Isla Under Fireworks — Plastic Memories", "spark", "Melancholic", "Isla and the fireworks. With flat, quiet panels.", "#bba3ff #db9c9f #ebe3ff", "#0c0c0e #151418 #25242a", "#f0edf7", "#a6a0b8", "paper", "none", "plain", "storm", "run", "star spark", "fall", "bloom", { font: NARROW, picture: "isla222", select: "pill" }),
     // Cyberpunk
     // Cute
     // Fantasy
@@ -531,7 +531,7 @@ export const THEMES: Theme[] = [
     // Dreamy
     // Crimson
     t("kenshinhimura239", "Kenshin Himura — Rurouni Kenshin", "blade", "Crimson", "Kenshin facing the gate. With thin lines.", "#ff6f77 #dbc89e #ffd4d6", "#0e0c0e #181518 #2a242a", "#f7edee", "#b8a0a1", "outline", "none", "plain", "bloodmoon", "run", "petal blade", "fall", "bloom", { font: NARROW, picture: "kenshinhimura239", select: "plate" }),
-    t("kenshinhimura240", "Kenshin Himura II — Rurouni Kenshin", "eye", "Crimson", "Battousai, one eye lit. With glowing edges.", "#ff7061 #db58b8 #ffd4cf", "#0e050d #180a17 #2a1528", "#f7eeed", "#b8a2a0", "neon", "none", "plain", "bloodmoon", "run", "blade eye", "rise", "curtain", { font: SERIF, picture: "kenshinhimura240", select: "underline" }),
+    t("kenshinhimura240", "Kenshin Himura Under a Red Sky — Rurouni Kenshin", "eye", "Crimson", "Battousai, one eye lit. With glowing edges.", "#ff7061 #db58b8 #ffd4cf", "#0e050d #180a17 #2a1528", "#f7eeed", "#b8a2a0", "neon", "none", "plain", "bloodmoon", "run", "blade eye", "rise", "curtain", { font: SERIF, picture: "kenshinhimura240", select: "underline" }),
     // Cinematic
     t("rikkatakarada243", "Rikka Takarada — SSSS.Gridman", "square", "Cinematic", "Rikka on the roof at sunset. With floating panels.", "#ffa98c #db9ab9 #ffe5dc", "#0e090d #181017 #2a1e28", "#f7f0ed", "#b8a6a0", "islands", "none", "plain", "horizon", "run", "cloud square", "fall", "curtain", { font: NARROW, picture: "rikkatakarada243", select: "pill" }),
     // Celestial
@@ -563,9 +563,9 @@ export const THEMES: Theme[] = [
     // Melancholic
     t("rimurutempest272", "Rimuru Tempest — That Time I Got Reincarnated as a Slime", "drop", "Melancholic", "Rimuru with a hand to his face. With flat, quiet panels.", "#a3ceff #dbb89e #e3f0ff", "#0b0c0e #131518 #22262a", "#edf2f7", "#a0abb8", "paper", "none", "plain", "storm", "run", "eye drop", "rise", "bloom", { font: NARROW, picture: "rimurutempest272", select: "plate" }),
     // Dark
-    t("rimurutempest273", "Rimuru Tempest II — That Time I Got Reincarnated as a Slime", "bat", "Dark", "Rimuru on the cliff with his wings out. With flat, quiet panels.", "#7194ff #dbdb9e #d4dfff", "#0a0b0e #111318 #20222a", "#edf0f7", "#a0a6b8", "paper", "none", "plain", "crescent", "run", "moon bat", "rise", "fall", { font: ENGRAVED, picture: "rimurutempest273", select: "ring" }),
+    t("rimurutempest273", "Rimuru Tempest on the Cliff — That Time I Got Reincarnated as a Slime", "bat", "Dark", "Rimuru on the cliff with his wings out. With flat, quiet panels.", "#7194ff #dbdb9e #d4dfff", "#0a0b0e #111318 #20222a", "#edf0f7", "#a0a6b8", "paper", "none", "plain", "crescent", "run", "moon bat", "rise", "fall", { font: ENGRAVED, picture: "rimurutempest273", select: "ring" }),
     t("diablo274", "Diablo — That Time I Got Reincarnated as a Slime", "feather", "Dark", "Diablo offering his hand. With soft velvet panels.", "#8bbbff #dbae9e #dcebff", "#06080e #0b0e18 #171b2a", "#edf2f7", "#a0aab8", "velvet", "none", "plain", "crescent", "run", "bolt feather", "fall", "rise", { font: ENGRAVED, picture: "diablo274", select: "double" }),
-    t("diablo275", "Diablo II — That Time I Got Reincarnated as a Slime", "flame", "Dark", "Diablo amused by all of it. With double frames.", "#ff8245 #db6a82 #ffdac7", "#0e0806 #180f0c #2a1d17", "#f7f1ed", "#b8a8a0", "gilded", "none", "plain", "crescent", "run", "bat flame", "float", "fall", { font: ENGRAVED, picture: "diablo275", select: "underline" }),
+    t("diablo275", "Diablo in Fire — That Time I Got Reincarnated as a Slime", "flame", "Dark", "Diablo amused by all of it. With double frames.", "#ff8245 #db6a82 #ffdac7", "#0e0806 #180f0c #2a1d17", "#f7f1ed", "#b8a8a0", "gilded", "none", "plain", "crescent", "run", "bat flame", "float", "fall", { font: ENGRAVED, picture: "diablo275", select: "underline" }),
     // Dreamy
     // Cute
     // Dark
@@ -600,13 +600,13 @@ export const THEMES: Theme[] = [
     t("meliodas314", "Meliodas — The Seven Deadly Sins", "cloud", "Scenery", "Meliodas over the mountains. With floating panels.", "#a3b8ff #dbc19e #e3eaff", "#0e0b0a #181413 #2a2321", "#edf0f7", "#a0a5b8", "islands", "none", "plain", "forest", "run", "flake cloud", "float", "rise", { font: BOOK, picture: "meliodas314", select: "notch" }),
     t("hikaruandyoshiki315", "Hikaru and Yoshiki — The Summer Hikaru Died", "cloud", "Scenery", "Two bikes and a big summer sky. With clear glass panels.", "#55889e #5e8c81 #bbd0d9", "#dfebf0 #f0f6f9 #ffffff", "#1f3038", "#566a73", "glass", "none", "plain", "forest", "run", "leaf cloud", "float", "curtain", { light: true, font: SERIF, picture: "hikaruandyoshiki315", select: "bracket" }),
     // Crimson
-    t("hikaruandyoshiki316", "Hikaru and Yoshiki II — The Summer Hikaru Died", "sun", "Crimson", "The way home at sunset. With glowing edges.", "#ff7a68 #dbbc7f #ffd7d2", "#0e0505 #180b0a #2a1615", "#f7efed", "#b8a3a0", "neon", "none", "plain", "bloodmoon", "run", "cloud sun", "twinkle", "glitch", { font: ENGRAVED, picture: "hikaruandyoshiki316", select: "notch" }),
+    t("hikaruandyoshiki316", "Hikaru and Yoshiki at Sunset — The Summer Hikaru Died", "sun", "Crimson", "The way home at sunset. With glowing edges.", "#ff7a68 #dbbc7f #ffd7d2", "#0e0505 #180b0a #2a1615", "#f7efed", "#b8a3a0", "neon", "none", "plain", "bloodmoon", "run", "cloud sun", "twinkle", "glitch", { font: ENGRAVED, picture: "hikaruandyoshiki316", select: "notch" }),
     // Melancholic
     t("manjirosano317", "Manjiro Sano — Tokyo Revengers", "drop", "Melancholic", "Mikey in the rain, fist ready. With thin lines.", "#fad288 #9ec0db #fff3dc", "#0a0e0d #121817 #212a28", "#f7f4ed", "#b8afa0", "outline", "none", "plain", "storm", "run", "streak drop", "fall", "bloom", { font: NARROW, picture: "manjirosano317", select: "double" }),
     // Cyberpunk
     // Cinematic
     // Winter
-    t("manjirosano320", "Manjiro Sano II — Tokyo Revengers", "flake", "Winter", "Mikey on a snowy path. With cut-glass corners.", "#a3cbff #dbca9e #e3efff", "#090b0e #101418 #1e242a", "#edf2f7", "#a0aab8", "crystal", "none", "plain", "frost", "run", "tree flake", "rise", "fall", { font: ENGRAVED, picture: "manjirosano320", select: "invert" }),
+    t("manjirosano320", "Manjiro Sano in the Snow — Tokyo Revengers", "flake", "Winter", "Mikey on a snowy path. With cut-glass corners.", "#a3cbff #dbca9e #e3efff", "#090b0e #101418 #1e242a", "#edf2f7", "#a0aab8", "crystal", "none", "plain", "frost", "run", "tree flake", "rise", "fall", { font: ENGRAVED, picture: "manjirosano320", select: "invert" }),
     // Dreamy
     // Scenery
     // Cute
@@ -617,7 +617,7 @@ export const THEMES: Theme[] = [
     // Dreamy
     // Scenery
     t("hinaandhodaka331", "Hina and Hodaka — Weathering with You", "cloud", "Scenery", "One beam of sun over the whole city. With floating panels.", "#a3d5ff #dbb89e #e3f2ff", "#0a0e0e #121718 #21292a", "#edf3f7", "#a0adb8", "islands", "none", "plain", "forest", "run", "sun cloud", "float", "bloom", { font: BOOK, picture: "hinaandhodaka331", select: "notch" }),
-    t("hinaandhodaka332", "Hina and Hodaka II — Weathering with You", "sun", "Scenery", "On the roof with the grass and the light. With clear glass panels.", "#fae492 #db9f9e #fff8df", "#0d0e0a #171812 #292a20", "#f7f5ed", "#b8b2a0", "glass", "none", "plain", "forest", "run", "leaf sun", "fall", "curtain", { font: BOOK, picture: "hinaandhodaka332", select: "pill" }),
+    t("hinaandhodaka332", "Hina and Hodaka Above the City — Weathering with You", "sun", "Scenery", "On the roof with the grass and the light. With clear glass panels.", "#fae492 #db9f9e #fff8df", "#0d0e0a #171812 #292a20", "#f7f5ed", "#b8b2a0", "glass", "none", "plain", "forest", "run", "leaf sun", "fall", "curtain", { font: BOOK, picture: "hinaandhodaka332", select: "pill" }),
     // Dark
     t("harukasakura333", "Haruka Sakura — Wind Breaker", "drop", "Dark", "Sakura with his head down. With soft velvet panels.", "#9cc3ff #9ed7db #e1edff", "#090a0e #101218 #1d212a", "#edf1f7", "#a0a9b8", "velvet", "none", "plain", "crescent", "run", "leaf drop", "float", "glitch", { font: SERIF, picture: "harukasakura333", select: "bracket" }),
     // Scenery
@@ -640,15 +640,15 @@ export const THEMES: Theme[] = [
     // Melancholic
     t("thesuperpeacebusv10", "The Super Peace Busters — Anohana", "star", "Melancholic", "Five friends in the evening woods. With flat, quiet panels. The background moves.", "#529cff #50dbc4 #cbe1ff", "#050c0e #0a1418 #15242a", "#edf2f7", "#a0aab8", "paper", "none", "plain", "storm", "run", "leaf star", "twinkle", "rise", { font: BOOK, picture: "thesuperpeacebusv10", select: "plate" }),
     // Scenery
-    t("shov12", "Sho II — Arrietty", "leaf", "Scenery", "Sho sitting up in the garden. With flat, quiet panels. The background moves.", "#d8fa7d #dba564 #f5ffd9", "#0b0e08 #14180e #232a1b", "#f5f7ed", "#b1b8a0", "paper", "none", "plain", "forest", "run", "petal leaf", "float", "fall", { font: HUMANIST, picture: "shov12", select: "ring" }),
+    t("shov12", "Sho in the Garden — Arrietty", "leaf", "Scenery", "Sho sitting up in the garden. With flat, quiet panels. The background moves.", "#d8fa7d #dba564 #f5ffd9", "#0b0e08 #14180e #232a1b", "#f5f7ed", "#b1b8a0", "paper", "none", "plain", "forest", "run", "petal leaf", "float", "fall", { font: HUMANIST, picture: "shov12", select: "ring" }),
     t("arriettyv13", "Arrietty — Arrietty", "petal", "Scenery", "Arrietty between the poppies. With floating panels. The background moves.", "#fab54b #addb73 #ffeac9", "#0a0e06 #12180c #202a17", "#f7f3ed", "#b8aea0", "islands", "none", "plain", "forest", "run", "leaf petal", "float", "fall", { font: SERIF, picture: "arriettyv13", select: "fade" }),
     // Crimson
-    t("astav15", "Asta II — Black Clover", "feather", "Crimson", "Asta in his devil form, one wing out. With floating panels. The background moves.", "#ff6273 #db7bba #ffd0d5", "#0e0809 #180e10 #2a1b1e", "#f7edef", "#b8a0a2", "islands", "none", "plain", "bloodmoon", "run", "flame feather", "fall", "fall", { font: ENGRAVED, picture: "astav15", select: "invert" }),
+    t("astav15", "Asta with Red Wings — Black Clover", "feather", "Crimson", "Asta in his devil form, one wing out. With floating panels. The background moves.", "#ff6273 #db7bba #ffd0d5", "#0e0809 #180e10 #2a1b1e", "#f7edef", "#b8a0a2", "islands", "none", "plain", "bloodmoon", "run", "flame feather", "fall", "fall", { font: ENGRAVED, picture: "astav15", select: "invert" }),
     // Dark
-    t("sayakisaragiv16", "Saya Kisaragi II — Blood-C", "moon", "Dark", "Saya by a blue window. With thin lines. The background moves.", "#72cfff #85dbca #d5f0ff", "#06090e #0b1118 #161f2a", "#edf4f7", "#a0afb8", "outline", "none", "plain", "crescent", "run", "drop moon", "float", "curtain", { font: ENGRAVED, picture: "sayakisaragiv16", select: "plate" }),
+    t("sayakisaragiv16", "Saya Kisaragi at the Window — Blood-C", "moon", "Dark", "Saya by a blue window. With thin lines. The background moves.", "#72cfff #85dbca #d5f0ff", "#06090e #0b1118 #161f2a", "#edf4f7", "#a0afb8", "outline", "none", "plain", "crescent", "run", "drop moon", "float", "curtain", { font: ENGRAVED, picture: "sayakisaragiv16", select: "plate" }),
     // Dreamy
     // Minimal
-    t("seishironagiv20", "Seishiro Nagi II — Blue Lock", "star", "Minimal", "Nagi with the ball on his heel. With thin lines. The background moves.", "#91beff #b49edb #deecff", "#0a0a0e #121218 #21212a", "#edf2f7", "#a0aab8", "outline", "none", "plain", "silk", "run", "streak star", "fall", "fall", { font: HUMANIST, picture: "seishironagiv20", select: "notch" }),
+    t("seishironagiv20", "Seishiro Nagi with the Ball at His Foot — Blue Lock", "star", "Minimal", "Nagi with the ball on his heel. With thin lines. The background moves.", "#91beff #b49edb #deecff", "#0a0a0e #121218 #21212a", "#edf2f7", "#a0aab8", "outline", "none", "plain", "silk", "run", "streak star", "fall", "fall", { font: HUMANIST, picture: "seishironagiv20", select: "notch" }),
     // Abstract
     t("brolyv22", "Broly — Dragon Ball", "bolt", "Abstract", "Broly and all that green energy. With thin lines. The background moves.", "#42fa38 #62db9d #c7ffc4", "#060e05 #0b180a #172a15", "#eef7ed", "#a1b8a0", "outline", "none", "plain", "silk", "run", "spark bolt", "twinkle", "fall", { font: MONO, picture: "brolyv22", select: "double" }),
     // Cute
@@ -665,17 +665,17 @@ export const THEMES: Theme[] = [
     t("hirov45", "Hiro — Darling in the Franxx", "leaf", "Scenery", "Hiro upside down in the leaves. With clear glass panels. The background moves.", "#61faa1 #9ecfdb #d0ffe4", "#070e0c #0e1815 #1a2a25", "#edf7f2", "#a0b8aa", "glass", "none", "plain", "forest", "run", "dot leaf", "fall", "rise", { font: BOOK, picture: "hirov45", select: "double" }),
     // Dark
     // Celestial
-    t("gokuv51", "Goku II — Dragon Ball", "star", "Celestial", "Goku in Ultra Instinct among the stars. With clear glass panels. The background moves.", "#6657ff #c166db #d1ccff", "#07050e #0d0a18 #1a152a", "#eeedf7", "#a2a0b8", "glass", "none", "plain", "galaxy", "run", "bolt star", "float", "bloom", { font: HUMANIST, picture: "gokuv51", select: "invert" }),
+    t("gokuv51", "Goku in Space — Dragon Ball", "star", "Celestial", "Goku in Ultra Instinct among the stars. With clear glass panels. The background moves.", "#6657ff #c166db #d1ccff", "#07050e #0d0a18 #1a152a", "#eeedf7", "#a2a0b8", "glass", "none", "plain", "galaxy", "run", "bolt star", "float", "bloom", { font: HUMANIST, picture: "gokuv51", select: "invert" }),
     // Crimson
     t("natsudragneelv54", "Natsu Dragneel — Fairy Tail", "flame", "Crimson", "Natsu against a burning sky. With soft velvet panels. The background moves.", "#ff5242 #dbd073 #ffcbc6", "#0e0508 #180a0f #2a151c", "#f7eeed", "#b8a2a0", "velvet", "none", "plain", "bloodmoon", "run", "sun flame", "rise", "bloom", { font: SERIF, picture: "natsudragneelv54", select: "bracket" }),
     // Dark
     // Abstract
     // Minimal
-    t("gintokisakatav61", "Gintoki Sakata II — Gintama", "blade", "Minimal", "Gintoki in ink, coat flying. With thin lines. The background moves.", "#f4f9ff #dbdbd3 #fcfdff", "#0e0e0d #171816 #292a27", "#edf3f7", "#a0acb8", "outline", "none", "plain", "silk", "run", "streak blade", "fall", "bloom", { font: HUMANIST, picture: "gintokisakatav61", select: "bracket" }),
+    t("gintokisakatav61", "Gintoki Sakata in Gray — Gintama", "blade", "Minimal", "Gintoki in ink, coat flying. With thin lines. The background moves.", "#f4f9ff #dbdbd3 #fcfdff", "#0e0e0d #171816 #292a27", "#edf3f7", "#a0acb8", "outline", "none", "plain", "silk", "run", "streak blade", "fall", "bloom", { font: HUMANIST, picture: "gintokisakatav61", select: "bracket" }),
     // Cinematic
     // Dreamy
     // Dark
-    t("goblinslayerv64", "Goblin Slayer II — Goblin Slayer", "blade", "Dark", "Goblin Slayer standing in the dark. With thin lines. The background moves.", "#fff4f4 #d3d9db #fffcfc", "#0e0d0d #181617 #2a2728", "#f7edee", "#b8a0a0", "outline", "none", "plain", "crescent", "run", "flame blade", "twinkle", "glitch", { font: SERIF, picture: "goblinslayerv64", select: "pill" }),
+    t("goblinslayerv64", "Goblin Slayer with a Spear — Goblin Slayer", "blade", "Dark", "Goblin Slayer standing in the dark. With thin lines. The background moves.", "#fff4f4 #d3d9db #fffcfc", "#0e0d0d #181617 #2a2728", "#f7edee", "#b8a0a0", "outline", "none", "plain", "crescent", "run", "flame blade", "twinkle", "glitch", { font: SERIF, picture: "goblinslayerv64", select: "pill" }),
     // Scenery
     t("kirukov71", "Kiruko — Heavenly Delusion", "cloud", "Scenery", "Kiruko lying in the grass. With flat, quiet panels. The background moves.", "#7bb5ff #dbc89e #d7e9ff", "#090b0e #111318 #1f222a", "#edf2f7", "#a0aab8", "paper", "none", "plain", "forest", "run", "leaf cloud", "float", "rise", { font: HUMANIST, picture: "kirukov71", select: "fade" }),
     // Cinematic
@@ -685,11 +685,11 @@ export const THEMES: Theme[] = [
     // Cinematic
     // Fantasy
     // Cute
-    t("shoukokomiv90", "Shouko Komi II — Komi Can't Communicate", "bubble", "Cute", "Komi with her notebook against the sky. With floating panels. The background moves.", "#4abcff #6c76db #c9ebff", "#0a090e #121118 #211f2a", "#edf4f7", "#a0afb8", "islands", "none", "plain", "bubbles", "run", "petal bubble", "rise", "fall", { font: ROUND, picture: "shoukokomiv90", select: "notch" }),
+    t("shoukokomiv90", "Shouko Komi Under a Blue Sky — Komi Can't Communicate", "bubble", "Cute", "Komi with her notebook against the sky. With floating panels. The background moves.", "#4abcff #6c76db #c9ebff", "#0a090e #121118 #211f2a", "#edf4f7", "#a0afb8", "islands", "none", "plain", "bubbles", "run", "petal bubble", "rise", "fall", { font: ROUND, picture: "shoukokomiv90", select: "notch" }),
     // Crimson
-    t("meguminv91", "Megumin II — KonoSuba", "flame", "Crimson", "Megumin in front of her own explosion circle. With floating panels. The background moves.", "#ff3c65 #db8b64 #ffc4d1", "#0e0507 #180a0d #2a151a", "#f7edf0", "#b8a0a5", "islands", "none", "plain", "bloodmoon", "run", "star flame", "twinkle", "glitch", { font: ENGRAVED, picture: "meguminv91", select: "invert" }),
+    t("meguminv91", "Megumin in a Red Circle — KonoSuba", "flame", "Crimson", "Megumin in front of her own explosion circle. With floating panels. The background moves.", "#ff3c65 #db8b64 #ffc4d1", "#0e0507 #180a0d #2a151a", "#f7edf0", "#b8a0a5", "islands", "none", "plain", "bloodmoon", "run", "star flame", "twinkle", "glitch", { font: ENGRAVED, picture: "meguminv91", select: "invert" }),
     // Celestial
-    t("kleinmorettiv93", "Klein Moretti II — Lord of Mysteries", "star", "Celestial", "Klein holding a small moon. With cut-glass corners. The background moves.", "#f4f9ff #d5d3db #fcfdff", "#0d0d0e #161718 #27282a", "#edf2f7", "#a0aab8", "crystal", "none", "plain", "galaxy", "run", "moon star", "fall", "bloom", { font: SERIF, picture: "kleinmorettiv93", select: "bracket" }),
+    t("kleinmorettiv93", "Klein Moretti with a Small Light — Lord of Mysteries", "star", "Celestial", "Klein holding a small moon. With cut-glass corners. The background moves.", "#f4f9ff #d5d3db #fcfdff", "#0d0d0e #161718 #27282a", "#edf2f7", "#a0aab8", "crystal", "none", "plain", "galaxy", "run", "moon star", "fall", "bloom", { font: SERIF, picture: "kleinmorettiv93", select: "bracket" }),
     // Scenery
     t("chisatonishikigiv100", "Chisato Nishikigi — Lycoris Recoil", "wave", "Scenery", "Chisato at the harbor in her hat. With floating panels. The background moves.", "#5db8ff #787adb #ceeaff", "#050b0e #0a1318 #15232a", "#edf3f7", "#a0adb8", "islands", "none", "plain", "forest", "run", "cloud wave", "rise", "rise", { font: SERIF, picture: "chisatonishikigiv100", select: "fade" }),
     // Cute
@@ -722,11 +722,11 @@ export const THEMES: Theme[] = [
     // Crimson
     // Cute
     // Scenery
-    t("mahirushiinav149", "Mahiru Shiina II — The Angel Next Door Spoils Me Rotten", "cloud", "Scenery", "Mahiru in a white hat under summer clouds. With flat, quiet panels. The background moves.", "#467a9e #8c7365 #b5cad9", "#dfe9f0 #f0f5f9 #ffffff", "#1f2e38", "#566773", "paper", "none", "plain", "forest", "run", "petal cloud", "rise", "rise", { light: true, font: HUMANIST, picture: "mahirushiinav149", select: "ring" }),
+    t("mahirushiinav149", "Mahiru Shiina in a White Hat — The Angel Next Door Spoils Me Rotten", "cloud", "Scenery", "Mahiru in a white hat under summer clouds. With flat, quiet panels. The background moves.", "#467a9e #8c7365 #b5cad9", "#dfe9f0 #f0f5f9 #ffffff", "#1f2e38", "#566773", "paper", "none", "plain", "forest", "run", "petal cloud", "rise", "rise", { light: true, font: HUMANIST, picture: "mahirushiinav149", select: "ring" }),
     // Dark
-    t("jinshiv150", "Jinshi II — The Apothecary Diaries", "petal", "Dark", "Jinshi with his hair down. With thin lines. The background moves.", "#75b1ff #8d76db #d6e8ff", "#07080e #0d0f18 #191c2a", "#edf2f7", "#a0aab8", "outline", "none", "plain", "crescent", "run", "moon petal", "rise", "glitch", { font: SERIF, picture: "jinshiv150", select: "notch" }),
+    t("jinshiv150", "Jinshi in Blue — The Apothecary Diaries", "petal", "Dark", "Jinshi with his hair down. With thin lines. The background moves.", "#75b1ff #8d76db #d6e8ff", "#07080e #0d0f18 #191c2a", "#edf2f7", "#a0aab8", "outline", "none", "plain", "crescent", "run", "moon petal", "rise", "glitch", { font: SERIF, picture: "jinshiv150", select: "notch" }),
     // Fantasy
-    t("vanitasv151", "Vanitas II — The Case Study of Vanitas", "gem", "Fantasy", "Vanitas in front of stained glass. With clear glass panels. The background moves.", "#5b3f9e #505f8c #bdb2d9", "#e4dff0 #f2f0f9 #ffffff", "#261f38", "#5e5673", "glass", "none", "plain", "gilded", "run", "moon gem", "fall", "fall", { light: true, font: ENGRAVED, picture: "vanitasv151", select: "invert" }),
+    t("vanitasv151", "Vanitas at the Violet Window — The Case Study of Vanitas", "gem", "Fantasy", "Vanitas in front of stained glass. With clear glass panels. The background moves.", "#5b3f9e #505f8c #bdb2d9", "#e4dff0 #f2f0f9 #ffffff", "#261f38", "#5e5673", "glass", "none", "plain", "gilded", "run", "moon gem", "fall", "fall", { light: true, font: ENGRAVED, picture: "vanitasv151", select: "invert" }),
     // Scenery
     t("thegardenintherav155", "The Garden in the Rain — The Garden of Words", "leaf", "Scenery", "Water, stones and wet grass in the park. With floating panels. The background moves.", "#a3caff #9edbca #e3efff", "#0a0d0e #121718 #20282a", "#edf2f7", "#a0aab8", "islands", "none", "plain", "forest", "run", "drop leaf", "fall", "rise", { font: BOOK, picture: "thegardenintherav155", select: "double" }),
     // Dreamy

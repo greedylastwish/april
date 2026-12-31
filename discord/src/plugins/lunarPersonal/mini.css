@@ -50,6 +50,7 @@
 /* Little room: the last message makes way */
 @media (max-height: 860px) { .lunar-mini-stage .lunar-live-chat li:last-child { display: none; } }
 /* ---------- Icons that move ---------- */
+@keyframes april-icon-glitch { 0%, 90%, 100% { transform: none; } 91% { transform: translate(-3px, 1px) skewX(9deg); } 93% { transform: translate(3px, -1px) skewX(-7deg); } 95% { transform: translate(-1px, 0) scaleY(0.86); } 97% { transform: translate(2px, 1px); } }
 @keyframes fatal-icon-beat { 0%, 24%, 100% { transform: none; } 5% { transform: scale(1.22); } 10% { transform: scale(0.96); } 15% { transform: scale(1.14); } }
 @keyframes fatal-icon-sway { 0%, 26%, 100% { transform: none; } 7% { transform: rotate(-9deg) translateY(-1px); } 17% { transform: rotate(9deg) translateY(-1px); } }
 @keyframes fatal-icon-turn { to { transform: rotate(360deg); } }

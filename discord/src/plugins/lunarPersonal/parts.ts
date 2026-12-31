@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { FAMILIES, OXYGEN } from "@utils/art/families.data";
+import { FAMILIES } from "@utils/art/families.data";
 import { contour, finishOf, paintedIcon } from "@utils/art/worlds";
 
 import { MORE_LOOKS } from "./looks";
@@ -294,64 +294,71 @@ export const LINES: [string][] = [
 
 /** Name, what it's like, and who drew the symbols. Every button keeps its usual symbol. The rest is in utils/art/worlds.ts */
 export const PACKS: Record<string, [name: string, about: string, by: string]> = {
-    line: ["Hairline", "One thin line, lots of air", "Phosphor Icons"],
-    outline: ["Outline", "Only the edge of each shape, nothing inside", "Phosphor Icons"],
-    geometric: ["Geometric", "Solid, with sharp corners", "Ionicons"],
-    pixel: ["Blocky", "Placed pixel by pixel", "Pixelarticons by Gerrit Halfmann"],
-    gradient: ["Theme gradient", "Solid, in your theme's two colors or any two you pick", "Google Material Icons"],
-    print: ["Two colors", "Solid shapes over paler ones", "Solar by 480 Design"],
-    animated: ["Animated", "Neon tubes that ring, turn, shake and beat", "Lucide"],
+    outline: ["Outline", "Only the edge of each shape", "Phosphor Icons"],
+    bold: ["Bold", "Solid and heavy", "Phosphor Icons"],
+    pixel: ["Pixelated", "Placed pixel by pixel", "Pixelarticons by Gerrit Halfmann"],
+    gradient: ["Theme gradient", "Your theme's two colors, or any two you pick", "Google Material Icons"],
+    mono: ["Black and white", "Half of each", "Phosphor Icons"],
+    rainbow: ["Rainbow", "Six colors, side by side", "Phosphor Icons"],
+    animated: ["Animated", "White, and every one moves its own way", "Phosphor Icons"],
+    neon: ["Neon", "Lit tubes that ring, turn and shake", "Lucide"],
+    glitch: ["Glitched", "A signal that jumps", "Phosphor Icons"],
     gold: ["Gold", "Polished until it reflects", "Google Material Icons"],
-    silver: ["Silver", "Cut into a brushed plate with four rivets", "Ionicons"],
-    bronze: ["Bronze", "Struck on old coins", "Phosphor Icons"],
-    stars: ["Stars", "Every button sits on a puffy star", "Phosphor Icons"],
-    tiles: ["App tiles", "Little apps, each in its own color", "Iconoir by Luca Burgio"],
-    cute: ["Cutecore", "Glossy hearts", "Phosphor Icons"],
-    bakery: ["Bakery", "Icing on a bitten biscuit", "Google Material Icons"],
-    garden: ["Garden", "In the middle of a daisy", "Phosphor Icons"],
-    beasts: ["Beasts", "On the face of a cat, a bear, a bunny or a fox", "Phosphor Icons"],
-    sea: ["Deep sea", "Inside a drop, with waves", "Google Material Icons"],
-    sky: ["Night sky", "Held by a crescent moon, with two stars", "Google Material Icons"],
-    samurai: ["Samurai", "Ivory on a red sun, over the sea", "Ionicons"],
-    gothic: ["Gothic", "In a brass window with a pointed arch", "Ionicons"],
-    bones: ["Bones", "Carved into a coffin lid", "Phosphor Icons"],
+    silver: ["Silver", "Polished until it reflects", "Google Material Icons"],
+    bronze: ["Bronze", "Polished until it reflects", "Google Material Icons"],
+    ruby: ["Ruby", "Cut like a gem", "Phosphor Icons"],
+    emerald: ["Emerald", "Cut like a gem", "Phosphor Icons"],
+    sapphire: ["Sapphire", "Cut like a gem", "Phosphor Icons"],
+    amethyst: ["Amethyst", "Cut like a gem", "Phosphor Icons"],
+    opal: ["Opal", "Milky, with every color in it", "Phosphor Icons"],
+    glass: ["Glass", "Clear, with lit edges", "Phosphor Icons"],
+    stars: ["Stars", "Yellow, full of sparkles", "Phosphor Icons"],
+    hearts: ["Hearts", "Pink, full of small hearts", "Phosphor Icons"],
+    cookies: ["Cookies", "Dough with chocolate chips", "Phosphor Icons"],
+    garden: ["Garden", "Green, each with its own flower", "Phosphor Icons"],
+    bunny: ["Bunny", "Soft, with long ears", "Phosphor Icons"],
+    cat: ["Cat", "Grey, with pointed ears", "Phosphor Icons"],
+    rain: ["Rain", "Wet, and dripping", "Phosphor Icons"],
+    lunar: ["Lunar", "Moon rock, under a crescent", "Phosphor Icons"],
+    heavenly: ["Heavenly", "White and gold, under a halo", "Phosphor Icons"],
+    samurai: ["Samurai", "Lacquer and gold, before a red sun", "Ionicons"],
+    graveyard: ["Graveyard", "Cracked stone, moss and grass", "Phosphor Icons"],
     crimson: ["Vampire", "Black, with a red edge that drips", "Phosphor Icons"],
-    arcade: ["Arcade", "Pixels on a screen whose colors don't line up", "Pixelarticons by Gerrit Halfmann"],
-    metal: ["Oxygen", "Painted, with light and depth, from the KDE desktop", "the KDE Oxygen team"],
-    glass: ["Stained glass", "Leaded panes, a different window for every button", "april"]
+    arcade: ["Arcade", "A sprite with a hard shadow", "Pixelarticons by Gerrit Halfmann"],
+    origami: ["Origami", "Folded paper", "Ionicons"]
 };
-/** Packs that were the same drawing in another line, and the one that took their place */
-const MERGED: Record<string, string> = { emoji: "geometric", solid: "geometric", bold: "geometric", regular: "outline", stencil: "line", inline: "line", sketch: "line", duo: "gradient", ink: "gothic", antique: "gothic" };
+/** Packs that were taken out, and the one that's closest */
+const MERGED: Record<string, string> = { emoji: "bold", solid: "bold", geometric: "bold", print: "bold", tiles: "bold", metal: "bold", line: "outline", regular: "outline", stencil: "outline", inline: "outline", sketch: "outline", duo: "gradient", ink: "graveyard", antique: "gold", gothic: "gold", bones: "graveyard", cute: "hearts", bakery: "cookies", beasts: "cat", sea: "rain", sky: "lunar" };
 export const realPack = (id: string) => MERGED[id] ?? id;
 /** Where the drawings of a pack are, if that isn't under its own name */
-const DRAWN: Record<string, string> = { gradient: "stars", animated: "neon" };
+const DRAWN: Record<string, string> = { gradient: "stars", bold: "solid", animated: "solid" };
 /** These take the color of the button, or a color of yours. The rest are painted */
-const PLAIN: Record<string, [name: string, hex: string][]> = { line: [["Icons", ""]], geometric: [["Icons", ""]], pixel: [["Icons", ""]], outline: [["Icons", ""]], gradient: [["From", ""], ["To", ""]], print: [["From", ""], ["To", ""]] };
+const PLAIN: Record<string, [name: string, hex: string][]> = { outline: [["Icons", ""]], bold: [["Icons", ""]], pixel: [["Icons", ""]], animated: [["Icons", "#ffffff"]], gradient: [["From", ""], ["To", ""]] };
 /** Every color of a pack. An empty one follows Discord or your theme until you pick one */
-export const iconColors = (id: string): [name: string, hex: string][] => PLAIN[id] ?? (id === "metal" ? [["Tint", ""]] : finishOf(DRAWN[id] ?? id)?.colors ?? []);
+export const iconColors = (id: string): [name: string, hex: string][] => PLAIN[id] ?? finishOf(id)?.colors ?? [];
 export type IconPaint = Record<string, string[]>;
 /** What a button that's switched on looks like: the filled one from the same family */
-const ON: Record<string, string> = { line: "solid" };
+const ON: Record<string, string> = { outline: "bold" };
 /** How each button moves, in the order of LINES */
 const MOVES = ["beat", "sway", "turn", "drop", "tilt", "hop", "ring", "sway", "shake", "nudge", "beat", "tilt", "nudge", "tilt", "hop", "shake", "rise", "beat"];
 export const ICON_MOVES = [["", "As the pack has it"], ["hover", "When I point at one"], ["always", "Now and then"], ["none", "Never"]] as const;
-const moves = (pack: string, move: string) => move || (pack === "animated" ? "always" : "none");
-const moving = (i: number, always: boolean) => always ? MOVES[i] === "turn" ? "fatal-icon-turn 9s linear infinite" : `fatal-icon-${MOVES[i]} 5s ${(i * 0.37 % 3).toFixed(2)}s ease-in-out infinite` : MOVES[i] === "turn" ? "fatal-icon-turn 1.6s linear infinite" : `fatal-icon-${MOVES[i]} 2s -0.02s ease-in-out infinite`;
+const moves = (pack: string, move: string) => move || (["animated", "neon", "glitch"].includes(pack) ? "always" : "none");
+/** The glitch jumps. It doesn't swing or ring */
+const moving = (i: number, always: boolean, pack = "") => pack === "glitch" ? `april-icon-glitch ${always ? 4 : 1.2}s ${(i * 0.61 % 3).toFixed(2)}s steps(1) infinite` : always ? MOVES[i] === "turn" ? "fatal-icon-turn 9s linear infinite" : `fatal-icon-${MOVES[i]} 5s ${(i * 0.37 % 3).toFixed(2)}s ease-in-out infinite` : MOVES[i] === "turn" ? "fatal-icon-turn 1.6s linear infinite" : `fatal-icon-${MOVES[i]} 2s -0.02s ease-in-out infinite`;
 
 const drawn = new Map<string, string>();
 const svg = (box: string, body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}'>${body}</svg>`)}")`;
 const drawing = (i: number, pack: string, mine: string[] = []) => {
-    const plain = pack in PLAIN || pack === "solid", key = `${pack}${i}${plain ? "" : mine}`;
+    const plain = pack in PLAIN, key = `${pack}${i}${plain ? "" : mine}`;
     let url = drawn.get(key);
     if (!url) {
-        if (pack === "metal") url = `url("data:image/webp;base64,${OXYGEN[i]}")`;
-        else if (pack === "outline") {
+        if (pack === "outline") {
             const [body, box] = contour(FAMILIES.solid[i]!).split(/\|(?=[^|]*$)/), [x, y, w, h] = box.split(" ").map(Number);
             url = svg(`${x - 8} ${y - 8} ${w + 16} ${h + 16}`, body);
         } else if (plain) {
             const [box, ...body] = FAMILIES[DRAWN[pack] ?? pack][i]!.split("|");
             url = svg(box, body.join("|"));
-        } else url = svg(...paintedIcon(DRAWN[pack] ?? pack, i, mine));
+        } else url = svg(...paintedIcon(pack, i, mine));
         // While you drag a color there's a new set for every step
         if (drawn.size > 1500) drawn.clear();
         drawn.set(key, url);
@@ -359,32 +366,31 @@ const drawing = (i: number, pack: string, mine: string[] = []) => {
     return url;
 };
 /** What fills a pack that isn't painted */
-const fill = (pack: string, mine: string[]) => iconColors(pack).length > 1 ? `linear-gradient(135deg, ${mine[0] || "var(--lunar-a)"}, ${mine[1] || "var(--lunar-b)"})` : mine[0] || "currentColor";
+const fill = (pack: string, mine: string[]) => iconColors(pack).length > 1 ? `linear-gradient(135deg, ${mine[0] || "var(--lunar-a)"}, ${mine[1] || "var(--lunar-b)"})` : mine[0] || iconColors(pack)[0]?.[1] || "currentColor";
 export const iconStyle = (i: number, pack: string, on = false, paint: IconPaint = {}, move = ""): any => {
     pack = realPack(pack);
-    const mine = paint[pack] ?? [], animation = moves(pack, move) === "always" ? moving(i, true) : undefined, lit = paint.all?.[0] || "var(--lunar-a)";
+    const mine = paint[pack] ?? [], animation = moves(pack, move) === "always" ? moving(i, true, pack) : undefined, lit = paint.all?.[0] || "var(--lunar-a)";
     const picture = drawing(i, on ? ON[pack] ?? pack : pack, mine), at = "center / contain no-repeat";
     if (pack in PLAIN) return { WebkitMask: `${picture} ${at}`, mask: `${picture} ${at}`, background: on && iconColors(pack).length < 2 ? lit : fill(pack, mine), animation };
-    if (pack === "metal" && mine[0]) return { background: `${picture} ${at}, ${mine[0]}`, backgroundBlendMode: "luminosity", mask: `${picture} ${at}`, WebkitMask: `${picture} ${at}`, animation };
     return { background: `${picture} ${at}`, animation, filter: on ? `drop-shadow(0 0 4px ${lit})` : undefined };
 };
 
 export function iconsCss(pack: string, paint: IconPaint = {}, move = "") {
     pack = realPack(pack);
     if (!PACKS[pack]) return "";
-    const plain = pack in PLAIN, mine = paint[pack] ?? [], [glow, slash] = paint.all ?? [], lit = glow || "var(--lunar-a)", tinted = pack === "metal" && mine[0], when = moves(pack, move);
+    const plain = pack in PLAIN, mine = paint[pack] ?? [], [glow, slash] = paint.all ?? [], lit = glow || "var(--lunar-a)", when = moves(pack, move);
     // Starting with [aria-label] lets the browser skip everything without one, which is nearly the whole page
     const button = (labels: string) => `[aria-label]:is(button, [role="button"], [role="switch"]):is(${labels.split("|").map(l => `[aria-label="${l}"]`).join(", ")})`;
     const place = "#app-mount :is(section, form, [data-window-chrome])", every = `${place} ${button(LINES.map(([l]) => l).join("|"))}`, size = plain ? 20 : 25;
     const on = '[aria-checked="true"], [aria-pressed="true"], [aria-expanded="true"]', at = "var(--fatal-icon) center / contain no-repeat";
     // Each button only says which drawing it has. The rule that paints them is shared
     return `${every} { position: relative; } ${every} > * { opacity: 0 !important; }
-${every}::after { content: ""; position: absolute; inset: 0; width: ${size}px; height: ${size}px; margin: auto; pointer-events: none; ${plain ? `mask: ${at}; background: ${fill(pack, mine)}` : tinted ? `mask: ${at}; background: ${at}, ${mine[0]}; background-blend-mode: luminosity` : `background: ${at}`}; transition: scale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.16s ease-out, opacity 0.16s ease-out; }
+${every}::after { content: ""; position: absolute; inset: 0; width: ${size}px; height: ${size}px; margin: auto; pointer-events: none; ${plain ? `mask: ${at}; background: ${fill(pack, mine)}` : `background: ${at}`}; transition: scale 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.16s ease-out, opacity 0.16s ease-out; }
 ${every}:hover::after { scale: 1.1; filter: brightness(1.14)${plain ? "" : " drop-shadow(0 1px 3px #0009)"}; }
 ${every}:active::after { scale: 0.92; }
 ${every}:is(${on})::after { ${plain && iconColors(pack).length < 2 ? `background: ${lit};` : `filter: drop-shadow(0 0 4px ${lit});`} }
 ${every}:is([disabled], [aria-disabled="true"])::after { opacity: 0.38; scale: 1; filter: grayscale(1); }
-${LINES.map(([labels], i) => `${place} ${button(labels)} { --fatal-icon: ${drawing(i, pack, mine)}; }${ON[pack] ? ` ${place} ${button(labels)}:is(${on}) { --fatal-icon: ${drawing(i, ON[pack])}; }` : ""}${when === "none" ? "" : ` ${place} ${button(labels)}${when === "hover" ? ":hover" : ""}::after { animation: ${moving(i, when === "always")}; }`}`).join("\n")}
+${LINES.map(([labels], i) => `${place} ${button(labels)} { --fatal-icon: ${drawing(i, pack, mine)}; }${ON[pack] ? ` ${place} ${button(labels)}:is(${on}) { --fatal-icon: ${drawing(i, ON[pack])}; }` : ""}${when === "none" ? "" : ` ${place} ${button(labels)}${when === "hover" ? ":hover" : ""}::after { animation: ${moving(i, when === "always", pack)}; }`}`).join("\n")}
 ${when === "none" ? "" : `body.lunar-away ${every}::after { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { ${every}::after { animation: none !important; } }`}
 /* A line through it while you're muted or deafened */
 #app-mount [aria-label]:is(button, [role="switch"]):is([aria-label="Unmute"], [aria-label="Undeafen"], [aria-label="Mute"][aria-checked="true"], [aria-label="Deafen"][aria-checked="true"])::before { content: ""; position: absolute; z-index: 1; inset: 0; width: 24px; height: 2.5px; margin: auto; rotate: -45deg; border-radius: 2px; background: ${slash || "#f0505a"}; pointer-events: none; }`;
