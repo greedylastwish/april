@@ -183,7 +183,7 @@ export const PIECES: Record<string, [string, Record<string, string[]>]> = {
     text: ["Fonts and typing", { LunarPersonal: ["font", "fontFrom", "headFont"], TypingAnimations: ["*"] }],
     shape: ["Shapes, outlines and icons", { LunarThemes: ["frame", "layout"], LunarPersonal: ["corners", "round", "avatar", "avatarFrame", "parts", "iconPack"] }],
     pointer: ["Cursor and trail", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "click"], CursorTrails: ["*"] }],
-    decor: ["Decorations", { LunarThemes: ["drift"], SeasonalDecor: ["*"] }]
+    decor: ["Floating things", { LunarThemes: ["drift"] }]
 };
 /** Only the settings of a look that belong to these pieces */
 export function piecesOf(values: Record<string, Values>, keep: string[]) {
@@ -211,10 +211,10 @@ The Last Duel|Ink, blades and no wasted space|whj3gv2w|Zen Maru Gothic|sharp|squ
 Moon Tree|Deep blue, quiet and round|moontree|Nunito|soft|circle|orbit|classic|ring|orbit|comet|fade|celestial|line|glass|select:fade
 Star Chart|Old serif letters under a night sky|openstars|Cormorant Garamond|soft|circle|ticks|needle|stars|twinkle|stars|fade|celestial|line|outline|headers:caps,dividers:dots,select:underline
 Falling Stars|Cut corners and falling stars|meteorfall|Exo 2|soft|circle|orbit|slim|shards|flow|stars|glow|abstract|line|crystal|input:pill,select:plate
-Green Night|An aurora over nothing at all|greenaurora|Manrope|soft|circle|line|slim|ring|tide|ribbon|fade|none|line|glass|gaps:wide,select:pill
+Green Night|An aurora over nothing at all|greenaurora|Manrope|soft|circle|line|slim|ring|tide|ribbon|fade|none|line|glass|gaps:normal,select:pill
 Wisteria|Pink branches, petals on everything|nightblossom|Kiwi Maru|soft|scallop|petals|b-blossom|petals|sweep|petal|petals|floral|line|bubbles|input:pill,select:pill,tips:pill
 Shrine Visit|Bamboo, one lantern and leaves|bamboolantern|Zen Maru Gothic|soft|circle|solid|classic|leaves|eclipse|leaf|ink|japanese|ink|paper|select:underline,headers:rule
-Snowed In|A temple roof, red leaves, soft snow|snowtemple|Quicksand|round|circle|line|b-snow|snow|twinkle|snow|snow|frost|line|islands|gaps:wide,dividers:dots
+Snowed In|A temple roof, red leaves, soft snow|snowtemple|Quicksand|round|circle|line|b-snow|snow|twinkle|snow|snow|frost|line|islands|gaps:normal,dividers:dots
 Night In|A dark room, one window, nowhere to be|quietroom|Lora|soft|rounded|double|quill|snow|flicker|smoke|fade|vintage|sketch|velvet|arrange:spacious,select:plate
 The Night Stand|A food stall, warm light and nowhere to be|noodlestand|EB Garamond|soft|leaf|laurel|quill|leaves|sunrise|leaf|ink|vintage|ink|gilded|headers:rule,dividers:double
 Rainy Side Street|Streetlights, rain and a clear page|raindistrict|Atkinson Hyperlegible|soft|circle|none|slim|none|still|none|fade|none|regular|glass|arrange:reader
@@ -231,20 +231,20 @@ Infrared Gate|Red leaves, thin gold lines|redtorii|Cormorant Garamond|soft|circl
 Black Gilt|Gold leaf, black wood and candle smoke|whl8y212|Cinzel+EB Garamond|sharp|circle|double|needle|sparkles|sunrise|smoke|rise|vintage|ink|gilded|headers:caps,dividers:double
 Woodblock|Printed waves, cut paper and a seal|whnrd5pw|Dela Gothic One+Zen Maru Gothic|sharp|seal|solid|classic|bubbles|still|none|ink|japanese|ink|paper|headers:rule,input:line
 Cold Steel|Raw concrete, straight lines, no comfort|whvgwj9m|Oxanium+Manrope|sharp|octagon|corners|cross|ticks|still|none|terminal|metal|stencil|brutal|select:notch,badges:square,headers:caps
-Wide Screen|One boat, one moon and a lot of black|whlmzkky|Marcellus+Atkinson Hyperlegible|soft|circle|line|slim|pulse|breathe|none|fade|none|line|outline|gaps:wide,select:underline
+Wide Screen|One boat, one moon and a lot of black|whlmzkky|Marcellus+Atkinson Hyperlegible|soft|circle|line|slim|pulse|breathe|none|fade|none|line|outline|gaps:normal,select:underline
 Morning Paper|A light page, a headline and room to read|whl391z2|Playfair Display+Inter|sharp|rounded|none|slim|none|still|none|none|none|line|paper|arrange:reader,headers:rule,input:line
 Clear Glass|Light through colored windows|wh5yk289|Outfit|round|squircle|line|soft|ring|flow|sparkle|fade|celestial|line|glass|select:pill,input:pill
 Lightest|For older PCs. Everything holds still|comet||theme|circle|none|normal|none|none|none|none|none||theme|`;
 
 export const PRESETS: [string, string, Record<string, Values>][] = LOOKS.split("\n").map(row => {
-    const [name, hint, theme, font, corners, avatar, avatarFrame, cursor, click, frame, trail, typing, decor, iconPack, layout, parts] = row.split("|");
+    const [name, hint, theme, font, corners, avatar, avatarFrame, cursor, click, frame, trail, typing, , iconPack, layout, parts] = row.split("|");
     const light = name === "Lightest";
     return [name, hint, {
         LunarThemes: { theme, frame, backdrop: light ? "still" : "own", layout, drift: light || trail === "none" ? "none" : "few" },
         LunarPersonal: { font: font.split("+").at(-1), headFont: font.includes("+") ? font.split("+")[0] : "", fontFrom: "web", corners, avatar, avatarFrame, cursor, cursorFill: "", cursorEdge: "", click, iconPack, calm: light, round: -1, parts: Object.fromEntries((parts ?? "").split(",").filter(Boolean).map(p => p.split(":"))) },
         CursorTrails: { enabled: trail !== "none", ...trail !== "none" && { shape: trail } },
         TypingAnimations: { enabled: typing !== "none", ...typing !== "none" && { effect: typing } },
-        SeasonalDecor: { enabled: decor !== "none", ...decor !== "none" && { kind: "none", corner: decor } }
+        SeasonalDecor: {} as Record<string, any>
     }];
 });
 
@@ -264,33 +264,19 @@ export const EXTRAS: Record<string, [string, [string, string, string, string][]]
         ["decorations", "Hide picture decorations", "Hats and frames on profile pictures", 'svg[class*="avatarDecoration"], [class*="avatarDecoration"] { display: none !important; }'],
         ["nameplates", "Hide nameplates", "Animated backgrounds behind names", '[class*="nameplate" i]:not([class*="nameplated"]), section[class*="panels_"] video { display: none !important; }'],
         ["typing", "Hide typing dots", "Under the message box", '[class*="typingDots_"], [class*="channelTextArea_"] ~ [class*="typing_"] { display: none !important; }'],
-        ["bars", "Hide scrollbars", "You can still scroll", "::-webkit-scrollbar { width: 0 !important; height: 0 !important; }"]
     ]],
     reading: ["Reading", [
         ["backing", "Shade behind messages", "Easier to read over busy pictures", 'li[id^="chat-messages-"] [id^="message-content-"]:not([class*="repliedMessage"] *, [class*="repliedText"]):not(:empty) { width: fit-content; max-width: calc(100% - 16px); padding: 3px 10px; margin: 2px 0 2px -10px; border-radius: 10px; background: color-mix(in srgb, var(--t-back, #000) 62%, transparent) !important; }'],
-        ["emoji", "Bigger emoji", "In messages", '[id^="message-content-"]:not([class*="repliedMessage"] *, [class*="repliedText"]) img[class*="emoji"] { width: 2.2em !important; height: 2.2em !important; }'],
         ["avatars", "Bigger profile pictures", "In chat", 'li[id^="chat-messages-"] img[class*="avatar_"] { transform: scale(1.16); }'],
         ["links", "Underline links", "So they stand out", '[id^="message-content-"] a { text-decoration: underline; text-underline-offset: 2px; }'],
-        ["dividers", "Lines between messages", "A thin one", 'li[id^="chat-messages-"] { border-bottom: 1px solid color-mix(in srgb, var(--lunar-a) 18%, transparent); }'],
-        ["stripes", "Striped chat", "Every other message is tinted", 'li[id^="chat-messages-"]:nth-of-type(even) > div { background: color-mix(in srgb, var(--lunar-a) 7%, transparent) !important; }'],
         ["times", "Always show times", "On every message", 'li[id^="chat-messages-"] [class*="timestampVisibleOnHover"], li[id^="chat-messages-"] [class*="timestamp"][class*="alt_"] { opacity: 1 !important; }'],
         ["notimes", "Hide times", "On every message", 'li[id^="chat-messages-"] time { display: none !important; }'],
         ["small", "Smaller pictures in chat", "Up to 260 pixels tall", 'li[id^="chat-messages-"] :is([class*="imageWrapper_"], [class*="mosaicItem_"]) { max-height: 260px !important; max-width: 380px !important; }'],
-        ["shadow", "Shadows under pictures", "In chat", 'li[id^="chat-messages-"] [class*="imageWrapper_"] { box-shadow: 0 10px 26px rgb(0 0 0 / 45%); }']
     ]],
     privacy: ["Privacy", [
         ["blurchat", "Blur chat when I'm away", "Clears when you come back to Discord", 'body.lunar-away [class*="chatContent_"] { filter: blur(14px); }'],
         ["blurpics", "Blur pictures until I point", "In chat", 'li[id^="chat-messages-"] [class*="imageWrapper_"]:not(:hover) :is(img, video) { filter: blur(26px); } li[id^="chat-messages-"] [class*="imageWrapper_"] { overflow: hidden; }'],
         ["blurdms", "Blur DM names until I point", "For screen sharing", '[class*="privateChannels_"] a[data-list-item-id^="private-channels"]:not(:hover) :is([class*="name_"], [class*="subText"], img) { filter: blur(7px); }'],
         ["blurme", "Blur my own name", "In the bottom left", 'section[class*="panels_"] [class*="nameTag_"]:not(:hover) { filter: blur(7px); }']
-    ]],
-    fun: ["Just for fun", [
-        ["bounce", "Bouncy servers", "Icons hop when you point at them", 'nav[class*="guilds_"] [class*="listItem_"]:hover [class*="wrapper_"] { animation: lunar-x-hop 0.5s ease; } @keyframes lunar-x-hop { 30% { transform: translateY(-9px) scale(1.06); } 60% { transform: translateY(0) scale(0.96); } 80% { transform: translateY(-3px); } }'],
-        ["wobble", "Wobbly emoji", "When you point at a message", 'li[id^="chat-messages-"]:hover img[class*="emoji"] { animation: lunar-x-wobble 0.6s ease-in-out infinite; } @keyframes lunar-x-wobble { 25% { transform: rotate(-11deg); } 75% { transform: rotate(11deg); } }'],
-        ["zoom", "Pictures grow", "When you point at them", 'li[id^="chat-messages-"] [class*="imageWrapper_"] { transition: transform 0.2s; } li[id^="chat-messages-"] [class*="imageWrapper_"]:hover { transform: scale(1.03); }'],
-        ["spin", "Spinning profile pictures", "When you point at them", 'li[id^="chat-messages-"] img[class*="avatar_"]:hover { rotate: 360deg; transition: rotate 0.7s; }'],
-        ["float", "Floating message box", "It drifts up and down slowly", '[class*="channelTextArea_"]:not(:focus-within) { animation: lunar-x-float 5s ease-in-out infinite; } @keyframes lunar-x-float { 50% { transform: translateY(-4px); } }'],
-        ["caps", "Quiet voices", "Every message in small letters", '[id^="message-content-"] { text-transform: lowercase; }'],
-        ["tilt", "Tilted pictures", "Like photos on a wall", 'li[id^="chat-messages-"]:nth-of-type(odd) [class*="imageWrapper_"] { rotate: -1.6deg; } li[id^="chat-messages-"]:nth-of-type(even) [class*="imageWrapper_"] { rotate: 1.4deg; }']
     ]]
 };

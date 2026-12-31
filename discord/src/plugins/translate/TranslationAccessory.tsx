@@ -17,61 +17,73 @@
 */
 
 import { Message } from "@vencord/discord-types";
-import { Parser, useEffect, useState } from "@webpack/common";
+import { Parser, useEffect, UserStore, useState } from "@webpack/common";
 
+import { settings } from "./settings";
 import { TranslateIcon } from "./TranslateIcon";
-import { cl, TranslationValue } from "./utils";
+import { cl, hasWords, translate, TranslationValue } from "./utils";
 
-interface TranslationSetter {
-    messageId: string;
-    handleTranslation(v: TranslationValue): void;
-}
+type State = TranslationValue | "busy" | undefined;
+const setters = new Map<string, Set<(v: State) => void>>();
+/** What someone already closed stays closed while Discord is open */
+const closed = new Set<string>();
+const give = (id: string, v: State) => setters.get(id)?.forEach(f => f(v));
 
-const TranslationSetters = new Set<TranslationSetter>();
-
-export function handleTranslate(messageId: string, data: TranslationValue) {
-    for (const setter of TranslationSetters) {
-        if (setter.messageId === messageId) {
-            setter.handleTranslation(data);
-        }
+/** Translates one message and shows it there. The place says it's busy meanwhile */
+export async function translateMessage(id: string, text: string) {
+    closed.delete(id);
+    give(id, "busy");
+    try {
+        give(id, await translate("received", text));
+    } catch {
+        give(id, undefined);
     }
 }
 
-function Dismiss({ onDismiss }: { onDismiss: () => void; }) {
-    return (
-        <button
-            onClick={onDismiss}
-            className={cl("dismiss")}
-        >
-            Dismiss
-        </button>
-    );
+// Two at a time, so opening a busy chat doesn't send Google fifty questions at once
+const queue: (() => Promise<void>)[] = [];
+let going = 0;
+function run() {
+    while (going < 2 && queue.length) {
+        going++;
+        queue.shift()!().finally(() => { going--; run(); });
+    }
+}
+const short = (code = "") => code.toLowerCase().split("-")[0], same = (a: string, b: string) => a.replace(/\W/gu, "").toLowerCase() === b.replace(/\W/gu, "").toLowerCase();
+/** Nothing is shown for a message that's in your language already */
+function byItself(id: string, text: string) {
+    let gone = false;
+    queue.push(async () => {
+        if (gone) return;
+        const got = await translate("received", text, true).catch(() => undefined);
+        if (got && !gone && short(got.code) !== short(settings.store.receivedOutput) && !same(got.text, text)) give(id, got);
+    });
+    run();
+    return () => { gone = true; };
 }
 
 export function TranslationAccessory({ message }: { message: Message; }) {
-    const [translation, setTranslation] = useState<TranslationValue>();
+    const [shown, setShown] = useState<State>(), { received, show, receivedOutput } = settings.use(["received", "show", "receivedOutput"]);
+    const linked = !!(message as any).vencordEmbeddedBy, text = message.content;
 
     useEffect(() => {
-        // Ignore MessageLinkEmbeds messages
-        if ((message as any).vencordEmbeddedBy) return;
-
-        const setter: TranslationSetter = {
-            messageId: message.id,
-            handleTranslation: setTranslation
-        };
-
-        TranslationSetters.add(setter);
-        return () => void TranslationSetters.delete(setter);
+        if (linked) return;
+        const all = setters.get(message.id) ?? new Set();
+        setters.set(message.id, all.add(setShown));
+        return () => { all.delete(setShown); if (!all.size) setters.delete(message.id); };
     }, []);
+    useEffect(() => {
+        setShown(undefined);
+        if (linked || received !== "auto" || closed.has(message.id) || message.author?.id === UserStore.getCurrentUser()?.id || !hasWords(text)) return;
+        return byItself(message.id, text);
+    }, [received, receivedOutput, text]);
 
-    if (!translation) return null;
-
+    if (!shown) return null;
+    if (shown === "busy") return <span className={cl("accessory")} role="status">Translating</span>;
     return (
-        <span className={cl("accessory")}>
-            <TranslateIcon width={16} height={16} className={cl("accessory-icon")} />
-            {Parser.parse(translation.text)}
-            <br />
-            (translated from {translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(undefined)} />)
-        </span>
+        <div className={cl("accessory")} data-instead={show === "instead" || undefined}>
+            <div>{Parser.parse(shown.text)}</div>
+            <small><TranslateIcon width={14} height={14} />From {shown.sourceLanguage}<button className={cl("dismiss")} onClick={() => { closed.add(message.id); setShown(undefined); }}>{show === "instead" ? "Show original" : "Hide"}</button></small>
+        </div>
     );
 }

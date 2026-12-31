@@ -26,8 +26,8 @@ import { Menu } from "@webpack/common";
 
 import { settings } from "./settings";
 import { setShouldShowTranslateEnabledTooltip, TranslateChatBarIcon, TranslateIcon } from "./TranslateIcon";
-import { handleTranslate, TranslationAccessory } from "./TranslationAccessory";
-import { translate } from "./utils";
+import { translateMessage, TranslationAccessory } from "./TranslationAccessory";
+import { hasWords, translate } from "./utils";
 
 const messageCtxPatch: NavContextMenuPatchCallback = (children, { message }: { message: Message; }) => {
     const content = document.getSelection()?.toString() || getMessageContent(message);
@@ -42,10 +42,7 @@ const messageCtxPatch: NavContextMenuPatchCallback = (children, { message }: { m
             label="Translate"
             icon={TranslateIcon}
             leadingAccessory={{ type: "icon", icon: TranslateIcon }}
-            action={async () => {
-                const trans = await translate("received", content);
-                handleTranslate(message.id, trans);
-            }}
+            action={() => void translateMessage(message.id, content)}
         />
     ));
 };
@@ -64,7 +61,7 @@ let tooltipTimeout: any;
 
 export default definePlugin({
     name: "Translate",
-    description: "Translate messages with Google Translate, DeepL or Kagi.",
+    description: "Translates messages you read, by themselves or when you ask, and what you write",
     tags: ["Chat", "Utility"],
     authors: [Devs.Ven, Devs.AshtonMemer, Devs.koish1],
     settings,
@@ -93,23 +90,21 @@ export default definePlugin({
             return {
                 label: "Translate",
                 icon: TranslateIcon,
-                onClick: async () => {
-                    const trans = await translate("received", content);
-                    handleTranslate(message.id, trans);
-                }
+                onClick: () => void translateMessage(message.id, content)
             };
         }
     },
 
     async onBeforeMessageSend(_, message) {
         if (!settings.store.autoTranslate) return;
-        if (!message.content) return;
+        if (!hasWords(message.content)) return;
 
         setShouldShowTranslateEnabledTooltip?.(true);
         clearTimeout(tooltipTimeout);
         tooltipTimeout = setTimeout(() => setShouldShowTranslateEnabledTooltip?.(false), 2000);
 
-        const trans = await translate("sent", message.content);
-        message.content = trans.text;
+        // If the translator is down, what you wrote still goes out, and a note says it wasn't translated
+        const trans = await translate("sent", message.content).catch(() => undefined);
+        if (trans) message.content = trans.text;
     }
 });

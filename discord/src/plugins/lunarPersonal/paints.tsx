@@ -121,7 +121,7 @@ function nowOf(x: Paint) {
     return r == null || Number.isNaN(b) ? "#9aa0c0" : `#${[r, g, b].map(v => Math.round(v <= 1 && !Number.isInteger(v) ? v * 255 : v).toString(16).padStart(2, "0")).join("")}`;
 }
 
-const TEXT: Partial<Record<Sample, string>> = { text: "Aa", link: "a link", tag: "@mira", badge: "3", button: "Join" };
+const TEXT: Partial<Record<Sample, string>> = { text: "Aa", link: "a link", tag: "@Kaori", badge: "3", button: "Join" };
 export const PaintSample = ({ kind, color }: { kind: Sample; color: string; }) => <i className="fatal-paint" data-kind={kind} style={{ "--c": color } as any} aria-hidden="true">{TEXT[kind] ?? (kind === "icon" ? <LunarIcon name="bell" size={18} /> : kind === "typing" ? <><u /><u /><u /></> : null)}</i>;
 
 export function PaintsPage({ s, find }: { s: any; find?: string; }) {

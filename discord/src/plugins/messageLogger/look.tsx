@@ -66,9 +66,9 @@ export function LookEditor() {
         <div className="lunar-stack">
             <b>Color</b>
             <div className="fml-try" aria-label="Preview">
-                <div><i /><p><b>mira</b><span>did you see that?</span></p></div>
-                <div className="messagelogger-deleted"><i /><p><b>sam</b><span data-del="">this message was deleted, and here's how it looks</span></p></div>
-                <div><i /><p><b>mira</b><span>too late, I read it</span></p></div>
+                <div><i /><p><b>Kaori</b><span>did you see that?</span></p></div>
+                <div className="messagelogger-deleted"><i /><p><b>Ryota</b><span data-del="">this message was deleted, and here's how it looks</span></p></div>
+                <div><i /><p><b>Kaori</b><span>too late, I read it</span></p></div>
             </div>
             {["Moving", "Metals", "One color", "Yours"].map(g => (
                 <div key={g} className="fml-group"><small>{g}</small><div>{Object.entries(COLORS).filter(([, c]) => c[0] === g).map(([id, [, name]]) => (

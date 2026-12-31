@@ -17,12 +17,35 @@
 */
 
 import { definePluginSettings } from "@api/Settings";
-import { Button } from "@components/Button";
+import { Picker } from "@components/lunar/picker";
 import { OptionType } from "@utils/types";
 
-import { openTranslateModal } from "./TranslateModal";
+import { getLanguages } from "./utils";
+
+function Languages() {
+    const s = settings.use(["service", "receivedOutput", "sentOutput"]), list = Object.entries(getLanguages()).filter(([id]) => id && id !== "auto").map(([value, label]) => ({ value, label }));
+    const row = (key: "receivedOutput" | "sentOutput", title: string, about: string) => <label className="lunar-field"><span>{title}<small>{about}</small></span><Picker label={title} options={list} value={s[key]} set={v => { settings.store[key] = v; }} /></label>;
+    return <div className="lunar-stack">{row("receivedOutput", "Translate messages to", "Whatever language they're written in")}{row("sentOutput", "Translate what I write to", "Used while the button in the message box is on")}</div>;
+}
 
 export const settings = definePluginSettings({
+    languages: { type: OptionType.COMPONENT, component: Languages },
+    received: {
+        type: OptionType.SELECT,
+        description: "When messages from others are translated",
+        options: [
+            { label: "When I press Translate", value: "ask", default: true },
+            { label: "By themselves, in every chat I open", value: "auto" }
+        ]
+    },
+    show: {
+        type: OptionType.SELECT,
+        description: "Where the translation goes",
+        options: [
+            { label: "Below the message", value: "below", default: true },
+            { label: "In place of the message", value: "instead" }
+        ]
+    },
     receivedInput: {
         type: OptionType.STRING,
         description: "Language incoming messages are translated from",
@@ -53,9 +76,9 @@ export const settings = definePluginSettings({
         hidden: IS_WEB,
         options: [
             { label: "Google Translate", value: "google", default: true },
-            { label: "DeepL Free — API key required", value: "deepl" },
-            { label: "DeepL Pro — API key required", value: "deepl-pro" },
-            { label: "Kagi Translate — API key required", value: "kagi" }
+            { label: "DeepL Free. Needs a key of your own", value: "deepl" },
+            { label: "DeepL Pro. Needs a key of your own", value: "deepl-pro" },
+            { label: "Kagi Translate. Needs a key of your own", value: "kagi" }
         ] as const,
         onChange: resetLanguageDefaults
     },
@@ -72,21 +95,13 @@ export const settings = definePluginSettings({
     },
     autoTranslate: {
         type: OptionType.BOOLEAN,
-        description: "Automatically translate your messages before sending. You can also Shift+click or right-click the translate button to toggle this",
+        description: "Translate what I write before it's sent. Clicking the button in the message box switches this too",
         default: false
     },
     showAutoTranslateTooltip: {
         type: OptionType.BOOLEAN,
         description: "Show a tooltip on the chat bar button when a message is auto-translated",
         default: true
-    },
-    manageTranslateSettings: {
-        type: OptionType.COMPONENT,
-        component: () => (
-            <Button onClick={openTranslateModal}>
-                Customize translation languages & Auto-Translate
-            </Button>
-        )
     }
 }, {
     deeplApiKey: {

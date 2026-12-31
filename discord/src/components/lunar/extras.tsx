@@ -9,9 +9,6 @@ import { useSettings } from "@api/Settings";
 import { promptToRestart } from "@utils/promptToRestart";
 import { OptionType } from "@utils/types";
 
-/** These change how Discord looks, so they're under Personalize and not between the plugins */
-export const LOOK_PLUGINS = ["PlainFolderIcon", "BetterFolders", "MentionAvatars", "PlatformIndicators", "RoleColorEverywhere", "AlwaysExpandRoles", "MemberCount", "ServerListIndicators", "TypingIndicator", "TypingTweaks", "UserMessagesPronouns", "ShowMeYourName", "EditUsers", "TimeFormat", "CharacterCounter", "NightLight", "QuickSettings"];
-
 /** "Rounder images, embeds and replies" is a title, and then what else it does */
 const cut = (text: string) => {
     const at = text.search(/[.,:] /);

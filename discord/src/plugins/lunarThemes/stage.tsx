@@ -72,11 +72,11 @@ export function Stage({ theme, section = "chat", mini, picture, clear = 82, back
                 <small>Text channels</small>
                 <span># welcome</span><span data-new># announcements<em>3</em></span><span data-on># general</span><span># pictures</span>
                 <small>Voice channels</small>
-                <span>Lounge</span><span className="ls-in"><i style={{ background: "var(--a)" }} />mira</span><span className="ls-in"><i style={{ background: "var(--b)" }} />sam</span>
+                <span>Lounge</span><span className="ls-in"><i style={{ background: "var(--a)" }} />Kaori</span><span className="ls-in"><i style={{ background: "var(--b)" }} />Ryota</span>
             </div>
             <div className="ls-panel ls-list ls-wide">
                 <small>Online</small>
-                {([["mira", "--on-line", "Listening to music"], ["sam", "--idle", "Away"], ["kex", "--dnd", "Do not disturb"]] as const).map(([n, s, t], i) => <span key={n} className="ls-person"><i style={{ background: ["var(--a)", "var(--b)", "var(--c)"][i] }}><u style={{ background: `var(${s})` }} /></i><span>{n}<small>{t}</small></span></span>)}
+                {([["Kaori", "--on-line", "Listening to music"], ["Ryota", "--idle", "Away"], ["Tsubaki", "--dnd", "Do not disturb"]] as const).map(([n, s, t], i) => <span key={n} className="ls-person"><i style={{ background: ["var(--a)", "var(--b)", "var(--c)"][i] }}><u style={{ background: `var(${s})` }} /></i><span>{n}<small>{t}</small></span></span>)}
             </div>
         </>
     );
@@ -84,10 +84,10 @@ export function Stage({ theme, section = "chat", mini, picture, clear = 82, back
         <div className="ls-panel ls-profile">
             <div className="ls-banner" />
             <i className="ls-face" />
-            <b>mira</b><small>mira.moon · she/her</small>
+            <b>Kaori</b><small>Kaori.moon · she/her</small>
             <p>sleepy most of the time ✧</p>
             <div className="ls-roles"><span><u style={{ background: "var(--a)" }} />Moderator</span><span><u style={{ background: "var(--b)" }} />Artist</span></div>
-            <div className="ls-input">Message @mira</div>
+            <div className="ls-input">Message @Kaori</div>
         </div>
     );
     else if (section === "controls") inside = (
@@ -105,13 +105,13 @@ export function Stage({ theme, section = "chat", mini, picture, clear = 82, back
     else inside = (
         <>
             {rail}
-            {!mini && <div className="ls-panel ls-list"><small>Direct messages</small><span>Friends</span><span data-on>mira</span><span>sam</span><span data-new>kex<em>2</em></span></div>}
+            {!mini && <div className="ls-panel ls-list"><small>Direct messages</small><span>Friends</span><span data-on>Kaori</span><span>Ryota</span><span data-new>Tsubaki<em>2</em></span></div>}
             <div className="ls-panel ls-chat">
                 {top && <div style={{ position: "absolute", top: 0, left: 0, right: 0, ...top }} />}
-                {message("mira", "var(--a)", mini ? "" : <>did you see the <a>new theme</a>?</>)}
+                {message("Kaori", "var(--a)", mini ? "" : <>did you see the <a>new theme</a>?</>)}
                 {message("you", "var(--b)", mini ? "" : "yes!! it looks so good")}
-                {!mini && message("mira", "var(--a)", <><mark>@you</mark> use this one</>)}
-                <div className="ls-input">{mini ? "" : "Message @mira"}</div>
+                {!mini && message("Kaori", "var(--a)", <><mark>@you</mark> use this one</>)}
+                <div className="ls-input">{mini ? "" : "Message @Kaori"}</div>
             </div>
         </>
     );

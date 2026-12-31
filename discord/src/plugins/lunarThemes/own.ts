@@ -11,7 +11,6 @@ import { motifName } from "@utils/lunarMotifs";
 import { checkStyles } from "@plugins/lunarPersonal/sections";
 import { PACKS, PARTS } from "@plugins/lunarPersonal/parts";
 import { SELECTS } from "./select";
-import { isLocked } from "./groups";
 import { BOOK, byId, CLASSIC, ENGRAVED, HUMANIST, MONO, MOVED, NARROW, OWN, ROUND, SERIF, standIn, Theme } from "./themes";
 
 export const SHAPES: Record<Theme["layout"], [string, string]> = {
@@ -81,7 +80,7 @@ export function readTheme(text: string) {
 }
 
 // ---------- Whole looks: the theme plus fonts, pointer, outlines and trails ----------
-export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor", "tint", "hue", "swap", "focusX", "focusY", "wallZoom", "wallTone", "overlay", "overlayAlpha", "weather", "weatherAlpha", "parallax", "floaters"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "parts", "clickRight", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force", "iconPack", "iconPaint", "iconMove", "avatarFrame", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["spot", "border", "borderSize", "themed", "tints", "corner", "cornerSize", "cornerAlpha", "corners", "kind"] };
+export const SHARED: Record<string, string[]> = { LunarThemes: ["theme", "drift", "backdrop", "layout", "trim", "fonts", "statuses", "dim", "clear", "frame", "frameSpeed", "frameWidth", "lineColors", "lineAlpha", "boxColors", "textColor", "quietColor", "linkColor", "tint", "hue", "swap", "focusX", "focusY", "wallZoom", "wallTone", "overlay", "overlayAlpha", "weather", "weatherAlpha", "parallax", "floaters"], LunarLook: ["colors", "customColors", "edge", "messageEdge", "edgeSpeed"], LunarPersonal: ["font", "fontFrom", "headFont", "pace", "fontWeight", "textSize", "lineGap", "corners", "round", "chatWidth", "avatar", "cursor", "click", "codeFont", "letterGap", "sections", "parts", "clickRight", "enter", "enterTime", "enterDelay", "hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force", "iconPack", "iconPaint", "iconMove", "avatarFrame", "cursorFill", "cursorEdge", "cursorLight", "clickColors", "cursorSize", "follow", "bubble", "bubbleFill", "bubbleColor", "bubbleLine", "bubbleWidth", "bubbleLineColor", "bubbleRound", "bubblePad", "bubbleGap"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color"], TypingAnimations: ["effect", "duration", "caret", "blink", "glide"], SeasonalDecor: ["kind", "garlandSize", "garlandCount", "garlandMove"] };
 export type Values = Record<string, Record<string, string | number | boolean>>;
 export interface Look { id: string; name: string; star?: boolean; at: number; values: Values; }
 
@@ -92,7 +91,7 @@ const RANGES: Record<string, [number, number]> = {
     "LunarPersonal.pace": [0, 200], "LunarPersonal.fontWeight": [0, 900], "LunarPersonal.textSize": [80, 160], "LunarPersonal.lineGap": [80, 180], "LunarPersonal.round": [-1, 40], "LunarPersonal.chatWidth": [0, 1600], "LunarPersonal.letterGap": [-4, 16], "LunarPersonal.cursorSize": [20, 64],
     "LunarPersonal.bubbleFill": [-1, 100], "LunarPersonal.bubbleLine": [-1, 100], "LunarPersonal.bubbleWidth": [-1, 5], "LunarPersonal.bubbleRound": [-1, 40], "LunarPersonal.bubblePad": [-1, 24], "LunarPersonal.bubbleGap": [-1, 24],
     "CursorTrails.amount": [1, 5], "CursorTrails.size": [0.4, 2], "CursorTrails.length": [0.3, 2.5], "CursorTrails.speed": [0, 2.5], "CursorTrails.alpha": [10, 100],
-    "TypingAnimations.duration": [150, 1200], "TypingAnimations.glide": [0, 200], "SeasonalDecor.cornerSize": [60, 260], "SeasonalDecor.cornerAlpha": [10, 100]
+    "TypingAnimations.duration": [150, 1200], "TypingAnimations.glide": [0, 200], "SeasonalDecor.garlandSize": [60, 180], "SeasonalDecor.garlandCount": [10, 44]
 };
 const COLORS = /^(theme|#[\da-f]{6}(\s*,\s*#[\da-f]{6}){0,5})?$/i, FONT = /^[\p{L}\p{N} _-]{0,60}$/u, ID = /^([a-z\d][a-z\d-]{0,30})?$/i;
 /** What a text can be. Unknown pointers, frames and the like are only names, and those already fall back to the plain one */
@@ -134,7 +133,7 @@ export function wear(look: any, whole = false) {
         const s = Settings.plugins[plugin] as any;
         for (const key of keys) {
             const from = look[plugin]?.[key];
-            if (from === undefined || !whole && isLocked(plugin, key)) continue;
+            if (from === undefined) continue;
             // Only what that setting can really be
             const value = key === "theme" ? themeFor(from) ?? (byId(from)?.id === from ? from : undefined) : fits(plugin, key, from);
             if (value !== undefined && s[key] !== value && (typeof value !== "object" || JSON.stringify(s[key]) !== JSON.stringify(value))) s[key] = value;

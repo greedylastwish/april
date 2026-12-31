@@ -334,7 +334,7 @@ function becomeFatal() {
         LunarThemes: { theme: "fatal", backdrop: "own", layout: "theme", trim: true, fonts: true, frame: "flow", lineColors: "", boxColors: "", textColor: "", quietColor: "", linkColor: "", clear: 76, dim: 0 },
         LunarLook: { colors: "theme", edge: "theme", messageEdge: "theme" },
         LunarPersonal: { font: "", corners: "soft", iconPack: "", cursor: "", click: "petals" },
-        CursorTrails: { shape: "petal" }, TypingAnimations: { effect: "petals" }, SeasonalDecor: { kind: "none", corner: "none" }
+        CursorTrails: { shape: "petal" }, TypingAnimations: { effect: "petals" }, SeasonalDecor: { kind: "none" }
     });
     s.opening = "fatal";
 }
@@ -370,7 +370,7 @@ function apply() {
     markSelection(theme);
     setFlag("ui-light", !!theme?.light);
     setFlag("ui-home", running && !isPlain());
-    setVar("--lunar-sword", running && !isPlain() ? `url("${SWORD}")` : null);
+    setVar("--lunar-sword", `url("${SWORD}")`);
     setVar("--lunar-c", theme ? theme.accent[2] : null);
     if (document.body) {
         once("sky", look(theme) + settings.store.drift + settings.store.floaters, () => drift(theme));

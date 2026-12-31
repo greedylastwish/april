@@ -22,7 +22,7 @@ const charm = (id: string) => charmUrl(id).slice(5, -2);
 const PICTURE = () => pictureUrl("lilypond", { ...Settings.plugins.LunarThemes, backdrop: "own" } as any);
 const Who = ({ n = 0 }: { n?: number; }) => <i className="avatar_d ld-face" style={{ filter: `hue-rotate(${n * 95}deg)` }} />;
 /** One message, built like Discord's, so the real rules for messages fit it */
-const Said = ({ who = "mira", n = 0, on = "", over, children }: { who?: string; n?: number; on?: string; over?: boolean; children: any; }) => (
+const Said = ({ who = "Kaori", n = 0, on = "", over, children }: { who?: string; n?: number; on?: string; over?: boolean; children: any; }) => (
     <li data-id={`chat-messages-ld-${who}`} className={`ld-said ${over ? "ld-over" : ""}`}><div className={`message_d ${on}`}><div className="contents_d"><Who n={n} /><b>{who}</b><div data-id="message-content-ld">{children}</div></div></div></li>
 );
 const SERVERS = ["lilypond", "gojohand", "letterwriter", "luffyv", "frieren", "zoro"];
@@ -40,14 +40,14 @@ const SAMPLES: Record<string, () => any> = {
     channels: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div data-item={`channels___${i}`} className={`link_d${i === 1 ? " interactiveSelected_d" : ""}`} data-on={i === 1 || undefined}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
     hover: () => <div className="ld-list">{rows(["welcome", "general", "pictures"], (x, i) => <div data-item={`channels___${i}`} className={`link_d${i === 1 ? " ld-over" : ""}`}><div className="linkTop_d"><span className="iconContainer_d">#</span><span className="name_d">{x}</span></div></div>)}</div>,
     headers: () => <div className="ld-list"><div data-item="channels___1" aria-expanded="true" className="ld-cat"><div className="name_d">Text channels</div></div><p># general</p><p># pictures</p><div data-item="channels___2" aria-expanded="true" className="ld-cat"><div className="name_d">Voice channels</div></div></div>,
-    members: () => <div className="membersWrap_d ld-members">{["mira", "sam", "kex"].map((x, i) => <div key={x} data-item={`members-ld-${i}`}><Who n={i} /><span>{x}<small className="subText_d">{["Playing Roblox", "Idle", "Listening"][i]}</small></span></div>)}</div>,
-    messages: () => <ol className="ld-chat"><Said>hey, you up?</Said><Said who="sam" n={1} over>always</Said></ol>,
-    groups: () => <ol className="ld-chat"><Said on="groupStart_d">hey, you up?</Said><Said who="sam" n={1} on="groupStart_d">always</Said></ol>,
-    pings: () => <ol className="ld-chat"><Said>who's next?</Said><Said who="sam" n={1} on="mentioned_d"><span className="mention">@you</span> it's your turn</Said></ol>,
-    mentions: () => <ol className="ld-chat"><Said>ask <span className="mention ld-at">@sam</span> in <span className="mention ld-at">#general</span></Said></ol>,
+    members: () => <div className="membersWrap_d ld-members">{["Kaori", "Ryota", "Tsubaki"].map((x, i) => <div key={x} data-item={`members-ld-${i}`}><Who n={i} /><span>{x}<small className="subText_d">{["Playing Roblox", "Idle", "Listening"][i]}</small></span></div>)}</div>,
+    messages: () => <ol className="ld-chat"><Said>hey, you up?</Said><Said who="Ryota" n={1} over>always</Said></ol>,
+    groups: () => <ol className="ld-chat"><Said on="groupStart_d">hey, you up?</Said><Said who="Ryota" n={1} on="groupStart_d">always</Said></ol>,
+    pings: () => <ol className="ld-chat"><Said>who's next?</Said><Said who="Ryota" n={1} on="mentioned_d"><span className="mention">@you</span> it's your turn</Said></ol>,
+    mentions: () => <ol className="ld-chat"><Said>ask <span className="mention ld-at">@Ryota</span> in <span className="mention ld-at">#general</span></Said></ol>,
     quotes: () => <ol className="ld-chat"><Said><blockquote>see you at eight</blockquote>works for me</Said></ol>,
     media: () => <ol className="ld-chat"><Said>look at this<div className="imageWrapper_d ld-shot"><img src={PICTURE()} alt="" /></div></Said></ol>,
-    emoji: () => <ol className="ld-chat"><Said>good night <img className="emoji ld-emoji" src={charm("moonface")} alt="" /></Said><Said who="sam" n={1}><img className="emoji jumboable ld-emoji" src={charm("raven")} alt="" /></Said></ol>,
+    emoji: () => <ol className="ld-chat"><Said>good night <img className="emoji ld-emoji" src={charm("moonface")} alt="" /></Said><Said who="Ryota" n={1}><img className="emoji jumboable ld-emoji" src={charm("raven")} alt="" /></Said></ol>,
     dividers: () => <div className="chatContent_d ld-lines"><p>good night</p><div className="ld-day" data-role="separator"><span>December 28</span></div><p>morning!</p></div>,
     fresh: () => <div className="ld-lines"><p>see you soon</p><div className="ld-new" data-id="---new-messages-bar"><span>NEW</span></div><p>I'm back</p></div>,
     input: () => <div className="ld-mid"><div className="channelTextArea_d ld-box">Message #general<LunarIcon name="face" size={16} /></div></div>,
@@ -60,7 +60,7 @@ const SAMPLES: Record<string, () => any> = {
     notes: () => <div className="ld-mid"><div className="vc-notification-root ld-note"><div className="vc-notification"><LunarIcon name="bell" size={20} /><span><b>Reminder</b><small>Drink some water</small></span></div></div></div>,
     loading: () => <div className="ld-mid"><span className="spinner_d ld-spin"><i /><i /></span></div>,
     picks: () => <nav className="guilds_d ld-servers"><Server n={3} /><Server n={1} letter="KX" /><Server n={4} /></nav>,
-    profiles: () => <div className="ld-mid"><div className="custom-user-profile-theme ld-card"><u /><div className="body_d"><Who /><b className="usernameRow_d">mira</b><small className="tags_d">she/her</small></div></div></div>,
+    profiles: () => <div className="ld-mid"><div className="custom-user-profile-theme ld-card"><u /><div className="body_d"><Who /><b className="usernameRow_d">Kaori</b><small className="tags_d">she/her</small></div></div></div>,
     motion: () => <div className="ld-moves"><div className="sidebarList_d"><ul><li>welcome</li><li>general</li><li>pictures</li></ul></div><div className="ld-menu" data-role="menu"><div data-role="menuitem">Reply</div><div data-role="menuitem">Copy</div></div><ol><li data-id="chat-messages-ld-m"><div className="message_d">hey!</div></li></ol></div>
 };
 /** Pointing anywhere at a card shows what a look does when you point at that part. For rows and messages, one is always shown that way */
@@ -103,10 +103,10 @@ function useFit(again: string) {
 const WIRES: Record<string, string> = {
     mirror: "--g:m p c s;--t:1fr 34px 46px 14px", compact: "--t:10px 38px 1fr 30px;--gap:3px;--lines:7px", spacious: "--gap:9px;--lines:17px", focus: "--so:.2;--co:.2;--po:.2", reader: "--mm:13%", minimal: "--p:none;--g:s c m m",
     hidelist: "--t:14px 9px 1fr 34px;--co:.4", membersleft: "--g:s c p m;--t:14px 46px 34px 1fr", cinema: "--p:none;--g:s c m m;--t:9px 40px 1fr 0;--lines:16px;--pic:1", island: "--gap:10px;--r:9px;--shadow:0 5px 9px #0009", edge: "--gap:0px;--r:0px;--line:1", letter: "--mm:21%;--lines:15px", touch: "--t:21px 46px 1fr 34px;--b:21px", wide: "--p:none;--g:s c m m;--t:8px 42px 1fr 0;--so:.5",
-    none: "--gap:0px;--r:0px;--line:1", hair: "--gap:1.5px", small: "--gap:4px", "": "", wider: "--gap:14px;--back:1", huge: "--gap:20px;--back:1", frame: "--gap:7px;--line:1", "gap-wide": "--gap:10px;--back:1"
+    none: "--gap:0px;--r:0px;--line:1", tight: "--gap:1.5px;--back:1", small: "--gap:4px;--back:1", "": "", normal: "--gap:8px;--back:1", cozy: "--gap:11px;--back:1", wider: "--gap:14px;--back:1", huge: "--gap:20px;--back:1", frame: "--gap:7px;--line:1"
 };
 function Wire({ part, look }: { part: string; look: string; }) {
-    const own = Object.fromEntries((WIRES[part === "gaps" && look === "wide" ? "gap-wide" : look] ?? "").split(";").filter(Boolean).map(x => { const at = x.indexOf(":"); return [x.slice(0, at), x.slice(at + 1)]; })), areas = own["--g"] ?? "s c m p";
+    const own = Object.fromEntries((WIRES[look] ?? "").split(";").filter(Boolean).map(x => { const at = x.indexOf(":"); return [x.slice(0, at), x.slice(at + 1)]; })), areas = own["--g"] ?? "s c m p";
     const { "--g": _, "--line": line, "--back": back, "--pic": pic, ...style } = own;
     return <div className="lp-plan" data-line={line} data-back={back} data-pic={pic} style={{ ...style, gridTemplateAreas: `"${areas}" "${areas.replace(/m/g, "b")}"` } as any} aria-hidden="true"><i /><i /><i /><i /><i /></div>;
 }

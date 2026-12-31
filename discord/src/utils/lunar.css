@@ -1,3 +1,5 @@
+/* With plain Discord on there's no theme to take colors from, and april's own pages and previews still need some */
+:where(:root) { --lunar-a: #c7d2fe; --lunar-b: #818cf8; --lu-on: #111; --lunar-ping: #ff2e4c; }
 /* Shared by every april plugin */
 .lunar-tile {
     all: unset;

@@ -596,7 +596,7 @@ export async function drawWall(theme: Theme | undefined, store: WallSettings) {
         art.style.objectFit = store.fit === "fit" ? "contain" : "cover";
         wall.append(art);
         if (isVideo(own)) poster(art);
-        if (store.enhance !== false && !hasFlag("soft"))
+        if (store.enhance !== false && !hasFlag("soft") && !hasFlag("thrifty"))
             enhance(file!.file, file!.url, !calm(), own.id).then(sharp => {
                 if (!sharp) return;
                 if (id !== turn || !art.isConnected) return sharp.stop();

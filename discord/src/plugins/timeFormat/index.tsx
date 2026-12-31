@@ -25,7 +25,7 @@ function Editor() {
     const now = new Date(), old = new Date(now.getTime() - 9 * 86_400_000);
     return (
         <div className="lunar-stack">
-            <div className="lunar-time-demo"><span><b>mira</b> <time>{write(now, s.today)}</time><br />sent just now</span><span><b>sam</b> <time>{write(old, s.older)}</time><br />sent last week</span></div>
+            <div className="lunar-time-demo"><span><b>Kaori</b> <time>{write(now, s.today)}</time><br />sent just now</span><span><b>Ryota</b> <time>{write(old, s.older)}</time><br />sent last week</span></div>
             <div className="lunar-chips" style={{ margin: 0 }}>{READY.map(([name, today, older]) => <button key={name} className="lunar-chip" aria-pressed={s.today === today && s.older === older} onClick={() => { settings.store.today = today; settings.store.older = older; }}>{name}</button>)}</div>
             <small>Or write your own below: h or HH for hours, mm minutes, ss seconds, A for AM/PM, D day, ddd weekday, MMM month, YYYY year. Put words in [brackets]. [ago] writes how long ago it was.</small>
         </div>

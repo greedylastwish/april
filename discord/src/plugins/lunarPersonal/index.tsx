@@ -24,6 +24,7 @@ import { accents, setFlag, setVar, whenPlain } from "@utils/lunarRoot";
 import { markSelection } from "@plugins/lunarThemes/select";
 import { copyToClipboard } from "@utils/clipboard";
 import { removeFromArray } from "@utils/misc";
+import { STUDIO } from "@components/lunar/areas";
 import { openFatal } from "@components/lunar/window";
 import definePlugin, { IconComponent, OptionType, StartAt } from "@utils/types";
 import { showToast, useState } from "@webpack/common";
@@ -42,7 +43,7 @@ import { iconMenus, onIcons, startIcons, stopIcons } from "./ownIcons";
 import { Paints, paintsCss } from "./paints";
 import { SAFE } from "@utils/fatalSafe";
 import { historyKeys } from "./manage";
-import { PersonalTab } from "./studio";
+import { StudioPage } from "./studio";
 
 const change = () => apply();
 const text = (description: string, value: string) => ({ type: OptionType.STRING as const, description, default: value, hidden: true, onChange: change });
@@ -87,6 +88,7 @@ const settings = definePluginSettings({
     clock: toggle("Clock in the title bar"),
     seconds: toggle("Seconds on that clock"),
     calm: toggle("Stop all of april's animations"),
+    speed: { ...text("How much april does: normal, performance or lite", "normal"), onChange: () => { apply(); window.dispatchEvent(new Event("lunar-speed")); } },
     pace: number("How long april's own menus and pages take to open, in percent. 0 is at once", 100),
     quiet: toggle("Fade buttons in the message box until you point at it"),
     avatarFrame: text("Frame around profile pictures in chat", "none"),
@@ -115,6 +117,8 @@ const FILE = "LunarFontFile";
 const ROUND: Record<string, number> = { sharp: 4, soft: 16, round: 30 };
 /** Pixels, or -1 to leave it to the theme */
 const roundness = () => settings.store.round >= 0 ? settings.store.round : ROUND[settings.store.corners] ?? -1;
+/** Nothing of april's moves */
+export const still = () => settings.store.calm || settings.store.speed === "lite";
 let style: HTMLStyleElement | undefined;
 let link: HTMLLinkElement | undefined;
 let clock: HTMLElement | undefined;
@@ -212,16 +216,17 @@ function apply() {
             const [plain, link, press] = pointerImages(pointer[0], s.cursorFill || pointer[1], s.cursorEdge, s.cursorSize || 32, s.cursorLight || accents()[0]);
             css.push(`body { cursor: ${plain}, auto; } :is(a, button, summary, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [role="radio"], [role="option"], [class*="interactive_"], [class*="clickable_"]) { cursor: ${link}, pointer !important; } :is(a, button, summary, [role="button"], [role="tab"], [role="treeitem"], [role="menuitem"], [role="switch"], [role="radio"], [role="option"], [class*="interactive_"], [class*="clickable_"]):active { cursor: ${press}, pointer !important; }`);
         }
-        if (s.calm) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
+        if (still()) css.push(`${"[data-lunar]"} :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"]):is(*, ::before, ::after), [data-lunar] :is([class*="lunar-"], li, [class*="interactive_"], [role="menuitem"])::after { animation: none !important; }`);
         for (const [, list] of Object.values(EXTRAS)) for (const [id, , , rule] of list) if (s.extras?.[id]) css.push(rule);
-        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack, s.iconPaint, s.iconMove), ...sectionsCss(s.sections, accents()), ...motionCss(s), ...paintsCss(s.paints), ...foldersCss(s.folders));
+        css.push(...partsCss(s.parts), ...bubbleCss(s), iconsCss(s.iconPack, s.iconPaint, s.speed === "performance" ? "none" : s.iconMove), ...sectionsCss(s.sections, accents()), ...(still() ? [] : motionCss(s)), ...paintsCss(s.paints), ...foldersCss(s.folders));
         if (s.quiet) css.push('[class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.25; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; }');
     }
     setCss(style, css.join("\n"));
     setVar("--lu-pace", running && s.pace !== 100 ? `${s.pace / 100}` : null);
-    setFlag("calm", running && s.calm);
+    setFlag("calm", running && still());
+    setFlag("thrifty", running && s.speed === "performance");
     setFlag("no-cursor", running && s.noCursor);
-    if (document.body) follow(running && !s.noCursor && !s.calm ? s.follow : "none");
+    if (document.body) follow(running && !s.noCursor && !still() ? s.follow : "none");
     markSelection();
     drawClock();
 }
@@ -300,7 +305,7 @@ export function burstAt(x: number, y: number, kind: string, into: HTMLElement = 
 function burst(e: PointerEvent) {
     if (!running) return;
     const s = settings.store;
-    if (e.button !== 0 && e.button !== 2 || s.calm || s.noCursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (e.button !== 0 && e.button !== 2 || still() || s.noCursor || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     burstAt(e.clientX, e.clientY, e.button === 2 ? s.clickRight : s.click);
 }
 /** Blurring the chat while you're away is about where you are. Everything else that uses this only wants to hold still */
@@ -359,8 +364,11 @@ const Icon: IconComponent = props => (
         <path d="M9 4h4.2l5.3 16h-3.2l-1.3-4.2H8.100L6.800 20H3.700L9 4Zm2 3.600-2 5.600h4L11.100 7.600ZM19.500 2l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7Z" />
     </svg>
 );
-const entry = { key: "lunar_personal", title: "Personalize", Component: wrapTab(PersonalTab, "Personalize"), Icon };
+const entries = STUDIO.map(a => ({ key: a.key, title: a.name, Component: wrapTab(() => <StudioPage area={a} />, a.name), Icon }));
 
+/** Sizes with new names: 2 pixels became 3, and the old wide was 12 */
+const GAPS: Record<string, string> = { hair: "tight", wide: "normal" };
+const SAME_AS = [["emoji", "emoji", "big"], ["stripes", "messages", "line"], ["dividers", "messages", "ruled"], ["shadow", "media", "shadow"], ["bars", "scroll", "none"]] as const;
 let forgetPlain: (() => void) | undefined;
 export default definePlugin({
     name: "LunarPersonal",
@@ -383,6 +391,14 @@ export default definePlugin({
             settings.store.avatar = moved?.[0] ?? "circle";
             if (moved?.[1] && settings.store.avatarFrame === "none") settings.store.avatarFrame = moved[1];
         }
+        // Switches that did the same as a style are that style now
+        const { extras = {}, parts = {} } = settings.store as any;
+        for (const [was, part, look] of SAME_AS) if (extras[was]) {
+            const { [was]: _, ...rest } = settings.store.extras;
+            settings.store.extras = rest;
+            if (!parts[part]) settings.store.parts = { ...settings.store.parts, [part]: look };
+        }
+        if (GAPS[parts.gaps]) settings.store.parts = { ...settings.store.parts, gaps: GAPS[parts.gaps] };
         if (settings.store.iconPack !== realPack(settings.store.iconPack)) settings.store.iconPack = realPack(settings.store.iconPack);
         apply();
         if (Object.values(settings.store.sections ?? {}).some(s => s?.texture === "own") || (Settings.plugins.LunarThemes as any).overlay === "own") loadTexture();
@@ -394,7 +410,7 @@ export default definePlugin({
         quietIcons = onIcons(change);
         stopRest = onRest(away);
         for (const e of ["blur", "focus"]) window.addEventListener(e, away);
-        SettingsPlugin.customEntries.unshift(entry);
+        SettingsPlugin.customEntries.unshift(...entries);
         addPanel({ id: "personal", icon: "brush", name: "Personalize", open: () => openFatal("lunar_personal") });
     },
 
@@ -411,6 +427,6 @@ export default definePlugin({
         for (const e of ["blur", "focus"]) window.removeEventListener(e, away);
         document.body.classList.remove("lunar-away");
         removePanel("personal");
-        removeFromArray(SettingsPlugin.customEntries, e => e.key === entry.key);
+        for (const mine of entries) removeFromArray(SettingsPlugin.customEntries, e => e.key === mine.key);
     }
 });

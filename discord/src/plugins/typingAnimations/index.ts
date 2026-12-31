@@ -239,34 +239,36 @@ export function stillType(host: HTMLElement, effect: string, word = "say it") {
     host.style.translate = `0 ${Math.max(0, Math.min(26, (tile.top + 5 - high) / zoom)) || 0}px`;
     return () => { stage.remove(); host.style.translate = ""; };
 }
-/** Types a word in a preview with one effect */
+/** Types a word in a preview with one effect, again and again until you look away. It draws inside the preview: on the page itself it would be under april's window */
 export function demoType(host: HTMLElement, effect: string, word = "say it") {
-    const was = layer, box = host.querySelector<HTMLElement>("span")!;
-    const stage = document.createElement("div");
-    stage.className = "lunar-type";
-    document.body.append(stage);
+    const box = host.querySelector<HTMLElement>("span")!, stage = document.createElement("div"), pause = Math.ceil(settings.store.duration * 1.7 / 150);
+    stage.className = "lunar-type lunar-type-still";
+    // The word keeps its width, so the letters don't move while more of them come
+    box.style.cssText = `display:inline-block;min-width:${box.offsetWidth}px;text-align:left`;
+    host.append(stage);
     let i = 0;
-    box.textContent = "";
     const step = () => {
-        if (!host.isConnected || i >= word.length) return;
+        if (!host.isConnected) return;
+        if (i >= word.length) { if (++i > word.length + pause) i = 0; return; }
+        if (!i) box.textContent = "";
         const c = word[i++];
         box.append(c);
-        if (c !== " ") {
-            const range = document.createRange();
-            range.setStart(box.lastChild!, 0);
-            range.setEnd(box.lastChild!, 1);
-            const { right, top, height } = range.getBoundingClientRect();
-            layer = stage;
-            (EFFECTS[effect] ?? EFFECTS.fade)[1]({ x: right, y: top, height, font: getComputedStyle(box).font }, c, box);
-            layer = was;
-        }
+        if (c === " ") return;
+        const range = document.createRange(), text = box.lastChild!, from = host.getBoundingClientRect(), zoom = from.width / (host.offsetWidth || from.width) || 1;
+        range.setStart(text, 0);
+        range.setEnd(text, 1);
+        const { right, top, height } = range.getBoundingClientRect(), was = layer;
+        layer = stage;
+        (EFFECTS[effect] ?? EFFECTS.fade)[1]({ x: (right - from.left) / zoom, y: (top - from.top) / zoom, height: height / zoom, font: getComputedStyle(box).font }, c, box);
+        layer = was;
     };
     step();
-    const timer = setInterval(step, 130);
+    const timer = setInterval(step, 150);
     return () => {
         clearInterval(timer);
+        stage.remove();
+        box.style.cssText = "";
         box.textContent = word;
-        setTimeout(() => stage.remove(), 900);
     };
 }
 export const TYPING = Object.entries(EFFECTS).map(([value, [label]]) => { const [name, about] = label.split(": "); return { value, name, about: about ? about[0].toUpperCase() + about.slice(1) : "" }; });

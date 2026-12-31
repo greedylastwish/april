@@ -47,8 +47,7 @@ export const TOOLS: Record<string, string> = {
 };
 /** In the order they're shown. A tool in none of these comes last, under More */
 export const TOOL_GROUPS: [string, string[]][] = [
-    ["Finding chats", ["unread", "quickjump", "search", "hidden"]], ["Saved for later", ["bookmarks", "labels", "notes", "reminders", "archive"]], ["Calls and sound", ["voices", "sounds"]],
-    ["Music", ["music", "diary"]], ["Focus and time", ["timer", "countdowns", "clock", "nightlight"]], ["You and fun", ["badges", "stats", "pet", "fortune"]], ["Settings", ["quicksettings"]]
+    ["Yours", ["stats", "archive", "labels", "countdowns"]], ["Getting around", ["quickjump", "quicksettings"]], ["Calls and sound", ["voices", "sounds"]], ["Music", ["music", "diary"]], ["Fun", ["pet"]]
 ];
 /** What has its own place in the sidebar already */
 export const listTools = () => listPanels().filter(p => !["themes", "personal", "settings"].includes(p.id));

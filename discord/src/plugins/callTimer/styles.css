@@ -1,8 +1,0 @@
-.vc-callTimer-timer {
-    color: var(--text-voice-connected);
-    font-variant-numeric: tabular-nums;
-    font-size: 1em;
-}
-[data-place="beside"].vc-callTimer-timer { display: inline-block; margin-left: 8px; }
-[data-look="pill"].vc-callTimer-timer { width: fit-content; padding: 0 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 18%, transparent); }
-[data-look="dot"].vc-callTimer-timer::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; }

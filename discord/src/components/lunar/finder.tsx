@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "@webpack/common";
 
 import { titleOf } from "@components/settings/tabs/plugins/names";
 
+import { builtInAt, hasOwnPlace, areaOf, whereIs } from "./areas";
 import { LunarIcon } from "./icons";
 import { jump, Place } from "./places";
 
@@ -27,12 +28,13 @@ function pluginEntries(): Entry[] {
     const list: Entry[] = [];
     for (const p of Object.values(allPlugins)) {
         if (p.hidden || p.name.endsWith("API") || p.required && !p.settings) continue;
-        const place = { page: "vencord_plugins", find: p.name };
-        list.push([words(p.name), p.description, "Plugins", place, `plugin ${p.name} ${p.tags?.join(" ") ?? ""}`]);
+        const home = builtInAt(p.name), where = home ? whereIs(home) : hasOwnPlace(p.name) ? "Tools" : "Plugins";
+        const place: Place = home ? { page: areaOf(home).key, section: home, text: words(p.name) } : hasOwnPlace(p.name) ? { page: "tools", text: words(p.name) } : { page: "vencord_plugins", find: p.name };
+        if (where !== "Tools") list.push([words(p.name), p.description, where, place, `plugin ${p.name} ${p.tags?.join(" ") ?? ""}`]);
         // Ones with their own page in Personalize are listed from there
         if (/^(Lunar|CursorTrails|TypingAnimations|SeasonalDecor)/.test(p.name)) continue;
         for (const [key, o] of Object.entries(p.settings?.def ?? {}) as [string, any][])
-            if (!o.hidden && o.type !== OptionType.COMPONENT && o.type !== OptionType.CUSTOM && o.description) list.push([titleOf(p.name, key, o), o.description, `Plugins, ${words(p.name)}`, place]);
+            if (!o.hidden && o.type !== OptionType.COMPONENT && o.type !== OptionType.CUSTOM && o.description) list.push([titleOf(p.name, key, o), o.description, `${where}, ${words(p.name)}`, place]);
     }
     return list;
 }

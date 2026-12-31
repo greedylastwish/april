@@ -20,33 +20,11 @@ import "./style.css";
 import "@utils/lunarRoot";
 
 import { addServerListElement, removeServerListElement, ServerListRenderPosition } from "@api/ServerList";
-import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { Devs } from "@utils/constants";
 import { openPrivateChannel } from "@utils/discord";
-import definePlugin, { OptionType } from "@utils/types";
-import { findStoreLazy } from "@webpack";
-import { GuildStore, IconUtils, Popout, PresenceStore, React, RelationshipStore, Tooltip, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
-
-const enum IndicatorType {
-    SERVER = 1 << 0,
-    FRIEND = 1 << 1,
-    BOTH = SERVER | FRIEND,
-}
-
-const UserGuildJoinRequestStore = findStoreLazy("UserGuildJoinRequestStore");
-
-const settings = definePluginSettings({
-    mode: {
-        description: "Mode",
-        type: OptionType.SELECT,
-        options: [
-            { label: "Only online friend count", value: IndicatorType.FRIEND, default: true },
-            { label: "Only server count", value: IndicatorType.SERVER },
-            { label: "Both server and online friend counts", value: IndicatorType.BOTH },
-        ]
-    }
-});
+import definePlugin from "@utils/types";
+import { IconUtils, Popout, PresenceStore, React, RelationshipStore, Tooltip, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 const STATUSES = [
     ["online", "Online", "var(--status-online, #3ba55d)"],
@@ -165,46 +143,14 @@ function FriendsIndicator() {
     );
 }
 
-function ServersIndicator() {
-    const guildCount = useStateFromStores([GuildStore, UserGuildJoinRequestStore], () => {
-        const guildJoinRequests: string[] = UserGuildJoinRequestStore.computeGuildIds();
-        const guilds = GuildStore.getGuilds();
-
-        // Filter only pending guild join requests
-        return GuildStore.getGuildCount() + guildJoinRequests.filter(id => guilds[id] == null).length;
-    });
-
-    return (
-        <Tooltip text={`${guildCount} servers`} position="right">
-            {props => (
-                <div {...props} className="lunar-tile lunar-count" style={{ cursor: "default" }}>
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
-                        <path d="M4 3h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm0 10h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z" />
-                    </svg>
-                    <span>{guildCount}</span>
-                </div>
-            )}
-        </Tooltip>
-    );
-}
-
 export default definePlugin({
     name: "ServerListIndicators",
-    description: "Add online friend count or server count in the server list",
+    description: "Shows how many friends are online above your servers, and who they are when you click it",
     tags: ["Servers", "Appearance"],
     authors: [Devs.Rini],
     dependencies: ["ServerListAPI"],
-    settings,
 
-    renderIndicator: () => {
-        const { mode } = settings.store;
-        return <ErrorBoundary noop>
-            <div>
-                {!!(mode & IndicatorType.FRIEND) && <FriendsIndicator />}
-                {!!(mode & IndicatorType.SERVER) && <ServersIndicator />}
-            </div>
-        </ErrorBoundary>;
-    },
+    renderIndicator: () => <ErrorBoundary noop><FriendsIndicator /></ErrorBoundary>,
 
     start() {
         addServerListElement(ServerListRenderPosition.Above, this.renderIndicator);

@@ -8,7 +8,7 @@ import { IpcMainInvokeEvent } from "electron";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "fs";
 import { join } from "path";
 
-const NAMES = new Set(["stats", "timer", "streak"]);
+const NAMES = new Set(["stats", "streak", "total"]);
 const pathOf = (name: string) => join(DATA_DIR, "saved", `${name}.json`);
 
 /** Small things that should still be there after Discord closes, kept as plain files */

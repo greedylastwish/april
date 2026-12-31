@@ -20,6 +20,7 @@ import "@components/lunar/page.css";
 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { handleComponentFailed } from "@components/handleComponentFailed";
+import { STUDIO } from "@components/lunar/areas";
 import { addEntries, Entry, Finder } from "@components/lunar/finder";
 import { LunarIcon } from "@components/lunar/icons";
 import { useSteps } from "@components/lunar/places";
@@ -36,9 +37,9 @@ export function SettingsTab({ children }: PropsWithChildren) {
 
 /** Name, key, icon and what it's for */
 export const PAGES: [name: string, key: string, icon: string, about: string][] = [
-    ["Home", "vencord_main", "home", "What's on now, and settings for the app itself"],
+    ["Home", "vencord_main", "home", "Your theme, what's new and quick actions"],
     ["Themes", "lunar_themes", "palette", "Backgrounds and colors for all of Discord"],
-    ["Personalize", "lunar_personal", "brush", "Fonts, corners, icons, cursors and small details"],
+    ...STUDIO.map((a): [string, string, string, string] => [a.name, a.key, a.icon, a.about]),
     ["Plugins", "vencord_plugins", "puzzle", "Extra features you can switch on and off"],
     ["Archive", "lunar_archive", "archive", "Deleted and edited messages april kept"],
     ["Stats", "lunar_stats", "chart", "How much you've talked, and streaks"],
@@ -46,7 +47,7 @@ export const PAGES: [name: string, key: string, icon: string, about: string][] =
     ["Backup", "vencord_backup_restore", "undo", "Save all your settings to a file, or bring them back"]
 ];
 givePages(PAGES.map(([name, key, icon, about]) => ({ name, key, icon, about })));
-const WORDS: Record<string, string> = { Themes: "appearance wallpaper colors", Personalize: "appearance look style customize", Backup: "import export save restore reset", Archive: "deleted messages history", "Custom CSS": "import code developer" };
+const WORDS: Record<string, string> = { Themes: "appearance wallpaper colors", ...Object.fromEntries(STUDIO.map(a => [a.name, a.words ?? ""])), Backup: "import export save restore reset", Archive: "deleted messages history", "Custom CSS": "import code developer" };
 addEntries(() => PAGES.map(([name, page, , about]): Entry => [name, about, "Pages", { page }, `page settings ${WORDS[name] ?? ""}`]));
 
 function PageHeader({ page }: { page: string; }) {
@@ -58,8 +59,8 @@ function PageHeader({ page }: { page: string; }) {
                 <header>
                     {!!back && <button className="lunar-back" aria-label="Back" title="Back" onClick={back}><LunarIcon name="back" size={20} /></button>}
                     <div>
-                        <h1>{steps.length ? <><button onClick={back}>{page}</button>{steps.map(([name]) => <span key={name}>{name}</span>)}</> : page}</h1>
-                        {!steps.length && <p>{about}</p>}
+                        <h1>{steps.length ? <>{back ? <button onClick={back}>{page}</button> : <i>{page}</i>}{steps.map(([name]) => <span key={name}>{name}</span>)}</> : page}</h1>
+                        <p>{about}</p>
                     </div>
                 </header>
                 <Finder />

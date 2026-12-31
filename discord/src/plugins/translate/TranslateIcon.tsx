@@ -22,11 +22,12 @@ import { TooltipContainer } from "@components/TooltipContainer";
 import { classes } from "@utils/misc";
 import { IconComponent } from "@utils/types";
 import { RenderModalProps } from "@vencord/discord-types";
+import { plugins } from "@api/PluginManager";
+import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { openModal, useEffect, useState } from "@webpack/common";
 
 import { settings } from "./settings";
-import { openTranslateModal } from "./TranslateModal";
-import { cl } from "./utils";
+import { cl, getLanguages } from "./utils";
 
 export const TranslateIcon: IconComponent = ({ height = 20, width = 20, className }) => {
     return (
@@ -49,9 +50,9 @@ function AutoTranslateConfirmModal(props: RenderModalProps) {
     return (
         <ConfirmModal
             {...props}
-            title="Auto-Translate Enabled"
-            subtitle="You just enabled Auto Translate! Any message will automatically be translated before being sent."
-            confirmText="Disable Auto-Translate"
+            title="Your messages are translated now"
+            subtitle="Everything you write is translated before it's sent. Click the button again to stop, or right-click it to choose the language."
+            confirmText="Turn it off"
             onConfirm={() => settings.store.autoTranslate = false}
             cancelText="Got it"
             variant="primary"
@@ -64,7 +65,7 @@ function AutoTranslateConfirmModal(props: RenderModalProps) {
 }
 
 export const TranslateChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
-    const { autoTranslate } = settings.use(["autoTranslate"]);
+    const { autoTranslate, sentOutput } = settings.use(["autoTranslate", "sentOutput"]);
 
     const [shouldShowTranslateEnabledTooltip, setter] = useState(false);
     useEffect(() => {
@@ -83,12 +84,9 @@ export const TranslateChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
 
     const button = (
         <ChatBarButton
-            tooltip="Open Translate Modal"
-            onClick={e => {
-                if (e.shiftKey) return toggle();
-                else openTranslateModal();
-            }}
-            onContextMenu={toggle}
+            tooltip={autoTranslate ? `Translating what you write to ${getLanguages()[sentOutput] ?? sentOutput}` : "Translate what I write"}
+            onClick={toggle}
+            onContextMenu={() => openPluginModal(plugins.Translate, undefined, "")}
             buttonProps={{
                 "aria-haspopup": "dialog"
             }}
@@ -99,7 +97,7 @@ export const TranslateChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
 
     if (shouldShowTranslateEnabledTooltip && settings.store.showAutoTranslateTooltip)
         return (
-            <TooltipContainer text="Auto Translate Enabled" forceOpen>
+            <TooltipContainer text="Translated" forceOpen>
                 {button}
             </TooltipContainer>
         );

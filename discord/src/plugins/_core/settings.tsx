@@ -19,7 +19,8 @@
 import { shownVersion } from "@shared/shownVersion";
 import { definePluginSettings } from "@api/Settings";
 import { BackupRestoreIcon, MainSettingsIcon, PaintbrushIcon, PluginsIcon } from "@components/Icons";
-import { giveFinder } from "@components/lunar/window";
+import { Tools } from "@components/lunar/tools";
+import { giveFinder, giveTools } from "@components/lunar/window";
 import { BackupAndRestoreTab, PluginsTab, ThemesTab, VencordTab } from "@components/settings/tabs";
 import { Devs } from "@utils/constants";
 import { hasButton } from "@utils/lunarDock";
@@ -159,6 +160,7 @@ export default definePlugin({
     },
 
     start() {
+        giveTools(Tools);
         giveFinder(key => this.entries().find(e => e.key === key)?.Component);
     },
 

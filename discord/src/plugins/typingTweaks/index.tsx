@@ -18,8 +18,6 @@
 
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { getNameColor } from "@plugins/editUsers/data";
-import { useUserAvatarURL } from "@plugins/editUsers/images";
 import { Devs } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { openUserProfile } from "@utils/discord";
@@ -106,7 +104,7 @@ function getDisplayName(user: User, guildId: string | undefined) {
 }
 
 const TypingUser = ErrorBoundary.wrap(function TypingUser({ user, guildId }: TypingUserProps) {
-    const avatarUrl = useUserAvatarURL(user, guildId, 128);
+    const avatarUrl = user.getAvatarURL(guildId, 128);
     const roleColor = guildId ? GuildMemberStore.getMember(guildId, user.id)?.colorString : undefined;
 
     return (
@@ -115,7 +113,7 @@ const TypingUser = ErrorBoundary.wrap(function TypingUser({ user, guildId }: Typ
             role="button"
             onClick={() => openUserProfile(user.id)}
             style={{
-                color: settings.store.showRoleColors ? getNameColor(user.id, roleColor) ?? roleColor : undefined,
+                color: settings.store.showRoleColors ? roleColor : undefined,
             }}
         >
             {settings.store.showAvatars && (

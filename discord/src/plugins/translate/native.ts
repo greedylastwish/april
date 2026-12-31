@@ -52,3 +52,18 @@ export async function makeKagiTranslateRequest(_: IpcMainInvokeEvent, token: str
         return { status: -1, data: String(e) };
     }
 }
+
+/** Google's own page for browsers. It's asked from here, since Discord doesn't let its pages talk to it */
+export async function makeGoogleTranslateRequest(_: IpcMainInvokeEvent, text: string, sourceLang: string, targetLang: string) {
+    if (!/^[\w-]{2,12}$/.test(sourceLang) || !/^[\w-]{2,12}$/.test(targetLang)) return { status: -1, data: "Unknown language" };
+    try {
+        const res = await fetch("https://translate.googleapis.com/translate_a/single?" + new URLSearchParams({ client: "gtx", dt: "t", dj: "1", sl: sourceLang, tl: targetLang }), {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ q: text })
+        });
+        return { status: res.status, data: res.ok ? await res.json() : await res.text() };
+    } catch (e) {
+        return { status: -1, data: String(e) };
+    }
+}

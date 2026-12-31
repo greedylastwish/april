@@ -96,21 +96,21 @@ export function Mini({ frame, lit, near, scene: asked, pick }: { frame: string; 
                         <div className="lunar-mini-bar" data-part="bars">3 new messages since 1:20 PM</div>
                         <ul>
                             <li className="lunar-mini-day" data-part="days"><span>December 28</span></li>
-                            {line("1", "mira", "did you see the new cursors?")}
+                            {line("1", "Kaori", "did you see the new cursors?")}
                             {line("2", name, "yeah, the violin goes hard", { part: "messages pointed", className: "lunar-mini-pointed" })}
                             <li className="lunar-mini-day lunar-mini-fresh" data-part="fresh"><span>New</span></li>
-                            {line("3", "sam", <><em>@{name}</em> you're up next</>, { part: "messages pinged", className: "lunar-mini-pinged", hue: 90 })}
-                            {line("4", "mira", "this one was deleted", { className: "messagelogger-deleted" })}
+                            {line("3", "Ryota", <><em>@{name}</em> you're up next</>, { part: "messages pinged", className: "lunar-mini-pinged", hue: 90 })}
+                            {line("4", "Kaori", "this one was deleted", { className: "messagelogger-deleted" })}
                         </ul>
-                        <div className="lunar-mini-reply" data-part="replying">Replying to <b>sam</b></div>
+                        <div className="lunar-mini-reply" data-part="replying">Replying to <b>Ryota</b></div>
                         <Panel part="box" className="lunar-live-box" frame={frame}><span>Message #general</span><button className="lunar-button lunar-button-main" data-part="buttons" tabIndex={-1}>Send</button></Panel>
-                        <div className="lunar-mini-typing" data-part="typing">kex is typing…</div>
+                        <div className="lunar-mini-typing" data-part="typing">Tsubaki is typing…</div>
                     </Panel>
-                    <div className="lunar-live-panel lunar-live-still lunar-mini-members" data-part="members"><small>ONLINE, 3</small>{["mira", "sam", "kex"].map((n, i) => <span key={n} data-part="people"><Face hue={i * 90} />{n}</span>)}</div>
+                    <div className="lunar-live-panel lunar-live-still lunar-mini-members" data-part="members"><small>ONLINE, 3</small>{["Kaori", "Ryota", "Tsubaki"].map((n, i) => <span key={n} data-part="people"><Face hue={i * 90} />{n}</span>)}</div>
                 </>}
                 {scene === "message" && <div className="lunar-live-panel lunar-live-still lunar-mini-bits"><ul>
-                    {inside("replies", <div data-part="replies" className="lunar-mini-replied">↱ <b>mira</b> what time?</div>)}
-                    {inside("mentions", <p>ask <em data-part="mentions">@sam</em> about it</p>)}
+                    {inside("replies", <div data-part="replies" className="lunar-mini-replied">↱ <b>Kaori</b> what time?</div>)}
+                    {inside("mentions", <p>ask <em data-part="mentions">@Ryota</em> about it</p>)}
                     {inside("links", <p>it's on <a data-part="links">rw-designer.com</a></p>)}
                     {inside("inline", <p>type <code data-part="inline">/help</code> first</p>)}
                     {inside("quotes", <blockquote data-part="quotes">see you at eight</blockquote>)}
@@ -128,13 +128,13 @@ export function Mini({ frame, lit, near, scene: asked, pick }: { frame: string; 
                     <div><small>{nameOf("menus")}</small><div data-part="menus" className="lunar-mini-menu"><span data-part="choices">Reply</span><span data-part="choices" data-on>Copy text</span><span data-part="choices">Pin message</span></div></div>
                     <div><small>{nameOf("windows")}</small><div data-part="windows" className="lunar-mini-window"><b>Leave the server?</b><p>You can come back with an invite.</p><span data-part="fields">Say why, if you like</span><button className="lunar-button lunar-button-main" data-part="buttons" tabIndex={-1}>Leave</button></div></div>
                     <div><small>{nameOf("emoji")}</small><div data-part="emoji" className="lunar-mini-emoji">{["star", "moon", "paw", "face", "sparkle", "bell", "image", "lamp"].map(i => <LunarIcon key={i} name={i} size={18} />)}</div><small>{nameOf("tips")}</small><span data-part="tips" className="lunar-mini-tip">Mute</span></div>
-                    <div><small>{nameOf("jump")}</small><div data-part="jump" className="lunar-mini-window"><span data-part="fields">Where would you like to go?</span><p># general</p></div><small>{nameOf("suggest")}</small><div data-part="suggest" className="lunar-mini-menu"><span data-on>@mira</span><span>@mina</span></div></div>
-                    <div><small>{nameOf("notices")}</small><div data-part="notices" className="lunar-mini-file"><LunarIcon name="bell" size={18} /><span>Reminder<small>Drink some water</small></span></div><small>{nameOf("results")}</small><div data-part="results" className="lunar-mini-menu"><span>mira: the violin</span><span>sam: found it</span></div></div>
+                    <div><small>{nameOf("jump")}</small><div data-part="jump" className="lunar-mini-window"><span data-part="fields">Where would you like to go?</span><p># general</p></div><small>{nameOf("suggest")}</small><div data-part="suggest" className="lunar-mini-menu"><span data-on>@Kaori</span><span>@mina</span></div></div>
+                    <div><small>{nameOf("notices")}</small><div data-part="notices" className="lunar-mini-file"><LunarIcon name="bell" size={18} /><span>Reminder<small>Drink some water</small></span></div><small>{nameOf("results")}</small><div data-part="results" className="lunar-mini-menu"><span>Kaori: the violin</span><span>Ryota: found it</span></div></div>
                     <div><small>{nameOf("settings")}</small><div data-part="settings" className="lunar-mini-settings"><span data-part="settingsMenu"><u data-on /><u /><u /><u /></span><span><b>My account</b><u /><u /></span></div></div>
                 </div>}
                 {scene === "people" && <div className="lunar-mini-folk">
-                    <div className="lunar-live-panel lunar-live-still" data-part="friends"><small>ONLINE, 3</small>{["mira", "sam", "kex"].map((n, i) => <span key={n} data-part="friend"><Face hue={i * 90} /><span>{n}<small>{["Playing Roblox", "Idle", "Online"][i]}</small></span></span>)}</div>
-                    <div className="lunar-live-panel lunar-live-still" data-part="active"><b>Active Now</b><span><Face /><span>mira<small>Listening to music</small></span></span></div>
+                    <div className="lunar-live-panel lunar-live-still" data-part="friends"><small>ONLINE, 3</small>{["Kaori", "Ryota", "Tsubaki"].map((n, i) => <span key={n} data-part="friend"><Face hue={i * 90} /><span>{n}<small>{["Playing Roblox", "Idle", "Online"][i]}</small></span></span>)}</div>
+                    <div className="lunar-live-panel lunar-live-still" data-part="active"><b>Active Now</b><span><Face /><span>Kaori<small>Listening to music</small></span></span></div>
                     <div className="lunar-mini-call" data-part="call">{[0, 90, 180].map(h => <span key={h} data-part="tiles"><Face hue={h} /></span>)}</div>
                 </div>}
                 <div className="lunar-marks" aria-hidden="true">{marks.map((m, i) => <i key={i} data-soft={m.soft || undefined} data-low={m.y < 20 || undefined} style={{ transform: `translate(${m.x - 3}px, ${m.y - 3}px)`, width: m.w + 6, height: m.h + 6 }}>{m.name && <b>{m.name}</b>}</i>)}</div>

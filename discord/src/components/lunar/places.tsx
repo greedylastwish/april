@@ -8,6 +8,7 @@ import { useEffect, useReducer } from "@webpack/common";
 import type { ReactNode } from "react";
 
 import { LunarIcon } from "./icons";
+import { areaOf, nowCalled } from "./areas";
 import { openFatal } from "./window";
 
 /** Somewhere in april's settings: a page, a part of it, and the exact setting there */
@@ -16,11 +17,13 @@ export interface Place { page: string; section?: string; find?: string; text?: s
 let waiting: Place | undefined;
 const visitors = new Set<(p: Place) => void>();
 
-export const openPage = (page: string) => openFatal(page);
+export const openPage = (page: string, section?: string) => openFatal(page, section);
 /** Goes to a setting, opens whatever it's folded away in, and lights it up for a moment */
 export function jump(place: Place) {
+    // All looks were on one page once, and links only need to know the section
+    if (place.page === "lunar_personal") { const section = nowCalled(place.section ?? "Whole looks"); place = { ...place, section, page: areaOf(section).key }; }
     waiting = place;
-    openPage(place.page);
+    openPage(place.page, place.section);
     visitors.forEach(v => v(place));
 }
 /** A page calls this to hear where it should open */

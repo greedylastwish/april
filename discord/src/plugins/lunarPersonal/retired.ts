@@ -8,9 +8,9 @@
  * whoever has one on, and show in the list until something else is picked. Sorted by the name above their list
  */
 const RETIRED: Record<string, string> = {
-    "Whole layout": "cinema island edge letter wide", "Space between panels": "hair huge frame", "Channel and DM list": "blocks mono", "Member list": "cards", Messages: "glass ruled corner", Profiles: "center",
+    "Whole layout": "cinema island edge letter wide", "Space between panels": "frame", "Channel and DM list": "blocks mono", "Member list": "cards", Messages: "glass ruled corner", Profiles: "center",
     "What's open": "double plate", "Pointing at a row": "rule", "Day dividers": "thick dash", "Category names": "center fade", "Message box": "double cut", "Ping numbers": "tag", "Window buttons": "bars",
-    "Right-click menus": "sharp cut mono ruled", Tooltips: "paper", Scrollbars: "block stripe ladder blade", "Status dots": "faint", "Emoji in messages": "grey spin", "Loading animation": "pulse",
+    "Right-click menus": "sharp cut mono ruled fill", Tooltips: "paper", Scrollbars: "block stripe ladder blade", "Status dots": "faint", "Emoji in messages": "grey spin", "Loading animation": "pulse",
     "Pictures on servers": "diamond shield cut slant", "New messages line": "dashed", Mentions: "fill", "Messages that ping you": "stripe", "Room between people": "dots", "Pictures in chat": "grey double film sharp", "Discord's own animations": "slow",
     "Picture frame": "broken ticks corners shards gears", "Click effect": "slash ticks dots shards cards antiques relics bolts", Cursor: "blade spire clockhand winder gearbit probe hud scrollwork outline rw-glowing-crystal rw-steampunk-cursors rw-gem-cursors rw-steampunk-3d",
     Outline: "chase counter pixels pendulum heartbeat scanner waterfall lift barber corners glitch morse confetti", "Typing animation": "terminal underline signal bounce spin flip echo blots spooky cozy",

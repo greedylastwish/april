@@ -8,7 +8,6 @@ import "./styles.css";
 
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { useUserAvatarURL } from "@plugins/editUsers/images";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { User } from "@vencord/discord-types";
@@ -91,7 +90,7 @@ export default definePlugin({
         const { user, username } = props;
         const [isHovering, setIsHovering] = useState(false);
 
-        const avatarUrl = useUserAvatarURL(user, SelectedGuildStore.getGuildId(), 16, isHovering);
+        const avatarUrl = user.getAvatarURL(SelectedGuildStore.getGuildId(), 16, isHovering);
         if (!user) {
             return getUsernameString(username);
         }

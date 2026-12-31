@@ -9,7 +9,7 @@ import { BadgePosition, ProfileBadge } from "@api/Badges";
 import * as DataStore from "@api/DataStore";
 import { definePluginSettings } from "@api/Settings";
 import { Picker } from "@components/lunar/picker";
-import { APRIL_USER, SWORD } from "@utils/fatalArt";
+import { SWORD } from "@utils/fatalArt";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType } from "@utils/types";
 import { ChannelStore, Constants, RelationshipStore, RestAPI, showToast, Tooltip, useEffect, useReducer, UserProfileStore, UserStore, useState } from "@webpack/common";
@@ -129,7 +129,7 @@ async function check(id: string) {
         marked(id, isMarked(bio));
         const hidden = [...bio].filter(c => /[\u2060-\u2064\u200B-\u200D\uFE00-\uFE0E]/u.test(c) || c.codePointAt(0)! >= 0xE0000).length;
         return isMarked(bio) ? `${name} has a blossom. It shows on their profile and next to their name now.`
-            : `${name}'s profile loaded, but there's no mark in it${hidden ? `, only ${hidden} other invisible signs` : ""}. On their side: update april, then Plugins, April Users, Settings, and switch on Let others see that I use april. It has to say that Discord has it saved.`;
+            : `${name}'s profile loaded, but there's no mark in it${hidden ? `, only ${hidden} other invisible signs` : ""}. On their side: update april, then People, Names and badges, Options for April Users, and switch on Let others see that I use april. It has to say that Discord has it saved.`;
     } catch (e: any) {
         return e?.status === 429 ? "Discord asks for a break. Try again in a minute." : `Discord didn't give ${name}'s profile${e?.status ? ` (${e.status})` : ""}.`;
     }
@@ -154,6 +154,7 @@ const settings = definePluginSettings({
     everyone: { type: OptionType.BOOLEAN, description: "Also look up people you aren't friends with, when they write in a chat you have open. At most 60 an hour, so Discord doesn't mind", default: true, onChange: (on: boolean) => { if (on) for (const id of onScreen.keys()) want(id); } },
     look: { type: OptionType.COMPONENT, component: LookNow },
     chat: { type: OptionType.BOOLEAN, description: "Show the blossom next to names in chats", default: true, onChange: tell },
+    tag: { type: OptionType.BOOLEAN, description: "Write april next to the blossom in chats", default: true, onChange: tell },
     members: { type: OptionType.BOOLEAN, description: "Show it in the member list", default: true, onChange: tell },
     asked2: { type: OptionType.BOOLEAN, description: "Whether april has asked you about this", default: false, hidden: true },
     asked: { type: OptionType.BOOLEAN, description: "Whether april has asked you about this", default: false, hidden: true }
@@ -224,7 +225,8 @@ async function write(on: boolean, quiet = false) {
     }
 }
 
-function Blossom({ id, size, side = "right", ask = true }: { id: string; size: number; side?: "right" | "left"; ask?: boolean; }) {
+/** Next to a name in chat it's a small tag, like the one bots have, so it can be read. In tight places it's only the flower */
+function Blossom({ id, size, side = "top", ask = true, tag }: { id: string; size: number; side?: "top" | "right" | "left"; ask?: boolean; tag?: boolean; }) {
     const [, again] = useReducer((n: number) => n + 1, 0);
     useEffect(() => {
         watching.add(again);
@@ -233,13 +235,14 @@ function Blossom({ id, size, side = "right", ask = true }: { id: string; size: n
         want(id);
         return () => { watching.delete(again); const left = onScreen.get(id)! - 1; left > 0 ? onScreen.set(id, left) : onScreen.delete(id); };
     }, [id]);
-    return uses(id) ? <Tooltip position={side} text={<span className="fatal-april-tip" style={{ "--p": `url("${APRIL_USER}")` } as any}><img src={APRIL_USER} alt="april user" draggable={false} /></span>}>{p => <span {...p} className="fatal-april-user" style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="april user" draggable={false} /></span>}</Tooltip> : null;
+    if (!uses(id)) return null;
+    return <Tooltip position={side} text="Uses april too">{p => <span {...p} className="april-user" data-tag={tag || undefined} style={{ "--s": `${size}px` } as any}><img src={SWORD} alt="" draggable={false} />{tag && <b>april</b>}</span>}</Tooltip>;
 }
 
 const badge: ProfileBadge = {
     id: "april-user",
     position: BadgePosition.START,
-    getBadges: ({ userId }) => uses(userId) ? [{ id: "april-user", key: "april-user", description: "april user", component: () => <Blossom id={userId} size={24} /> }] : []
+    getBadges: ({ userId }) => uses(userId) ? [{ id: "april-user", key: "april-user", description: "april user", component: () => <Blossom id={userId} size={22} /> }] : []
 };
 
 let timer: ReturnType<typeof setTimeout> | undefined, card: HTMLElement | undefined;
@@ -256,7 +259,7 @@ function ask() {
         card.setAttribute("aria-label", "april users");
         const flower = Object.assign(new Image(), { src: SWORD, alt: "" }), words = document.createElement("div"), row = document.createElement("div"), title = document.createElement("b"), more = document.createElement("p");
         title.textContent = "Let other april users see you?";
-        more.textContent = "They'd see this blossom on your profile and next to your name. It adds a few invisible letters to your About Me, and you can take it back any time under Plugins, April Users.";
+        more.textContent = "They'd see this blossom on your profile and next to your name. It adds a few invisible letters to your About Me, and you can take it back any time under People, Names and badges.";
         const button = (text: string, on: boolean) => { const b = document.createElement("button"); b.textContent = text; b.dataset.main = `${on}`; b.onclick = () => { settings.store.asked2 = true; card?.remove(); if (on) settings.store.share = true; }; return b; };
         row.append(button("No thanks", false), button("Show my blossom", true));
         words.append(title, more, row);
@@ -274,8 +277,8 @@ export default definePlugin({
     settings,
 
     userProfileBadge: badge,
-    renderMessageDecoration: ({ message }) => settings.store.chat && message?.author ? <Blossom id={message.author.id} size={21} /> : null,
-    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={19} side="left" ask={false} /> : null,
+    renderMessageDecoration: ({ message }) => settings.store.chat && message?.author ? <Blossom id={message.author.id} size={13} tag={settings.store.tag} /> : null,
+    renderMemberListDecorator: ({ user }) => settings.store.members && user ? <Blossom id={user.id} size={17} side="left" ask={false} /> : null,
 
     flux: {
         USER_PROFILE_FETCH_SUCCESS({ userProfile }: any) {

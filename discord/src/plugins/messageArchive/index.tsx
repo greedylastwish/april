@@ -210,6 +210,8 @@ const entry = {
 
 export default definePlugin({
     name: "MessageArchive",
+    // It comes with Deleted Messages, and is set up from there
+    hidden: true,
     description: "Keeps deleted and edited messages for good, with images. They stay in the chat after a restart, and you can search them",
     tags: ["Chat", "Utility"],
     authors: [{ name: "april", id: 0n }],

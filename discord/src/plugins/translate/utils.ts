@@ -49,6 +49,8 @@ interface KagiData {
 
 export interface TranslationValue {
     sourceLanguage: string;
+    /** Its short name, when the translator says so */
+    code?: string;
     text: string;
 }
 
@@ -66,38 +68,51 @@ export const getLanguages = () => {
     }
 };
 
-export async function translate(kind: "received" | "sent", text: string): Promise<TranslationValue> {
-    const translate = IS_WEB ? googleTranslate : (() => {
-        switch (settings.store.service) {
-            case "google":
-                return googleTranslate;
-            case "kagi":
-                return kagiTranslate;
-            default:
-                return deeplTranslate;
-        }
-    })();
+/** Things a translator would break: code, links, mentions, emoji and times. They're swapped for numbers and put back after */
+const KEEP = /```[^]*?```|`[^`\n]+`|https?:\/\/\S+|<(?:@[!&]?|#|a?:\w+:|t:|\/[^:>]+:|id:)[^>]*>|:\w+:|@everyone|@here/g;
+export function shelter(text: string) {
+    const kept: string[] = [], bare = text.replace(KEEP, x => ` [[${kept.push(x) - 1}]] `);
+    return {
+        bare, kept,
+        /** Some languages come back with other brackets or spaces around the number */
+        back: (t: string) => t.replace(/\s?[[\uFF3B\u3010]\s?[[\uFF3B\u3010]\s?(\d+)\s?[\]\uFF3D\u3011]\s?[\]\uFF3D\u3011]\s?/g, (all, n) => kept[+n] === undefined ? all : ` ${kept[+n]} `).replace(/ {2,}/g, " ").trim()
+    };
+}
+/** Whether there's anything to translate once links, emoji and mentions are gone */
+export const hasWords = (text: string) => /\p{L}{2}|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text.replace(KEEP, " "));
+
+const known = new Map<string, TranslationValue>();
+export async function translate(kind: "received" | "sent", text: string, quiet = false): Promise<TranslationValue> {
+    const { service } = settings.store, from = settings.store[`${kind}Input`], to = settings.store[`${kind}Output`], key = [service, from, to, text].join("|");
+    const had = known.get(key);
+    if (had) return had;
+    const one = IS_WEB || service === "google" ? googleTranslate : service === "kagi" ? kagiTranslate : deeplTranslate;
 
     try {
-        return await translate(
-            text,
-            settings.store[`${kind}Input`],
-            settings.store[`${kind}Output`]
-        );
+        const { bare, back } = shelter(text), got = await one(bare, from, to);
+        if (!got.text) throw "The translator sent nothing back. Try again in a moment";
+        const done = { ...got, text: back(got.text) };
+        if (known.size > 300) known.delete(known.keys().next().value!);
+        known.set(key, done);
+        return done;
     } catch (e) {
-        const userMessage = typeof e === "string"
-            ? e
-            : "Something went wrong. If this issue persists, please check the console or ask for help in the support server.";
-
-        showToast({ text: userMessage, variant: "critical" });
-
-        throw e instanceof Error
-            ? e
-            : new Error(userMessage);
+        const userMessage = typeof e === "string" ? e : "Couldn't translate that. Check your internet, or pick another translator in the settings";
+        if (!quiet) showToast({ text: userMessage, variant: "critical" });
+        throw e instanceof Error ? e : new Error(userMessage);
     }
 }
 
+/** Two of Google's doors, one after the other. The first is quick but sometimes closed */
 async function googleTranslate(text: string, sourceLang: string, targetLang: string): Promise<TranslationValue> {
+    if (!IS_WEB) {
+        const { status, data } = await Native.makeGoogleTranslateRequest(text, sourceLang || "auto", targetLang);
+        const words = status === 200 ? data?.sentences?.map((x: any) => x.trans ?? "").join("") : "";
+        if (words) return { sourceLanguage: GoogleLanguages[data.src] ?? data.src, code: data.src, text: words };
+        if (status === 429) throw "Google asks for a break. Try again in a few minutes";
+    }
+    return googlePage(text, sourceLang, targetLang);
+}
+async function googlePage(text: string, sourceLang: string, targetLang: string): Promise<TranslationValue> {
     const url = "https://translate-pa.googleapis.com/v1/translate?" + new URLSearchParams({
         "params.client": "gtx",
         "dataTypes": "TRANSLATION",
@@ -110,7 +125,7 @@ async function googleTranslate(text: string, sourceLang: string, targetLang: str
     const res = await fetch(url);
     if (!res.ok)
         throw new Error(
-            `Failed to translate "${text}" (${sourceLang} -> ${targetLang})`
+            `Failed to translate (${sourceLang} -> ${targetLang})`
             + `\n${res.status} ${res.statusText}`
         );
 
@@ -118,6 +133,7 @@ async function googleTranslate(text: string, sourceLang: string, targetLang: str
 
     return {
         sourceLanguage: GoogleLanguages[sourceLanguage] ?? sourceLanguage,
+        code: sourceLanguage,
         text: translation
     };
 }
@@ -166,7 +182,7 @@ async function deeplTranslate(text: string, sourceLang: string, targetLang: stri
             showDeeplApiQuotaToast();
             return fallbackToGoogle(text, sourceLang, targetLang);
         default:
-            throw new Error(`Failed to translate "${text}" (${sourceLang} -> ${targetLang})\n${status} ${data}`);
+            throw new Error(`Failed to translate (${sourceLang} -> ${targetLang})\n${status} ${data}`);
     }
 
     const { translations }: DeeplData = JSON.parse(data);
@@ -174,6 +190,7 @@ async function deeplTranslate(text: string, sourceLang: string, targetLang: stri
 
     return {
         sourceLanguage: DeeplLanguages[src] ?? src,
+        code: src,
         text: translations[0].text
     };
 }
@@ -189,7 +206,7 @@ async function kagiTranslate(text: string, sourceLang: string, targetLang: strin
         case 401:
             throw "Invalid or expired Kagi session token";
         default:
-            throw new Error(`Failed to translate "${text}" (${sourceLang} -> ${targetLang})\n${status} ${data}`);
+            throw new Error(`Failed to translate (${sourceLang} -> ${targetLang})\n${status} ${data}`);
     }
 
     const { detected_language, translation }: KagiData = data;

@@ -5,9 +5,10 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { Picker } from "@components/lunar/picker";
-import { commands } from "@plugins/lunarPalette";
 import definePlugin, { OptionType } from "@utils/types";
 import { SelectedChannelStore, showToast, useState } from "@webpack/common";
+
+import { commands } from "./commands";
 
 interface Shortcut { keys: string; run: string; /** Where it counts. Nothing is everywhere */ when?: string; }
 const WHEN: Record<string, [string, () => boolean]> = {

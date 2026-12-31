@@ -25,7 +25,7 @@ import { useState } from "@webpack/common";
 
 type Row = [id: string, name: string, plugin: string, key: string, on?: any, off?: any];
 const ROWS: Row[] = [
-    ["calm", "Calm mode", "LunarPersonal", "calm"], ["clock", "Clock in the title bar", "LunarPersonal", "clock"], ["quiet", "Quieter message box", "LunarPersonal", "quiet"],
+    ["calm", "Lite mode", "LunarPersonal", "speed", "lite", "normal"], ["clock", "Clock in the title bar", "LunarPersonal", "clock"], ["quiet", "Quieter message box", "LunarPersonal", "quiet"],
     ["floating", "Floating things", "LunarThemes", "drift", "few", "none"], ["fonts", "Theme fonts", "LunarThemes", "fonts"],
     ["effects", "Blur and shadows", "LunarBoost", "reduceEffects", false, true], ["icons", "Gradient icons", "LunarLook", "icons"], ["entrance", "New messages slide in", "LunarLook", "entrance"]
 ];

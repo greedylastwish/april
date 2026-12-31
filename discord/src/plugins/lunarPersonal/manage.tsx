@@ -16,8 +16,6 @@ import { canRedo, canUndo, clearHistory, goTo, history, onHistory, redo, undo, w
 import { promptToRestart } from "@utils/promptToRestart";
 import { GuildStore, showToast, useEffect, useReducer, useState } from "@webpack/common";
 
-import { mix, MIXABLE, POOLS } from "./mix";
-
 const store = () => Settings.plugins.LunarThemes as any;
 const Group = ({ title, about, children }: { title: string; about?: string; children?: any; }) => <section className="lunar-group" aria-label={title}><header><h3>{title}</h3>{about && <p>{about}</p>}</header>{children}</section>;
 const GroupChips = ({ ids = Object.keys(GROUPS), on, set, label }: { ids?: string[]; on: string[]; set(v: string[]): void; label: string; }) => (
@@ -106,23 +104,6 @@ function HistoryPage() {
     );
 }
 
-function MixPage() {
-    const [on, setOn] = useState(["theme", "fonts", "shape", "icons"]), [from, setFrom] = useState("all");
-    const s = useSettings(["plugins.LunarThemes.locks"] as any).plugins.LunarThemes as any, locked: string[] = s.locks ?? [];
-    return (
-        <>
-            <Group title="Mix me a look" about="Picks something new for each piece you choose. Press it as often as you like and undo any of them.">
-                <GroupChips label="What to mix" ids={MIXABLE} on={on} set={setOn} />
-                {on.includes("theme") && <div className="lunar-chips" style={{ margin: 0 }}>{POOLS.map(([l, v]) => <button key={v} className="lunar-chip" aria-pressed={from === v} onClick={() => setFrom(v)}>{l}</button>)}</div>}
-                <div className="lunar-tools"><button className="lunar-button lunar-button-main" disabled={!on.filter(g => !locked.includes(g)).length} onClick={() => mix(on, from)}>Mix</button><button className="lunar-button" disabled={!canUndo()} onClick={undo}>Go back one</button></div>
-            </Group>
-            <Group title="Locks" about="Locked pieces stay the way they are when you put on a look, use a friend's code or mix. What you change by hand always works.">
-                <GroupChips label="Locked pieces" on={locked} set={v => { s.locks = v; }} />
-            </Group>
-        </>
-    );
-}
-
 interface Piece { id: string; name: string; groups: string[]; values: any; }
 interface Setup { id: string; name: string; at: number; look: any; on: string[]; }
 const freshId = () => Date.now().toString(36);
@@ -161,7 +142,7 @@ function SetupsPage() {
         </>
     );
 }
-export const MANAGE: Record<string, () => any> = { Places: PlacesPage, "By time": TimePage, History: HistoryPage, Mix: MixPage, Setups: SetupsPage };
+export const MANAGE: Record<string, () => any> = { Places: PlacesPage, "By time": TimePage, History: HistoryPage, Setups: SetupsPage };
 
 /** Undo and redo from anywhere. Ctrl+Z alone belongs to the message box */
 export function historyKeys(e: KeyboardEvent) {

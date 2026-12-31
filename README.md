@@ -23,10 +23,11 @@ The launcher also has a **Macro** page. It downloads, updates and opens April: M
 ## What's in it
 
 - **Themes**: still and moving backgrounds, filtered by color, type, anime or game, and genre. You can add your own.
-- **Personalize**: fonts, corners, outlines, icons, pointers, layouts and whole looks to start from.
+- **Your own look**: colors, fonts, icons, cursors, layouts, menus and whole looks to start from, each on its own page with previews.
+- **Performance**: three modes, from everything on to nothing moving.
 - **Plugins**: everything starts switched off, and Discord looks the way it comes until you pick a theme.
-- **Deleted Messages and Message History**: two plugins that keep deleted and edited messages, only on your PC.
-- **Tools**: notes, focus timer, reminders, countdowns and more.
+- **Deleted messages**: keeps deleted and edited messages, only on your PC.
+- **Link Protection and Translate**: cleaner links, warnings about dangerous ones, and messages in your language.
 - **Discord's own look**: one switch for plain Discord, without uninstalling.
 
 ## Good to know

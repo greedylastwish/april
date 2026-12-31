@@ -14,16 +14,9 @@ const a = (icon: string, area: Area, what: string, does: string, where: string, 
 /** What each plugin does, in plain words. The page and the search both read these */
 export const ABOUT: Record<string, About> = {
     // ---------- Messages ----------
-    MessageArchive: a("archive", "Saving things", "Keeps deleted and edited messages for good, on this PC only.", "With Deleted Messages on, they stay in their chat after a restart|Saves their pictures|A timeline you can search|Nothing is ever uploaded", "In chats, and on the Archive page", "MessageLogger"),
-    MessageLogger: a("note", "Messages", "Leaves deleted messages in the chat and shows what an edited one said before.", "26 colors for deleted messages, or your own hex codes, in 8 styles|Earlier versions of edited messages|Can skip bots, yourself, people, channels or servers", "In chats", "MessageArchive"),
-    Bookmarks: a("bookmark", "Saving things", "Keeps messages you want to find again.", "Right-click a message to bookmark it|Search through them|Jump back to the message", "Message menu, and Bookmarks under Tools", "Reminders"),
-    Labels: a("ticket", "Saving things", "Your own labels for messages and people, and words that light up.", "Right-click a message or a person and pick a label|Make your own, each with a color|Messages with your words stand out|Only you see any of it", "Message and person menus, and Labels under Tools", "Bookmarks,KeywordAlerts"),
-    MessageFrames: a("window", "Messages", "Frames around messages, twelve kinds.", "Right-click a message to frame it|Or frame all of yours, pings, replies or bots|Only you see them", "Message menu, and in chats", "Labels,EmojiEffects"),
-    EmojiEffects: a("sparkle", "Messages", "Emoji that move, and words that set off a burst of shapes.", "Nine movements|When you point at them, once, or all the time|Your own words, each with its shape", "In chats, and under messages", "MessageFrames"),
-    Reminders: a("alarm", "Saving things", "Reminds you about a message, or anything you write down.", "Right-click a message and pick a time|Write your own|Missed ones show when Discord next opens", "Message menu, and Reminders under Tools", "Bookmarks"),
-    MessageClickActions: a("pointer", "Shortcuts", "Edit, reply or delete with a click.", "Double-click your message to edit it|Double-click someone else's to reply|Hold Backspace and click to delete", "In chats", "QuickReply"),
+    MessageLogger: a("note", "Messages", "Keeps deleted and edited messages, in the chat and on this PC.", "Deleted messages stay in their chat, even after a restart|Shows what an edited message said before|Saves their pictures too, and nothing is ever uploaded|26 colors for deleted ones, or your own", "In chats, and Archive under Tools"),
+    Labels: a("ticket", "Saving things", "Your own labels for messages and people, and words that light up.", "Right-click a message or a person and pick a label|Make your own, each with a color|Messages with your words stand out|Only you see any of it", "Message and person menus, and Labels under Tools"),
     MessageLinkEmbeds: a("link", "Links", "Shows the message behind a message link, without leaving the chat.", "Pictures and embeds included|Can leave out servers, channels or people|Two styles of card", "Under message links in chats"),
-    QuickReply: a("back", "Shortcuts", "Reply and edit without touching the mouse.", "Ctrl+Up and Ctrl+Down pick the message to reply to|Ctrl+Shift+Up and Down pick one of yours to edit", "The message box", "MessageClickActions,NoReplyMention"),
     MoreQuickReactions: a("sparkle", "Messages", "Puts more of your reactions in the bar that shows over a message.", "Pick how many, up to 42", "The bar over a message", "WhoReacted"),
     WhoReacted: a("person", "Messages", "Shows who reacted, right beside the reaction.", "Small pictures next to each count|Right-click a message for everyone in one grid, grouped by reaction|Click a picture to open their profile", "Under messages, and the message menu", "MoreQuickReactions"),
     HideMedia: a("hidden", "Privacy", "Hides the pictures and cards of single messages.", "A button over messages that have them|Stays hidden until you show it again", "The bar over a message", "BlurNSFW"),
@@ -34,37 +27,24 @@ export const ABOUT: Record<string, About> = {
     Translate: a("type", "Messages", "Translates messages you read and messages you send.", "Google, DeepL or Kagi|Can translate what you send by itself", "Message menu, and the message box"),
     TimeFormat: a("hourglass", "Messages", "Writes message times your way.", "12 or 24 hours, with or without seconds|Full dates, or how long ago", "Times in chats"),
     // ---------- Writing ----------
-    CharacterCounter: a("chart", "Writing", "Counts the letters while you type.", "Turns yellow, then red, close to the limit", "The message box"),
     SendTimestamps: a("calendar", "Writing", "Sends times that everyone sees in their own time zone.", "Pick a date from the message box|Or type a time in backticks, like `3:30 PM`", "The message box"),
     SilentMessageToggle: a("bell", "Writing", "Sends messages that don't make a sound for the other side.", "One button to switch it|Can turn itself off after one message", "The message box", "SilentTyping"),
     SilentTyping: a("hidden", "Privacy", "Nobody sees that you're typing.", "Can still show it in channels you pick|Optional button to switch it", "The message box", "SilentMessageToggle"),
-    VoiceMessages: a("headphones", "Writing", "Records and sends voice messages from your PC.", "Listen before you send|Send a sound file as one", "Right-click the plus in the message box", "VoiceDownload"),
-    CuteCommands: a("paw", "Fun", "Small commands for being nice.", "/hug, /pat, /boop, /love, /cheer, /sleepy, /cry, /hide, /kitty and /bunny", "The message box"),
-    ClearURLs: a("broom", "Links", "Cleans tracking out of links before you send them.", "The link still goes to the same place", "Links you send"),
-    NoReplyMention: a("bell", "Writing", "Replies don't ping people unless you want them to.", "Lists of people and roles that are treated differently", "Replies", "QuickReply"),
+    ClearURLs: a("shield", "Privacy", "Cleans tracking out of links and warns you about dangerous ones.", "Removes tracking from links you send and links others send you|Warns before opening known IP grabbers and look-alikes of Discord, Steam and others|Marks files that can run programs, which is how most accounts get stolen", "On messages with links or files"),
+    NoReplyMention: a("bell", "Writing", "Replies don't ping people unless you want them to.", "Lists of people and roles that are treated differently", "Replies"),
     // ---------- Pings ----------
-    ReadAllNotificationsButton: a("check", "Pings", "Marks everything as read in one go.", "A button in the server list|A shortcut you choose|Can include DMs", "Server list", "UnreadList"),
-    UnreadList: a("inbox", "Pings", "Every unread chat in one list, pings first.", "Open one, or mark it as read without opening it", "Unread under Tools", "ReadAllNotificationsButton"),
-    KeywordAlerts: a("search", "Pings", "Tells you when somebody says one of your words.", "As many words as you like|Whole words only, if you want|Can skip bots", "Notifications"),
+    ReadAllNotificationsButton: a("check", "Pings", "Marks everything as read in one go.", "A button in the server list|A shortcut you choose|Can include DMs", "Server list"),
     OnePingPerDM: a("bell", "Pings", "One sound per unread DM, however many messages come in.", "DMs, group chats or both|Can still ring for mentions", "DM sounds"),
     NotificationVolume: a("headphones", "Pings", "Its own volume for Discord's sounds, apart from calls.", "One slider", "Discord's sounds"),
     RelationshipNotifier: a("person", "Pings", "Tells you when someone unadds you or sends you a friend request, and when you're removed from a server or group chat.", "Also notices what happened while you were away|Pick which ones you want", "Notifications"),
     // ---------- Servers ----------
-    PinDMs: a("target", "Finding chats", "Keeps the DMs you choose at the top.", "Your own categories with colors|Order them by hand or by last message|Icons, looks and ping counts for categories|By name, or unread first", "DM list, right-click a DM", "QuickJump"),
-    QuickJump: a("compass", "Finding chats", "Gets you to any chat from anywhere.", "Search every chat you have|The last ones you opened|Nine spots on Ctrl+Alt+1 to 9", "Quick jump under Tools", "PinDMs"),
-    HideChannels: a("hidden", "Finding chats", "Takes channels out of your own list.", "Nobody else sees a difference|Pings still reach you", "Right-click a channel", "ShowHiddenChannels"),
+    QuickJump: a("compass", "Finding chats", "Gets you to any chat from anywhere.", "Search every chat you have|The last ones you opened|Nine spots on Ctrl+Alt+1 to 9", "Quick jump under Tools"),
     ShowHiddenChannels: a("shield", "Servers", "Shows channels you can't open, with a lock.", "Their name, topic and who can see them|Never the messages. Discord doesn't send those", "Channel list", "PermissionsViewer"),
-    SearchHelper: a("search", "Finding chats", "Builds Discord searches from simple boxes.", "Who, where, when and what's attached|Save the ones you use often", "Search under Tools"),
-    BetterFolders: a("folder", "Servers", "Opens server folders in a strip of their own.", "Close the others by itself|Choose which icons stay|Its own animation|Size and backdrop of the strip|Three more looks for closed folders|Can open by pointing", "Server list", "PlainFolderIcon"),
-    PlainFolderIcon: a("folder", "Servers", "A plain folder instead of four tiny server icons.", "In the folder's own color", "Server list", "BetterFolders"),
-    ServerInfo: a("info", "Servers", "Everything about a server on one page.", "Owner, dates, channels, roles, boosts and features|Friends, blocked and ignored people in it", "Right-click a server", "PermissionsViewer"),
-    ServerListIndicators: a("chart", "Servers", "How many friends are online and how many servers you're in.", "Show one or both", "Server list"),
+    ServerListIndicators: a("person", "Servers", "Shows how many friends are online.", "A count above your servers|Click it to see who, and what they're doing|Click someone to message them", "At the top of the server list"),
     MemberCount: a("chart", "Servers", "How many people are online, in voice and in the server.", "Full numbers or short ones, like 12.3K|Pills, plain text or a bar|A card when you point at a server", "Member list, and pointing at a server", "ServerInfo"),
     PermissionsViewer: a("shield", "Servers", "Shows who may do what.", "Allowed, denied and not set, each in its own color|Search and filter|For servers, channels and people", "Right-click a server, channel or person", "ShowHiddenChannels"),
     // ---------- People ----------
-    EditUsers: a("brush", "People", "Changes how someone looks, for you only.", "Another name, picture, banner or color|They never know, and nobody else sees it", "Right-click a person"),
-    AprilUsers: a("sparkle", "People", "A blossom on the profiles and names of people who use april too.", "On profiles, next to names in chats and in the member list|Your friends and DMs are looked up by themselves, one every few seconds|You decide if others see yours. It adds a few invisible letters to your About Me|For anyone else, it shows once you have opened their profile", "Profiles, chats and the member list", "MyBadges"),
-    MyBadges: a("shield", "People", "Badges of your own on your profile.", "Shapes in any color, or your own pictures|Seven kinds of backing|Beside your name in chats, if you like|Only you see them", "Your profile, and My badges under Tools", "EditUsers"),
+    AprilUsers: a("sparkle", "People", "A blossom on the profiles and names of people who use april too.", "On profiles, next to names in chats and in the member list|Your friends and DMs are looked up by themselves, one every few seconds|You decide if others see yours. It adds a few invisible letters to your About Me|For anyone else, it shows once you have opened their profile", "Profiles, chats and the member list"),
     ShowMeYourName: a("type", "People", "Usernames beside nicknames, or no nicknames at all.", "Pick the order|Friends' nicknames too", "Names in chats"),
     PlatformIndicators: a("window", "People", "Shows whether someone's on a computer, a phone or the web.", "Member list, chats and profiles, each on its own switch|Filled, lines, letters or circles, in any size", "Beside names"),
     RoleColorEverywhere: a("palette", "People", "People's role color in more places.", "Mentions, voice, reactions and polls|Can color the messages too", "Names across Discord", "MentionAvatars"),
@@ -74,11 +54,9 @@ export const ABOUT: Record<string, About> = {
     MutualGroupDMs: a("person", "People", "Group chats you're both in, on their profile.", "Click one to open it", "Profiles"),
     ShowConnections: a("link", "People", "The accounts someone linked, on their small profile.", "Their size and spacing are up to you", "Profiles and beside DMs"),
     ShowTimeoutDuration: a("hourglass", "People", "How long a timeout has left.", "Beside the icon, or when you point at it", "Beside names in chats"),
-    UserMessagesPronouns: a("person", "People", "Pronouns beside names in chats.", "Written small or with capitals|With or without your own", "In chats"),
     TypingIndicator: a("type", "Writing", "Shows which channels have someone typing.", "Three kinds of dots, pictures or a number|Before or after the other icons|Can skip muted channels and blocked people", "Channel list", "TypingTweaks"),
     TypingTweaks: a("type", "Writing", "A nicer line for who's typing.", "Their pictures and role colors|Names a few people when there are many", "Under the message box", "TypingIndicator"),
     // ---------- Calls ----------
-    CallTimer: a("hourglass", "Calls", "How long you've been in a call.", "Its own line, or beside the channel's name|With or without seconds|How long others have been in there", "Your account box, bottom left"),
     DisableCallIdle: a("power", "Calls", "Discord won't take you out of a quiet call.", "No kick after 3 minutes alone|No move to the AFK channel", "Calls"),
     SpotifyPlayer: a("play", "Music", "A Spotify player above your account.", "The cover, the buttons and the volume|Three sizes, and the cover blurred behind it|/song sends a link to what you're hearing", "Above your account", "SpotifyBrowser"),
     SpotifyLyricsActivity: a("pulse", "Music", "The line you're hearing, in your activity.", "With the cover and how far the song is|Or only the song name, with or without the artist|Quick lines sit under each other, so none is skipped|You choose the words of every row|Can star out swear words", "Your profile", "SpotifyLyricsStatus"),
@@ -90,15 +68,12 @@ export const ABOUT: Record<string, About> = {
     KeepMusicPlaying: a("headphones", "Music", "Your Spotify keeps playing while you talk or share your screen.", "Discord normally pauses Spotify after a while", "Calls"),
     VolumeBooster: a("gauge", "Calls", "Lets people and streams go louder than Discord allows.", "You choose how far the slider goes|Quick steps when you right-click someone in a call|Everyone in your call on one page", "Volume sliders in calls"),
     UserVoiceShow: a("headphones", "Calls", "Shows who's in a voice channel, and which one.", "Profiles, lists and chats, each on its own switch|Click it to go there", "Beside names"),
-    StreamerModeOnStream: a("shield", "Privacy", "Turns on streamer mode when you share your screen.", "And off again when you stop", "Streams"),
     // ---------- Media ----------
     ImageZoom: a("search", "Pictures and files", "A lens for pictures.", "Scroll to zoom, Shift and scroll to change its size|Round or square|Remembers how you left it|A bar with the real size, turning, mirroring and the whole screen|With the bar on: 1 to 9 for how close, R, H and F", "Opened pictures"),
-    FixImagesQuality: a("image", "Pictures and files", "Loads pictures in their real quality.", "When you open them, or in chats too, which uses more data", "Pictures"),
     ViewIcons: a("image", "Pictures and files", "Opens profile pictures, banners and server icons in full size.", "Click them on a profile|Or right-click a person, server or group", "Profiles and menus"),
     ReverseImageSearch: a("search", "Pictures and files", "Finds where a picture comes from.", "Google, Yandex, SauceNAO and more", "Right-click a picture"),
-    ExpressionManager: a("sparkle", "Pictures and files", "Copies emoji and stickers to your servers.", "Edit or delete ones you may|Copy or open stickers|Take one out of your recent list", "Right-click an emoji or sticker"),
+    ExpressionManager: a("copy", "Pictures and files", "Copies emoji and stickers into your own servers.", "Right-click any emoji or sticker, then Clone|Pick the server and the name|Works on any you can see", "Menu of an emoji or sticker"),
     DirectFileDownload: a("folder", "Pictures and files", "Saves files right away, without opening your browser.", "", "Files in chats"),
-    VoiceDownload: a("headphones", "Pictures and files", "A download button on voice messages.", "", "Voice messages", "VoiceMessages"),
     OpenInApp: a("link", "Links", "Opens links in their own app instead of the browser.", "Steam, Epic, Tidal, Apple Music and others|Each on its own switch", "Links"),
     AlwaysTrust: a("warn", "Links", "No more warnings before links and files. Be careful with it.", "Links and downloads each have a switch|Without it, Discord asks before sites it doesn't know", "Links and files"),
     BlurNSFW: a("hidden", "Privacy", "Blurs pictures in age-restricted channels until you point at them.", "You choose how strong|Leave out channels", "Those channels", "HideMedia"),
@@ -108,19 +83,12 @@ export const ABOUT: Record<string, About> = {
     IgnoreActivities: a("hidden", "Your activity", "Hides games and apps you choose from your status.", "Hide only some, or allow only some|Or everything of one kind", "Your status", "GameActivityToggle"),
     AutoDNDWhilePlaying: a("moon", "Your activity", "Changes your status while you're in a game.", "Goes back when you stop", "Your status"),
     // ---------- Tools ----------
-    LunarPalette: a("wand", "Shortcuts", "Type a few letters to do or find anything.", "Themes, plugins, settings and actions|Opens with a shortcut you choose", "Anywhere"),
-    CustomShortcuts: a("gear", "Shortcuts", "Your own keyboard shortcuts.", "For anything the command menu can do", "Anywhere", "LunarPalette"),
+    CustomShortcuts: a("gear", "Shortcuts", "Your own keyboard shortcuts.", "For anything the command menu can do", "Anywhere"),
     QuickSettings: a("sliders", "Shortcuts", "The settings you use most, one click away.", "Search them, or pin your own|Pin any plugin's setting from its page", "Quick settings under Tools"),
-    FocusMode: a("target", "Focus and rest", "Hides the lists so only the chat is left.", "A shortcut you choose|Can keep the server list", "All of Discord", "FocusTimer"),
-    FocusTimer: a("hourglass", "Focus and rest", "Switches between focus and breaks.", "Your own minutes|Your pet tells you when it's time", "Focus timer under Tools", "FocusMode"),
-    QuickNotes: a("note", "Saving things", "Private notes, one page for every chat.", "And one page for everywhere|Kept on this PC", "Notes under Tools"),
-    YourStats: a("chart", "Saving things", "Counts your messages, words, reactions and calls.", "The last 14 days in a chart|Counted on this PC, and never what you wrote", "The Stats page"),
-    NightLight: a("lamp", "Focus and rest", "Warmer and dimmer at night.", "Comes on and goes off at your hours|How warm and how dim", "All of Discord"),
+    FocusMode: a("target", "Focus and rest", "Hides the lists so only the chat is left.", "A shortcut you choose|Can keep the server list", "All of Discord"),
     LunarPet: a("paw", "Fun", "A small pet on your message box.", "Thirty kinds and ten hats|Feed it, throw it, play fetch|It grows", "On the message box, and Pet under Tools"),
     AmbientSounds: a("headphones", "Focus and rest", "Rain, ocean, fire and more to relax to.", "Mix as many as you like|Only you hear them", "Sounds under Tools"),
     Countdowns: a("calendar", "Focus and rest", "Days left until something you look forward to.", "Holidays are in already|Add your own", "Countdowns under Tools"),
-    DailyFortune: a("ticket", "Fun", "Fortune cookies.", "185 of them, and none repeats until you've seen them all", "Fortune under Tools"),
-    MoonClock: a("moon", "Fun", "The time, the date and tonight's real moon.", "", "Moon clock under Tools")
 };
 for (const k in ABOUT) ABOUT[k].does = ABOUT[k].does.filter(Boolean);
 
@@ -164,16 +132,16 @@ export const HINTS: Record<string, string> = {
 
 /** Things that go well together, switched on in one press */
 export const COLLECTIONS: [name: string, icon: string, about: string, plugins: string[]][] = [
-    ["Never miss a thing", "bell", "Unread chats, alerts for your words and reminders", ["UnreadList", "KeywordAlerts", "Reminders", "ReadAllNotificationsButton", "Bookmarks", "Labels"]],
-    ["Peace and quiet", "calm", "Fewer sounds, less on screen", ["OnePingPerDM", "NoReplyMention", "NotificationVolume", "FocusMode", "NightLight"]],
-    ["Always in a call", "headphones", "Timer, louder voices and who's where", ["CallTimer", "VolumeBooster", "UserVoiceShow", "DisableCallIdle"]],
-    ["Running a server", "shield", "Permissions, numbers and timeouts", ["PermissionsViewer", "ServerInfo", "MemberCount", "ShowTimeoutDuration", "BetterRoleContext", "ExpressionManager"]],
-    ["Pictures first", "image", "Better quality, zoom and search", ["FixImagesQuality", "ImageZoom", "ViewIcons", "ReverseImageSearch"]],
-    ["Keyboard only", "type", "Get everywhere without the mouse", ["LunarPalette", "QuickReply", "QuickJump", "CustomShortcuts"]]
+    ["Safer chatting", "shield", "Cleaner links, warnings and no typing sign", ["ClearURLs", "SilentTyping", "BlurNSFW"]],
+    ["Peace and quiet", "calm", "Fewer sounds, less on screen", ["OnePingPerDM", "NoReplyMention", "NotificationVolume", "FocusMode"]],
+    ["Always in a call", "headphones", "Louder voices, who's where, and no idle kick", ["VolumeBooster", "UserVoiceShow", "DisableCallIdle"]],
+    ["Running a server", "shield", "Permissions, numbers and timeouts", ["PermissionsViewer", "MemberCount", "ShowTimeoutDuration", "BetterRoleContext", "ExpressionManager"]],
+    ["Pictures first", "image", "Zoom, full size and search", ["ImageZoom", "ViewIcons", "ReverseImageSearch"]],
+    ["Keyboard only", "type", "Get everywhere without the mouse", ["QuickJump", "CustomShortcuts"]]
 ];
 
 /** What april adds to Discord, and the plugin it belongs to. Ctrl and right-click on one opens its settings */
 export const TOUCHED: [selector: string, plugin: string][] = [
-    [".vc-typing-indicator", "TypingIndicator"], [".vc-membercount-widget", "MemberCount"], [".lunar-server", "MemberCount"], [".vc-callTimer-timer", "CallTimer"], [".messagelogger-deleted, .messagelogger-edited", "MessageLogger"],
+    [".vc-typing-indicator", "TypingIndicator"], [".vc-membercount-widget", "MemberCount"], [".lunar-server", "MemberCount"], [".messagelogger-deleted, .messagelogger-edited", "MessageLogger"],
     [".lunar-pet", "LunarPet"], [".vc-who-reacted", "WhoReacted"], [".vc-charCounter-counter", "CharacterCounter"], [".vc-platform-indicator", "PlatformIndicators"], [".vc-uvs-speaker, .vc-uvs-voice-channel", "UserVoiceShow"], [".vc-smyn-suffix", "ShowMeYourName"]
 ];

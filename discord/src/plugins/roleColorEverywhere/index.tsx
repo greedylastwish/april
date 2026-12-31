@@ -17,7 +17,6 @@
 */
 
 import { definePluginSettings } from "@api/Settings";
-import { getNameColor } from "@plugins/editUsers/data";
 import { Devs } from "@utils/constants";
 import { hasGuildFeature } from "@utils/discord";
 import { Logger } from "@utils/Logger";
@@ -201,7 +200,7 @@ export default definePlugin({
                 return null;
             }
 
-            const color = getNameColor(userId, member.colorString || member.colorStrings?.primaryColor);
+            const color = member.colorString || member.colorStrings?.primaryColor;
             return {
                 guildId,
                 member: color ? { ...member, colorString: color, colorStrings: null } : member
@@ -248,7 +247,7 @@ export default definePlugin({
             // Do not apply role color if the send fails, otherwise it becomes indistinguishable
             if (message.state === "SEND_FAILED") return;
 
-            const color = getNameColor(message.author?.id, author.colorString) ?? author.colorString;
+            const color = author.colorString;
             if (color != null && messageSaturation !== 0) {
                 const value = `color-mix(in oklab, ${color} ${messageSaturation}%, var({DEFAULT}))`;
 

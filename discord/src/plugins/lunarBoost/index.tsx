@@ -7,12 +7,11 @@ import { isResting, isWatching, onRest } from "@utils/lunarRest";
 import { readableName } from "@utils/pluginName";
 import "./style.css";
 
-import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings, Settings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { dropCss, setCss } from "@utils/lunarCss";
-import { hasFlag, setFlag } from "@utils/lunarRoot";
+import { hasFlag, isPlain, setFlag } from "@utils/lunarRoot";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
 import { findLazy } from "@webpack";
@@ -45,15 +44,9 @@ interface Hint {
     button?: string;
 }
 
-const turnOff = (plugin: string) => ({
-    active: () => isPluginEnabled(plugin),
-    fix: () => { Settings.plugins[plugin].enabled = false; }
-});
-
 const HINTS: Hint[] = [
     { title: "Hardware acceleration is off", text: "Your processor draws everything, which makes any animation choppy. Turn it on in Discord's Advanced settings.", active: () => !graphicsOn, button: "Open that setting", fix: () => { SettingsRouter.openUserSettings("advanced_panel"); } },
-    { title: "Window transparency is on", text: "Stops Windows pausing Discord when another window covers it.", active: () => Settings.transparent, fix: () => { Settings.transparent = false; } },
-    { title: "FixImagesQuality is on", text: "Loads bigger copies of images in chat.", ...turnOff("FixImagesQuality") }
+    { title: "Window transparency is on", text: "Stops Windows pausing Discord when another window covers it.", active: () => Settings.transparent, fix: () => { Settings.transparent = false; } }
 ];
 
 function Usage() {
@@ -287,6 +280,7 @@ function freeze() {
     }
 }
 
+let thrifty = false;
 function updateClasses() {
     // Pausing the animations directly avoids restyling the whole page every time you switch windows
     const pause = settings.store.pauseAnimations && isResting();
@@ -299,8 +293,11 @@ function updateClasses() {
         paused.forEach(a => a.playState === "paused" && a.play());
         paused = [];
     }
-    setFlag("flat", settings.store.reduceEffects || !graphicsOn);
-    setFlag("soft", !graphicsOn);
+    const lite = (Settings.plugins.LunarPersonal as any)?.speed === "lite" && !isPlain(), was = hasFlag("soft");
+    setFlag("flat", settings.store.reduceEffects || !graphicsOn || lite);
+    setFlag("soft", !graphicsOn || lite);
+    // The background and what floats over it have to be drawn again to start or stop
+    if (was !== hasFlag("soft") || thrifty !== hasFlag("thrifty")) { thrifty = hasFlag("thrifty"); window.dispatchEvent(new Event("lunar-soft")); }
 }
 
 function trimMessages() {
@@ -401,11 +398,12 @@ export default definePlugin({
     start() {
         style = document.createElement("style");
         // Left out completely while that setting is off, as it goes for every element there is
-        setCss(style, '[data-lunar~="flat"] * { backdrop-filter: none !important; box-shadow: none !important; text-shadow: none !important; }');
+        setCss(style, '[data-lunar~="flat"] * { backdrop-filter: none !important; box-shadow: none !important; text-shadow: none !important; } [data-lunar~="thrifty"] :is([class*="sidebarList_"], section[class*="panels_"]) > .lunar-frame i, [data-lunar~="thrifty"] :is(.lunar-decor i, .fatal-logo:not(:hover) *) { animation-play-state: paused !important; } [data-lunar~="thrifty"] .lunar-sky i:nth-child(even) { display: none; }');
         document.head.append(style);
 
         document.addEventListener("visibilitychange", onVisibility);
         stopRest = onRest(updateClasses);
+        window.addEventListener("lunar-speed", updateClasses);
         updateClasses();
         onVisibility();
         // Wide awake in the background, always. Notifications depend on it
@@ -421,7 +419,6 @@ export default definePlugin({
         Native.graphics().then(g => {
             graphicsOn = g.on;
             updateClasses();
-            if (!g.on) window.dispatchEvent(new Event("lunar-soft"));
             if (!g.on) setTimeout(() => showToast({ text: "Hardware acceleration is off, so Discord slows down your games. Turn it on in Discord's settings under Advanced", variant: "critical" }), 9000);
         }).catch(() => { });
     },
@@ -441,6 +438,7 @@ export default definePlugin({
         awayTimer = undefined;
         document.removeEventListener("visibilitychange", onVisibility);
         stopRest?.();
+        window.removeEventListener("lunar-speed", updateClasses);
         clearTimeout(hiddenTimer);
         clearInterval(repeatTimer);
         paused.forEach(a => a.play());

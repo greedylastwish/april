@@ -1,10 +1,17 @@
 {
   "version": "13.0.51",
-  "discord": "13.0.49",
+  "discord": "13.0.51",
   "shown": "1.0.51",
   "notes": [
-    "April: Discord is a download of its own now, called April.Discord.exe. It has no window: it puts april in Discord and opens it",
-    "It gets new versions by itself and uses them the next time you open it, so nothing restarts while you're in Discord",
-    "Nothing in Discord itself changed. You can keep using the launcher the way you do"
+    "april's settings are sorted from scratch. Looks, Colors and fonts, Layout, Chat, People, Icons and cursor, Performance, Animations, Notifications, Privacy and Hide elements each have their own page on the left, and every page opens its parts right under it",
+    "Performance has three modes: Normal, Performance and Lite. Your own settings are kept when you switch",
+    "Previews show the real thing again: with plain Discord on many were empty, and typing animations all looked the same when you pointed at them",
+    "Over 80 new styles for right-click menus, tooltips, window buttons, scrollbars, ping numbers, loading, messages and the space between panels. The garland along the top is redrawn, with size, amount and sway",
+    "Translate works again and is much better: any language to the one you pick, by itself or when you ask, below the message or in its place. Links, emoji and mentions stay as they are",
+    "Link Protection takes tracking out of links you send and get, and warns about known IP grabbers, look-alike sites and files that can run programs",
+    "Built in now, without a switch: your stats with an all time count, the character counter, server info and full quality pictures and video covers. Deleted Messages also keeps them after a restart",
+    "The april user badge is a small, readable tag",
+    "Removed: Message Frames, Better Folders, Plain Folder Icon, Moon Clock, Daily Fortune, Cute Commands, Emoji Effects, Bookmarks, Quick Notes, Reminders, Voice Messages, Keyword Alerts, Unread List, Hide Channels, Pin DMs, Search Helper, Edit Users, My Badges, User Messages Pronouns, Call Timer, Voice Download, Streamer Mode On Stream, Focus Timer, Night Light, april Palette, Message Click Actions, Quick Reply, corner ornaments, chat borders, Mix and lock, and Every pack",
+    "April: Discord is a download of its own now, called April.Discord.exe. It has no window: it puts april in Discord and opens it"
   ]
 }

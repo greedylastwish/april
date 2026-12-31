@@ -7,12 +7,14 @@ import { shownVersion } from "@shared/shownVersion";
 import "./window.css";
 
 import ErrorBoundary from "@components/ErrorBoundary";
-import { DockPanel, listeners as dockListeners, listPanels, listTools, TOOL_GROUPS, TOOLS } from "@utils/lunarDock";
+import { listeners as dockListeners, listPanels, TOOLS } from "@utils/lunarDock";
 import { closeRows } from "@plugins/lunarThemes/later";
 import { setFlag } from "@utils/lunarRoot";
 import { createRoot, openModal, useEffect, useReducer, useRef } from "@webpack/common";
 import type { ComponentType, ReactNode } from "react";
 
+
+import { APP_AREA, areaOf, AreaPage, LOOK_AREAS, nowCalled, STUDIO, USE_AREAS } from "./areas";
 import { Finder } from "./finder";
 import { LunarIcon } from "./icons";
 import { FatalLogo } from "./logo";
@@ -28,7 +30,13 @@ let find: (key: string) => ComponentType | undefined = () => undefined;
 export const givePages = (list: FatalPage[]) => void (pages = list);
 export const giveFinder = (f: typeof find) => void (find = f);
 
-let page = "vencord_main";
+let page = "vencord_main", section = "";
+/** The part of the page that's open. The sidebar shows the parts of the page you're on */
+export function useSection(first: string) {
+    const [, again] = useReducer((n: number) => n + 1, 0);
+    useEffect(() => { watching.add(again); return () => void watching.delete(again); }, []);
+    return section || first;
+}
 let close: (() => void) | undefined;
 /** Looks whether Discord really showed the window. Closing it again before that is fine */
 let check: ReturnType<typeof setTimeout> | undefined;
@@ -66,22 +74,11 @@ function Sheet({ id, name, Show }: (typeof sheets)[number]) {
     );
 }
 
-/** Pages you don't need every day. They're on the Tools page, and search finds them */
-const TUCKED = ["lunar_archive", "lunar_stats", "vencord_themes", "vencord_backup_restore"];
-const press = (p: DockPanel) => p.Component ? openFatal(`tool:${p.id}`) : p.open?.();
-function Tools() {
-    const tile = (key: string, name: string, icon: string, about: string | undefined, go: () => void) => <button key={key} onClick={go}><span><LunarIcon name={icon} size={22} /></span><b>{name}</b><small>{about}</small></button>;
-    const list = listTools(), others = list.filter(p => !TOOL_GROUPS.some(([, ids]) => ids.includes(p.id)));
-    const setup = pages.filter(p => ["vencord_themes", "vencord_backup_restore"].includes(p.key) && find(p.key));
-    return (
-        <div className="fatal-tools">
-            {TOOL_GROUPS.map(([name, ids]) => { const here = ids.map(id => list.find(p => p.id === id)).filter(p => p !== undefined); return !!here.length && <section key={name}><h2>{name}</h2><div>{here.map(p => tile(p.id, p.name, p.icon, TOOLS[p.id], () => press(p)))}</div></section>; })}
-            {!!others.length && <section><h2>More</h2><div>{others.map(p => tile(p.id, p.name, p.icon, TOOLS[p.id], () => press(p)))}</div></section>}
-            <h2>Your setup</h2>
-            <div>{setup.map(p => tile(p.key, p.name, p.icon, p.about, () => openFatal(p.key)))}</div>
-        </div>
-    );
-}
+/** Pages with a place inside another one, and that one */
+const INSIDE: Record<string, string> = { lunar_archive: "tools", lunar_stats: "tools", vencord_themes: APP_AREA.key, vencord_backup_restore: APP_AREA.key };
+/** The Tools page. It's handed over, since the plugins it switches are built on top of this window */
+let ToolsPage: ComponentType = () => null;
+export const giveTools = (t: ComponentType) => void (ToolsPage = t);
 
 const DIALOGS = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], .vc-settings-modal-content';
 /**
@@ -177,25 +174,42 @@ function Window({ shut }: { shut(): void; }) {
         };
     }, []);
     useEffect(() => { if (main.current) main.current.scrollTop = 0; }, [page]);
+    useEffect(() => { box.current?.querySelector(".fatal-parts [aria-current], .fatal-side [aria-current]")?.scrollIntoView({ block: "nearest" }); }, [page, section]);
 
     const tool = page.startsWith("tool:") ? listPanels().find(p => p.id === page.slice(5)) : undefined;
-    const all = page === "tools" || page.startsWith("tool:") && !tool, Page = tool ? tool.Component : all ? Tools : find(page) ?? find("vencord_main");
-    const under = !!tool || TUCKED.includes(page);
-    const button = (key: string, name: string, icon: string, go: () => void) => (
-        <button key={key} aria-current={key === page || under && key === "tools" ? "page" : undefined} onClick={go}><LunarIcon name={icon} size={19} /><span>{name}</span></button>
+    const all = page === "tools" || page.startsWith("tool:") && !tool, Page = tool ? tool.Component : all ? ToolsPage : find(page) ?? find("vencord_main");
+    const at = tool ? "tools" : INSIDE[page] ?? page;
+    const button = (key: string, name: string, icon: string) => (
+        <button key={key} aria-current={key === at ? "page" : undefined} title={name} onClick={() => openFatal(key)}><LunarIcon name={icon} size={18} /><span>{name}</span></button>
     );
+    const known = (key: string) => { const p = pages.find(x => x.key === key); return p && find(key) ? button(p.key, p.name, p.icon) : null; };
+    /** A page, and its parts under it while you're there */
+    const area = (a: AreaPage) => {
+        const now = page in INSIDE ? page : section || a.subs[0][0];
+        return [button(a.key, a.name, a.icon), a.key === at && a.subs.length > 1 && <div key={`${a.key}-parts`} className="fatal-parts" role="group" aria-label={a.name}>
+            {a.subs.map(([id, name]) => <button key={id} aria-current={id === now ? "true" : undefined} onClick={() => id in INSIDE ? openFatal(id) : openFatal(a.key, id)}>{name}</button>)}
+        </div>];
+    };
 
     return (
         <div ref={box} className="fatal-window" role="dialog" aria-modal="true" aria-label="april" tabIndex={-1} data-lunar-settings="" onContextMenu={e => e.stopPropagation()}>
             <nav className="fatal-side" aria-label="april">
-                <FatalLogo height={46} />
-                {pages.filter(p => !TUCKED.includes(p.key) && find(p.key)).map(p => button(p.key, p.name, p.icon, () => openFatal(p.key)))}
-                {button("tools", "Tools", "wand", () => openFatal("tools"))}
+                <FatalLogo height={40} />
+                {known("vencord_main")}
+                <h2>Appearance</h2>
+                {known("lunar_themes")}
+                {LOOK_AREAS.map(area)}
+                <h2>Behavior</h2>
+                {USE_AREAS.map(area)}
+                <h2>Features</h2>
+                {known("vencord_plugins")}
+                {button("tools", "Tools", "archive")}
+                {area(APP_AREA)}
                 <small>april {shownVersion(VERSION)}</small>
             </nav>
             <main ref={main} className="fatal-main">
                 <div className="fatal-in">
-                    {(tool || all) && <div className="lunar-head"><div className="lunar-head-top"><header>{tool && <button className="lunar-back" aria-label="Back to Tools" title="Back to Tools" onClick={() => openFatal("tools")}><LunarIcon name="back" size={20} /></button>}<div><h1>{tool?.name ?? "Tools"}</h1><p>{tool ? TOOLS[tool.id] : "Everything extra april has, in one place"}</p></div></header><Finder /></div></div>}
+                    {(tool || all) && <div className="lunar-head"><div className="lunar-head-top"><header>{tool && <button className="lunar-back" aria-label="Back to Tools" title="Back to Tools" onClick={() => openFatal("tools")}><LunarIcon name="back" size={20} /></button>}<div><h1>{tool?.name ?? "Tools"}</h1><p>{tool ? TOOLS[tool.id] : "Small extras that open in here. Switch on the ones you want"}</p></div></header><Finder /></div></div>}
                     {Page && <ErrorBoundary key={page} message="This page didn't load">{tool || all ? <div className="fatal-tool-out"><div className="fatal-tool-in lunar-dock-body"><Page /></div></div> : <Page />}</ErrorBoundary>}
                 </div>
             </main>
@@ -214,8 +228,10 @@ function alone() {
     root.render(<Window shut={() => { root.unmount(); host.remove(); }} />);
 }
 
-export function openFatal(to = "vencord_main") {
+export function openFatal(to = "vencord_main", part = "") {
+    if (to === "lunar_personal") { part = nowCalled(part || "Whole looks"); to = areaOf(part).key; }
     page = to;
+    section = STUDIO.some(a => a.key === to) ? part : "";
     sheets = [];
     if (close) return watching.forEach(w => w());
     try {

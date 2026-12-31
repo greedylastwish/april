@@ -22,6 +22,7 @@ const Native = VencordNative.pluginHelpers.YourStats as PluginNative<typeof impo
 const KEY = "LunarYourStats";
 const KEEP = 90;
 const empty = (): Day => ({ messages: 0, words: 0, reactions: 0, voice: 0 });
+const KINDS = ["messages", "words", "reactions", "voice"] as const;
 const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Days in a row with a message. It's kept apart, because the numbers per day are only kept for so long */
@@ -47,6 +48,8 @@ function countStreak() {
     }
 }
 
+/** Never starts over. Days are only kept for a while, so this is counted next to them */
+let total: Day & { since: string; } = { ...empty(), since: "" };
 let days: Days = {};
 let saving: ReturnType<typeof setTimeout> | undefined;
 let voiceSince = 0;
@@ -56,11 +59,12 @@ function save() {
     clearTimeout(saving);
     saving = undefined;
     // Never before the saved numbers are in, or today's would be replaced
-    if (loaded) Native.write("stats", days);
+    if (loaded) { Native.write("stats", days); Native.write("total", total); }
 }
 
 function count(change: (day: Day) => void) {
     change(days[dateKey(new Date())] ??= empty());
+    change(total);
     saving ??= setTimeout(save, 800);
 }
 
@@ -82,8 +86,9 @@ function bank() {
 }
 let banker: ReturnType<typeof setInterval> | undefined;
 
+const time = (minutes: number) => minutes < 60 ? `${Math.round(minutes)} min` : `${Math.floor(minutes / 60).toLocaleString()} h ${Math.round(minutes % 60)} min`;
 function StatsTab() {
-    const [, refresh] = useState(0), [long, setLong] = useState(14), [what, setWhat] = useState<keyof Day>("messages");
+    const [, refresh] = useState(0), [span, setSpan] = useState<"today" | "all">("today"), [long, setLong] = useState(14), [what, setWhat] = useState<keyof Day>("messages");
     useEffect(() => {
         const id = setInterval(() => refresh(n => n + 1), 5000);
         return () => clearInterval(id);
@@ -102,14 +107,15 @@ function StatsTab() {
     return (
         <SettingsTab>
             <Paragraph>Counted on this PC only. Nothing you write is saved, just the numbers.</Paragraph>
+            <div className="lunar-chips" role="tablist" style={{ margin: "14px 0 0" }}>{([["today", "Today"], ["all", "All time"]] as const).map(([id, name]) => <button key={id} className="lunar-chip" role="tab" aria-selected={span === id} aria-pressed={span === id} onClick={() => setSpan(id)}>{name}</button>)}</div>
             <div className="lunar-stats-cards">
-                {[
-                    ["Messages today", today.messages],
-                    ["Words today", today.words],
-                    ["Reactions today", today.reactions],
-                    ["Day streak", [dateKey(new Date()), yesterday()].includes(streak.last) ? streak.days : 0]
-                ].map(([label, value]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}
+                {(span === "today" ? [
+                    ["Messages", today.messages], ["Words", today.words], ["Reactions", today.reactions], ["In calls", time(today.voice)]
+                ] : [
+                    ["Messages", total.messages], ["Words", total.words], ["Reactions", total.reactions], ["In calls", time(total.voice)]
+                ]).map(([label, value]) => <div key={label}><b>{value.toLocaleString()}</b><span>{label}</span></div>)}
             </div>
+            <p className="lunar-quiet">{span === "today" ? "Starts over at midnight." : `Since ${new Date(`${total.since || dateKey(new Date())}T12:00`).toLocaleDateString()}. It never starts over.`} {[dateKey(new Date()), yesterday()].includes(streak.last) && streak.days > 1 ? `You've written something ${streak.days} days in a row.` : ""}</p>
             <div className="lunar-chips" style={{ margin: "12px 0 0" }}>{(Object.keys(names) as (keyof Day)[]).map(k => <button key={k} className="lunar-chip" aria-pressed={what === k} onClick={() => setWhat(k)}>{names[k]}</button>)}</div>
             <div className="lunar-chips" style={{ margin: "6px 0 0" }}>{[7, 14, 30, 90].map(n => <button key={n} className="lunar-chip" aria-pressed={long === n} onClick={() => setLong(n)}>{n} days</button>)}</div>
             <div className="lunar-stats-chart" role="img" aria-label={`${sum(what)} ${names[what].toLowerCase()} in the last ${long} days`}>
@@ -140,6 +146,8 @@ const entry = { key: "lunar_stats", title: "Your Stats", Component: wrapTab(Stat
 
 export default definePlugin({
     name: "YourStats",
+    hidden: true,
+    required: true,
     description: "Counts your own messages, words, reactions and call time, with a chart. Kept on your PC",
     tags: ["Utility", "Fun"],
     authors: [{ name: "april", id: 0n }],
@@ -178,6 +186,10 @@ export default definePlugin({
             const to = days[key] ??= empty();
             for (const k of Object.keys(day) as (keyof Day)[]) to[k] = (to[k] ?? 0) + day[k];
         }
+        // The first time, it begins with every day that's still there
+        const all = await Native.read("total").catch(() => null) as typeof total | null, fresh = total;
+        if (all) { total = { ...empty(), ...all }; for (const k of KINDS) total[k] += fresh[k]; }
+        else { total = { ...empty(), since: Object.keys(days).sort()[0] ?? dateKey(new Date()) }; for (const d of Object.values(days)) for (const k of KINDS) total[k] += d[k] ?? 0; }
         loaded = true;
         save();
         const kept = await Native.read("streak").catch(() => null) as typeof streak | null, seen = countStreak();
@@ -193,6 +205,7 @@ export default definePlugin({
         endVoice();
         save();
         days = {};
+        total = { ...empty(), since: "" };
         loaded = false;
     }
 });
