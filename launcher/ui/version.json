@@ -1,10 +1,10 @@
 {
-  "version": "13.0.50",
+  "version": "13.0.51",
   "discord": "13.0.49",
-  "shown": "1.0.50",
+  "shown": "1.0.51",
   "notes": [
-    "April: Macro is in the launcher now, on a page of its own. Download it, open it, keep it up to date and read what changed, all in one place. For this one, download the launcher again",
-    "What's new shows the changelog of april in Discord or of the macro",
-    "New names: April: Launcher, April: Discord and April: Macro"
+    "April: Discord is a download of its own now, called April.Discord.exe. It has no window: it puts april in Discord and opens it",
+    "It gets new versions by itself and uses them the next time you open it, so nothing restarts while you're in Discord",
+    "Nothing in Discord itself changed. You can keep using the launcher the way you do"
   ]
 }

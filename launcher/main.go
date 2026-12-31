@@ -15,6 +15,9 @@ import (
 // discordExe is the copy a desktop shortcut runs to open Discord. Older shortcuts run one called April.exe.
 const discordExe = "April Discord.exe"
 
+// only is "discord" in April Discord.exe, which opens Discord with april and has no window. build.sh sets it.
+var only string
+
 //go:embed dist ui
 var embedded embed.FS
 
@@ -24,6 +27,15 @@ func main() {
 		data:        filepath.Join(os.Getenv("APPDATA"), "Lunar"),
 	}
 	args := os.Args[1:]
+	if len(args) == 0 && only == "discord" {
+		l.load()
+		if err := l.openDiscord(); err != nil {
+			box(err.Error())
+			os.Exit(1)
+		}
+		l.download() // for the next time, so nothing restarts while Discord is in use
+		return
+	}
 	if len(args) == 0 {
 		if err := l.run(); err != nil {
 			box("april's window couldn't open: " + err.Error())
@@ -76,6 +88,23 @@ func (l *launcher) launch() error {
 	}
 	err := l.quietly("discord", true, l.installDiscord)
 	if err != nil {
+		start("discord", l.discordRoot)
+	}
+	return err
+}
+
+// openDiscord opens Discord with april in it. It puts april in first if it isn't there, or if this one is newer. A
+// Discord that's already running with april stays as it is.
+func (l *launcher) openDiscord() error {
+	st := l.discordStatus()
+	if st == "nodiscord" {
+		return errors.New("Regular Discord isn't on this PC. Install it from discord.com, then open this again")
+	}
+	if st == "lunar" && (running("discord") || compare(files().discord, l.installed()) <= 0) {
+		return start("discord", l.discordRoot)
+	}
+	err := l.quietly("discord", true, l.installDiscord)
+	if err != nil && !running("discord") {
 		start("discord", l.discordRoot)
 	}
 	return err

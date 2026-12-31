@@ -143,6 +143,17 @@ var wait = 3 * time.Second
 // fetchUpdate downloads the new bundle and switches to it, then puts its Discord half in
 // Discord if april is there. This exe isn't touched.
 func (l *launcher) fetchUpdate() error {
+	if err := l.download(); err != nil {
+		return err
+	}
+	if l.discordStatus() == "lunar" && compare(files().discord, l.installed()) > 0 {
+		return l.quietly("discord", true, l.installDiscord)
+	}
+	return nil
+}
+
+// download gets the newest april and keeps it, without putting it in Discord yet
+func (l *launcher) download() error {
 	base, err := url.Parse(l.source)
 	if err != nil {
 		return err
@@ -178,8 +189,5 @@ func (l *launcher) fetchUpdate() error {
 	l.mu.Lock()
 	l.update = nil
 	l.mu.Unlock()
-	if l.discordStatus() == "lunar" && compare(files().discord, l.installed()) > 0 {
-		return l.quietly("discord", true, l.installDiscord)
-	}
 	return nil
 }

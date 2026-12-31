@@ -12,6 +12,8 @@ Windows may warn you about the file, because it isn't signed. You can also build
 
 When a new version is out, april says so when you open it. Press **Update now** and it updates itself and Discord. You keep the same file, and your settings stay.
 
+There is also `April.Discord.exe`, which has no window. It puts april in Discord if it isn't there yet, and opens Discord. Updates are downloaded for the next time you open it.
+
 To remove it, open `April.Launcher.exe` and press **Uninstall**. Your settings stay on your PC in case you come back.
 
 ## April: Macro
