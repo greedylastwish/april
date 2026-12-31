@@ -1,0 +1,1 @@
+.lunar-title-clock { position: fixed; top: 0; right: 232px; z-index: 81; height: 32px; line-height: 32px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-default); pointer-events: none; }

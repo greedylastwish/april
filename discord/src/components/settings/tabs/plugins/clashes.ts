@@ -26,15 +26,9 @@ const RULES: Rule[] = [
     [["NoBlockedMessages", "MessageArchive"], () => true, "Messages from people you blocked aren't shown, so they may be missing from the Archive too."],
     [["CustomRPC"], () => !!(PlainSettings.plugins.CustomRPC as any)?.enabled && get("CustomRPC", "rotate") > 0 && ((PlainSettings.plugins.CustomRPC as any)?.profiles?.length ?? 0) < 2, "Going through your profiles needs at least two of them."]
 ];
-function sameKeys(): Finding[] {
-    const list = (isPluginEnabled("CustomShortcuts") ? get("CustomShortcuts", "list") ?? [] : []) as { keys: string; when?: string; }[], out: Finding[] = [];
-    const taken = [...isPluginEnabled("QuickJump") ? Array.from({ length: 9 }, (_, i) => [`Ctrl+Alt+${i + 1}`, "QuickJump", "Quick Jump"]) : [], ["Ctrl+Alt+Z", "", "april's undo"], ["Ctrl+Alt+Y", "", "april's redo"], ...isPluginEnabled("QuickReply") ? [["Ctrl+ArrowUp", "QuickReply", "Quick Reply"], ["Ctrl+ArrowDown", "QuickReply", "Quick Reply"]] : []];
-    for (const [keys, plugin, name] of taken) if (list.some(s => s.keys === keys)) out.push({ id: `keys${keys}`, about: ["CustomShortcuts", plugin].filter(Boolean), text: `${keys} is one of your shortcuts, and ${name} uses it too. Only one of them will run.` });
-    return out;
-}
 export function findings(): Finding[] {
     const out: Finding[] = RULES.filter(([names, when]) => names.every(n => plugins[n] && isPluginEnabled(n)) && when()).map(([about, , text, fix, go]) => ({ id: text, about, text, fix, go }));
     for (const p of Object.values(plugins)) if ((p as any).problem && isPluginEnabled(p.name)) out.unshift({ id: `bad${p.name}`, about: [p.name], text: "It ran into a problem when it started, so it isn't running. Restarting Discord may help." });
     for (const name of missed) if (plugins[name] && !plugins[name].hidden && !plugins[name].required && isPluginEnabled(name) && !(plugins[name] as any).problem) out.push({ id: `old${name}`, about: [name], text: "This version of Discord changed something it needs, so part of it may not work until april is updated." });
-    return out.concat(sameKeys());
+    return out;
 }

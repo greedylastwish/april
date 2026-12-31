@@ -42,7 +42,6 @@ import { JSX } from "react";
 
 import Plugins from "~plugins";
 
-import { hasOwnPlace } from "@components/lunar/areas";
 
 import { findings } from "./clashes";
 import { ABOUT, Area, AREA_ICON, AREAS, COLLECTIONS, UPDATED } from "./about";
@@ -123,7 +122,7 @@ function PluginSettings() {
             || says(`${readableName(name)} ${plugin.description} ${about ? `${about.what} ${about.does.join(" ")} ${about.where} ${about.area}` : ""} ${plugin.tags?.join(" ") ?? ""}`) || plugin.searchTerms?.some(t => finds(t, search));
     };
     /** Single settings of every plugin, found by name or by what they do */
-    const inside = useMemo(() => search.length < 3 ? [] : sortedPlugins.filter(p => !p.hidden && !hasOwnPlace(p.name) && ABOUT[p.name]).flatMap(p => visible(p.name)
+    const inside = useMemo(() => search.length < 3 ? [] : sortedPlugins.filter(p => !p.hidden && ABOUT[p.name]).flatMap(p => visible(p.name)
         .map(([key, o]) => ({ p, key, title: titleOf(p.name, key, o), about: o.description ?? "" }))
         .filter(x => says(`${x.title} ${x.about}`))).slice(0, 8), [search]);
 
@@ -131,7 +130,7 @@ function PluginSettings() {
     const requiredPlugins = [] as JSX.Element[];
     const restart = (name: string, key: string) => changes.handleChange(`${name}.${key}`);
     for (const p of sortedPlugins) {
-        if (p.hidden || hasOwnPlace(p.name) || !p.settings && p.name.endsWith("API"))
+        if (p.hidden || !p.settings && p.name.endsWith("API"))
             continue;
 
         if (!fits(p)) continue;
@@ -168,7 +167,7 @@ function PluginSettings() {
     const [shown, more] = useMore(plugins.length, 18, `${search}${show}${area}`);
     let left = shown;
     const [, again] = useState(0), found = findings();
-    const count = (a: Area) => sortedPlugins.filter(p => !p.hidden && !hasOwnPlace(p.name) && ABOUT[p.name]?.area === a).length;
+    const count = (a: Area) => sortedPlugins.filter(p => !p.hidden && ABOUT[p.name]?.area === a).length;
     const goTo = (a: Area | "") => { setArea(a); showIn(top.current, "start"); };
 
     return (

@@ -40,8 +40,7 @@ export function SpeedPage() {
                 <FormSwitch title="Stop april's animations" description="Colors, pictures and blur stay the way they are" value={!!me.calm} hideBorder onChange={v => { me.calm = v; }} />
                 {now === "normal" && <FormSwitch title="Sharpen small pictures and videos" description="For your background. Uses your graphics card" value={themes.enhance ?? true} hideBorder onChange={v => { themes.enhance = v; }} />}
             </Group>}
-            <Group title="Memory"><Usage /><BuiltIn name="LunarBoost" only={["lowMemory", "freeMemory", "pauseAnimations", "reduceEffects"]} /></Group>
-            <details className="lunar-fold"><summary><LunarIcon name="sliders" size={20} /><span>Advanced<small>For tracking down lag, and trade-offs most people don't need</small></span><LunarIcon name="chevron" size={18} /></summary><div className="lunar-fold-in"><BuiltIn name="LunarBoost" only={["trimMessages", "measure"]} /></div></details>
+            <Group title="Memory"><Usage /><BuiltIn name="LunarBoost" only={["lowMemory", "forgetChats", "freeMemory", "pauseAnimations", "reduceEffects"]} /></Group>
         </>
     );
 }
@@ -88,7 +87,6 @@ export function AppPage() {
             </Group>
             <Group title="If something goes wrong" about="Safe start restarts Discord once with every plugin and all styling off. Nothing is lost, and the next restart brings it all back.">
                 <div className="lunar-tools"><button className="lunar-button" onClick={relaunch}>Restart Discord</button><button className="lunar-button" onClick={() => { nextStartSafe(); relaunch(); }}>Safe start</button></div>
-                <BuiltIn name="LunarTheme" only={["report"]} />
             </Group>
         </>
     );

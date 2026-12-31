@@ -86,8 +86,6 @@ const settings = definePluginSettings({
     bubbleRound: number("How round message boxes are, in pixels. -1 is the usual", -1),
     bubblePad: number("Room inside message boxes, in pixels. -1 is the usual", -1),
     bubbleGap: number("Room between message boxes, in pixels. -1 is the usual", -1),
-    clock: toggle("Clock in the title bar"),
-    seconds: toggle("Seconds on that clock"),
     calm: toggle("Stop all of april's animations"),
     speed: { ...text("How much april does: normal, performance or lite", "normal"), onChange: () => { apply(); window.dispatchEvent(new Event("lunar-speed")); } },
     pace: number("How long april's own menus and pages take to open, in percent. 0 is at once", 100),
@@ -125,8 +123,6 @@ export const still = () => settings.store.calm || settings.store.speed === "lite
 let style: HTMLStyleElement | undefined;
 let link: HTMLLinkElement | undefined;
 const rareStyle = document.createElement("style");
-let clock: HTMLElement | undefined;
-let clockTimer: ReturnType<typeof setInterval> | undefined;
 let running = false, quietIcons: (() => void) | undefined;
 
 const googleUrl = (names: string[]) => `https://fonts.googleapis.com/css?family=${names.map(n => `${encodeURIComponent(n).replace(/%20/g, "+")}:400,500,600,700`).join("%7C")}&display=swap`;
@@ -235,28 +231,6 @@ function apply() {
     setFlag("no-cursor", running && s.noCursor);
     if (document.body) follow(running && !s.noCursor && !still() ? s.follow : "none");
     markSelection();
-    drawClock();
-}
-
-function drawClock() {
-    clearInterval(clockTimer);
-    if (!running || !settings.store.clock || !document.body) {
-        clock?.remove();
-        clock = undefined;
-        return;
-    }
-    if (!clock) {
-        clock = document.createElement("div");
-        clock.className = "lunar-title-clock";
-    }
-    if (!clock.isConnected) document.body.append(clock);
-    const { seconds } = settings.store;
-    const tick = () => {
-        const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: seconds ? "2-digit" : undefined });
-        if (clock && clock.textContent !== now) clock.textContent = now;
-    };
-    tick();
-    clockTimer = setInterval(tick, seconds ? 1000 : 5000);
 }
 
 /** The shape of profile pictures */

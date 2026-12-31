@@ -146,8 +146,7 @@ const entry = { key: "lunar_stats", title: "Your Stats", Component: wrapTab(Stat
 
 export default definePlugin({
     name: "YourStats",
-    hidden: true,
-    required: true,
+    enabledByDefault: true,
     description: "Counts your own messages, words, reactions and call time, with a chart. Kept on your PC",
     tags: ["Utility", "Fun"],
     authors: [{ name: "april", id: 0n }],

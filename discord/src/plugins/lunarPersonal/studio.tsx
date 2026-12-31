@@ -468,7 +468,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         return (
             <>
                 {looks}
-                <Group title="Clock">{flag(s, "clock", "Show the time", "In the title bar, next to the inbox and help buttons")}{!!s.clock && flag(s, "seconds", "Show seconds", "On that clock")}</Group>
+                <Features list={["TitleClock"]} title="Clock" about="In the title bar, next to the inbox and help buttons." />
                 <Group title="Garland" about="Strung along the top of the window. It leaves room for the window buttons and never catches a click.">
                     <Tiles label="Garland" value={top} find={find} set={v => use("SeasonalDecor", "kind", v)} list={[{ id: "none", name: "None", preview: null }, { id: "auto", name: "With the seasons", about: "Fairy lights in winter, blossoms in spring", preview: <GarlandArt kind={season()} /> }, ...Object.entries(GARLANDS).map(([id, [name]]): Tile => ({ id, name, preview: <GarlandArt kind={id} /> }))]} />
                     {top !== "none" && <>

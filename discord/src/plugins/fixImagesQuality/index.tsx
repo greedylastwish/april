@@ -15,8 +15,7 @@ const isLight = () => (Settings.plugins.LunarBoost as any)?.lowMemory !== false;
 
 export default definePlugin({
     name: "FixImagesQuality",
-    hidden: true,
-    required: true,
+    enabledByDefault: true,
     description: "Shows pictures and video covers in chat at their real quality",
     tags: ["Media", "Appearance"],
     authors: [Devs.Nuckyz, Devs.Ven],

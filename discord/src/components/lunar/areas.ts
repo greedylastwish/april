@@ -35,19 +35,18 @@ export const subName = (section: string) => areaOf(section).subs.find(s => s[0] 
 export const whereIs = (section: string) => { const a = areaOf(section), s = subName(section); return a.subs.length > 1 ? `${a.name}, ${s}` : a.name; };
 
 /**
- * Features that are part of a page instead of something to look for between the plugins. They're still switched on and off, and
- * keep their settings, but right where the rest of their subject is
+ * Plugins that can also be switched on the page of their subject. They're on the Plugins page like every other
  */
 export const BUILT_IN: Record<string, string[]> = {
-    "Message looks": ["TimeFormat"], "Message marks": ["MentionAvatars"], "Box look": ["TypingTweaks"], "Server looks": ["ServerListIndicators"], "Channel looks": ["TypingIndicator"], "Member looks": ["MemberCount"],
+    "Message looks": ["TimeFormat"], "Message marks": ["MentionAvatars"], "Box look": ["TypingTweaks"], "Server looks": ["ServerListIndicators"], "Channel looks": ["TypingIndicator"], "Member looks": ["MemberCount"], "Title bar": ["TitleClock"],
     "People plugins": ["AprilUsers", "OwnProfile", "ShowMeYourName", "RoleColorEverywhere", "PlatformIndicators", "AlwaysExpandRoles"],
     Alerts: ["RelationshipNotifier", "OnePingPerDM", "NotificationVolume", "ReadAllNotificationsButton"], Privacy: ["FileCheck", "ClearURLs", "StrangerSafety", "SecretGuard", "SilentTyping", "BlurNSFW"], Deleted: ["MessageLogger"]
 };
 /** The plugin behind each tool. A tool that's off is still on the Tools page, with a switch */
-export const TOOL_OF: Record<string, string> = { quickjump: "QuickJump", labels: "Labels", voices: "VolumeBooster", sounds: "AmbientSounds", music: "SpotifyBrowser", diary: "SpotifyDiary", countdowns: "Countdowns", cosmetics: "CosmeticPreview", pet: "LunarPet", quicksettings: "QuickSettings" };
+export const TOOL_OF: Record<string, string> = { quickjump: "QuickJump", labels: "Labels", stats: "YourStats", voices: "VolumeBooster", music: "SpotifyBrowser", diary: "SpotifyDiary", cosmetics: "CosmeticPreview", pet: "LunarPet" };
 const placed = new Map<string, string>(Object.entries(BUILT_IN).flatMap(([section, list]) => list.map(n => [n, section] as const)));
-/** The section a built-in feature is in, or nothing if it's a plugin like any other */
+/** The page a plugin is on as well, if there is one */
 export const builtInAt = (plugin: string) => placed.get(plugin);
 export const isTool = (plugin: string) => Object.values(TOOL_OF).includes(plugin);
-/** Everything that isn't on the Plugins page, because it has a place of its own */
+/** Everything that also has a place of its own */
 export const hasOwnPlace = (plugin: string) => placed.has(plugin) || isTool(plugin);

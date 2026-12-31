@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { hasOwnPlace, STUDIO } from "@components/lunar/areas";
+import { STUDIO } from "@components/lunar/areas";
 import { Version } from "@components/lunar/version";
 import { addEntries, Entry } from "@components/lunar/finder";
 import { LunarIcon } from "@components/lunar/icons";
@@ -38,7 +38,7 @@ function HomeTab() {
     usePlace("vencord_main", () => { });
     usePictures();
     const theme = byId(look().theme), [name, from] = theme.name.split(" — "), picture = pictureUrl(theme.id, { ...look(), backdrop: "own" });
-    const on = Object.values(plugins).filter(p => !p.hidden && !hasOwnPlace(p.name) && !p.required && !p.name.endsWith("API") && isPluginEnabled(p.name)).length;
+    const on = Object.values(plugins).filter(p => !p.hidden && !p.required && !p.name.endsWith("API") && isPluginEnabled(p.name)).length;
 
     return (
         <SettingsTab>

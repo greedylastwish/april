@@ -24,12 +24,12 @@ export const ABOUT: Record<string, About> = {
     RevealAllSpoilers: a("brush", "Messages", "Opens every spoiler at once.", "Ctrl-click one to open them all in that message|Ctrl+Shift-click for the whole chat", "Spoilers in chats"),
     NoBlockedMessages: a("shield", "Privacy", "Takes blocked and ignored people's messages out of chats completely.", "No more \"blocked message\" line|Can include people you ignore", "In chats"),
     JumpToTop: a("compass", "Finding chats", "Goes to the first message of a channel.", "A button in the top bar", "Top of a chat"),
-    ViewRaw: a("code", "Messages", "Shows a message exactly as it was typed, with all its signs.", "Copy the text or everything about it|Leaves out your email and phone number", "The bar over a message, and menus for channels and servers"),
     Translate: a("type", "Messages", "Translates messages you read and messages you send.", "Google, DeepL or Kagi|Can translate what you send by itself", "Message menu, and the message box"),
     TimeFormat: a("hourglass", "Messages", "Writes message times your way.", "12 or 24 hours, with or without seconds|Full dates, or how long ago", "Times in chats"),
     // ---------- Writing ----------
     SendTimestamps: a("calendar", "Writing", "Sends times that everyone sees in their own time zone.", "Pick a date from the message box|Or type a time in backticks, like `3:30 PM`", "The message box"),
     SilentMessageToggle: a("bell", "Writing", "Sends messages that don't make a sound for the other side.", "One button to switch it|Can turn itself off after one message", "The message box", "SilentTyping"),
+    CharacterCounter: a("type", "Writing", "Counts the letters of your message, up to the limit.", "Turns yellow and red when you get close|Counts what you've selected as well", "The message box"),
     SilentTyping: a("hidden", "Privacy", "Nobody sees that you're typing.", "Can still show it in channels you pick|Optional button to switch it", "The message box", "SilentMessageToggle"),
     ClearURLs: a("shield", "Privacy", "Cleans tracking out of links and warns you about dangerous ones.", "Removes tracking from links you send and links others send you|Asks before opening known IP grabbers and look-alikes of Discord, Steam and others", "On messages with links", "FileCheck"),
     FileCheck: a("target", "Privacy", "Looks inside files before you download them, and lists what's wrong with them.", "Takes the place of Discord's \"potentially dangerous\" question|Ordinary programs download without a question. It only stops for things it really found|Finds disguised programs, login stealers, scripts that hide what they do, and what's inside ZIP files|Can ask Windows Defender too", "Files in chats", "ClearURLs"),
@@ -43,6 +43,7 @@ export const ABOUT: Record<string, About> = {
     RelationshipNotifier: a("person", "Pings", "Tells you when someone unadds you or sends you a friend request, and when you're removed from a server or group chat.", "Also notices what happened while you were away|Pick which ones you want", "Notifications"),
     // ---------- Servers ----------
     QuickJump: a("compass", "Finding chats", "Gets you to any chat from anywhere.", "Search every chat you have|The last ones you opened|Nine spots on Ctrl+Alt+1 to 9", "Quick jump under Tools"),
+    ServerInfo: a("compass", "Servers", "Everything about a server in one window.", "When it was made, its owner, roles and boosts|Friends and blocked people who are in it", "Right-click a server", "MemberCount"),
     ShowHiddenChannels: a("shield", "Servers", "Shows channels you can't open, with a lock.", "Their name, topic and who can see them|Never the messages. Discord doesn't send those", "Channel list", "PermissionsViewer"),
     ServerListIndicators: a("person", "Servers", "Shows how many friends are online.", "A count above your servers|Click it to see who, and what they're doing|Click someone to message them", "At the top of the server list"),
     MemberCount: a("chart", "Servers", "How many people are online, in voice and in the server.", "Full numbers or short ones, like 12.3K|Pills, plain text or a bar|A card when you point at a server", "Member list, and pointing at a server", "ServerInfo"),
@@ -70,13 +71,13 @@ export const ABOUT: Record<string, About> = {
     SpotifyLyricsStatus: a("face", "Music", "Your status follows the song, line by line.", "Your own status comes back when the music stops|Right when each line starts|Nothing is saved to your account", "Your status", "SpotifyLyricsActivity"),
     SpotifyBrowser: a("search", "Music", "Search Spotify and your queue without leaving Discord.", "Play what a friend is hearing|Keep songs you like in a list", "Music under Tools", "SpotifyPlayer"),
     SpotifyDiary: a("chart", "Music", "Remembers what you listened to.", "Hours, streaks, top songs and artists|Stays on this computer", "Listening diary under Tools"),
-    SpotifyNotices: a("bell", "Music", "A small notice when a new song starts.", "With the cover|Press it to open the song", "The corner of the window"),
     SpotifyColors: a("palette", "Music", "Your theme takes on the album cover's colors.", "Your own colors come back when the music stops|Softer or stronger", "All of Discord"),
     KeepMusicPlaying: a("headphones", "Music", "Your Spotify keeps playing while you talk or share your screen.", "Discord normally pauses Spotify after a while", "Calls"),
     VolumeBooster: a("gauge", "Calls", "Lets people and streams go louder than Discord allows.", "You choose how far the slider goes|Quick steps when you right-click someone in a call|Everyone in your call on one page", "Volume sliders in calls"),
     UserVoiceShow: a("headphones", "Calls", "Shows who's in a voice channel, and which one.", "Profiles, lists and chats, each on its own switch|Click it to go there", "Beside names"),
     // ---------- Media ----------
     ImageZoom: a("search", "Pictures and files", "A lens for pictures.", "Scroll to zoom, Shift and scroll to change its size|Round or square|Remembers how you left it|A bar with the real size, turning, mirroring and the whole screen|With the bar on: 1 to 9 for how close, R, H and F", "Opened pictures"),
+    FixImagesQuality: a("image", "Pictures and files", "Shows pictures and video covers as they were sent.", "Without Discord's extra compression|Uses more memory. Lite mode leaves it out by itself", "Pictures in chats", "ImageZoom"),
     ViewIcons: a("image", "Pictures and files", "Opens profile pictures, banners and server icons in full size.", "Click them on a profile|Or right-click a person, server or group", "Profiles and menus"),
     ReverseImageSearch: a("search", "Pictures and files", "Finds where a picture comes from.", "Google, Yandex, SauceNAO and more", "Right-click a picture"),
     ExpressionManager: a("copy", "Pictures and files", "Copies emoji and stickers into your own servers.", "Right-click any emoji or sticker, then Clone|Pick the server and the name|Works on any you can see", "Menu of an emoji or sticker"),
@@ -90,12 +91,10 @@ export const ABOUT: Record<string, About> = {
     IgnoreActivities: a("hidden", "Your activity", "Hides games and apps you choose from your status.", "Hide only some, or allow only some|Or everything of one kind", "Your status", "GameActivityToggle"),
     AutoDNDWhilePlaying: a("moon", "Your activity", "Changes your status while you're in a game.", "Goes back when you stop", "Your status"),
     // ---------- Tools ----------
-    CustomShortcuts: a("gear", "Shortcuts", "Your own keyboard shortcuts.", "For anything the command menu can do", "Anywhere"),
-    QuickSettings: a("sliders", "Shortcuts", "The settings you use most, one click away.", "Search them, or pin your own|Pin any plugin's setting from its page", "Quick settings under Tools"),
     FocusMode: a("target", "Focus and rest", "Hides the lists so only the chat is left.", "A shortcut you choose|Can keep the server list", "All of Discord"),
+    YourStats: a("chart", "Fun", "Counts your own messages, words, reactions and time in calls.", "With a chart, a streak and an all time count|Kept on this computer", "Your stats under Tools"),
+    TitleClock: a("hourglass", "Focus and rest", "The time in the title bar.", "With or without seconds", "Top of the window"),
     LunarPet: a("paw", "Fun", "A small pet on your message box.", "Thirty kinds and ten hats|Feed it, throw it, play fetch|It grows", "On the message box, and Pet under Tools"),
-    AmbientSounds: a("headphones", "Focus and rest", "Rain, ocean, fire and more to relax to.", "Mix as many as you like|Only you hear them", "Sounds under Tools"),
-    Countdowns: a("calendar", "Focus and rest", "Days left until something you look forward to.", "Holidays are in already|Add your own", "Countdowns under Tools"),
 };
 for (const k in ABOUT) ABOUT[k].does = ABOUT[k].does.filter(Boolean);
 
@@ -104,35 +103,31 @@ export const UPDATED: Record<string, string[]> = {
     MessageLogger: ["Gold, silver, red, rainbow and more for deleted messages", "Your own colors with hex codes", "Eight styles, from colored letters to a marker pen"],
     ImageZoom: ["A bar with size, turning, mirror and whole screen", "Press once instead of holding", "Four lens edges"],
     CustomRPC: ["Seven ideas to start from", "The time, date and more inside your text", "Goes through your profiles by itself", "Share a profile as a code"],
-    PinDMs: ["Icons and looks for categories", "Ping counts", "Order by name or unread", "Mark a whole category as read"],
-    BetterFolders: ["Size and backdrop of the strip", "Looks for closed folders", "Open by pointing"],
     PlatformIndicators: ["Four looks, any size, three colors", "Leave out people on a computer"],
     VolumeBooster: ["Quick volume when you right-click someone", "Everyone in your call on one page"]
 };
 
 /** Which part of a plugin's page a setting goes in. What isn't here is under How it works */
 export const PLACES: Record<string, string> = {
-    "BetterFolders.sidebarAnim": "Look", "BetterFolders.keepIcons": "Look", "BetterFolders.showFolderIcon": "Look", "CallTimer.format": "Look", "CallTimer.place": "Look", "CallTimer.look": "Look", "CallTimer.seconds": "Look",
     "CharacterCounter.colorEffects": "Look", "ImageZoom.square": "Look", "ImageZoom.size": "Look", "ImageZoom.nearestNeighbour": "Advanced", "ImageZoom.saveZoomValues": "Advanced", "LunarPet.kind": "Look", "LunarPet.hat": "Look", "LunarPet.size": "Look",
     "MemberCount.numbers": "Look", "MemberCount.look": "Look", "MessageArchive.maxImageMb": "Advanced", "MessageArchive.totalImageMb": "Advanced", "MessageLinkEmbeds.messageBackgroundColor": "Look", "MessageLinkEmbeds.automodEmbeds": "Look", "MessageLinkEmbeds.clearMessageCache": "Advanced",
-    "MessageLogger.look": "Look", "MessageLogger.deletedStyle": "Look", "MessageLogger.deletedOutline": "Look", "MessageLogger.deletedMotion": "Look", "MessageLogger.deletedFade": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced", "NightLight.tone": "Look", "NightLight.fade": "Look", "KeywordAlerts.color": "Look", "KeywordAlerts.skipPeople": "Advanced", "KeywordAlerts.skipPlaces": "Advanced", "Labels.look": "Look", "ImageZoom.bar": "Look", "ImageZoom.ring": "Look", "PinDMs.look": "Look", "PinDMs.counts": "Look", "BetterFolders.size": "Look", "BetterFolders.tint": "Look", "BetterFolders.closed": "Look", "PlatformIndicators.look": "Look", "PlatformIndicators.size": "Look", "PlatformIndicators.tone": "Look",
+    "MessageLogger.look": "Look", "MessageLogger.deletedStyle": "Look", "MessageLogger.deletedOutline": "Look", "MessageLogger.deletedMotion": "Look", "MessageLogger.deletedFade": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced", "Labels.look": "Look", "ImageZoom.bar": "Look", "ImageZoom.ring": "Look", "PlatformIndicators.look": "Look", "PlatformIndicators.size": "Look", "PlatformIndicators.tone": "Look",
     "MentionAvatars.showAtSymbol": "Look", "PlatformIndicators.colorMobileIndicator": "Look", "RoleColorEverywhere.colorChatMessages": "Look", "RoleColorEverywhere.messageSaturation": "Look", "ShowConnections.iconSize": "Look", "ShowConnections.iconSpacing": "Look",
     "ShowTimeoutDuration.displayStyle": "Look", "SilentTyping.showTypingIn": "Advanced", "TypingIndicator.indicatorMode": "Look", "TypingIndicator.dots": "Look", "TypingIndicator.side": "Look", "TypingTweaks.showAvatars": "Look", "TypingTweaks.showRoleColors": "Look",
-    "UserMessagesPronouns.pronounsFormat": "Look", "ViewRaw.sortKeys": "Advanced", "WhoReacted.reactionLimit": "Advanced", "WhoReacted.reactorLimit": "Advanced", "VoiceMessages.noiseSuppression": "Advanced", "VoiceMessages.echoCancellation": "Advanced"
+ "WhoReacted.reactionLimit": "Advanced", "WhoReacted.reactorLimit": "Advanced",
 };
 /** Settings that only do something while another one is on, or set to one of these */
 export const NEEDS: Record<string, [key: string, ...is: any[]]> = {
-    "BetterFolders.sidebarAnim": ["sidebar", true], "BetterFolders.size": ["sidebar", true], "BetterFolders.tint": ["sidebar", true], "EmojiEffects.when": ["move", "pop", "shake", "spin", "flip", "jump", "jelly", "swing", "float", "beat"], "EmojiEffects.speed": ["move", "pop", "shake", "spin", "flip", "jump", "jelly", "swing", "float", "beat"], "BetterFolders.keepIcons": ["sidebar", true], "BetterFolders.showFolderIcon": ["sidebar", true], "BetterFolders.closeAllHomeButton": ["sidebar", true],
     "SpotifyLyricsActivity.empty": ["show", "lyrics"], "SpotifyLyricsActivity.first": ["show", "lyrics"], "SpotifyLyricsActivity.second": ["show", "lyrics"], "SpotifyLyricsActivity.pace": ["show", "lyrics"], "SpotifyLyricsActivity.early": ["show", "lyrics"], "SpotifyLyricsActivity.under": ["show", "lyrics"],
     "MessageLogger.rainbowSpeed": ["deletedMotion", "once", "always"], "MessageLogger.collapseDeleted": ["logDeletes", true], "MessageLogger.logDeletedAttachments": ["logDeletes", true], "MessageLogger.inlineEdits": ["logEdits", true],
     "MessageArchive.maxImageMb": ["saveImages", "dms", "all", "deleted"], "MessageArchive.totalImageMb": ["saveImages", "dms", "all"],
-    "MessageClickActions.requireModifier": ["enableDoubleClickToEdit", true], "MemberCount.voiceActivity": ["memberList", true], "MemberCount.look": ["memberList", true],
-    "RoleColorEverywhere.messageSaturation": ["colorChatMessages", true], "SilentTyping.showTypingIn": ["isEnabled", true], "TypingIndicator.dots": ["indicatorMode", 3, 1], "CallTimer.seconds": ["format", "human", "stopwatch"]
+ "MemberCount.voiceActivity": ["memberList", true], "MemberCount.look": ["memberList", true],
+    "RoleColorEverywhere.messageSaturation": ["colorChatMessages", true], "SilentTyping.showTypingIn": ["isEnabled", true], "TypingIndicator.dots": ["indicatorMode", 3, 1],
 };
 /** A few more words where a name alone doesn't say enough */
 export const HINTS: Record<string, string> = {
     "ImageZoom.nearestNeighbour": "Keeps hard pixels. Good for pixel art, rough for photos", "MessageArchive.totalImageMb": "500 MB is roughly a few thousand pictures. The oldest go first",
-    "KeywordAlerts.whole": "\"art\" won't ring for \"party\"", "VolumeBooster.multiplier": "2 means up to 400% for people", "NoReplyMention.inverseShiftReply": "Shift and click Reply does the opposite of usual",
+ "VolumeBooster.multiplier": "2 means up to 400% for people", "NoReplyMention.inverseShiftReply": "Shift and click Reply does the opposite of usual",
     "MessageLinkEmbeds.idList": "Right-click a server, channel or person and choose Copy ID. Developer mode has to be on in Discord", "SilentTyping.showTypingIn": "Paste channel IDs with commas between them",
     "MessageLogger.ignoreUsers": "Paste IDs with commas between them. Right-click a person and choose Copy ID", "ImageZoom.zoomSpeed": "Higher means fewer turns of the wheel"
 };
@@ -143,8 +138,7 @@ export const COLLECTIONS: [name: string, icon: string, about: string, plugins: s
     ["Peace and quiet", "calm", "Fewer sounds, less on screen", ["OnePingPerDM", "NoReplyMention", "NotificationVolume", "FocusMode"]],
     ["Always in a call", "headphones", "Louder voices, who's where, and no idle kick", ["VolumeBooster", "UserVoiceShow", "DisableCallIdle"]],
     ["Running a server", "shield", "Permissions, numbers and timeouts", ["PermissionsViewer", "MemberCount", "ShowTimeoutDuration", "BetterRoleContext", "ExpressionManager"]],
-    ["Pictures first", "image", "Zoom, full size and search", ["ImageZoom", "ViewIcons", "ReverseImageSearch"]],
-    ["Keyboard only", "type", "Get everywhere without the mouse", ["QuickJump", "CustomShortcuts"]]
+    ["Pictures first", "image", "Zoom, full size and search", ["ImageZoom", "ViewIcons", "ReverseImageSearch"]]
 ];
 
 /** What april adds to Discord, and the plugin it belongs to. Ctrl and right-click on one opens its settings */

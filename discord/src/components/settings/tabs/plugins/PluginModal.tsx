@@ -24,7 +24,7 @@ import { Preview } from "./previews";
 import { OptionComponentMap } from "./components";
 import { PluginSwitch } from "./PluginCard";
 import { titleOf } from "./names";
-import { canShare, changedOf, codeOf, counts, isChanged, pinnable, pins, putBack, setVersions, togglePin, useCode, versions, visible } from "./values";
+import { canShare, changedOf, codeOf, counts, isChanged, putBack, setVersions, useCode, versions, visible } from "./values";
 
 import { readableName } from ".";
 
@@ -46,7 +46,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     const all = useSettings([`plugins.${name}.*`, "plugins.QuickSettings.*"]).plugins, mine = all[name];
     const [tab, setTab] = useState(find !== undefined || !about ? "Settings" : "About"), [code, setCode] = useState(""), [version, setVersion] = useState(""), [, again] = useState(0);
     const body = useRef<HTMLDivElement>(null);
-    const options = visible(name), changed = changedOf(name), kept = pins();
+    const options = visible(name), changed = changedOf(name);
 
     useEffect(() => {
         if (!find) return;
@@ -57,11 +57,6 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
         row?.classList.add("lunar-found");
     }, []);
 
-    function pin(id: string, title: string) {
-        const on = togglePin(id), quick = plugins.QuickSettings;
-        if (on && quick && !quick.started) { Settings.plugins.QuickSettings.enabled = true; startPlugin(quick); }
-        showToast({ text: on ? `${title} is in Quick settings, under Tools` : `${title} isn't in Quick settings anymore`, variant: "success" });
-    }
     const row = ([key, setting]: [string, any]) => {
         const Component = OptionComponentMap[setting.type] as any, title = titleOf(name, key, setting), id = `${name}.${key}`;
         return (
@@ -76,7 +71,6 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                         })}
                     />
                 </ErrorBoundary>
-                {pinnable(setting) && <button className="fp-pin" aria-pressed={kept.includes(id)} aria-label={`Pin ${title}`} title={kept.includes(id) ? "Pinned. Press to take it off your quick settings" : "Pin it to your quick settings"} onClick={() => pin(id, title)}><LunarIcon name="bookmark" size={16} /></button>}
                 {(HINTS[id] || setting.restartNeeded || isChanged(name, key)) && (
                     <div className="fp-under">
                         {HINTS[id] && <span>{HINTS[id]}</span>}

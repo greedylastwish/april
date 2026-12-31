@@ -33,8 +33,7 @@ function getCounterColor(percentage: number) {
 
 export default definePlugin({
     name: "CharacterCounter",
-    hidden: true,
-    required: true,
+    enabledByDefault: true,
     description: "Adds a character counter to the chat input",
     authors: [Devs.thororen, Devs.creations],
     tags: ["Utility"],
