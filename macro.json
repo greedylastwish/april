@@ -1,10 +1,22 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "file": "April Macro.exe",
-  "at": "b3a858cf9519c000edd2fb88ceecd0c6263609b6",
-  "sha256": "154015ac0ce71dab818d6ea10e646f493a3298a5090e8dff92ff7ac1ae5a3328",
-  "size": 10769920,
+  "at": "852fc748b3a1772a2e5ba759f257874514e57d48",
+  "sha256": "ecdbe080376021952f2e74d828212d3bd2c608a16f2afaabbbeb06fcb0398db7",
+  "size": 10797056,
   "changes": [
+    {
+      "version": "1.5.0",
+      "date": "December 31, 2026",
+      "notes": [
+        "AI learning works now: it keeps trying to read the stage instead of giving up after one look",
+        "When you win, it remembers your walk, your placements and your clear time, and farms that stage your way",
+        "AI learning shows what it's doing right now, and says so in the log if it can't read a stage",
+        "It knows Infinity, Mastery and Dimension Trials too",
+        "New note about how Smart AI works, and a button that copies a problem report for Discord",
+        "The log names clicks in your units and on the difficulty correctly"
+      ]
+    },
     {
       "version": "1.4.0",
       "date": "December 30, 2026",
