@@ -1,10 +1,24 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "file": "April Macro.exe",
-  "at": "803ba26706018ca25775666867e3cf8bf9fc6a3c",
-  "sha256": "6f94663288b842e7a5a79bebc76f82bf36599eee86807a5619ffb1483efd6800",
-  "size": 10575872,
+  "at": "11478bacd47ad7521a77e55b46d1a5aefb81642c",
+  "sha256": "ec88c4ab2c0039927a04c307ebf226b48b7ae268f29b3fbad1e4b7c4626a797e",
+  "size": 10700288,
   "changes": [
+    {
+      "version": "1.3.0",
+      "date": "December 30, 2026",
+      "notes": [
+        "Smart placing: april looks at the range circle and the unit before clicking, and only clicks where it isn't red",
+        "Hill units go on the glowing green boxes",
+        "AI testing walks from the spawn to the enemies' path and spreads units around it",
+        "Smart placements also tries standing closer to where the enemies come from",
+        "Read my units: scrolls through long boxes, always finds Close, and reads whole sentences",
+        "Smart upgrades learns an order from past matches instead of maxing the strongest unit",
+        "Clear times now come from the game's own Clear Time. Older learned times start over",
+        "New goals: evolve a unit, relics and Hard story, with where everything drops"
+      ]
+    },
     {
       "version": "1.2.0",
       "date": "December 30, 2026",
