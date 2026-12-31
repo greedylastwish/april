@@ -26,7 +26,7 @@
 .lp-garland { align-self: start; width: 100%; } .lp-garland .lunar-decor { position: relative; mask: none; z-index: 0; }
 .lp-pic { width: 62px; height: 62px; object-fit: cover; border: 0 solid transparent; background: linear-gradient(135deg, var(--lunar-a), var(--lunar-b)) center / cover; } .lp-pics { display: flex; gap: 12px; } .lp-pics .lp-pic { width: 50px; height: 50px; }
 .lp-cursor { display: flex; gap: 14px; } .lp-cursor i { width: 38px; height: 38px; background: center / contain no-repeat; }
-.lp-type { position: relative; font-size: 15px; color: var(--text-default); } .lp-type span { white-space: pre; }
+.lp-type { position: relative; font-size: 23px; line-height: 30px; color: var(--text-default); } .lp-type span { white-space: pre; }
 .lp-caret { position: relative; font-size: 17px; line-height: 24px; padding-right: 14px; } .lp-caret .lunar-caret { position: absolute; top: 0; left: auto; right: 2px; height: 24px; }
 .lp-follow { position: relative; width: 100%; height: 100%; } .lp-follow .lunar-follow { position: absolute; left: 38%; top: 44%; } .lp-follow .lunar-follow + .lunar-follow { left: 68%; } .lp-follow span { position: absolute; left: 68%; top: 44%; translate: -50% -50%; padding: 4px 9px; border-radius: calc(6px * var(--lunar-k, 1)); font-size: 12px; background: color-mix(in srgb, var(--text-default, #fff) 14%, transparent); }
 .lp-click { position: relative; width: 100%; height: 100%; }

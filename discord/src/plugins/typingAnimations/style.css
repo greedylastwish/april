@@ -1,6 +1,12 @@
 .lunar-type { position: fixed; inset: 0; z-index: 96; pointer-events: none; contain: strict; }
 .lunar-type i { position: absolute; font-style: normal; will-change: transform, opacity; }
 .lunar-type-letter { translate: -100% 0; white-space: pre; font-weight: 700 !important; background: linear-gradient(135deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); background-clip: text; -webkit-text-fill-color: transparent; }
+.lunar-type-own { font-weight: inherit !important; background: none; } ::highlight(april-typing) { color: transparent; background: none; }
+.lunar-type-piece { text-decoration: none; white-space: pre; }
+.lunar-type-sheen { translate: -100% 0; width: 9px; background: linear-gradient(90deg, transparent, #ffffffcc, transparent); }
+.lunar-type-wash { translate: -100% 0; width: 70px; border-radius: 6px; background: linear-gradient(90deg, transparent, var(--lunar-b, #818cf8), var(--lunar-a, #c7d2fe), transparent); mix-blend-mode: screen; }
+.lunar-type-tube { translate: -100% 0; width: 13px; box-sizing: border-box; border-bottom: 2px solid var(--lunar-a, #c7d2fe); filter: drop-shadow(0 0 4px var(--lunar-a, #c7d2fe)); }
+.lunar-type-pixel { translate: 0 0; } .lunar-type-grain { translate: 0 0; width: 2.4px; height: 2.4px !important; border-radius: 50%; }
 .lunar-type-glyph { translate: -75% 0; }
 .lunar-type-key { translate: -65% 0; display: grid; place-items: center; min-width: 30px; height: 30px !important; line-height: 30px !important; font-weight: 800 !important; border-radius: 9px; color: var(--lunar-on, #101114); background: linear-gradient(160deg, var(--lunar-a, #c7d2fe), var(--lunar-b, #818cf8)); box-shadow: 0 4px 0 color-mix(in srgb, var(--lunar-b, #818cf8) 55%, #000), 0 8px 14px rgb(0 0 0 / 35%); }
 .lunar-type-glow { translate: -62% -20%; width: 54px; height: 40px !important; border-radius: 50%; background: radial-gradient(closest-side, var(--lunar-a, #c7d2fe), transparent); }

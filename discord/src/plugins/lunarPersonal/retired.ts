@@ -13,7 +13,7 @@ const RETIRED: Record<string, string> = {
     "Right-click menus": "sharp cut mono ruled fill", Tooltips: "paper", Scrollbars: "block stripe ladder blade", "Status dots": "faint", "Emoji in messages": "grey spin", "Loading animation": "pulse",
     "Pictures on servers": "diamond shield cut slant", "New messages line": "dashed", Mentions: "fill", "Messages that ping you": "stripe", "Room between people": "dots", "Pictures in chat": "grey double film sharp", "Discord's own animations": "slow",
     "Picture frame": "broken ticks corners shards gears", Cursor: "blade spire clockhand winder gearbit probe hud scrollwork outline rw-glowing-crystal rw-steampunk-cursors rw-gem-cursors rw-steampunk-3d",
-    "Typing animation": "terminal underline signal bounce spin flip echo blots spooky cozy",
+   
     "Corner ornaments": "chains webs metal circuit clockwork geometric abstract", Sets: "Arcade|Glitch|Clockwork|Jelly|Ink|Stage|Blade",
     Appearing: "left right slash iris curtain blinds flash stretch door spin glitch flip", Pointing: "wobble left ring deep vivid turn tip", Pressing: "small dark twist"
 };

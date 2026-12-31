@@ -34,7 +34,7 @@ import { byId } from "@plugins/lunarThemes/themes";
 import { withUndo } from "@plugins/lunarThemes/undo";
 import { pictureUrl, usePictures } from "@plugins/lunarThemes/wall";
 import { GARLANDS, garland, season } from "@plugins/seasonalDecor";
-import { CARETS, demoType, stillType, TYPING } from "@plugins/typingAnimations";
+import { CARETS, demoType, stillType, TYPING, typingNow } from "@plugins/typingAnimations";
 import { accents } from "@utils/lunarRoot";
 import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useRef, useState, UserStore } from "@webpack/common";
@@ -73,11 +73,11 @@ function TrailArt({ shape }: { shape: string; }) {
 function TypeArt({ effect }: { effect: string; }) {
     const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref);
     useEffect(() => { if (seen && ref.current) return active ? demoType(ref.current, effect) : stillType(ref.current, effect); }, [active, seen]);
-    return <div ref={ref} className="lp-type"><span>say it</span></div>;
+    return <div ref={ref} className="lp-type"><span>hello</span></div>;
 }
 function ClickArt({ kind }: { kind: string; }) {
     const [ref, seen] = useSeen<HTMLDivElement>(), active = useActive(ref), s = useSettings(["plugins.LunarPersonal.clickSize", "plugins.LunarPersonal.clickTime", "plugins.LunarPersonal.clickAlpha", "plugins.LunarPersonal.clickAmount", "plugins.LunarPersonal.clickColors"] as any).plugins.LunarPersonal as any, how = [s.clickSize, s.clickTime, s.clickAlpha, s.clickAmount, s.clickColors];
-    useLoop(ref, active, Math.max(1100, (CLICKS[kind]?.[2] ?? 600) * (s.clickTime ?? 1) + 380), box => { box.querySelectorAll("[data-held]").forEach(c => c.remove()); burstAt(box.clientWidth / 2, box.clientHeight / 2, kind, box); }, how);
+    useLoop(ref, active, Math.max(850, (CLICKS[kind]?.[2] ?? 600) * (s.clickTime ?? 1) + 380), box => { box.querySelectorAll("[data-held]").forEach(c => c.remove()); burstAt(box.clientWidth / 2, box.clientHeight / 2, kind, box); }, how);
     // While it isn't playing, one moment of it stays
     useEffect(() => {
         const box = ref.current;
@@ -286,7 +286,7 @@ const OF: Record<string, Record<string, string[]>> = {
     Paints: { LunarPersonal: ["paints"] }, "Folder icons": { LunarPersonal: ["folders"] },
     "Color palettes": { LunarLook: ["colors", "customColors"], LunarThemes: ["textColor", "quietColor", "linkColor", "lineColors", "boxColors"] },
     Typography: { LunarPersonal: ["font", "fontFrom", "headFont", "fontWeight", "textSize", "lineGap", "letterGap", "chatWidth", "codeFont"] },
-    Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters"] },
+    Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters", "wait", "way", "shine", "pieces"] },
 "Panel style": { LunarThemes: ["layout"] }, Corners: { LunarPersonal: ["corners", "round"], LunarTheme: ["menus", "chat"] }, Outlines: { LunarThemes: ["frame", "frameSpeed", "frameWidth"] }, Pointing: { LunarPersonal: ["hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed", "servers"] }, Appearing: { LunarPersonal: ["enter", "enterTime", "enterDelay", "pace"], LunarLook: ["entrance"] }, Startup: { LunarThemes: ["intro", "opening"] },
     Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack", "iconPaint", "iconMove"] }, "Title bar": { SeasonalDecor: ["kind", "garlandSize", "garlandCount", "garlandMove"], LunarPersonal: ["clock", "seconds"] },
     "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize", "noCursor"] },
@@ -680,9 +680,15 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         const letters = on("TypingAnimations", "effect", typing, "fade");
         return (
             <>
-                <Group big title="Typing animations" about="They only draw over the message box for a moment. What you type is never held up or changed. Point at one to see it.">
-                    <Tiles label="Typing animation" value={letters !== "none" && typing.letters === false ? "none" : letters} find={find} set={v => { if (v === "none" && (typing.caret ?? "none") !== "none") typing.letters = false; else { typing.letters = true; use("TypingAnimations", "effect", v); } }} list={[{ id: "none", name: "None", about: "Letters just appear", preview: <div className="lp-type"><span>say it</span></div> }, ...TYPING.map((t): Tile => ({ id: t.value, name: t.name, about: t.about, preview: <TypeArt effect={t.value} /> }))]} />
-                    {letters !== "none" && slider(typing, "duration", "How long each one lasts", 150, 1200, 50, v => `${v} ms`, 600)}
+                <Group big title="Typing animations" about="They only draw over the message box for a moment. What you type is never held up or changed.">
+                    <Tiles label="Typing animation" value={letters !== "none" && typing.letters === false ? "none" : letters === "none" ? letters : typingNow(letters)} find={find} set={v => { if (v === "none" && (typing.caret ?? "none") !== "none") typing.letters = false; else { typing.letters = true; use("TypingAnimations", "effect", v); } }} list={[{ id: "none", name: "None", about: "Letters just appear", preview: <div className="lp-type"><span>hello</span></div> }, ...TYPING.map((t): Tile => ({ id: t.value, name: t.name, about: t.about, group: t.group, preview: <TypeArt effect={t.value} /> }))]} />
+                    {letters !== "none" && <>
+                        {slider(typing, "duration", "How long each one lasts", 150, 1200, 50, v => `${v} ms`, 600)}
+                        {slider(typing, "wait", "Wait before each letter", 0, 300, 10, v => v ? `${v} ms` : "None", 0)}
+                        <div><b className="lunar-label">Where letters come from</b><Chips list={def("TypingAnimations", "way").map(o => [o.label, o.value] as const)} value={typing.way ?? "usual"} set={v => { typing.way = v; }} /></div>
+                        {slider(typing, "shine", "Light around them", 0, 200, 10, v => v ? `${v}%` : "None", 0)}
+                        {slider(typing, "pieces", "Small pieces that fly off", 25, 200, 25, v => `${v}%`, 100)}
+                    </>}
                 </Group>
                 <Group title="Text cursor" about="The blinking line in the message box. Yours glides to the next letter instead of jumping.">
                     <Tiles label="Text cursor" size="small" value={isPluginEnabled("TypingAnimations") ? typing.caret ?? "none" : "none"} find={find} set={v => { if (v !== "none" && !isPluginEnabled("TypingAnimations")) { typing.letters = false; use("TypingAnimations", "caret", v, "\0"); } else typing.caret = v; }} list={[{ id: "none", name: "Discord's own", preview: <div className="lp-caret">moon<div className="lunar-caret lunar-caret-line" style={{ filter: "grayscale(1)" }} /></div> }, ...Object.entries(CARETS).map(([id, name]): Tile => ({ id, name, preview: <div className="lp-caret">moon<div className={`lunar-caret lunar-caret-${id}`} /></div> }))]} />
