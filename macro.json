@@ -1,10 +1,25 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "file": "April Macro.exe",
-  "at": "75930e1bd1f4f0a8beadafdc3d3b15cdb33e1650",
-  "sha256": "2d70599f75c50bb388f56f86d689c1d3a6f4728511f2b7a6174560ae450474bd",
-  "size": 10496000,
+  "at": "803ba26706018ca25775666867e3cf8bf9fc6a3c",
+  "sha256": "6f94663288b842e7a5a79bebc76f82bf36599eee86807a5619ffb1483efd6800",
+  "size": 10575872,
   "changes": [
+    {
+      "version": "1.2.0",
+      "date": "December 30, 2026",
+      "notes": [
+        "Closes the Roblox chat when it covers the menus, instead of clicking behind it",
+        "Smart upgrades: april learns which unit to max first",
+        "Smart teams: april tries units you allow in your team and keeps what's faster",
+        "Fairer tests: a change has to win faster more than once before april keeps it",
+        "Loss review: april says why a match was lost and fixes that next",
+        "Passives now decide where a unit goes, for example support next to your other units",
+        "Share what april learned with a friend through a short code",
+        "AI testing works out its own placements and never uses your recordings",
+        "New flowing backgrounds for every theme, and 22 new themes"
+      ]
+    },
     {
       "version": "1.1.1",
       "date": "December 30, 2026",
