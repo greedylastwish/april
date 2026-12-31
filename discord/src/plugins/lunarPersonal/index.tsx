@@ -36,7 +36,7 @@ import { fontsIn, sectionsCss, Styles } from "./sections";
 import { previewVars } from "./preview";
 import { IconPaint, iconsCss, realPack, partsCss } from "./parts";
 import { clickOf, playClick } from "./clicks";
-import { EXTRAS, FONTS, FRAME_REACH, frameImage, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
+import { EXTRAS, FONTS, pointerImages, pointerOf, SHAPE_MOVED, SHAPES, shapeOf } from "./choices";
 import { follow } from "./follow";
 import { Folders, foldersCss } from "./folders";
 import { iconMenus, onIcons, startIcons, stopIcons } from "./ownIcons";
@@ -91,10 +91,8 @@ const settings = definePluginSettings({
     speed: { ...text("How much april does: normal, performance or lite", "normal"), onChange: () => { apply(); window.dispatchEvent(new Event("lunar-speed")); } },
     pace: number("How long april's own menus and pages take to open, in percent. 0 is at once", 100),
     quiet: toggle("Fade buttons in the message box until you point at it"),
-    avatarFrame: text("Frame around profile pictures in chat", "none"),
     cursorFill: text("Color of the cursor. Empty uses its own", ""),
     cursorEdge: text("Color of the cursor's outline. Empty is nearly black", ""),
-    frameTint: text("Colors of the picture frame. Empty keeps its own, theme uses your theme's, or a color of yours", ""),
     cursorSize: number("Size of the cursor in pixels", 32),
     follow: text("What follows the cursor", "none"),
     clickSize: number("How big click effects are. 1 is normal", 1),
@@ -214,7 +212,7 @@ function apply() {
 
         if (s.chatWidth) css.push(`li[id^="chat-messages-"], [class*="chatContent_"] > form { width: 100%; max-width: ${s.chatWidth}px; margin-inline: auto; box-sizing: border-box; }`);
 
-        css.push(...pictureCss(s.avatar, s.avatarFrame, s.frameTint));
+        css.push(...pictureCss(s.avatar));
         const pointer = s.noCursor ? undefined : pointerOf(s.cursor);
         if (pointer) {
             const [plain, link, press] = pointerImages(pointer[0], s.cursorFill || pointer[1], s.cursorEdge, s.cursorSize || 32, s.cursorLight || accents()[0]);
@@ -256,11 +254,11 @@ function drawClock() {
     clockTimer = setInterval(tick, seconds ? 1000 : 5000);
 }
 
-/** The shape and frame of profile pictures. A picture is never covered: frames are drawn outside its edge */
-function pictureCss(shape: string, frame: string, tint?: string) {
-    const [a, b] = accents(), art = frameImage(frame, a, b, tint), { radius, mask } = shapeOf(shape, !!art, frame);
-    if (!art && shape === "circle") return [];
-    const css = [`:is(li[id^="chat-messages-"] img[class*="avatar_"], .lunar-live-face) { ${mask ? `border-radius: 0 !important; mask: ${mask} center / 100% 100% no-repeat;` : `border-radius: ${radius} !important;`} ${art ? `border: 0 solid transparent; border-image: ${art} 50% / 50% / ${40 * FRAME_REACH}px stretch;` : ""} }`];
+/** The shape of profile pictures */
+function pictureCss(shape: string) {
+    const { radius, mask } = shapeOf(shape), cut = mask ? `border-radius: 0 !important; mask: ${mask} center / 100% 100% no-repeat;` : `border-radius: ${radius} !important;`;
+    if (shape === "circle") return [];
+    const css = [`:is(li[id^="chat-messages-"] img[class*="avatar_"], .lunar-live-face) { ${cut} }`];
     // Discord cuts the small ones in lists to a circle with a mask of its own, which has to go first
     if (shape !== "circle") css.push(`[class*="avatar"] foreignObject { mask: none !important; } [class*="avatar"] foreignObject img { ${mask ? `border-radius: 0 !important; mask: ${mask} center / 100% 100% no-repeat;` : `border-radius: ${radius} !important;`} }`);
     return css;
@@ -359,12 +357,8 @@ export default definePlugin({
     start() {
         running = true;
         forgetPlain = whenPlain(on => { running = !on; apply(); });
-        // Shapes that cut off faces are gone. Their ears, petals and stars became frames around the picture
-        const moved = SHAPE_MOVED[settings.store.avatar];
-        if (moved || !SHAPES[settings.store.avatar]) {
-            settings.store.avatar = moved?.[0] ?? "circle";
-            if (moved?.[1] && settings.store.avatarFrame === "none") settings.store.avatarFrame = moved[1];
-        }
+        // Shapes that cut off faces are gone
+        if (!SHAPES[settings.store.avatar]) settings.store.avatar = SHAPE_MOVED[settings.store.avatar] ?? "circle";
         // Switches that did the same as a style are that style now
         const { extras = {}, parts = {} } = settings.store as any;
         for (const [was, part, look] of SAME_AS) if (extras[was]) {

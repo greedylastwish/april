@@ -64,7 +64,7 @@ const SAMPLES: Record<string, () => any> = {
     motion: () => <div className="ld-moves"><div className="sidebarList_d"><ul><li>welcome</li><li>general</li><li>pictures</li></ul></div><div className="ld-menu" data-role="menu"><div data-role="menuitem">Reply</div><div data-role="menuitem">Copy</div></div><ol><li data-id="chat-messages-ld-m"><div className="message_d">hey!</div></li></ol></div>
 };
 /** Pointing anywhere at a card shows what a look does when you point at that part. For rows and messages, one is always shown that way */
-const shown = (css: string, part: string) => css.replace(/:hover(?=[^{}]*\{)/g, part === "hover" || part === "messages" ? ":is(:hover, .ld-over)" : ":is(:hover, button:hover *, button[data-over] *)");
+const shown = (css: string, part: string) => css.replace(/:hover(?=[^{}]*\{)/g, HELD.has(part) ? ":is(:hover, .ld-over)" : ":is(:hover, button:hover *, button[data-over] *)");
 
 /** What a choice really does, on a small copy of that part. It runs the same CSS Discord gets, so it can't be wrong about it */
 export function Demo({ part, look }: { part: string; look: string; }) {
@@ -72,7 +72,7 @@ export function Demo({ part, look }: { part: string; look: string; }) {
     if (part === "select") return <div className="lunar-demo lunar-demo-select" aria-hidden="true"><div className="sel-s" data-select={look || undefined} style={{ "--so": "var(--lunar-a)", "--son": "var(--lu-on)", padding: 0, display: "contents" } as any}>{["Friends", "general", "pictures"].map((t, i) => <div key={t} data-on={i === 1 || undefined}>{t}</div>)}</div></div>;
     return <Sample part={part} look={look} />;
 }
-const HELD = new Set(["hover", "messages"]);
+const HELD = new Set(["hover", "messages", "menus"]);
 function Sample({ part, look }: { part: string; look: string; }) {
     // Things that only move once start again now and then, and what needs pointing at gets pointed at
     const [turn, setTurn] = useState(0), box = useFit(`${turn}`), active = useActive(box);
@@ -118,6 +118,7 @@ function useFit(again: string) {
 }
 /** The whole window as blocks: servers, channels, chat, message box and members, where this layout puts them */
 const WIRES: Record<string, string> = {
+    clean: "--co:.8;--po:.8;--gap:7px", balanced: "--t:12px 40px 1fr 40px;--mm:7%", split: "--g:s c m p;--t:12px 34px 1fr 1fr;--gap:7px",
     mirror: "--g:m p c s;--t:1fr 34px 46px 14px", compact: "--t:10px 38px 1fr 30px;--gap:3px;--lines:7px", spacious: "--gap:9px;--lines:17px", focus: "--so:.2;--co:.2;--po:.2", reader: "--mm:13%", minimal: "--p:none;--g:s c m m",
     hidelist: "--t:14px 9px 1fr 34px;--co:.4", membersleft: "--g:s c p m;--t:14px 46px 34px 1fr", cinema: "--p:none;--g:s c m m;--t:9px 40px 1fr 0;--lines:16px;--pic:1", island: "--gap:10px;--r:9px;--shadow:0 5px 9px #0009", edge: "--gap:0px;--r:0px;--line:1", letter: "--mm:21%;--lines:15px", touch: "--t:21px 46px 1fr 34px;--b:21px", wide: "--p:none;--g:s c m m;--t:8px 42px 1fr 0;--so:.5",
     none: "--gap:0px;--r:0px;--line:1", tight: "--gap:1.5px;--back:1", small: "--gap:4px;--back:1", "": "", normal: "--gap:8px;--back:1", cozy: "--gap:11px;--back:1", wider: "--gap:14px;--back:1", huge: "--gap:20px;--back:1", frame: "--gap:7px;--line:1"

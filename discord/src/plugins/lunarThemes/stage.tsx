@@ -8,7 +8,7 @@ import "./stage.css";
 import { Motif } from "@components/lunar/motif";
 import { useMemo } from "@webpack/common";
 
-import { pattern, solid, statusColors, trim } from "./css";
+import { pattern, solid, statusColors } from "./css";
 import { textOn } from "@utils/lunarRoot";
 
 import { scene } from "./scenes";
@@ -35,14 +35,13 @@ interface StageProps {
     backdrop?: string;
     layout?: string;
     fonts?: boolean;
-    trims?: boolean;
 }
 
 /**
- * A small Discord drawn only from a theme's own values: the same colors, shape, trim, font and background it will have.
+ * A small Discord drawn only from a theme's own values: the same colors, shape, font and background it will have.
  * It's plain HTML with nothing running, so a page full of them costs next to nothing
  */
-export function Stage({ theme, section = "chat", mini, picture, clear = 82, backdrop = "own", layout, fonts = true, trims = true }: StageProps) {
+export function Stage({ theme, section = "chat", mini, picture, clear = 82, backdrop = "own", layout, fonts = true }: StageProps) {
     const shape = layout && layout !== "theme" ? layout : theme.layout;
     const look = useMemo(() => {
         const { accent: [a, b, c], surface: [back, panel, raised], text, muted, light } = theme;
@@ -57,7 +56,6 @@ export function Stage({ theme, section = "chat", mini, picture, clear = 82, back
             background: picture ? `url("${picture}") center / cover, ${back}` : `${tile ? `${tile}, ` : ""}${drawn ? scene(theme) : `radial-gradient(90% 80% at 10% 0, ${a}77, transparent), radial-gradient(90% 90% at 100% 100%, ${b}77, transparent)`} center / cover, ${back}`
         } as any;
     }, [theme, picture, clear, backdrop, fonts]);
-    const top = useMemo(() => trims && theme.trim !== "none" ? styleOf(trim(theme)) : undefined, [theme, trims]);
 
     const message = (who: string, color: string, text: any) => (
         <div className="ls-msg"><i style={{ background: color }} /><div><b style={{ color }}>{who}</b>{!mini && <time>1:24 PM</time>}<p>{text}</p></div></div>
@@ -107,7 +105,6 @@ export function Stage({ theme, section = "chat", mini, picture, clear = 82, back
             {rail}
             {!mini && <div className="ls-panel ls-list"><small>Direct messages</small><span>Friends</span><span data-on>Kaori</span><span>Ryota</span><span data-new>Tsubaki<em>2</em></span></div>}
             <div className="ls-panel ls-chat">
-                {top && <div style={{ position: "absolute", top: 0, left: 0, right: 0, ...top }} />}
                 {message("Kaori", "var(--a)", mini ? "" : <>did you see the <a>new theme</a>?</>)}
                 {message("you", "var(--b)", mini ? "" : "yes!! it looks so good")}
                 {!mini && message("Kaori", "var(--a)", <><mark>@you</mark> use this one</>)}

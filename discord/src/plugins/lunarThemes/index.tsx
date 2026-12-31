@@ -166,7 +166,6 @@ export const settings = definePluginSettings({
     tags: { type: OptionType.CUSTOM, default: {} as Record<string, string[]> },
     renamed: { type: OptionType.BOOLEAN, description: "Whether the look that came with the new name has been put on", default: false, hidden: true },
     redrawn: { type: OptionType.NUMBER, description: "When a theme you made last changed", default: 0, hidden: true, onChange: () => apply() },
-    trim: toggle("Icicles, lace or beads, on themes that have them"),
     statuses: toggle("Tint online, idle and other statuses, and the device icons, to match"),
     fonts: toggle("Most themes bring a font. A font you pick yourself wins"),
     intro: toggle("Startup animation"),
@@ -331,7 +330,7 @@ function becomeFatal() {
     if (!had || had === "fatal") return;
     saveLooks([{ id: `look${Date.now().toString(36)}`, name: "Before april", at: Date.now(), star: true, values: lookNow() }, ...looks()]);
     wear({
-        LunarThemes: { theme: "fatal", backdrop: "own", layout: "theme", trim: true, fonts: true, frame: "flow", lineColors: "", boxColors: "", textColor: "", quietColor: "", linkColor: "", clear: 76, dim: 0 },
+        LunarThemes: { theme: "fatal", backdrop: "own", layout: "theme", fonts: true, frame: "flow", lineColors: "", boxColors: "", textColor: "", quietColor: "", linkColor: "", clear: 76, dim: 0 },
         LunarLook: { colors: "theme", edge: "theme", messageEdge: "theme" },
         LunarPersonal: { font: "", corners: "soft", iconPack: "", cursor: "", click: "petals" },
         CursorTrails: { shape: "petal" }, TypingAnimations: { effect: "petals" }, SeasonalDecor: { kind: "none" }
@@ -342,10 +341,10 @@ function becomeFatal() {
 let stopColors: (() => void) | undefined;
 function apply() {
     const theme = currentTheme();
-    const { layout, fonts, trim, statuses, clear } = settings.store;
+    const { layout, fonts, statuses, clear } = settings.store;
     if (theme) {
         if (!style?.isConnected) managedStyleRootNode.append(style ??= document.createElement("style"));
-        setCss(style, themeCss(theme, { fonts, trim, statuses, clear, ink: { text: legible(settings.store.textColor, theme, 3), quiet: legible(settings.store.quietColor, theme, 2.5), link: legible(settings.store.linkColor, theme, 2.5) } }));
+        setCss(style, themeCss(theme, { fonts, statuses, clear, ink: { text: legible(settings.store.textColor, theme, 3), quiet: legible(settings.store.quietColor, theme, 2.5), link: legible(settings.store.linkColor, theme, 2.5) } }));
     } else {
         style?.remove();
     }

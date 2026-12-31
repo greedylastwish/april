@@ -22,7 +22,7 @@ import { bare, everyWord, plain, rank } from "@utils/lunarSearch";
 import { chooseFile, saveFile } from "@utils/web";
 import { showToast, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
-import { check, codeFor, copyOf, differences, Look, lookCode, looks, lookNow, MOVES, PATTERNS, put, readLook, readTheme, remove, saveLooks, SHAPES, TRIMS, TYPEFACES, wear } from "./own";
+import { check, codeFor, copyOf, differences, Look, lookCode, looks, lookNow, MOVES, PATTERNS, put, readLook, readTheme, remove, saveLooks, SHAPES, TYPEFACES, wear } from "./own";
 import { Section, SECTIONS, Stage } from "./stage";
 import { SELECTS } from "./select";
 import { passes, Picks, saysIt, tagFor, tagsOf, tagStarts } from "./tags";
@@ -53,7 +53,7 @@ const kindName = { moving: "A video, in the colors above", still: "A picture, in
 
 /** What the stage needs from the person's own settings, so a preview matches what they'd get */
 const stageProps = (store: any, theme: Theme) => ({
-    theme, clear: store.clear ?? 82, layout: store.layout, fonts: store.fonts ?? true, trims: store.trim ?? true,
+    theme, clear: store.clear ?? 82, layout: store.layout, fonts: store.fonts ?? true,
     // Applying a theme that has a picture turns pictures on
     backdrop: theme.picture ? "own" : store.backdrop,
     // Its own picture, even while you have another background on it
@@ -68,7 +68,6 @@ function changes(theme: Theme, store: any): [string, string][] {
         ["What's open", `${SELECTS[theme.select][0]}. ${SELECTS[theme.select][1]}`],
         ["Background", theme.drawn && !theme.picture ? "A drawn scene of its own" : kindName[kindOf(theme)]],
         ["Font", store.fonts === false ? "Yours. Theme fonts are off" : TYPEFACES[theme.font ?? ""] ?? "Its own"],
-        ["Edge of the chat", store.trim === false ? "Off in your settings" : TRIMS[theme.trim]],
         ["Drifting by", store.drift === "none" ? "Off in your settings" : floats.length ? `${capital([...new Set(floats)].map(m => PLURAL[m] ?? `${m}${/(sh|ch|s)$/.test(m) ? "es" : "s"}`).join(", "))}. ${MOVES[theme.drift[1]]}` : "A few small dots"],
         ["Text contrast", (r => `${r.toFixed(1)} to 1, ${r >= 7 ? "very easy to read" : r >= 4.5 ? "easy to read" : "hard to read"}`)(contrast(theme.text, theme.surface[1]))],
         ["Also colors", "Menus, buttons, switches, links, mentions, scrollbars, statuses and profiles"]
@@ -308,7 +307,7 @@ function Editor({ start, store, done }: { start: Theme; store: any; done(saved?:
                 })}
                 {part === "colors" && <FormSwitch title="Light theme" description="Turn this on when the panels are lighter than the text" value={!!theme.light} hideBorder onChange={v => set({ light: v || undefined })} />}
                 {part === "text" && pick("Font", "For all of Discord", "font", TYPEFACES, theme.font ?? "", v => ({ font: v || undefined }))}
-                {part === "shape" && <>{pick("Panels and corners", SHAPES[theme.layout][1], "layout", SHAPES)}{pick("What's open", SELECTS[theme.select][1], "select", SELECTS)}{pick("Top of the chat", "A strip of decoration", "trim", TRIMS)}</>}
+                {part === "shape" && <>{pick("Panels and corners", SHAPES[theme.layout][1], "layout", SHAPES)}{pick("What's open", SELECTS[theme.select][1], "select", SELECTS)}</>}
                 {part === "effects" && <>
                     {pick("Pattern", "Behind the panels when there's no picture", "pattern", PATTERNS)}
                     {pick("Drifting shapes move", "Which way they go", "drift", MOVES, theme.drift[1], v => ({ drift: [theme.drift[0], v] }))}

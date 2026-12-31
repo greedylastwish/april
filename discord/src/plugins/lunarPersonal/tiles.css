@@ -20,7 +20,7 @@
 
 /* ---------- Previews ---------- */
 .lp-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 18px 14px; align-items: start; } .fatal-look > button:first-child { all: unset; content-visibility: auto; contain-intrinsic-size: auto 218px auto 240px; display: block; cursor: pointer; border-radius: calc(12px * var(--lunar-k, 1)); } .fatal-look > button:first-child:focus-visible { outline: 2px solid var(--lunar-a); outline-offset: 4px; } .fatal-look > button:first-child:hover .lunar-stage { box-shadow: 0 0 0 2px var(--lunar-a); }
-.lp-looks .lp-chips { display: flex; align-items: center; gap: 9px; height: 34px; padding: 6px 2px 0; } .lp-looks .lp-chips i { width: 18px; height: 18px; } .lp-looks .lp-chips img { width: 22px; height: 22px; margin: 0 8px; border: 0 solid transparent; object-fit: cover; } .lp-looks .lp-chips .lp-cur { width: 24px; height: 24px; background: center / contain no-repeat; }
+.lp-looks .lp-chips { display: flex; align-items: center; gap: 9px; height: 34px; padding: 6px 2px 0; } .lp-looks .lp-chips i { width: 18px; height: 18px; } .lp-looks .lp-chips .lp-cur { width: 24px; height: 24px; background: center / contain no-repeat; }
 .lp-looks b { display: block; font-size: 15px; font-weight: 600; } .lp-looks small { font-size: 13px; line-height: 17px; color: var(--text-muted); }
 .lp-icons { display: grid; grid-template-columns: repeat(9, 23px); gap: 9px 7px; } .lp-icons i { width: 23px; height: 23px; } .lp-icons-own { font-size: 13px; color: var(--text-muted); }
 .lp-garland { align-self: start; width: 100%; } .lp-garland .lunar-decor { position: relative; mask: none; z-index: 0; }
@@ -107,3 +107,6 @@
 .lp-light { display: grid; place-items: center; width: 112px; height: 40px; border-radius: 9px; font-size: 13px; background: color-mix(in srgb, var(--text-default, #fff) 8%, transparent); position: relative; } .lp-light::after { content: ""; position: absolute; inset: 0; box-sizing: border-box; padding: 2px; border-radius: inherit; --c1: var(--lunar-a); --c2: var(--lunar-b); --c3: var(--lunar-c, var(--lunar-b)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: var(--k) var(--lunar-edge-speed, 3s) linear infinite paused; } button:is([data-live], :hover, :focus-visible) .lp-light::after { animation-play-state: running; }
 @keyframes fatal-hop { 45% { translate: 0 var(--hop); } } @keyframes fatal-wobble { 25% { rotate: var(--turn); } 60% { rotate: calc(var(--turn) * -0.7); } } @keyframes fatal-pulse { 45% { scale: var(--size); } }
 .ld-in { height: 100%; }
+
+.fatal-look > button:first-child { position: relative; } .fatal-look .lunar-stage { height: 124px; } .lp-lookframe { position: absolute; top: 0; left: 0; right: 0; height: 124px; border-radius: calc(12px * var(--lunar-k, 1)); overflow: hidden; pointer-events: none; } .fatal-look:not(:hover) .lp-lookframe i { animation-play-state: paused !important; animation-delay: -1.3s !important; }
+.lp-looks em { display: block; margin-top: 3px; font-style: normal; font-size: 12px; line-height: 16px; color: var(--text-muted); opacity: 0.85; }

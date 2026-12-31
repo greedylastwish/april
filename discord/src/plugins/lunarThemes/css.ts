@@ -24,30 +24,6 @@ export function pattern({ pattern, accent: [a, b, c], light }: Theme) {
     return tiles[pattern];
 }
 
-/** The shape of the strip across the top of the chat */
-export function trim({ trim, accent: [a, b] }: Theme) {
-    const fill = `linear-gradient(90deg, ${a}, ${b}, ${a})`;
-    const shapes: Record<Theme["trim"], [string, number] | null> = {
-        none: null,
-        scallop: [svg(24, 12, "<path d='M0 0h24a12 12 0 0 1-24 0Z'/>"), 12],
-        drip: [svg(90, 24, "<path d='M0 0h90v6c-4 0-5 3-5 8a5 5 0 0 1-10 0c0-4-2-7-6-7s-5 4-5 9v2a5 5 0 0 1-10 0v-5c0-4-2-6-6-6s-6 1-6 5a4 4 0 0 1-8 0c0-4-3-6-7-6s-5 6-5 12a5 5 0 0 1-10 0c0-6-1-12-6-12H0Z'/>"), 24],
-        icicle: [svg(70, 22, "<path d='M0 0h70v3l-5 10-5-10-6 19-6-19-7 9-6-9-5 14-6-14-6 7-6-7-4 11L5 3 0 5Z'/>"), 22],
-        stripe: null,
-        stitch: null,
-        zigzag: [svg(16, 9, "<path d='M0 0h16L8 9Z'/>"), 9],
-        blooms: [svg(64, 34, "<path d='M0 0h64v4H0Z'/><g><circle cx='10' cy='7' r='7'/><circle cx='10' cy='16' r='5'/><circle cx='10' cy='23' r='3.5'/><circle cx='10' cy='29' r='2'/><circle cx='32' cy='6' r='6'/><circle cx='32' cy='14' r='4'/><circle cx='32' cy='20' r='2.4'/><circle cx='53' cy='7' r='7'/><circle cx='53' cy='17' r='4.6'/><circle cx='53' cy='24' r='2.6'/></g>"), 22],
-        thorns: [svg(60, 16, "<path d='M0 0h60v3q-15 5-30 1T0 4ZM8 4l-3 10 9-9ZM26 4l5 9 3-9ZM46 5l-2 10 9-9Z'/>"), 15],
-        beads: [svg(26, 14, "<path d='M0 0h26v1.500q-13 9-26 0Z'/><circle cx='13' cy='9.500' r='4'/>".replaceAll(".500", ".5")), 13],
-        arches: [svg(56, 18, "<path d='M0 0h56v18h-4Q50 6 28 5 6 6 4 18H0Z'/>"), 15],
-        lace: [svg(30, 14, "<path fill-rule='evenodd' d='M0 0h30v2a15 12 0 0 1-30 0Zm15 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM6 3.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Zm18 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Z'/>".replaceAll(".500", ".5")), 14]
-    };
-    if (trim === "stripe") return `height:7px;background:repeating-linear-gradient(115deg,${a} 0 12px,#fff 12px 24px)`;
-    if (trim === "stitch") return `height:8px;background:repeating-linear-gradient(90deg,${a} 0 10px,transparent 10px 17px) 0 5px/100% 2px no-repeat`;
-    const shape = shapes[trim];
-    if (!shape) return "display:none";
-    const height = Math.min(shape[1], trim === "blooms" ? 24 : 15);
-    return `height:${height}px;background:${fill};mask:${shape[0]} repeat-x 0 0 / auto ${height}px`;
-}
 
 /** Darkens a color until white text on it is easy to read. Discord puts white on its accent color in many places */
 export function solid(hex: string) {
@@ -77,7 +53,7 @@ export function statusColors({ accent: [a, b], muted, light }: Theme): Record<st
 
 const THEMED = `:is(.theme-dark, .theme-light, .theme-darker, .theme-midnight, .custom-theme-background)${NOT_PROFILE}`;
 
-export function themeCss(theme: Theme, { fonts: font, trim: drawTrim, statuses, clear, ink: own }: { fonts: boolean; trim: boolean; statuses: boolean; clear: number; ink: { text?: string; quiet?: string; link?: string; }; }) {
+export function themeCss(theme: Theme, { fonts: font, statuses, clear, ink: own }: { fonts: boolean; statuses: boolean; clear: number; ink: { text?: string; quiet?: string; link?: string; }; }) {
     const { accent: [a, b, c], surface: [back, panel, raised], light, layout } = theme;
     const text = own.text ?? theme.text, muted = own.quiet ?? theme.muted;
     const ink = light ? "0 0 0" : "255 255 255";
@@ -179,10 +155,9 @@ html :is(${PROFILE}) { text-shadow: none; ${discordBrand().map(([k, v]) => `${k}
 :root {
     --t-chip: color-mix(in srgb, color-mix(in srgb, ${a} ${light ? 26 : 30}%, ${raised}) 90%, transparent); --t-back: ${back}; --t-panel: ${panel}; --t-raised: ${raised}; --t-text: ${text}; --t-solid: ${raised}; --t-muted: ${muted}; ${own.quiet ? `--t-quiet: ${muted};` : ""} --t-veil: ${veil(10)};
     --t-alpha: ${clear >= 0 ? 100 - clear : theme.picture ? (light ? 72 : 62) : { glass: 58, crystal: 62, velvet: 84, paper: 86 }[layout as string] ?? (light ? 76 : 74)}%;
-    --t-scene: ${scene(theme)}; --t-glow: radial-gradient(80% 110% at 8% 0, color-mix(in srgb, ${a} 60%, transparent), transparent), radial-gradient(80% 110% at 100% 100%, color-mix(in srgb, ${b} 60%, transparent), transparent); --t-tile: ${tile || "none"}; --t-trim: ${drawTrim ? "block" : "none"};
+    --t-scene: ${scene(theme)}; --t-glow: radial-gradient(80% 110% at 8% 0, color-mix(in srgb, ${a} 60%, transparent), transparent), radial-gradient(80% 110% at 100% 100%, color-mix(in srgb, ${b} 60%, transparent), transparent); --t-tile: ${tile || "none"};
 }
 html body { background: ${tile ? `${tile}, ` : ""}${depth}, ${back} !important; }
-:is([data-lunar] [class*="page_"][data-collapsed], .lunar-band)::before { content: ""; position: absolute; z-index: 3; top: 0; left: 0; right: 0; pointer-events: none; ${drawTrim ? trim(theme) : "display:none"}; }
 ${light ? `/* Bright role colors stay as they are, with a dark edge so they show on a pale background */
 :is([class*="username_"], [class*="name_"]):is([style*="color"]):not([class*="usernameGradient_"], [data-username-with-effects]) { text-shadow: 0 0 1px rgb(0 0 0 / 0.8), 0 1px 1px rgb(0 0 0 / 0.4) !important; }` : '[class*="usernameGradient_"] { filter: none !important; }'}
 `;

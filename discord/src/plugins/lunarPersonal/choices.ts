@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { FRAMES, frameSvg } from "@utils/art/frames";
-import { PALS, palFrom, svgUrl } from "@utils/art/kit";
+import { PALS, palFrom } from "@utils/art/kit";
 import { LIBRARY } from "@utils/art/library.data";
 import { ARROWS } from "@utils/art/arrows";
 import { ART, friendSvg, pointerSvg } from "@utils/art/pointers";
@@ -67,51 +66,9 @@ export const SHAPES: Record<string, { name: string; about: string; radius?: stri
     scallop: { name: "Scallop", about: "Twelve shallow waves", mask: svg(`${around(12, () => 38).map(([x, y]) => `<circle cx='${x}' cy='${y}' r='12'/>`).join("")}<circle cx='50' cy='50' r='43'/>`), keeps: 74 },
     seal: { name: "Seal", about: "A fine stamped edge", mask: path(line(around(80, i => i % 2 ? 47.2 : 50))), keeps: 74 }
 };
-const NEAR: Record<string, string> = { squircle: "38%", ticket: "14%", octagon: "28%" };
-/** The drawn frames are cut to a circle. Any other frame needs a picture with a plain corner, so with one on, cut and wavy shapes use the closest round corner */
-export const shapeOf = (id: string, framed = false, frame = "") => FRAMES[frame] ? SHAPES.circle : framed && SHAPES[id]?.mask ? { ...SHAPES[id], mask: undefined, radius: NEAR[id] ?? "50%" } : SHAPES[id] ?? SHAPES.circle;
-/** What the shapes that were taken out turned into. The animal ears live on as frames, outside the picture */
-export const SHAPE_MOVED: Record<string, [shape: string, frame?: string]> = { cat: ["circle", "cat"], bear: ["circle", "bear"], bunny: ["circle", "bunny"], flower: ["scallop"], blossom: ["scallop", "petals"], daisy: ["scallop", "petals"], clover: ["scallop"], cloud: ["scallop"], sun: ["seal", "rays"], star: ["circle", "stars"], sixstar: ["circle", "stars"], sparkle: ["circle", "stars"], gear: ["seal"], crown: ["circle", "crown"], moon: ["circle", "orbit"], diamond: ["octagon"], pentagon: ["hexagon"], shield: ["hexagon"], puzzle: ["ticket"], tv: ["rounded"] };
-
-// ---------- Frames around profile pictures ----------
-/** Drawn outside the picture, on a square that's a quarter bigger than it, so no part of the picture is covered. The picture ends at 40 from the middle */
-type Frame = (a: string, b: string) => string;
-const circleLine = (r: number, w: number, c: string, extra = "") => `<circle cx='50' cy='50' r='${r}' fill='none' stroke='${c}' stroke-width='${w}' ${extra}/>`;
-const blend = (a: string, b: string) => `<linearGradient id='g' x2='1' y2='1'><stop stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient>`;
-const spread = (n: number, body: (i: number) => string, from = 0) => Array.from({ length: n }, (_, i) => `<g transform='rotate(${from + i * 360 / n} 50 50)'>${body(i)}</g>`).join("");
-export const PIC_FRAMES: Record<string, [string, string, Frame?]> = {
-    none: ["No frame", "Just the picture"],
-    line: ["Fine ring", "A hairline with a small gap", a => circleLine(44.5, 1.6, a)],
-    solid: ["Ring", "Your gradient, close to the picture", (a, b) => blend(a, b) + circleLine(43.5, 4, "url(#g)")],
-    double: ["Double ring", "One thick, one thin", (a, b) => circleLine(43, 2.6, a) + circleLine(47.8, 1.1, b)],
-    broken: ["Broken ring", "Three long arcs", (a, b) => blend(a, b) + circleLine(44, 3, "url(#g)", "stroke-dasharray='76 16' stroke-linecap='round'")],
-    ticks: ["Dial", "Sixty small marks, like a watch", (a, b) => spread(60, i => `<path d='M50 ${i % 5 ? 4.5 : 2.5}V8' stroke='${i % 5 ? b : a}' stroke-width='${i % 5 ? 0.8 : 1.6}'/>`)],
-    beads: ["Beads", "A string of dots", (a, b) => spread(24, i => `<circle cx='50' cy='5.5' r='${i % 6 ? 1.6 : 2.8}' fill='${i % 6 ? b : a}'/>`)],
-    orbit: ["Orbit", "A thin path with one moon", (a, b) => circleLine(45, 1, b) + `<circle cx='81.8' cy='18.2' r='5.5' fill='${a}'/>`],
-    corners: ["Viewfinder", "Four corners, for square shapes", a => `<path d='M3 18V3H18M82 3H97V18M97 82V97H82M18 97H3V82' fill='none' stroke='${a}' stroke-width='2.4'/>`],
-    // Everything else is a drawing with colors of its own
-    ...Object.fromEntries(Object.entries(FRAMES).map(([id, [name, about]]) => [id, [name, about] as [string, string]]))
-};
-/** The colors of a drawing: its own, your theme's, or one you picked */
-export const paint = (own: string, tint: string | undefined, a: string, b: string) => tint === "theme" ? palFrom(a, b) : /^#[\da-f]{6}$/i.test(tint ?? "") ? palFrom(tint!, b) : PALS[own];
-const made = new Map<string, string>();
-/** Frames reach past the square the picture is in. Discord's own CSS can't put a second picture on an image, but a border image can stick out of it */
-export const frameImage = (id: string, a: string, b: string, tint?: string) => {
-    const draw = PIC_FRAMES[id]?.[2], art = FRAMES[id], own = tint?.match(/#[\da-f]{6}/gi);
-    if (!draw && !art) return;
-    // Two colors of yours take the place of the theme's
-    if (own?.[1]) [a, b, tint] = [own[0], own[1], "theme"];
-    else if (own && draw) a = own[0];
-    const key = [id, a, b, tint].join();
-    let url = made.get(key);
-    if (!url) {
-        if (made.size > 90) made.clear();
-        made.set(key, url = svgUrl(art ? frameSvg(id, paint(art[2], tint, a, b)) : draw!(a, b), "-14 -14 128 128", "width='256' height='256'"));
-    }
-    return url;
-};
-/** The picture is 80 of the frame's 128 units, so the frame reaches 30% past it on every side */
-export const FRAME_REACH = 0.3;
+export const shapeOf = (id: string) => SHAPES[id] ?? SHAPES.circle;
+/** What the shapes that were taken out turned into. Anything else is a circle */
+export const SHAPE_MOVED: Record<string, string> = { flower: "scallop", blossom: "scallop", daisy: "scallop", clover: "scallop", cloud: "scallop", sun: "seal", gear: "seal" };
 
 // ---------- Pointers ----------
 /** The outline when you haven't picked one. Cursors with an edge of their own use that instead */
@@ -174,7 +131,7 @@ type Values = Record<string, any>;
 export const PIECES: Record<string, [string, Record<string, string[]>]> = {
     theme: ["Theme and background", { LunarThemes: ["theme", "backdrop"] }],
     text: ["Fonts and typing", { LunarPersonal: ["font", "fontFrom", "headFont"], TypingAnimations: ["*"] }],
-    shape: ["Shapes, outlines and icons", { LunarThemes: ["frame", "layout"], LunarPersonal: ["corners", "round", "avatar", "avatarFrame", "parts", "iconPack"] }],
+    shape: ["Shapes, outlines and icons", { LunarThemes: ["frame", "layout"], LunarPersonal: ["corners", "round", "avatar", "parts", "iconPack"] }],
     pointer: ["Cursor and trail", { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "click"], CursorTrails: ["*"] }],
     decor: ["Floating things", { LunarThemes: ["drift"] }]
 };
@@ -195,46 +152,46 @@ export const LOOK_KINDS: Record<string, string[]> = {
     Playful: ["april", "The Blue Playroom", "The Bunny Factory", "Bottom of the Sea", "The Black Cat", "Sakura Line"],
     Quiet: ["Ash Lilies", "Snowed In", "Rainy Side Street", "The Night Stand", "Morning Paper", "Clear Glass", "Lightest"]
 };
-/** Whole looks: name, what it's like, theme, font, corners, picture shape, picture frame, pointer, click, outline, trail, typing, decoration, icons, panel style and layout parts */
-const LOOKS = `april|Pink and sky blue, falling petals and round letters|fatal||soft|circle|none|classic|petals|flow|petal|petals|floral|line|theme|select:pill
-Only Roses|Red on black, thorns and a broad pen|redroses|Almendra|sharp|circle|laurel|thorn|roses|breathe|petal|ink|thorns|gothic|gilded|input:line,headers:rule,dividers:double
-Mist Wood|Old gates, fog and one quiet light|mistwood|Marcellus|sharp|circle|points|needle|bolts|flicker|smoke|ink|gothic|gothic|outline|select:bracket,headers:caps,badges:outline
-Opera Ghost|Velvet and candlelight|crimsoncitadel|Cinzel|sharp|circle|double|quill|bats|breathe|smoke|rise|vintage|ink|velvet|headers:caps,dividers:fade
-The Last Duel|Ink, blades and no wasted space|whj3gv2w|Zen Maru Gothic|sharp|square|none|blade|slash|still|none|ink|japanese|ink|paper|input:line,select:bracket,headers:rule
-Moon Tree|Deep blue, quiet and round|moontree|Nunito|soft|circle|orbit|classic|ring|orbit|comet|fade|celestial|line|glass|select:fade
-Star Chart|Old serif letters under a night sky|openstars|Cormorant Garamond|soft|circle|ticks|needle|stars|twinkle|stars|fade|celestial|line|outline|headers:caps,dividers:dots,select:underline
-Falling Stars|Cut corners and falling stars|meteorfall|Exo 2|soft|circle|orbit|slim|shards|flow|stars|glow|abstract|line|crystal|input:pill,select:plate
-Green Night|An aurora over nothing at all|greenaurora|Manrope|soft|circle|line|slim|ring|tide|ribbon|fade|none|line|glass|gaps:normal,select:pill
-Wisteria|Pink branches, petals on everything|nightblossom|Kiwi Maru|soft|scallop|petals|b-blossom|petals|sweep|petal|petals|floral|line|bubbles|input:pill,select:pill,tips:pill
-Shrine Visit|Bamboo, one lantern and leaves|bamboolantern|Zen Maru Gothic|soft|circle|solid|classic|leaves|eclipse|leaf|ink|japanese|ink|paper|select:underline,headers:rule
-Snowed In|A temple roof, red leaves, soft snow|snowtemple|Quicksand|round|circle|line|b-snow|snow|twinkle|snow|snow|frost|line|islands|gaps:normal,dividers:dots
-Night In|A dark room, one window, nowhere to be|quietroom|Lora|soft|rounded|double|quill|snow|flicker|smoke|fade|vintage|sketch|velvet|arrange:spacious,select:plate
-The Night Stand|A food stall, warm light and nowhere to be|noodlestand|EB Garamond|soft|leaf|laurel|quill|leaves|sunrise|leaf|ink|vintage|ink|gilded|headers:rule,dividers:double
-Rainy Side Street|Streetlights, rain and a clear page|raindistrict|Atkinson Hyperlegible|soft|circle|none|slim|none|still|none|fade|none|regular|glass|arrange:reader
-Ash Lilies|No color. Nothing in the way|ashlilies|Manrope|sharp|circle|none|slim|none|none|none|none|none|line|paper|arrange:minimal,input:line
-The Red Train|Rain, glass and a red light going past|redtrain|Oxanium|sharp|octagon|broken|chrome|shards|glitch|lightning|neon|circuit|metal|neon|select:notch,badges:square
-Endless Neon|Brackets, dials and too many signs|neonblocks|Rajdhani|sharp|octagon|ticks|hud|ticks|scanner|pixel|terminal|circuit|geometric|neon|select:bracket,headers:caps,badges:square
-Sakura Line|Pixels and cherry trees|sakuraline|VT323|sharp|square|corners|pixel|petals|pixels|pixel|terminal|none|pixel|pixel|scroll:block,badges:square
-The Blue Playroom|Square, loud and full of toys|toyroom|Sniglet|sharp|square|corners|pixel|stars|barber|sparkle|pop|geometric|pixel|pixel|menus:roomy,scroll:block
-The Bunny Factory|Round corners and busy paws|bunnyfactory|Mali|round|squircle|bunny|b-bunny|paws|candy|paw|hearts|ribbon|bold|bubbles|input:pill,tips:pill,select:pill
-Bottom of the Sea|Deep blue, slow light|deepbench|Comfortaa|round|scallop|beads|b-fish|bubbles|ripple|bubble|bubbles|abstract|line|bubbles|input:pill,select:fade
-The Black Cat|Dark, soft and half asleep|blanketcat|Nunito|round|squircle|cat|b-cat|paws|breathe|paw|paws|none|bold|velvet|arrange:compact
-Violet Street|Violet light, soft lines|wh5d7991|Klee One|soft|leaf|laurel|b-butterfly|petals|sunrise|petal|petals|floral|sketch|paper|arrange:spacious,select:underline
-Infrared Gate|Red leaves, thin gold lines|redtorii|Cormorant Garamond|soft|circle|laurel|quill|petals|flow|leaf|rise|floral|ink|gilded|headers:rule
-Black Gilt|Gold leaf, black wood and candle smoke|whl8y212|Cinzel+EB Garamond|sharp|circle|double|needle|sparkles|sunrise|smoke|rise|vintage|ink|gilded|headers:caps,dividers:double
-Woodblock|Printed waves, cut paper and a seal|whnrd5pw|Dela Gothic One+Zen Maru Gothic|sharp|seal|solid|classic|bubbles|still|none|ink|japanese|ink|paper|headers:rule,input:line
-Cold Steel|Raw concrete, straight lines, no comfort|whvgwj9m|Oxanium+Manrope|sharp|octagon|corners|cross|ticks|still|none|terminal|metal|stencil|brutal|select:notch,badges:square,headers:caps
-Wide Screen|One boat, one moon and a lot of black|whlmzkky|Marcellus+Atkinson Hyperlegible|soft|circle|line|slim|pulse|breathe|none|fade|none|line|outline|gaps:normal,select:underline
-Morning Paper|A light page, a headline and room to read|whl391z2|Playfair Display+Inter|sharp|rounded|none|slim|none|still|none|none|none|line|paper|arrange:reader,headers:rule,input:line
-Clear Glass|Light through colored windows|wh5yk289|Outfit|round|squircle|line|soft|ring|flow|sparkle|fade|celestial|line|glass|select:pill,input:pill
-Lightest|For older PCs. Everything holds still|comet||theme|circle|none|normal|none|none|none|none|none||theme|`;
+/** Whole looks: name, what it's like, theme, font, corners, picture shape, cursor, click, outline, trail, typing, icons, panel style and layout parts */
+const LOOKS = `april|Pink and sky blue, falling petals and round letters|fatal||soft|circle|s_sakura|petals|flow|sakura|lift|gradient|theme|select:pill
+Only Roses|Red on black, thorns and one open rose|redroses|Almendra|sharp|circle|rosestem|roses|breathe|rosepetals|inkbleed|crimson|gilded|input:line,headers:rule,dividers:double
+Mist Wood|Old gates, fog and one quiet light|mistwood|Marcellus|sharp|circle|needle|softflash|flicker|smoke|dissolve|graveyard|outline|select:bracket,headers:caps,badges:outline
+Opera Ghost|Velvet and candlelight|crimsoncitadel|Cinzel|sharp|circle|s_gothic|bats|heartbeat|inkline|float|gold|velvet|headers:caps,dividers:fade
+The Last Duel|Ink, blades and no wasted space|whj3gv2w|Zen Maru Gothic|sharp|square|katana|crossflash|still|none|stamp|samurai|paper|input:line,select:bracket,headers:rule
+Moon Tree|Deep blue, quiet and round|moontree|Nunito|soft|circle|s_celestial|softring|orbit|moondust|fade|lunar|glass|select:fade
+Star Chart|Old serif letters under a night sky|openstars|Cormorant Garamond|soft|circle|crescent|minispark|starlight|zodiac|reveal|stars|outline|headers:caps,dividers:dots,select:underline
+Falling Stars|Cut corners and falling stars|meteorfall|Exo 2|soft|circle|a_star|starfall|starfall|shooting|glow|sapphire|crystal|input:pill,select:plate
+Green Night|An aurora over nothing at all|greenaurora|Manrope|soft|circle|glass|rippleglow|aurora|aurora|shimmer|emerald|glass|gaps:normal,select:pill
+Wisteria|Pink branches, petals on everything|nightblossom|Kiwi Maru|soft|scallop|b-blossom|petalburst|drift|petal|petals|garden|bubbles|input:pill,select:pill,tips:pill
+Shrine Visit|Bamboo, one lantern and leaves|bamboolantern|Zen Maru Gothic|soft|circle|ribbon|leaves|cascade|maple|ink|origami|paper|select:underline,headers:rule
+Snowed In|A temple roof, red leaves, soft snow|snowtemple|Quicksand|round|circle|b-snow|snow|twinkle|snowfall|snow|glass|islands|gaps:normal,dividers:dots
+Night In|A dark room, one window, nowhere to be|quietroom|Lora|soft|rounded|nib|softhalo|breathe|firefly|typewriter|outline|velvet|arrange:spacious,select:plate
+The Night Stand|A food stall, warm light and nowhere to be|noodlestand|EB Garamond|soft|leaf|quill|fire|shine|leaf|typewriter|bronze|gilded|headers:rule,dividers:double
+Rainy Side Street|Streetlights, rain and a clear page|raindistrict|Atkinson Hyperlegible|soft|circle|glass|ministep|ripple|raindrops|slide|rain|glass|arrange:reader
+Ash Lilies|No color. Nothing in the way|ashlilies|Manrope|sharp|circle|lilyPoint|none|still|none|none|mono|paper|arrange:minimal,input:line
+The Red Train|Rain, glass and a red light going past|redtrain|Oxanium|sharp|octagon|chrome|flare|runner|laser|chromatic|ruby|neon|select:notch,badges:square
+Endless Neon|Brackets, signs and a lot of light|neonblocks|Rajdhani|sharp|octagon|chromearrow|neoncross|electric|neon|neon|neon|neon|select:bracket,headers:caps,badges:square
+Sakura Line|Pixels and cherry trees|sakuraline|VT323|sharp|square|pixel|pixelburst|candy|pixelheart|pixelate|pixel|pixel|scroll:block,badges:square
+The Blue Playroom|Square, loud and full of toys|toyroom|Sniglet|sharp|square|pencil|ribbons|relay|blocks|bounce|arcade|pixel|menus:roomy,scroll:block
+The Bunny Factory|Round corners and busy paws|bunnyfactory|Mali|round|squircle|b-bunny|paws|current|bentheart|hearts|bunny|bubbles|input:pill,tips:pill,select:pill
+Bottom of the Sea|Deep blue, slow light|deepbench|Comfortaa|round|scallop|b-fish|bubbles|undertow|seafoam|bubbles|sapphire|bubbles|input:pill,select:fade
+The Black Cat|Dark, soft and half asleep|blanketcat|Nunito|round|squircle|b-cat|paws|breathe|paw|paws|cat|velvet|arrange:compact
+Violet Street|Violet light, soft lines|wh5d7991|Klee One|soft|leaf|a_butterfly|butterflies|prism|butterfly|tracking|amethyst|paper|arrange:spacious,select:underline
+Infrared Gate|Red leaves, thin gold lines|redtorii|Cormorant Garamond|soft|circle|feather|leaves|comet|leaf|unfold|gold|gilded|headers:rule
+Black Gilt|Gold leaf, black wood and candle smoke|whl8y212|Cinzel+EB Garamond|sharp|circle|black|sparkles|sweep|smoke|shimmer|gold|gilded|headers:caps,dividers:double
+Woodblock|Printed waves, cut paper and a seal|whnrd5pw|Dela Gothic One+Zen Maru Gothic|sharp|seal|crane|ink|tide|inkline|ink|origami|paper|headers:rule,input:line
+Cold Steel|Raw concrete, straight lines, no comfort|whvgwj9m|Oxanium+Manrope|sharp|octagon|cross|crosshair|chase|scanline|flickerin|silver|brutal|select:notch,badges:square,headers:caps
+Wide Screen|One boat, one moon and a lot of black|whlmzkky|Marcellus+Atkinson Hyperlegible|soft|circle|a_moon|halo|glimmer|phases|focus|heavenly|outline|gaps:normal,select:underline
+Morning Paper|A light page, a headline and room to read|whl391z2|Playfair Display+Inter|sharp|rounded|black|outlinepop|still|none|typewriter|bold|paper|arrange:reader,headers:rule,input:line
+Clear Glass|Light through colored windows|wh5yk289|Outfit|round|squircle|prism|shatter|refraction|prism|prism|opal|glass|select:pill,input:pill
+Lightest|For older PCs. Everything holds still|comet||theme|circle|normal|none|none|none|none||theme|`;
 
 export const PRESETS: [string, string, Record<string, Values>][] = LOOKS.split("\n").map(row => {
-    const [name, hint, theme, font, corners, avatar, avatarFrame, cursor, click, frame, trail, typing, , iconPack, layout, parts] = row.split("|");
+    const [name, hint, theme, font, corners, avatar, cursor, click, frame, trail, typing, iconPack, layout, parts] = row.split("|");
     const light = name === "Lightest";
     return [name, hint, {
         LunarThemes: { theme, frame, backdrop: light ? "still" : "own", layout, drift: light || trail === "none" ? "none" : "few" },
-        LunarPersonal: { font: font.split("+").at(-1), headFont: font.includes("+") ? font.split("+")[0] : "", fontFrom: "web", corners, avatar, avatarFrame, cursor, cursorFill: "", cursorEdge: "", click, iconPack, calm: light, round: -1, parts: Object.fromEntries((parts ?? "").split(",").filter(Boolean).map(p => p.split(":"))) },
+        LunarPersonal: { font: font.split("+").at(-1), headFont: font.includes("+") ? font.split("+")[0] : "", fontFrom: "web", corners, avatar, cursor, cursorFill: "", cursorEdge: "", click, iconPack, calm: light, round: -1, parts: Object.fromEntries((parts ?? "").split(",").filter(Boolean).map(p => p.split(":"))) },
         CursorTrails: { enabled: trail !== "none", ...trail !== "none" && { shape: trail } },
         TypingAnimations: { enabled: typing !== "none", ...typing !== "none" && { effect: typing } },
         SeasonalDecor: {} as Record<string, any>

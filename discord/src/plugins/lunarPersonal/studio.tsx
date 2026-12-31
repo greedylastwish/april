@@ -40,7 +40,7 @@ import { chooseFile } from "@utils/web";
 import { showToast, useEffect, useRef, useState, UserStore } from "@webpack/common";
 
 import { CLICKS, CLICK_MOVED } from "./clicks";
-import { EXTRAS, FONT_KINDS, FONTS, FRAME_REACH, frameImage, LOOK_KINDS, PAIRS, PIC_FRAMES, PIECES, piecesOf, pointerImages, pointerOf, POINTERS, PRESETS, SHAPES, shapeOf } from "./choices";
+import { EXTRAS, FONT_KINDS, FONTS, LOOK_KINDS, PAIRS, PIECES, piecesOf, pointerImages, pointerOf, POINTERS, PRESETS, SHAPES, shapeOf } from "./choices";
 import { IconsPage, PartsPage } from "./demos";
 import { clean } from "./clean";
 import { FOLLOW } from "./follow";
@@ -93,6 +93,12 @@ function FrameArt({ name }: { name: string; }) {
     useEffect(() => { ref.current?.replaceChildren(frameElement(name)); }, [name]);
     return <div ref={ref} className="lunar-frame-demo" />;
 }
+/** The outline a look brings, around its small window, in that theme's colors */
+function LookFrame({ name, colors }: { name: string; colors: string[]; }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => { ref.current?.replaceChildren(...name === "none" ? [] : [frameElement(name)]); }, [name]);
+    return <div ref={ref} className="lp-lookframe" style={{ "--lunar-line-a": colors[0], "--lunar-line-b": colors[1], "--lunar-line-c": colors[2], "--lunar-line-stops": colors.slice(0, 3).join(", ") } as any} aria-hidden="true" />;
+}
 function GarlandArt({ kind }: { kind: string; }) {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => { ref.current?.replaceChildren(garland(kind, 8)); }, [kind]);
@@ -119,23 +125,13 @@ function CursorArt({ p, fill, edge, size }: { p: any; fill?: string; edge?: stri
     }, [seen, p, fill, edge, size, light]);
     return <div ref={ref} className="lp-cursor">{seen && pointerImages(p, fill, edge, 64, light).map((a, i) => <i key={i} style={{ backgroundImage: image(a) }} />)}</div>;
 }
-function FramePic({ style }: { style(): any; }) {
-    const [ref, seen] = useSeen<HTMLSpanElement>();
-    return <span ref={ref} className="lp-frame-pic">{seen && <i className="lp-pic" style={style()} />}</span>;
-}
 /** Ready-made amounts, for any trail */
 const TRAIL_KINDS: Record<string, Record<string, number>> = { Normal: { length: 1, amount: 3, alpha: 100 }, Short: { length: 0.4, amount: 3, alpha: 100 }, Long: { length: 2.2, amount: 3, alpha: 100 }, Dense: { length: 1, amount: 5, alpha: 100 }, Light: { length: 1, amount: 1, alpha: 50 } };
-const FRAME_SHELVES: [string, string][] = [["Simple rings", "none line solid double broken ticks beads orbit corners"], ["Carved and built", "victorian cathedral portrait points rays gears"], ["Flowers", "wreath laurel petals nouveau thorn"], ["Glass, lace and porcelain", "glass crystal lace porcelain shards ribbon"], ["Sky and creatures", "astrolabe stars moth crown cat bear bunny"]];
-const FRAMES_OF = (id: string) => FRAME_SHELVES.find(([, ids]) => ids.split(" ").includes(id))?.[0];
 
 /** Profile pictures as the preview: yours, and two plain ones to show how the shape treats different pictures */
-function picStyle(shape: string, frame: string, size: number, url?: string, tint?: string): any {
-    const [a, b] = accents(), art = frameImage(frame, a, b, tint), { radius, mask } = shapeOf(shape, !!art, frame);
-    return {
-        width: size, height: size, ...url && { backgroundImage: `url("${url}")` }, borderRadius: mask ? 0 : radius,
-        ...mask && { mask: `${mask} center / 100% 100% no-repeat` },
-        ...art && { borderImage: `${art} 50% / 50% / ${size * FRAME_REACH}px stretch` }
-    };
+function picStyle(shape: string, size: number, url?: string): any {
+    const { radius, mask } = shapeOf(shape);
+    return { width: size, height: size, ...url && { backgroundImage: `url("${url}")` }, borderRadius: mask ? 0 : radius, ...mask && { mask: `${mask} center / 100% 100% no-repeat` } };
 }
 
 /** Turns a plugin and one of its settings on together */
@@ -218,7 +214,7 @@ const INDEX = (): Hit[] => [
     ...Object.entries(PARTS).flatMap(([id, p]): Hit[] => [[p.title, p.about, partHome(id), `${id}/`], ...p.looks.filter(l => !isRetired(p.title, l[0])).map(([look, n, about]): Hit => [`${p.title}: ${n}`, about, partHome(id), `${id}/${look}`])]),
     ...PAINT_WORDS.map(([n, w, id]): Hit => [n, w, "Paints", id]), ["Folder icons", "custom folder icon color picture upload background", "Folder icons"],
     ...words(ICONS, "Icons", "icon pack"), ...words(live("Outline", FRAMES), "Outlines", "panel outline border"), ...words(GARLANDS, "Title bar", "garland hanging decoration"),
-    ...words(SHAPES, "Profile pictures", "avatar picture shape", v => v.name), ...words(live("Picture frame", PIC_FRAMES), "Profile pictures", "avatar picture frame"), ...words(live("Cursor", POINTERS), "Pointers", "cursor pointer mouse", v => v.name),
+    ...words(SHAPES, "Profile pictures", "avatar picture shape", v => v.name), ...words(live("Cursor", POINTERS), "Pointers", "cursor pointer mouse", v => v.name),
     ...TRAILS.filter(t => !isRetired("Trail", t.value)).map((t): Hit => [t.label, "cursor trail pointer mouse", "Trails", t.value]), ...words(live("Click effect", CLICKS), "Clicks", "click effect"), ...words(FOLLOW, "Trails", "follows the cursor cursor"),
     ...TYPING.filter(t => !isRetired("Typing animation", t.value)).map((t): Hit => [t.name, "typing animation letters", "Typing", t.value]), ...Object.entries(CARETS).map(([id, n]): Hit => [n, "text cursor caret blinking typing", "Typing", id]), ...FONTS.map(([n, kind]): Hit => [n, `font typeface ${kind}`, "Typography"]),
     ...Object.values(EXTRAS).flatMap(([t, list]) => list.map(([id, n, about]): Hit => [n, `${t} ${about}`, extraHome(id)])),
@@ -227,7 +223,7 @@ const INDEX = (): Hit[] => [
     ["Clock in the title bar", "time", "Title bar"], ["Quieter message box", "fade buttons", "Box look"], ["Panel style", "shape layout islands glass bubbles neon crystal terminal", "Panel style"], ["Startup animation", "intro opening blossom piano", "Startup"], ["Hide the ads above my name", "quest promotion", "Hide"], ["Matching statuses", "online idle dots theme color", "Member looks"], ["How fast menus open", "speed animation duration transition", "Appearing"], ["New messages slide in", "animation entrance", "Appearing"], ["Server icons lift", "animation hover", "Pointing"], ["Light around what you point at", "hover edge", "Pointing"], ...PAIRS.map(([n, h, b]): Hit => [`${n} fonts`, `font pair ${h} ${b}`, "Typography"]), ["Turn off all cursor effects", "disable pointer mouse", "Pointers"], ["Deleted messages", "deleted removed message color rainbow style outline customize log history edited", "Deleted"], ["Color of deleted messages", "deleted rainbow gold hex customize", "Deleted"], ["Roundness", "corners radius", "Corners"], ["Message text size", "font bigger smaller", "Typography"], ["Gradient", "accent colors palette", "Color palettes"], ["Text color", "palette", "Color palettes"]
 ];
 
-const KIND: Record<string, string> = { "icon pack": "A set of icons for calls, the message box and the top bar", "panel outline border": "An animated outline for the panels", "garland hanging decoration": "Hangs along the top of the window", "avatar picture shape": "A shape for profile pictures", "avatar picture frame": "A frame around profile pictures", "cursor pointer mouse": "A mouse cursor", "cursor trail pointer mouse": "A trail behind the cursor", "click effect": "What happens when you click", "follows the cursor cursor": "Follows the cursor around", "typing animation letters": "How letters appear while you type", "text cursor caret blinking typing": "The blinking line in the message box" };
+const KIND: Record<string, string> = { "icon pack": "A set of icons for calls, the message box and the top bar", "panel outline border": "An animated outline for the panels", "garland hanging decoration": "Hangs along the top of the window", "avatar picture shape": "A shape for profile pictures", "cursor pointer mouse": "A mouse cursor", "cursor trail pointer mouse": "A trail behind the cursor", "click effect": "What happens when you click", "follows the cursor cursor": "Follows the cursor around", "typing animation letters": "How letters appear while you type", "text cursor caret blinking typing": "The blinking line in the message box" };
 addEntries(() => [
     ...Object.entries(SECTIONS).map(([id, x]): Entry => [`${x.name}: its own look`, "Color, gradient, texture, edge, shadow, corners and font of just that part", whereIs("Parts"), { page: "lunar_personal", section: "Parts", find: id }, `${x.about} style element texture gradient shadow border font`]),
     ...INDEX().map(([n, w, section, find]): Entry => [n, KIND[w] ?? (w.startsWith("font typeface") ? "A font for all of Discord" : w[0].toUpperCase() + w.slice(1)), whereIs(section), { page: "lunar_personal", section, find, text: find ? undefined : n }, w]),
@@ -289,7 +285,7 @@ const OF: Record<string, Record<string, string[]>> = {
     Typing: { TypingAnimations: ["effect", "duration", "caret", "blink", "glide", "letters", "wait", "way", "shine", "pieces"] },
 "Panel style": { LunarThemes: ["layout"] }, Corners: { LunarPersonal: ["corners", "round"], LunarTheme: ["menus", "chat"] }, Outlines: { LunarThemes: ["frame", "frameSpeed", "frameWidth"] }, Pointing: { LunarPersonal: ["hoverButtons", "hoverRows", "hoverServers", "hoverMessages", "pressed", "force"], LunarLook: ["edge", "messageEdge", "edgeSpeed", "servers"] }, Appearing: { LunarPersonal: ["enter", "enterTime", "enterDelay", "pace"], LunarLook: ["entrance"] }, Startup: { LunarThemes: ["intro", "opening"] },
     Transparency: { LunarPersonal: ["bubbleFill"], LunarThemes: ["clear", "lineAlpha"] }, Bubbles: { LunarPersonal: BUBBLE_KEYS }, Icons: { LunarPersonal: ["iconPack", "iconPaint", "iconMove"] }, "Title bar": { SeasonalDecor: ["kind", "garlandSize", "garlandCount", "garlandMove"], LunarPersonal: ["clock", "seconds"] },
-    "Profile pictures": { LunarPersonal: ["avatar", "avatarFrame", "frameTint"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize", "noCursor"] },
+    "Profile pictures": { LunarPersonal: ["avatar"] }, Pointers: { LunarPersonal: ["cursor", "cursorFill", "cursorEdge", "cursorLight", "cursorSize", "noCursor"] },
     Trails: { LunarPersonal: ["follow"], CursorTrails: ["shape", "amount", "size", "length", "speed", "alpha", "color", "extra"] }, Clicks: { LunarPersonal: ["click", "clickRight", "clickColors", "clickSize", "clickTime", "clickAlpha", "clickAmount"] },
     Deleted: { MessageLogger: ["deletedColor", "customColors", "deletedStyle", "deletedOutline", "deletedEdge", "deletedAlso", "deletedBack", "deletedTurn", "deletedStrength", "deletedMotion", "rainbowSpeed", "deletedFade"] },
     
@@ -306,7 +302,7 @@ function resetPage(section: string) {
 function resetAll() {
     const back = (plugin: string, keys?: string[]) => { const store = Settings.plugins[plugin] as any, def = (plugins[plugin].settings?.def ?? {}) as any; for (const k of keys ?? Object.keys(def)) if (def[k] && usual(def[k]) !== undefined) store[k] = structuredClone(usual(def[k])); };
     for (const name of ["LunarPersonal", "LunarLook", "LoudPings"]) if (plugins[name]) back(name);
-    back("LunarThemes", ["frame", "frameSpeed", "frameWidth", "lineAlpha", "lineColors", "boxColors", "textColor", "quietColor", "linkColor", "clear", "layout", "drift", "trim", "fonts"]);
+    back("LunarThemes", ["frame", "frameSpeed", "frameWidth", "lineAlpha", "lineColors", "boxColors", "textColor", "quietColor", "linkColor", "clear", "layout", "drift", "fonts"]);
     for (const name of ["CursorTrails", "TypingAnimations", "SeasonalDecor"]) { Settings.plugins[name].enabled = false; if (plugins[name].started) stopPlugin(plugins[name]); }
 }
 
@@ -360,19 +356,20 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
                 <div className="lp-take" role="group" aria-label="What to take from a look"><span>Take</span>{Object.entries(PIECES).map(([id, [name]]) => <button key={id} className="lunar-chip" aria-pressed={keep.includes(id)} onClick={() => setKeep(keep.includes(id) ? keep.filter(k => k !== id) : [...keep, id])}>{keep.includes(id) && <LunarIcon name="check" size={14} />}{name}</button>)}</div>
             <div className="lp-looks">
                 {PRESETS.filter(([name]) => kind === "All" || kind === "Favorites" && themes.lookStars?.includes(name) || LOOK_KINDS[kind]?.includes(name)).map(([name, hint, values]) => {
-                    const v = values.LunarPersonal, theme = byId(values.LunarThemes.theme), [a, b] = theme.accent, pointer = pointerOf(v.cursor), art = frameImage(v.avatarFrame, a, b), shape = shapeOf(v.avatar, !!art, v.avatarFrame);
+                    const v = values.LunarPersonal, theme = byId(values.LunarThemes.theme), pointer = pointerOf(v.cursor), hands = pointer && pointerImages(pointer[0], pointer[1]), { shape: trailId } = values.CursorTrails, { effect } = values.TypingAnimations;
+                    const [a, b] = theme.accent, said = [FRAMES[values.LunarThemes.frame]?.[0], TRAILS.find(t => t.value === trailId)?.label, CLICKS[v.click]?.[0], TYPING.find(t => t.value === effect)?.name].map((x, i) => x && `${["Outline", "Trail", "Click", "Typing"][i]}: ${x}`).filter(Boolean);
                     return (
                         <div key={name} className="fatal-look"><button aria-label={`Use the look ${name}`} disabled={!keep.length} onClick={() => withUndo(`Look changed to ${name}`, () => {
                             for (const [plugin, set] of Object.entries(piecesOf(values, keep))) Object.assign(Settings.plugins[plugin], set);
                             for (const plugin of ["CursorTrails", "TypingAnimations", "SeasonalDecor"]) { const p = plugins[plugin], want = Settings.plugins[plugin].enabled; if (want && !p.started) startPlugin(p); else if (!want && p.started) stopPlugin(p); }
                         })}>
                             <Stage theme={theme} mini layout={values.LunarThemes.layout} clear={themes.clear} picture={pictureUrl(theme.id, { ...themes, backdrop: "own" })} />
-                            <div className="lp-chips" style={{ color: "var(--text-default)" }}>
+                            <LookFrame name={values.LunarThemes.frame} colors={theme.accent} />
+                            <div className="lp-chips" style={{ color: "var(--text-default)", "--lunar-a": a, "--lunar-b": b } as any}>
                                 {ICONS[v.iconPack] && [0, 1, 2, 11].map(i => <i key={i} style={iconStyle(i, v.iconPack)} />)}
-                                <i className="lp-pic" style={{ ...picStyle(v.avatar, "none", 22), ...shape.radius && { borderRadius: shape.radius }, margin: "0 8px", background: `linear-gradient(135deg, ${a}, ${b})`, ...art && { borderImage: `${art} 50% / 50% / ${22 * FRAME_REACH}px stretch` } }} />
-                                {pointer && <i className="lp-cur" style={{ backgroundImage: image(pointerImages(pointer[0], pointer[1])[0]) }} />}
+                                {hands ? <><i className="lp-cur" style={{ backgroundImage: image(hands[0]), marginLeft: "auto" }} /><i className="lp-cur" style={{ backgroundImage: image(hands[1]) }} /></> : null}
                             </div>
-                            <b style={v.font ? { fontFamily: `"${v.headFont || v.font}"` } : undefined}>{name}</b><small>{hint}</small>
+                            <b style={v.font ? { fontFamily: `"${v.headFont || v.font}"` } : undefined}>{name}</b><small>{hint}</small>{!!said.length && <em>{said.join(", ")}</em>}
                         </button>
                         <button className="fatal-star" aria-label={themes.lookStars?.includes(name) ? `Remove ${name} from favorites` : `Add ${name} to favorites`} aria-pressed={!!themes.lookStars?.includes(name)} onClick={() => { const now = themes.lookStars ?? []; themes.lookStars = now.includes(name) ? now.filter((n: string) => n !== name) : [...now, name]; }}><LunarIcon name="star" size={16} /></button>
                         </div>
@@ -607,13 +604,7 @@ function Page({ section, s, themes, gradient, trail, typing, decor, find, go }: 
         return (
             <>
                 <Group big title="Shape" about="Every shape keeps the middle of the picture and never stretches it. The number is how much of the original picture stays visible. Discord's own circle keeps 79%.">
-                    <Tiles label="Picture shape" size="large" value={s.avatar} find={find} set={v => { s.avatar = v; }} list={Object.entries(SHAPES).map(([id, { name, about, keeps }]) => ({ id, name: `${name}, ${keeps}%`, about, preview: <div className="lp-pics">{faces.map((f, i) => <i key={i} className="lp-pic" style={picStyle(id, "none", 50, f)} />)}</div> }))} />
-                </Group>
-                <Group title="Frame" about="On messages in chat. Nothing is ever drawn over the picture itself. The big preview below shows the one you use, at both sizes. Drawn frames are made for round pictures, so they use a circle.">
-                    <div className="lp-frame-try"><i className="lp-pic" style={picStyle(s.avatar, s.avatarFrame ?? "none", 104, me, s.frameTint)} /><div><i className="lp-pic" style={picStyle(s.avatar, s.avatarFrame ?? "none", 40, me, s.frameTint)} /><span><b>{(UserStore.getCurrentUser() as any)?.globalName ?? "You"}</b><small>In chat</small></span></div></div>
-                    <Chips list={[["Its own colors", ""], ["My theme's", "theme"], ["A color I pick", "own"]]} value={!s.frameTint ? "" : s.frameTint === "theme" ? "theme" : "own"} set={v => { s.frameTint = v === "own" ? accents().slice(0, 2).join() : v; }} />
-                    {!!s.frameTint && s.frameTint !== "theme" && pair("frame", s.frameTint.includes(",") ? s.frameTint : `${s.frameTint},${accents()[1]}`, v => { s.frameTint = v; }, ["Frame color", "Gems and flowers"])}
-                    <Tiles label="Picture frame" value={s.avatarFrame ?? "none"} find={find} set={v => { s.avatarFrame = v; }} list={Object.entries(PIC_FRAMES).map(([id, [name, about]]) => ({ id, name, about, preview: <FramePic style={() => picStyle(s.avatar, id, 72, me, s.frameTint)} />, group: FRAMES_OF(id) }))} />
+                    <Tiles label="Picture shape" size="large" value={s.avatar} find={find} set={v => { s.avatar = v; }} list={Object.entries(SHAPES).map(([id, { name, about, keeps }]) => ({ id, name: `${name}, ${keeps}%`, about, preview: <div className="lp-pics">{faces.map((f, i) => <i key={i} className="lp-pic" style={picStyle(id, 50, f)} />)}</div> }))} />
                 </Group>
             </>
         );

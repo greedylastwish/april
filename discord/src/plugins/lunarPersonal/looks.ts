@@ -31,7 +31,7 @@ export const MORE_LOOKS: Record<string, Look[]> = {
         ["edge", "Edge to edge", "No gaps, no round corners, thin lines between panels", `html:not(#_) ${PANELS} { margin: 0 !important; border-radius: 0 !important; box-shadow: inset 1px 0 0 ${a(30)} !important; } ${PAGE} { width: 100% !important; height: 100% !important; }`],
         ["letter", "Letter", "Narrow and airy, with the pictures of people hidden", `${MSG}, [class*="chatContent_"] > form { width: 100%; max-width: 700px; margin-inline: auto; box-sizing: border-box; } ${MSG} [class*="contents_"] > img[class*="avatar_"] { display: none !important; } ${MSG}[id] > [class*="message_"] { padding-block: 8px !important; padding-left: 24px !important; }`],
         ["touch", "Easy to hit", "Bigger servers, a bigger message box and bigger buttons", `${NAV} [class*="listItem_"] { zoom: 1.12; } [class*="channelTextArea_"] { zoom: 1.14; } [class*="toolbar_"] { zoom: 1.12; }`],
-        ["wide", "All chat", "Hides the member list and thins out the servers", `[class*="membersWrap_"] { display: none !important; } ${NAV} [class*="listItem_"] { zoom: 0.72; } ${NAV} { opacity: 0.7; } ${NAV}:hover { opacity: 1; }`]
+        ["wide", "Wide", "More room for messages: no member list, and thin servers", `[class*="membersWrap_"] { display: none !important; } ${NAV} [class*="listItem_"] { zoom: 0.72; } ${NAV} { opacity: 0.7; } ${NAV}:hover { opacity: 1; }`]
     ],
     gaps: [
         ["tight", "Tight", "3 pixels", gap(3)], ["small", "Small", "6 pixels", gap(6)], ["normal", "Normal", "12 pixels", gap(12)], ["cozy", "Comfortable", "16 pixels", gap(16)], ["wider", "Wide", "20 pixels", gap(20)], ["huge", "Extra wide", "28 pixels", gap(28)],
@@ -203,3 +203,49 @@ export const MORE_LOOKS: Record<string, Look[]> = {
     ],
     profiles: [["wide", "Room to breathe", "More space inside", ':is(.custom-user-profile-theme, .user-profile-sidebar, .user-profile-popout, .user-profile-modal-v2, .user-profile-embed) [class*="body_"] { padding: 20px !important; }']]
 };
+
+/** The rest of each list. Kept apart only so the lines above stay readable */
+const FIRST = '[class*="groupStart"]';
+const ADDED: Record<string, Look[]> = {
+    arrange: [
+        ["clean", "Clean", "Every panel stays, the clutter goes: no lines, and buttons only when you need them", `[class*="page_"] section[class*="themed_"] { border-bottom-color: transparent !important; box-shadow: none !important; } [class*="toolbar_"] { opacity: 0.35; transition: opacity 0.15s; } [class*="toolbar_"]:is(:hover, :focus-within) { opacity: 1; } [class*="channelTextArea_"] [class*="buttons_"] { opacity: 0.35; transition: opacity 0.15s; } [class*="channelTextArea_"]:is(:hover, :focus-within) [class*="buttons_"] { opacity: 1; } ${NAV} [class*="guildSeparator_"] { opacity: 0; } ${LIST} [class*="iconVisibility_"] [class*="children_"]:not(:hover) { opacity: 0.5; }`],
+        ["balanced", "Balanced", "Both lists the same width, and the chat in the middle of what's left", `[class*="membersWrap_"], [class*="membersWrap_"] > [class*="members_"] { width: 248px !important; min-width: 248px !important; } [class*="sidebar_"][data-collapsed="false"] { width: calc(248px + 72px) !important; } ${MSG}, [class*="chatContent_"] > form { width: 100%; max-width: 1180px; margin-inline: auto; box-sizing: border-box; }`],
+        ["split", "Split", "A thread or call chat you open beside the channel gets half the room, on a panel of its own", `[class*="chatLayerWrapper_"], [class*="threadSidebarOpen_"] ~ [class*="container_"], [class*="threadSidebar_"] { flex: 1 1 50% !important; width: 50% !important; min-width: 340px !important; max-width: none !important; margin-left: 10px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px ${a(45)}; }`]
+    ],
+    messages: [
+        ["compact", "Compact", "Less room above and below each one", `${MSG} > [class*="message_"] { padding-block: 0 !important; } ${MSG} [id^="message-content-"] { line-height: 1.22 !important; }`],
+        ["tinted", "Soft cards", "A light wash of your color behind each", `${MSG} > [class*="message_"] { margin: 3px 10px !important; border-radius: 10px; background: ${a(9)} !important; } ${MSG} > [class*="message_"]:hover { background: ${a(16)} !important; }`],
+        ["inset", "Inset", "The words sit a little further in than the name", `${MSG} [id^="message-content-"] { padding-left: 12px; } ${MSG} > [class*="message_"] { border-radius: 8px; }`],
+        ["bare", "Minimal", "No backgrounds and no lines at all", `${MSG} > [class*="message_"], ${MSG} > [class*="message_"]:hover { background: none !important; box-shadow: none !important; border: 0 !important; } ${MSG}::after { display: none !important; }`]
+    ],
+    groups: [
+        ["even", "Balanced", "12 pixels", `${MSG} > ${FIRST} { margin-top: 12px !important; }`],
+        ["padded", "Padded", "Room around everything one person says", `${MSG} > ${FIRST} { margin-top: 14px !important; padding-top: 9px !important; } ${MSG}:has(+ li > ${FIRST}) > [class*="message_"] { padding-bottom: 9px !important; }`],
+        ["header", "Room above names", "Only the name gets more space", `${MSG} > ${FIRST} h3 { padding-top: 9px; padding-bottom: 3px; }`],
+        ["softgap", "Soft gap", "A little space that fades into the next", `${MSG} > ${FIRST} { margin-top: 10px !important; background: linear-gradient(${INK(7)}, transparent 26px) !important; border-radius: 10px 10px 0 0; }`]
+    ],
+    menus: [
+        ["clear", "See-through", "A little of what's behind shows through", `${MENU} { background: color-mix(in srgb, var(--t-solid, #1f2026) 66%, transparent) !important; box-shadow: 0 0 0 1px ${INK(16)}, 0 8px 22px rgb(0 0 0 / 34%) !important; }`],
+        ["colorfade", "Color fade", "The highlight fades from one of your colors into the other", `${LINE} { transition: background-color 0.35s ease-out !important; } ${LINE}${ON} { animation: april-menu-fade 1.6s ease-in-out infinite alternate; } @keyframes april-menu-fade { from { background-color: ${a(42)}; } to { background-color: ${b(42)}; } } ${STILL} { ${LINE}${ON} { animation: none; background-color: ${a(36)} !important; } }`]
+    ],
+    tips: [
+        ["clear", "See-through", "Slightly transparent", `${TIP} { background: rgb(16 17 22 / 62%) !important; } ${ARROW}`], ["round", "Rounded", "Softer corners, the usual size", `${TIP} { border-radius: 14px !important; }`],
+        ["frost", "Frosted", "Blurs what's behind it", `${TIP} { background: ${INK(16)} !important; backdrop-filter: blur(12px) saturate(1.3); box-shadow: inset 0 0 0 1px ${INK(24)}, 0 6px 16px rgb(0 0 0 / 30%) !important; } ${ARROW}`], ["gentle", "Soft", "Lighter, with a pale edge", `${TIP} { background: ${LIFTED} !important; color: var(--text-default) !important; box-shadow: inset 0 0 0 1px ${INK(16)} !important; } ${ARROW}`]
+    ],
+    window: [
+        ["bare", "Minimal", "Only the signs, never a background", `${WIN}, ${WIN}:hover { background: none !important; } ${WIN} { opacity: 0.6; } ${WIN}:hover { opacity: 1; }`], ["square", "Square", "Plain squares side by side", `${WIN} { scale: 0.88; border-radius: 0; background: ${INK(11)}; } ${WIN}:hover { background: ${INK(26)}; }`],
+        ["softest", "Soft", "A hint of a background", `${WIN} { scale: 0.92; border-radius: 7px; background: ${INK(6)}; } ${WIN}:hover { background: ${INK(15)}; }`], ["hoverfill", "Fill on hover", "Turns solid in your color when you point at one", `${WIN} { border-radius: 6px; transition: background 0.14s, color 0.14s; } ${WIN}:hover { background: var(--lunar-a) !important; color: var(--lu-on, #111) !important; }`],
+        ["themed", "Themed", "Backgrounds and signs in your theme's colors", `${WIN} { scale: 0.88; border-radius: 8px; background: ${a(24)}; color: var(--lunar-a) !important; } ${WIN}:hover { background: ${b(44)}; color: var(--text-default) !important; }`]
+    ],
+    scroll: [
+        ["shade", "Shadow", "Solid, with a soft shadow beside it", bar("border-radius: 9px !important; background: linear-gradient(90deg, var(--lunar-a) 60%, color-mix(in srgb, var(--lunar-a) 35%, #000) 100%) !important;", "none", 9)],
+        ["gradglow", "Gradient glow", "Your two colors in a light of their own", bar("border-radius: 9px !important; background: linear-gradient(var(--lunar-a), var(--lunar-b)) content-box, linear-gradient(90deg, transparent, var(--lunar-a) 45%, var(--lunar-b) 55%, transparent) !important; padding: 0 4px !important; box-shadow: inset 0 0 6px var(--lunar-b) !important;", "none", 12)],
+        ["electric", "Electric", "A dark core with bright, uneven edges", bar(`border-radius: 3px !important; background: repeating-linear-gradient(168deg, transparent 0 13px, #ffffffd9 13px 14px, transparent 14px 31px), linear-gradient(90deg, var(--lunar-a) 0 2px, #0c0d14 2px calc(100% - 2px), var(--lunar-b) calc(100% - 2px)) !important;`, "none", 11)]
+    ],
+    badges: [
+        ["shade", "Shadow", "Depth behind the number", `${BADGE} { box-shadow: 0 3px 7px rgb(0 0 0 / 60%) !important; }`], ["one", "One color", "Your main color instead of red", `${BADGE} { background: var(--lunar-a) !important; color: var(--lu-on, #111) !important; }`], ["clear", "See-through", "Half transparent, still readable", `${BADGE} { background: rgb(242 63 66 / 58%) !important; color: #fff !important; text-shadow: 0 0 3px #000; }`],
+        ["glowbeat", "Glow pulse", "The light around it swells and fades", `${BADGE} { animation: april-badge-light 2.4s ease-in-out infinite; } @keyframes april-badge-light { from, to { box-shadow: 0 0 2px 0 #f23f42; } 50% { box-shadow: 0 0 12px 3px #f23f42; } } ${STILL} { ${BADGE} { animation: none; } }`],
+        ["hop", "Bounce", "One small hop when it appears", `${BADGE} { animation: april-badge-hop 0.6s ease-out; } @keyframes april-badge-hop { 30% { translate: 0 -8px; } 55% { translate: 0 0; } 72% { translate: 0 -3px; } } ${STILL} { ${BADGE} { animation: none; } }`], ["fadein", "Fade", "Comes in softly", `${BADGE} { animation: april-badge-fade 0.7s ease-out; } @keyframes april-badge-fade { from { opacity: 0; } } ${STILL} { ${BADGE} { animation: none; } }`]
+    ]
+};
+for (const [id, list] of Object.entries(ADDED)) MORE_LOOKS[id].push(...list);
