@@ -4,6 +4,7 @@
   "shown": "1.0.53",
   "notes": [
     "Much less memory. Full quality pictures was switched on for everyone in 1.0.51, and every picture in a chat took about eight times what it needs. It's a plugin that's off until you want it now, and lighter when it's on",
+    "Discord tells you when there's a newer april: a message in the corner that closes by itself after 8 seconds. Click it and april downloads it, checks it and restarts Discord. Updating in the launcher still works, and you can switch the message off",
     "Cleaning up gets memory back again: after starting, and in quiet moments whenever Discord uses a lot. The way it worked in 1.0.52 left nearly everything behind",
     "Long calls get a light clean up too, and it never runs while you watch a stream",
     "Message link previews load pictures at the size they're shown"

@@ -16,3 +16,24 @@
 @media (prefers-reduced-motion: reduce) {
     [data-lunar~="theme-menus"] [role="menu"] { animation: none; }
 }
+
+/* ---------- "April has a newer version". Above the message box, and as small as it can be ---------- */
+.lunar-newer { position: fixed; z-index: 900; right: 20px; bottom: 92px; display: flex; align-items: center; width: 400px; max-width: calc(100vw - 40px); border-radius: 16px; overflow: hidden; color: var(--text-default, #dbdee1); background: var(--t-back, var(--background-surface-higher, var(--background-base-lower, #1e1f24))); box-shadow: 0 0 0 1px rgb(128 128 128 / .24), 0 8px 24px rgb(0 0 0 / .32); animation: lunar-newer-in .22s cubic-bezier(.2, .8, .2, 1); }
+.lunar-newer[data-leaving] { opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; pointer-events: none; }
+.lunar-newer button { border: 0; margin: 0; color: inherit; background: none; font: inherit; cursor: pointer; }
+.lunar-newer button:focus-visible { outline: 2px solid var(--lunar-a, var(--brand-500, #5865f2)); outline-offset: -3px; border-radius: 16px; }
+.lunar-newer-go { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; padding: 22px 6px 22px 22px; text-align: left; }
+.lunar-newer-go > svg { flex: none; width: 34px; height: 34px; color: var(--lunar-a, var(--brand-500, #5865f2)); }
+.lunar-newer-go :is(b, small) { display: block; }
+.lunar-newer-go b { font-size: 19px; line-height: 25px; font-weight: 600; }
+.lunar-newer-go small { margin-top: 2px; font-size: 16px; line-height: 22px; opacity: .85; font-variant-numeric: tabular-nums; }
+.lunar-newer-go:hover small { opacity: 1; text-decoration: underline; }
+.lunar-newer[data-busy] .lunar-newer-go { cursor: default; }
+.lunar-newer[data-busy] .lunar-newer-go small { text-decoration: none; }
+.lunar-newer-x { flex: none; display: grid; place-items: center; width: 48px; align-self: stretch; opacity: .6; }
+.lunar-newer-x:hover { opacity: 1; }
+.lunar-newer > i { position: absolute; inset: auto 0 0; height: 3px; background: var(--lunar-a, var(--brand-500, #5865f2)); transform-origin: left; animation: lunar-newer-left var(--stays) linear forwards; }
+.lunar-newer:is([data-busy], [data-held]) > i { visibility: hidden; }
+@keyframes lunar-newer-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes lunar-newer-left { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .lunar-newer { animation: none; } }

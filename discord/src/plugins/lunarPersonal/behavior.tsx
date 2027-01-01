@@ -81,6 +81,7 @@ export function AppPage() {
     return (
         <>
             <Version />
+            <BuiltIn name="LunarTheme" only={["updates"]} />
             <Group title="Window">
                 {WINDOW.map(([key, title, about, restart]) => <FormSwitch key={key} title={title} description={about} value={settings[key]} hideBorder onChange={v => { settings[key] = v; if (restart) promptToRestart("relaunch"); }} />)}
                 <WindowsMaterialSettings />

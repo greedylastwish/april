@@ -6,6 +6,9 @@ ESBUILD="${ESBUILD:-$(npm root -g)/esbuild}"
 export ESBUILD
 (cd discord && node scripts/build/lunar.mjs)
 (cd launcher && node tools/catalog.cjs ../discord "$ESBUILD")
+# Discord's half says its own version. If that isn't the one in update.json, everyone hears about a newer april forever
+want=$(sed -n 's/^ *"discord": "\(.*\)",*$/\1/p' launcher/ui/version.json)
+head -c 200 discord/dist/renderer.js | grep -q "Fatal $want," || { echo "lunar.mjs and version.json have different versions"; exit 1; }
 rm -rf launcher/dist
 cp -r discord/dist launcher/dist
 (cd launcher && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o "../April Launcher.exe" .)
