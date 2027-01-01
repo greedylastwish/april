@@ -526,7 +526,9 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         stopColors = onDiscordColors(apply);
         startHistory(here());
         if (!SAFE) startPlaces();
-        if (!SAFE && !settings.store.plain && settings.store.intro && performance.now() < 60_000) playOpen();
+        // Nothing of april's moves in Lite, or with its animations off, and that goes for the start as well
+        const me = Settings.plugins.LunarPersonal as any;
+        if (!SAFE && !settings.store.plain && settings.store.intro && me?.speed !== "lite" && !me?.calm && performance.now() < 60_000) playOpen();
         SettingsPlugin.customEntries.unshift(entry);
         addPanel({ id: "themes", icon: "palette", name: "Themes", Component: Picker });
     },

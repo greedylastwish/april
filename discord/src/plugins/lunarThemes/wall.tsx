@@ -454,10 +454,36 @@ const resume = () => {
     if (!calm()) wall?.querySelector("video")?.play().catch(() => { });
 };
 
+/** Holds everything of the background still while something else covers the whole window */
+export const holdWall = (on: boolean) => on ? pause() : isResting() || resume();
+
+/**
+ * In Lite the blur is part of the picture. A blur of the whole window is worked out by the graphics card, which keeps several
+ * copies as big as the window for it. What's blurred has no detail left, so a small picture looks the same
+ */
+async function bake(art: HTMLImageElement, blur: number, tone: string) {
+    const full = art.dataset.full ??= art.src, key = art.dataset.baked = `${blur}|${tone}`;
+    try {
+        const i = new Image();
+        i.src = full;
+        await i.decode();
+        const w = Math.min(i.naturalWidth, Math.round(innerWidth * 3 / blur)), h = Math.round(i.naturalHeight * w / i.naturalWidth), c = new OffscreenCanvas(w, h), pen = c.getContext("2d", { alpha: false })!, soft = blur * w / innerWidth, past = soft * 2;
+        pen.imageSmoothingQuality = "high";
+        pen.filter = `blur(${soft}px) ${tone}`.trim();
+        // A little over the edges, or they'd fade into black
+        pen.drawImage(i, -past, -past, w + past * 2, h + past * 2);
+        const url = URL.createObjectURL(await c.convertToBlob({ type: "image/jpeg", quality: 0.92 }));
+        if (!art.isConnected || art.dataset.baked !== key) return URL.revokeObjectURL(url);
+        art.onload = () => { URL.revokeObjectURL(url); if (art.dataset.baked === key) Object.assign(art.style, { filter: "", inset: "", width: "", height: "" }); };
+        art.src = url;
+    } catch { /* Then it stays blurred the other way */ }
+}
+
 const SMALLER = "AprilSmallerWall";
 /** A picture no bigger than this window needs, or a still moment of a video. The full size only costs memory */
 async function lighter(file: Blob, url: string, video: boolean, id: string): Promise<Blob | undefined> {
-    const need = Math.round(innerWidth * devicePixelRatio), key = `${id}-${file.size}-${video}-${need}`;
+    // Lite takes what the background needs in memory down to a third or less. It's a little softer for it
+    const full = Math.round(innerWidth * devicePixelRatio), need = hasFlag("soft") ? Math.min(1120, full) : full, key = `${id}-${file.size}-${video}-${need}`;
     // The last one is kept, so the big original is only opened once
     const kept = await DataStore.get<{ key: string; data: Blob; }>(SMALLER).catch(() => undefined);
     if (kept?.key === key) return kept.data;
@@ -503,6 +529,15 @@ export function tuneWall(now: WallSettings) {
     const art = wall.querySelector<HTMLElement>(".lunar-wall-own");
     if (!art) return;
     const filter = [blur ? `blur(${blur}px)` : "", tone[1]].filter(Boolean).join(" ");
+    if (hasFlag("soft") && blur >= 4 && art instanceof HTMLImageElement) {
+        if (art.dataset.baked === `${blur}|${tone[1]}`) return;
+        void bake(art, blur, tone[1]);
+    } else if (art instanceof HTMLImageElement && art.dataset.full) {
+        art.onload = null;
+        art.src = art.dataset.full;
+        delete art.dataset.full;
+        delete art.dataset.baked;
+    }
     Object.assign(art.style, { filter });
     Object.assign(art.style, blur
         ? { inset: `-${blur * 2}px`, width: `calc(100% + ${blur * 4}px)`, height: `calc(100% + ${blur * 4}px)` }

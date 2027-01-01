@@ -1,12 +1,11 @@
 {
-  "version": "13.0.53",
-  "discord": "13.0.53",
-  "shown": "1.0.53",
+  "version": "13.0.54",
+  "discord": "13.0.54",
+  "shown": "1.0.54",
   "notes": [
-    "Much less memory. Full quality pictures was switched on for everyone in 1.0.51, and every picture in a chat took about eight times what it needs. It's a plugin that's off until you want it now, and lighter when it's on",
-    "Discord tells you when there's a newer april: a message in the corner that closes by itself after 8 seconds. Click it and april downloads it, checks it and restarts Discord. Updating in the launcher still works, and you can switch the message off",
-    "Cleaning up gets memory back again: after starting, and in quiet moments whenever Discord uses a lot. The way it worked in 1.0.52 left nearly everything behind",
-    "Long calls get a light clean up too, and it never runs while you watch a stream",
-    "Message link previews load pictures at the size they're shown"
+    "Switching chats is quick again. 20 of them stay ready in every mode, where Lite only kept 4 and loaded the rest from the internet each time",
+    "Cleaning up memory waits until you're in another window or haven't touched Discord for 3 minutes, so it can't get in the way of a click",
+    "Lite is lighter: a smaller copy of your background, blur that's part of the picture, no startup animation, and a clean up every time you're away. Switching to a lighter mode cleans up what the last one left",
+    "The startup animation stutters far less. It waits until Discord runs smoothly, and nothing else of april's moves behind it"
   ]
 }

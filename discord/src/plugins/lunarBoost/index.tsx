@@ -193,7 +193,15 @@ function freeze() {
 }
 
 const pace = () => (Settings.plugins.LunarPersonal as any)?.speed ?? "normal";
-let thrifty = false;
+let thrifty = false, lastPace = "", switching: ReturnType<typeof setTimeout> | undefined;
+/** What the mode before had drawn stays in memory for a long time otherwise, so going to a lighter one seemed to take more */
+function onPace() {
+    const now = pace(), lighter = lastPace && now !== lastPace && now !== "normal";
+    lastPace = now;
+    updateClasses();
+    clearTimeout(switching);
+    if (lighter) switching = setTimeout(() => { tidied = performance.now(); Native.freeMemory().catch(() => { }); }, 1500);
+}
 function updateClasses() {
     // Pausing the animations directly avoids restyling the whole page every time you switch windows
     const pause = settings.store.pauseAnimations && isResting();
@@ -218,12 +226,13 @@ function updateClasses() {
 
 /** The chats you opened, newest first */
 let opened: string[] = [];
-const KEEP: Record<string, number> = { normal: 10, performance: 6, lite: 4 };
+/** Messages by themselves are small, and a chat that has to load again is a wait you notice. So this is a good number of them */
+const KEEP = 20;
 /**
  * Discord keeps the messages of every chat you open, with what was in them, until it's restarted. This lets go of the ones you
  * opened longest ago. Never the ones on screen, one you're in a call in, or one with something that can't be loaded again
  */
-function forgetChats(most = KEEP[pace()] ?? 10) {
+function forgetChats(most = KEEP) {
     const keep = new Set([...opened.slice(0, most), SelectedChannelStore.getChannelId(), SelectedChannelStore.getVoiceChannelId()]);
     for (const li of document.querySelectorAll('li[id^="chat-messages-"]')) keep.add(li.id.split("-")[2]);
     const old: string[] = [];
@@ -238,9 +247,10 @@ function forgetChats(most = KEEP[pace()] ?? 10) {
 /**
  * Starting up and a long evening both leave a pile of memory behind that Discord only clears much later, mostly pictures it has
  * unpacked. Only the deep way gets those back: with 40 pictures seen, the shallow one left 398 of 412 MB and this one 91.
- * It stops everything for a moment, so it waits until you aren't touching anything
+ * It also has pictures and icons drawn anew, which you'd feel while going through Discord. So it only happens while you're in
+ * another window, or haven't touched Discord for minutes
  */
-const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 600 }, QUIET = 20_000, GAP = 300_000;
+const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 0 }, QUIET = 180_000, GAP = 600_000;
 let forgetPlain: (() => void) | undefined;
 let canForget = true, touched = 0, tidied = 0, wait = GAP, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
 const onTouch = () => { touched = performance.now(); };
@@ -248,12 +258,12 @@ const TOUCHES = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
 async function tidy() {
     const now = performance.now();
     // Not while you're doing something, so it never lands on a click
-    if (canForget && settings.store.forgetChats && now - touched > 5000) try { forgetChats(); } catch (e) { canForget = false; logger.error("Could not let go of old chats", e); }
+    if (canForget && settings.store.forgetChats && now - touched > 20_000) try { forgetChats(); } catch (e) { canForget = false; logger.error("Could not let go of old chats", e); }
     if (!settings.store.freeMemory || isWatching()) return;
-    const quiet = () => performance.now() - touched > (document.hasFocus() ? QUIET : 8000), call = !!SelectedChannelStore.getVoiceChannelId();
-    // Twice after starting, however much it uses by then
-    const fresh = now - startedAt < 240_000;
-    if (!quiet() || now - startedAt < 40_000 || tidied && now - tidied < (fresh ? 90_000 : wait)) return;
+    const quiet = () => performance.now() - touched > (document.hasFocus() ? QUIET : 20_000), call = !!SelectedChannelStore.getVoiceChannelId();
+    // Once after starting, however much it uses by then. Lite does it every time
+    const fresh = !tidied;
+    if (!quiet() || now - startedAt < 60_000 || tidied && now - tidied < wait) return;
     const before = await Native.getUsage();
     if (!fresh && before.mb < (BUSY[pace()] ?? 1000)) return;
     // You may have come back in the meantime
@@ -262,7 +272,6 @@ async function tidy() {
     // In a call only the quick way, as that one takes a fraction of a second less
     if (call) await Native.tidy().catch(() => { });
     else {
-        VencordNative.memory?.clearCache();
         await Native.freeMemory().catch(() => { });
     }
     await new Promise(r => setTimeout(r, 4000));
@@ -294,7 +303,8 @@ export default definePlugin({
         document.head.append(style);
 
         stopRest = onRest(updateClasses);
-        window.addEventListener("lunar-speed", updateClasses);
+        lastPace = pace();
+        window.addEventListener("lunar-speed", onPace);
         forgetPlain = whenPlain(updateClasses);
         updateClasses();
         // Wide awake in the background, always. Notifications depend on it
@@ -316,7 +326,8 @@ export default definePlugin({
         clearInterval(awayTimer);
         awayTimer = undefined;
         stopRest?.();
-        window.removeEventListener("lunar-speed", updateClasses);
+        window.removeEventListener("lunar-speed", onPace);
+        clearTimeout(switching);
         forgetPlain?.();
         paused.forEach(a => a.play());
         paused = [];

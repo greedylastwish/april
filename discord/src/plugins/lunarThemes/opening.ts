@@ -4,9 +4,11 @@
  */
 
 import { LOGO } from "@utils/fatalArt";
+import { hasFlag } from "@utils/lunarRoot";
 import { PluginNative } from "@utils/types";
 
 import type { Theme } from "./themes";
+import { holdWall } from "./wall";
 
 const Native = VencordNative.pluginHelpers.LunarThemes as PluginNative<typeof import("./native")>;
 const LONGEST = 26_000;
@@ -76,12 +78,14 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
     const gone = () => {
         if (over_) return;
         over_ = true;
+        if (shown) holdWall(false);
         clearInterval(guard);
         clearTimeout(limit);
         removeEventListener("keydown", skip, true);
         removeEventListener("pointerdown", skip, true);
         el.remove();
         urls.forEach(u => URL.revokeObjectURL(u));
+        canvas.width = canvas.height = 1;
         settled();
     };
     // Taken away on the spot. Nothing here waits for an animation to end, and a click meant for the window itself doesn't count
@@ -99,13 +103,17 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
         urls = data.map(d => URL.createObjectURL(new Blob([d as BlobPart], { type: "image/webp" })));
         const art = await Promise.all(urls.map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; }));
         if (over_) return;
-        const W = Math.max(320, innerWidth), H = Math.max(240, innerHeight), sharp = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3_000_000 / (W * H)));
+        const W = Math.max(320, innerWidth), H = Math.max(240, innerHeight), sharp = Math.min(devicePixelRatio || 1, 2, Math.sqrt((hasFlag("thrifty") ? 1_100_000 : 2_100_000) / (W * H)));
         canvas.width = Math.round(W * sharp);
         canvas.height = Math.round(H * sharp);
         const c = canvas.getContext("2d", { alpha: false })!, big = Math.max(W, H) / 100, r01 = random(23), { PI } = Math;
-        c.imageSmoothingQuality = "high";
-        const scene = art[6], cover = Math.max(W / scene.naturalWidth, H / scene.naturalHeight);
+        // Sized down once, here. Doing that well for every frame is what made it stutter
+        const fit = async (i: HTMLImageElement, most: number) => { const k = Math.min(1, most / i.naturalWidth); return createImageBitmap(i, { resizeWidth: Math.max(1, Math.round(i.naturalWidth * k)), resizeQuality: "high" }); };
+        c.imageSmoothingQuality = "low";
+        const scene0 = art[6], cover0 = Math.max(W / scene0.naturalWidth, H / scene0.naturalHeight), scene = await fit(scene0, scene0.naturalWidth * cover0 * 1.06 * sharp), cover = Math.max(W / scene.width, H / scene.height);
         const w = Math.min(W * 0.52, H * 0.88, 900), one = w / SHEET[0], h = SHEET[1] * one, left = (W - w) / 2, top = (H * 0.98 - h) / 2, X = (x: number) => left + x * one, Y = (y: number) => top + y * one;
+        const signs = await Promise.all(LETTERS.map(([, , lw], i) => fit(art[i], lw * one * sharp))), bloom = await fit(art[5], DOT[2] * one * sharp);
+        if (over_) return;
         const veil = surface(W / 4, H / 4, g => {
             const a = g.createRadialGradient(W / 8, H * 0.12, 0, W / 8, H * 0.12, W * 0.16);
             a.addColorStop(0, "rgb(12 14 60 / 62%)"); a.addColorStop(0.62, "rgb(14 14 62 / 38%)"); a.addColorStop(1, "rgb(8 10 44 / 14%)");
@@ -153,7 +161,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
             c.globalAlpha = 1;
             const open = part(t, 760, 1250), leaving = away < 0 ? 0 : t - away, stay = 1 - part(leaving, 0, 300);
             if (open > 0) {
-                const zoom = through(part(t, 760, 6000), [0, 1.3], [0.24, 1.04], [1, 1]) * cover, sw = scene.naturalWidth * zoom, sh = scene.naturalHeight * zoom;
+                const zoom = through(part(t, 760, 6000), [0, 1.3], [0.24, 1.04], [1, 1]) * cover, sw = scene.width * zoom, sh = scene.height * zoom;
                 c.drawImage(scene, (W - sw) / 2, (H - sh) / 2, sw, sh);
                 c.globalAlpha = soft(part(t, 1500, 800));
                 c.drawImage(veil, 0, 0, W, H);
@@ -188,7 +196,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
                 LETTERS.forEach(([x, y, lw, lh], i) => {
                     const mx = X(x + lw / 2), my = Y(y + lh * 0.4), ring = part(t, beats[i], 520);
                     c.globalAlpha = out(part(t, beats[i], 300)) * stay;
-                    if (c.globalAlpha) c.drawImage(art[i], X(x), Y(y), lw * one, lh * one);
+                    if (c.globalAlpha) c.drawImage(signs[i], X(x), Y(y), lw * one, lh * one);
                     if (ring && ring < 1) { c.globalAlpha = 0.9 * (1 - ring); c.strokeStyle = SWEET[i]; c.lineWidth = 3; c.beginPath(); c.arc(mx, my, w * 0.13 * out(ring), 0, PI * 2); c.stroke(); }
                     const n = part(t, beats[i] - 250, 330);
                     if (n && n < 1) {
@@ -207,7 +215,7 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
                     c.save(); c.globalAlpha = Math.min(1, d * 5) * stay;
                     c.translate(dotX + through(d, [0, 2.1], [0.36, -0.9], [0.7, 0.7], [0.9, 0], [1, 0]) * dotW, dotY + through(d, [0, -3.3], [0.36, -2.15], [0.7, -0.95], [0.9, 0.06], [1, 0]) * dotW);
                     c.rotate(through(d, [0, -4.4], [0.36, -2.6], [0.7, -0.96], [0.9, 0.14], [1, 0])); const s = through(d, [0, 0.7], [0.7, 0.95], [1, 1]) * dotW;
-                    c.drawImage(art[5], -s / 2, -s / 2, s, s * art[5].naturalHeight / art[5].naturalWidth);
+                    c.drawImage(bloom, -s / 2, -s / 2, s, s * bloom.height / bloom.width);
                     c.restore();
                 }
                 const ring = part(t, lands, 800);
@@ -257,9 +265,11 @@ export function playOpening(_: Theme, settled: () => void = () => { }) {
             still = 0;
             if (!shown) {
                 // Nothing covers Discord until Discord is there, on screen and running smoothly
-                calm = took && took < 40 && !document.hidden && ready() ? calm + 1 : 0;
-                if (calm < 10 && !(ready() && !document.hidden && performance.now() - asked > 9000 && took < 120)) return void requestAnimationFrame(frame);
+                calm = took && took < 36 && !document.hidden && ready() ? calm + 1 : 0;
+                if (calm < 40 && !(ready() && !document.hidden && performance.now() - asked > 9000 && took < 120)) return void requestAnimationFrame(frame);
                 shown = performance.now();
+                // What's behind it can't be seen, and moving it takes time away from this
+                holdWall(true);
                 document.body.append(el);
                 el.animate({ opacity: [0, 1] }, { duration: 160 });
             } else t += Math.min(120, took) * PACE;
