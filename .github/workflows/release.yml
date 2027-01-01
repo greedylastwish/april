@@ -50,4 +50,4 @@ jobs:
         run: |
           jq -r '.notes[]? | "- " + .' launcher/ui/version.json > notes.md
           printf '\nNew here? Download **April.Launcher.exe**, open it and press Install. Already have it? Open your launcher and press **Update now**.\n' >> notes.md
-          gh release create "v$VERSION" "April Launcher.exe" "April Discord.exe" april.zip update.json --target "$GITHUB_SHA" --title "april $VERSION" --latest --notes-file notes.md
+          gh release create "v$VERSION" "April Launcher.exe#April Launcher" "April Discord.exe" april.zip update.json --target "$GITHUB_SHA" --title "April Launcher" --latest --notes-file notes.md
