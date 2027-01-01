@@ -207,6 +207,19 @@ function requiresRichEmbed(message: Message) {
     return false;
 }
 
+/** A copy of the size it's shown at, twice as sharp. The whole picture takes many times the memory */
+function smaller(link: string, width: number, height: number) {
+    try {
+        const url = new URL(link);
+        if (!/^https?:$/.test(url.protocol)) return link;
+        url.searchParams.set("width", String(Math.round(width * 2)));
+        url.searchParams.set("height", String(Math.round(height * 2)));
+        return url.toString();
+    } catch {
+        return link;
+    }
+}
+
 function computeWidthAndHeight(width: number, height: number) {
     const maxWidth = 400;
     const maxHeight = 300;
@@ -369,7 +382,7 @@ function AutomodEmbedAccessory(props: MessageEmbedProps): JSX.Element | null {
                     const { width, height } = computeWidthAndHeight(a.width, a.height);
                     return (
                         <div key={idx}>
-                            <img src={a.proxyURL ?? a.url} width={width} height={height} />
+                            <img src={a.proxyURL ? smaller(a.proxyURL, width, height) : a.url} width={width} height={height} />
                         </div>
                     );
                 })}

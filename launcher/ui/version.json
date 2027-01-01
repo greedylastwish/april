@@ -1,23 +1,11 @@
 {
-  "version": "13.0.52",
-  "discord": "13.0.52",
-  "shown": "1.0.52",
+  "version": "13.0.53",
+  "discord": "13.0.53",
+  "shown": "1.0.53",
   "notes": [
-    "Every plugin is on the Plugins page again, each with its own switch. That includes Your Stats, Character Counter, Server Info, full quality pictures and the clock, which couldn't be switched off there",
-    "Discord's own look is really Discord's own: april's window isn't see-through anymore, and the see-through window, Windows effects, Windows title bar, custom CSS and april's taskbar icon stay out of it too. Your plugins keep working, and your choices are kept for april's look",
-    "Memory: Discord keeps every chat you open until it's restarted. april now lets go of the ones you opened longest ago, keeping the last 10, 6 in Performance or 4 in Lite, and doesn't load Discord's hidden pages early anymore",
-    "Performance shows what each part of Discord uses: its interface, graphics, sound, video, network and the overlay",
-    "Taken out: Quick Settings, Ambient Sounds, Countdowns, Spotify Notices, Custom Shortcuts and the tools for measuring lag",
-    "Deleted Message History is a plugin of its own again. Use it with Deleted Messages, or leave it off and nothing is kept after a restart",
-    "It also keeps older messages when Deleted Messages is off, and starts saving again by itself if its file was in use",
-    "The Archive page says whether saving works, what's skipped, and what went wrong if something did",
-    "Chats open faster: Deleted Message History no longer holds messages back, the scam warnings take under a millisecond instead of 50, and april tidies memory only while you're away, without throwing out what the next chat needs",
-    "The Themes page opens more than twice as fast",
-    "Much lighter while nothing happens: what april moves takes 30 steps a second instead of as many as your monitor shows. In Performance the outline is a plain line, which was most of the work",
-    "The green ring around whoever is talking shows again, in every mode",
-    "Less memory in every mode: Discord's engine keeps less of what it's done with. Lite is also easier on the processor, and shows Discord's small pictures in chat",
-    "The memory number shows what's really in your PC's memory. Before, it also counted what Windows only set aside",
-    "april cleans up after itself when you close its window",
-    "Two parts fit Discord's newest version again: the tracking blocker and the emoji menu"
+    "Much less memory. Full quality pictures was switched on for everyone in 1.0.51, and every picture in a chat took about eight times what it needs. It's a plugin that's off until you want it now, and lighter when it's on",
+    "Cleaning up gets memory back again: after starting, and in quiet moments whenever Discord uses a lot. The way it worked in 1.0.52 left nearly everything behind",
+    "Long calls get a light clean up too, and it never runs while you watch a stream",
+    "Message link previews load pictures at the size they're shown"
   ]
 }

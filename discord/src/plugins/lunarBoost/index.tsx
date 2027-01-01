@@ -143,7 +143,7 @@ const settings = definePluginSettings({
     },
     freeMemory: {
         type: OptionType.BOOLEAN,
-        description: "Clean up memory while you're away from Discord for a moment, if it uses a lot. Never during a call or a stream",
+        description: "Clean up memory in quiet moments: after starting, and whenever Discord uses a lot. Lighter during a call, and never while you watch a stream",
         default: true
     },
     pauseAnimations: {
@@ -236,32 +236,39 @@ function forgetChats(most = KEEP[pace()] ?? 10) {
 }
 
 /**
- * A long evening leaves a pile of memory behind that Discord only clears much later. Clearing it stops everything for up to a
- * second, so it only happens once you've left Discord alone for a while, and rarely. It used to come after eight quiet
- * seconds, as often as every minute, and threw away pictures and prepared code as well: the next chat you opened was slow
+ * Starting up and a long evening both leave a pile of memory behind that Discord only clears much later, mostly pictures it has
+ * unpacked. Only the deep way gets those back: with 40 pictures seen, the shallow one left 398 of 412 MB and this one 91.
+ * It stops everything for a moment, so it waits until you aren't touching anything
  */
-const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 600 }, AWAY = 45_000;
+const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 600 }, QUIET = 20_000, GAP = 300_000;
 let forgetPlain: (() => void) | undefined;
-let canForget = true, touched = 0, tidied = 0, wait = 600_000, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
+let canForget = true, touched = 0, tidied = 0, wait = GAP, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
 const onTouch = () => { touched = performance.now(); };
 const TOUCHES = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
 async function tidy() {
     const now = performance.now();
     // Not while you're doing something, so it never lands on a click
     if (canForget && settings.store.forgetChats && now - touched > 5000) try { forgetChats(); } catch (e) { canForget = false; logger.error("Could not let go of old chats", e); }
-    const mode = pace();
-    if (!settings.store.freeMemory || document.hasFocus() && now - touched < AWAY || SelectedChannelStore.getVoiceChannelId() || isWatching()) return;
-    if (now - startedAt < 180_000 || now - tidied < wait) return;
+    if (!settings.store.freeMemory || isWatching()) return;
+    const quiet = () => performance.now() - touched > (document.hasFocus() ? QUIET : 8000), call = !!SelectedChannelStore.getVoiceChannelId();
+    // Twice after starting, however much it uses by then
+    const fresh = now - startedAt < 240_000;
+    if (!quiet() || now - startedAt < 40_000 || tidied && now - tidied < (fresh ? 90_000 : wait)) return;
     const before = await Native.getUsage();
-    if (before.mb < (BUSY[mode] ?? 1500)) return;
+    if (!fresh && before.mb < (BUSY[pace()] ?? 1000)) return;
     // You may have come back in the meantime
-    if (document.hasFocus() && performance.now() - touched < AWAY) return;
+    if (!quiet()) return;
     tidied = performance.now();
-    await Native.tidy().catch(() => { });
+    // In a call only the quick way, as that one takes a fraction of a second less
+    if (call) await Native.tidy().catch(() => { });
+    else {
+        VencordNative.memory?.clearCache();
+        await Native.freeMemory().catch(() => { });
+    }
     await new Promise(r => setTimeout(r, 4000));
     const after = await Native.getUsage();
     // What's left is in use, so asking again right away is only work. Each time little comes of it, the next one waits longer
-    wait = before.mb - after.mb > 150 ? 600_000 : Math.min(wait * 2, 3_600_000);
+    wait = before.mb - after.mb > 80 ? GAP : Math.min(wait * 2, 1_200_000);
 }
 
 export default definePlugin({
