@@ -74,6 +74,7 @@ export const ABOUT: Record<string, About> = {
     SpotifyDiary: a("chart", "Music", "Remembers what you listened to.", "Hours, streaks, top songs and artists|Stays on this computer", "Listening diary under Tools"),
     SpotifyColors: a("palette", "Music", "Your theme takes on the album cover's colors.", "Your own colors come back when the music stops|Softer or stronger", "All of Discord"),
     KeepMusicPlaying: a("headphones", "Music", "Your Spotify keeps playing while you talk or share your screen.", "Discord normally pauses Spotify after a while", "Calls"),
+    StreamFix: a("headphones", "Calls", "Reconnects a stream by itself when it gets stuck, stutters or turns green.", "Up to 3 times in 10 minutes, so a bad connection doesn't keep restarting|Right-click a stream to reconnect it yourself|Can have your processor unpack streams instead of your graphics card", "Streams you watch", "VolumeBooster"),
     VolumeBooster: a("gauge", "Calls", "Lets people and streams go louder than Discord allows.", "You choose how far the slider goes|Quick steps when you right-click someone in a call|Everyone in your call on one page", "Volume sliders in calls"),
     UserVoiceShow: a("headphones", "Calls", "Shows who's in a voice channel, and which one.", "Profiles, lists and chats, each on its own switch|Click it to go there", "Beside names"),
     // ---------- Media ----------
@@ -137,7 +138,7 @@ export const HINTS: Record<string, string> = {
 export const COLLECTIONS: [name: string, icon: string, about: string, plugins: string[]][] = [
     ["Safer chatting", "shield", "Checked files, links and strangers, and no leaks", ["FileCheck", "ClearURLs", "StrangerSafety", "SecretGuard"]],
     ["Peace and quiet", "calm", "Fewer sounds, less on screen", ["OnePingPerDM", "NoReplyMention", "NotificationVolume", "FocusMode"]],
-    ["Always in a call", "headphones", "Louder voices, who's where, and no idle kick", ["VolumeBooster", "UserVoiceShow", "DisableCallIdle"]],
+    ["Always in a call", "headphones", "Louder voices, who's where, and no idle kick", ["VolumeBooster", "UserVoiceShow", "DisableCallIdle", "StreamFix"]],
     ["Running a server", "shield", "Permissions, numbers and timeouts", ["PermissionsViewer", "MemberCount", "ShowTimeoutDuration", "BetterRoleContext", "ExpressionManager"]],
     ["Pictures first", "image", "Zoom, full size and search", ["ImageZoom", "ViewIcons", "ReverseImageSearch"]]
 ];

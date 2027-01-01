@@ -200,7 +200,7 @@ function onPace() {
     lastPace = now;
     updateClasses();
     clearTimeout(switching);
-    if (lighter) switching = setTimeout(() => { tidied = performance.now(); Native.freeMemory().catch(() => { }); }, 1500);
+    if (lighter) switching = setTimeout(() => { if (isWatching()) return; tidied = performance.now(); Native.freeMemory().catch(() => { }); }, 1500);
 }
 function updateClasses() {
     // Pausing the animations directly avoids restyling the whole page every time you switch windows
