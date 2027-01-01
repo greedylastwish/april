@@ -24,6 +24,7 @@ export const ABOUT: Record<string, About> = {
     RevealAllSpoilers: a("brush", "Messages", "Opens every spoiler at once.", "Ctrl-click one to open them all in that message|Ctrl+Shift-click for the whole chat", "Spoilers in chats"),
     NoBlockedMessages: a("shield", "Privacy", "Takes blocked and ignored people's messages out of chats completely.", "No more \"blocked message\" line|Can include people you ignore", "In chats"),
     JumpToTop: a("compass", "Finding chats", "Goes to the first message of a channel.", "A button in the top bar", "Top of a chat"),
+    ViewRaw: a("code", "Messages", "Shows a message exactly as it was typed, with all its signs.", "Copy the text or everything about it|Leaves out your email and phone number", "The bar over a message, and menus for channels and servers"),
     Translate: a("type", "Messages", "Translates messages you read and messages you send.", "Google, DeepL or Kagi|Can translate what you send by itself", "Message menu, and the message box"),
     TimeFormat: a("hourglass", "Messages", "Writes message times your way.", "12 or 24 hours, with or without seconds|Full dates, or how long ago", "Times in chats"),
     // ---------- Writing ----------
@@ -114,7 +115,7 @@ export const PLACES: Record<string, string> = {
     "MessageLogger.look": "Look", "MessageLogger.deletedStyle": "Look", "MessageLogger.deletedOutline": "Look", "MessageLogger.deletedMotion": "Look", "MessageLogger.deletedFade": "Look", "MessageLogger.rainbowSpeed": "Look", "MessageLogger.collapseDeleted": "Look", "MessageLogger.inlineEdits": "Look", "MessageLogger.ignoreUsers": "Advanced", "MessageLogger.ignoreChannels": "Advanced", "MessageLogger.ignoreGuilds": "Advanced", "Labels.look": "Look", "ImageZoom.bar": "Look", "ImageZoom.ring": "Look", "PlatformIndicators.look": "Look", "PlatformIndicators.size": "Look", "PlatformIndicators.tone": "Look",
     "MentionAvatars.showAtSymbol": "Look", "PlatformIndicators.colorMobileIndicator": "Look", "RoleColorEverywhere.colorChatMessages": "Look", "RoleColorEverywhere.messageSaturation": "Look", "ShowConnections.iconSize": "Look", "ShowConnections.iconSpacing": "Look",
     "ShowTimeoutDuration.displayStyle": "Look", "SilentTyping.showTypingIn": "Advanced", "TypingIndicator.indicatorMode": "Look", "TypingIndicator.dots": "Look", "TypingIndicator.side": "Look", "TypingTweaks.showAvatars": "Look", "TypingTweaks.showRoleColors": "Look",
- "WhoReacted.reactionLimit": "Advanced", "WhoReacted.reactorLimit": "Advanced",
+ "ViewRaw.sortKeys": "Advanced", "WhoReacted.reactionLimit": "Advanced", "WhoReacted.reactorLimit": "Advanced",
 };
 /** Settings that only do something while another one is on, or set to one of these */
 export const NEEDS: Record<string, [key: string, ...is: any[]]> = {

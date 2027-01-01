@@ -30,6 +30,7 @@ const NAMES: Record<string, string> = {
     "TypingIndicator.includeCurrentChannel": "The channel you're in", "TypingIndicator.includeMutedChannels": "Muted channels", "TypingIndicator.includeIgnoredUsers": "Ignored people", "TypingIndicator.includeBlockedUsers": "Blocked people", "TypingIndicator.indicatorMode": "Pictures or dots", "TypingIndicator.dots": "Kind of dots", "TypingIndicator.side": "Which side",
     "TypingTweaks.showAvatars": "Pictures", "TypingTweaks.showRoleColors": "Role colors", "TypingTweaks.alternativeFormatting": "Name people when there are many", "UserVoiceShow.showInUserProfileModal": "Profiles", "UserVoiceShow.showInMemberList": "Member list and DMs", "UserVoiceShow.showInMessages": "Chats",
     "ViewIcons.format": "Type of picture", "ViewIcons.imgSize": "Size", "VolumeBooster.multiplier": "How far it goes",
+    "ViewRaw.clickMethod": "Which button does what", "ViewRaw.messageContextMenu": "In the message menu too", "ViewRaw.sortKeys": "Sort by name", "ViewRaw.stripSensitiveData": "Leave out email and phone",
     "WhoReacted.clickableAvatars": "Pictures open profiles", "WhoReacted.reactionLimit": "Only messages with up to this many reactions", "WhoReacted.reactorLimit": "Only reactions with up to this many people", "WhoReacted.disableReadOnlyChannels": "Not where you can't write"
 };
 const words = (k: string) => { const t = k.replace(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
