@@ -11,7 +11,7 @@ import "./style.css";
 import "./layouts.css";
 import "./round.css";
 
-import { definePluginSettings, PlainSettings, useSettings } from "@api/Settings";
+import { definePluginSettings, PlainSettings, Settings, useSettings } from "@api/Settings";
 import { managedStyleRootNode } from "@api/Styles";
 import { onDiscordColors, setCss } from "@utils/lunarCss";
 import { Motif } from "@components/lunar/motif";
@@ -23,9 +23,10 @@ import { motifName, MOTIFS, motifUrl } from "@utils/lunarMotifs";
 import { contrast } from "@utils/lunarColor";
 import { leaveTips, watchTips } from "@utils/lunarTips";
 import { pace } from "@utils/lunarPace";
-import { setFlag, setVar, isPlain, setPlain } from "@utils/lunarRoot";
+import { setFlag, setVar, isPlain, setPlain, whenPlain } from "@utils/lunarRoot";
 import { onSettingsComing } from "@utils/lunarSettings";
 import { removeFromArray } from "@utils/misc";
+import { promptToRestart } from "@utils/promptToRestart";
 import definePlugin, { IconComponent, OptionType, StartAt } from "@utils/types";
 import { Menu, showToast, useEffect, useReducer, useRef } from "@webpack/common";
 
@@ -157,7 +158,7 @@ export const settings = definePluginSettings({
     linkColor: { type: OptionType.STRING, description: "Color of links", default: "", hidden: true, onChange: () => apply() },
     own: { type: OptionType.CUSTOM, default: [] as any[], onChange: () => { loadOwn(); apply(); } },
     looks: { type: OptionType.CUSTOM, default: [] as any[] },
-    plain: { type: OptionType.BOOLEAN, description: "Keep Discord looking the way it comes", default: false, hidden: true, onChange: (on: boolean) => { wearPlain(on); apply(); } },
+    plain: { type: OptionType.BOOLEAN, description: "Keep Discord looking the way it comes", default: false, hidden: true, onChange: (on: boolean) => { wearPlain(on); apply(); if (Settings.transparent || Settings.nativeTitleBar || Settings.windowsMaterial && Settings.windowsMaterial !== "none") promptToRestart("relaunch"); } },
     /** Whether the preview beside the themes is open */
     preview: { type: OptionType.BOOLEAN, description: "Show the preview beside the themes", default: true, hidden: true },
     stars: { type: OptionType.CUSTOM, default: [] as string[] },
@@ -340,7 +341,7 @@ function becomeFatal() {
     s.opening = "fatal";
 }
 
-let stopColors: (() => void) | undefined;
+let stopColors: (() => void) | undefined, forgetPlain: (() => void) | undefined;
 function apply() {
     const theme = currentTheme();
     const { layout, fonts, statuses, clear } = settings.store;
@@ -507,6 +508,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
         watchTips();
         watchPickers();
         startSideProfile();
+        forgetPlain = whenPlain(on => on ? stopSideProfile() : startSideProfile());
         startSlash(() => !isPlain() && !document.documentElement.matches('[data-lunar~="calm"]') && !matchMedia("(prefers-reduced-motion: reduce)").matches);
         loadOwn();
         mend();
@@ -531,6 +533,7 @@ match: /(?<=effectDisplayType:(\i)=.{0,60}?inProfile:(\i)=.{0,460}?)\{useReduced
 
     stop() {
         running = false;
+        forgetPlain?.();
         leaveTips();
         leavePickers();
         stopSideProfile();

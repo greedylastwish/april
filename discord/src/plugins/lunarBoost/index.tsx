@@ -11,7 +11,7 @@ import { definePluginSettings, Settings } from "@api/Settings";
 import { Button } from "@components/Button";
 import { Paragraph } from "@components/Paragraph";
 import { dropCss, setCss } from "@utils/lunarCss";
-import { hasFlag, isPlain, setFlag } from "@utils/lunarRoot";
+import { hasFlag, isPlain, setFlag, whenPlain } from "@utils/lunarRoot";
 import { Logger } from "@utils/Logger";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
 import { findLazy } from "@webpack";
@@ -207,7 +207,7 @@ function updateClasses() {
         paused = [];
     }
     const lite = (Settings.plugins.LunarPersonal as any)?.speed === "lite" && !isPlain(), was = hasFlag("soft");
-    const bare = settings.store.reduceEffects || !graphicsOn || lite;
+    const bare = settings.store.reduceEffects && !isPlain() || !graphicsOn || lite;
     if (bare && !flat) { flat = document.createElement("style"); flat.textContent = FLAT; document.head.append(flat); }
     else if (!bare) { flat?.remove(); flat = undefined; }
     setFlag("flat", bare);
@@ -241,6 +241,7 @@ function forgetChats(most = KEEP[pace()] ?? 10) {
  * seconds, as often as every minute, and threw away pictures and prepared code as well: the next chat you opened was slow
  */
 const BUSY: Record<string, number> = { normal: 1000, performance: 800, lite: 600 }, AWAY = 45_000;
+let forgetPlain: (() => void) | undefined;
 let canForget = true, touched = 0, tidied = 0, wait = 600_000, tidyTimer: ReturnType<typeof setInterval> | undefined, startedAt = 0;
 const onTouch = () => { touched = performance.now(); };
 const TOUCHES = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
@@ -287,6 +288,7 @@ export default definePlugin({
 
         stopRest = onRest(updateClasses);
         window.addEventListener("lunar-speed", updateClasses);
+        forgetPlain = whenPlain(updateClasses);
         updateClasses();
         // Wide awake in the background, always. Notifications depend on it
         Native.setThrottling(false).catch(() => { });
@@ -308,6 +310,7 @@ export default definePlugin({
         awayTimer = undefined;
         stopRest?.();
         window.removeEventListener("lunar-speed", updateClasses);
+        forgetPlain?.();
         paused.forEach(a => a.play());
         paused = [];
         setFlag("flat", false);

@@ -4,6 +4,7 @@
   "shown": "1.0.52",
   "notes": [
     "Every plugin is on the Plugins page again, each with its own switch. That includes Your Stats, Character Counter, Server Info, full quality pictures and the clock, which couldn't be switched off there",
+    "Discord's own look is really Discord's own: april's window isn't see-through anymore, and the see-through window, Windows effects, Windows title bar, custom CSS and april's taskbar icon stay out of it too. Your plugins keep working, and your choices are kept for april's look",
     "Memory: Discord keeps every chat you open until it's restarted. april now lets go of the ones you opened longest ago, keeping the last 10, 6 in Performance or 4 in Lite, and doesn't load Discord's hidden pages early anymore",
     "Performance shows what each part of Discord uses: its interface, graphics, sound, video, network and the overlay",
     "Taken out: Quick Settings, Ambient Sounds, Countdowns, Spotify Notices, Custom Shortcuts and the tools for measuring lag",

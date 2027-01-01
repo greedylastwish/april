@@ -19,6 +19,7 @@
 import { Settings, SettingsStore } from "@api/Settings";
 import { createAndAppendStyle } from "@utils/css";
 import { isNonNullish } from "@utils/guards";
+import { isPlain, whenPlain } from "@utils/lunarRoot";
 import { ThemeStore } from "@vencord/discord-types";
 import { PopoutWindowStore } from "@webpack/common";
 
@@ -36,13 +37,14 @@ async function toggle(isEnabled: boolean) {
             VencordNative.quickCss.addChangeListener(css => {
                 style.textContent = css;
                 // At the time of writing this, changing textContent resets the disabled state
-                style.disabled = !Settings.useQuickCss;
+                style.disabled = !Settings.useQuickCss || isPlain();
                 updatePopoutWindows();
             });
             style.textContent = await VencordNative.quickCss.get();
+            style.disabled = !Settings.useQuickCss || isPlain();
         }
     } else
-        style.disabled = !isEnabled;
+        style.disabled = !isEnabled || isPlain();
 }
 
 // for cleanup
@@ -89,7 +91,8 @@ async function initThemes() {
         links.push(...localThemes);
     }
 
-    themesStyle.textContent = links.map(link => `@import url("${link.trim()}");`).join("\n");
+    // Discord's own look leaves these out too
+    themesStyle.textContent = isPlain() ? "" : links.map(link => `@import url("${link.trim()}");`).join("\n");
     updatePopoutWindows();
     themeChangeListeners.forEach(listener => listener());
 }
@@ -120,6 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initThemes();
 
     toggle(Settings.useQuickCss);
+    whenPlain(() => { initThemes(); toggle(Settings.useQuickCss); });
     SettingsStore.addChangeListener("useQuickCss", toggle);
 
     SettingsStore.addChangeListener("themeLinks", initThemes);

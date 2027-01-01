@@ -79,7 +79,10 @@ if (!IS_VANILLA) {
                 return;
             }
 
-            const { nativeTitleBar, disableMinSize, transparent, macosVibrancyStyle, windowsMaterial } = settings;
+            const { disableMinSize } = settings;
+            // Discord's own look is the window Discord makes, whatever is picked for april's
+            const plain = settings.plugins?.LunarThemes?.plain === true;
+            const { nativeTitleBar, transparent, macosVibrancyStyle, windowsMaterial } = plain ? {} as Partial<typeof settings> : settings;
 
             const original = options.webPreferences.preload;
             options.webPreferences.preload = join(__dirname, "preload.js");
@@ -113,7 +116,7 @@ if (!IS_VANILLA) {
 
             super(options);
 
-            if (settings.plugins?.LunarTheme?.enabled !== false && settings.plugins?.LunarTheme?.appIcon !== false)
+            if (!plain && settings.plugins?.LunarTheme?.enabled !== false && settings.plugins?.LunarTheme?.appIcon !== false)
                 this.setIcon(join(__dirname, "icon.ico"));
 
             if (disableMinSize) {
