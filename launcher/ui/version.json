@@ -3,6 +3,8 @@
   "discord": "13.0.54",
   "shown": "1.0.54",
   "notes": [
+    "Right-click a message and press Hide message to hide it, just for you. A small line stays in its place with a Show button, and it stays hidden after a restart",
+    "No Voice Invites: a plugin that takes out Invite to Voice with its suggested people under your voice channel, and the invite tile when you're alone in a call. It's on, and you can switch it off in Plugins",
     "Streams fix themselves. When one you're watching gets stuck, stutters or turns green, april reconnects it, like pressing Stop watching and Watch again. It's a plugin called Stream Fix, and you can also right-click a stream and press Reconnect this stream",
     "Switching chats is quick again. 20 of them stay ready in every mode, where Lite only kept 4 and loaded the rest from the internet each time",
     "Cleaning up memory waits until you're in another window or haven't touched Discord for 3 minutes, so it can't get in the way of a click",

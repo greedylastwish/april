@@ -1,0 +1,8 @@
+/* Only the line is left of a hidden message. What's around it stays, so Discord's own layout isn't touched */
+[data-april-hidden] > :not([id^="message-accessories-"]), [data-april-hidden] > [id^="message-accessories-"] > :not(.lunar-hidden-line) { display: none !important; }
+.lunar-hidden-line { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.lunar-hidden-line > svg { flex: none; width: 16px; height: 16px; }
+.lunar-hidden-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lunar-hidden-line > button { flex: none; border: 0; border-radius: 6px; padding: 2px 8px; margin: -2px 0; font: inherit; font-weight: 600; color: var(--text-default); background: none; cursor: pointer; }
+.lunar-hidden-line > button:hover { text-decoration: underline; }
+.lunar-hidden-line > button:focus-visible { outline: 2px solid var(--lunar-a, var(--brand-500)); }
